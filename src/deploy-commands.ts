@@ -6,21 +6,16 @@ import { config } from "./config.ts";
 const rest = new REST().setToken(config.token);
 
 if (config.guildId) {
-	const guildRoute = Routes.applicationGuildCommands(
-		config.clientId,
-		config.guildId,
-	);
-	console.log(`Clearing guild slash commands for guild ${config.guildId}...`);
-	await rest.put(guildRoute, { body: [] });
+  const guildRoute = Routes.applicationGuildCommands(config.clientId, config.guildId);
+  console.log(`Clearing guild slash commands for guild ${config.guildId}...`);
+  await rest.put(guildRoute, { body: [] });
 }
 
 const route = config.deployGlobally
-	? Routes.applicationCommands(config.clientId)
-	: Routes.applicationGuildCommands(config.clientId, config.guildId!);
+  ? Routes.applicationCommands(config.clientId)
+  : Routes.applicationGuildCommands(config.clientId, config.guildId!);
 
-const scopeLabel = config.deployGlobally
-	? "global application"
-	: `guild ${config.guildId}`;
+const scopeLabel = config.deployGlobally ? "global application" : `guild ${config.guildId}`;
 
 console.log(`Deploying ${commandData.length} command(s) to ${scopeLabel}...`);
 

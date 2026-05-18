@@ -38,5 +38,4 @@ export const initializeI18n = (): Promise<void> => {
   return initPromise;
 };
 
-export const getTranslator = (locale?: string | null) =>
-  i18next.getFixedT(resolveLocale(locale), defaultNamespace);
+export const getTranslator = (locale?: string | null) => i18next.getFixedT(resolveLocale(locale), defaultNamespace);

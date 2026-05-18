@@ -48,8 +48,7 @@
   "muteTitle": "Membro em timeout",
   "muteDescription": "{{target}} recebeu timeout.",
   "muteNoReason": "Sem motivo.",
-  "muteDuration": "{{seconds}} s",
-  "muteFieldDuration": "Duração",
+  "muteFieldDuration": "Expira em",
   "muteFieldReason": "Motivo",
   "muteFieldModerator": "Moderador",
 

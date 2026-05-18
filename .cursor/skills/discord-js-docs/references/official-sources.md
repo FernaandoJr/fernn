@@ -4,13 +4,13 @@ Use this file when you need exact URLs or search patterns. Prefer these over blo
 
 ## Primary documentation
 
-| Resource | URL | Use for |
-|----------|-----|---------|
-| API reference (main package) | https://discord.js.org/docs/packages/discord.js/main | Classes, methods, options types, enums, return values |
-| discord.js Guide | https://discordjs.guide/ | Patterns, setup, commands, best practices, common pitfalls |
-| discord.js repo | https://github.com/discordjs/discord.js | Source truth, examples in repo, issue search for edge cases |
-| Guide repo | https://github.com/discordjs/guide | Guide content history, supplementary examples |
-| Organization (all repos) | https://github.com/discordjs | Related packages: builders, rest, voice, collection, ws, etc. |
+| Resource                     | URL                                                  | Use for                                                       |
+| ---------------------------- | ---------------------------------------------------- | ------------------------------------------------------------- |
+| API reference (main package) | https://discord.js.org/docs/packages/discord.js/main | Classes, methods, options types, enums, return values         |
+| discord.js Guide             | https://discordjs.guide/                             | Patterns, setup, commands, best practices, common pitfalls    |
+| discord.js repo              | https://github.com/discordjs/discord.js              | Source truth, examples in repo, issue search for edge cases   |
+| Guide repo                   | https://github.com/discordjs/guide                   | Guide content history, supplementary examples                 |
+| Organization (all repos)     | https://github.com/discordjs                         | Related packages: builders, rest, voice, collection, ws, etc. |
 
 ## npm scope (verify versions against the project’s package.json)
 

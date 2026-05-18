@@ -1,47 +1,40 @@
-import { EmbedBuilder, type ColorResolvable, type MessageComponentInteraction } from "discord.js"
+import { EmbedBuilder, type ColorResolvable, type MessageComponentInteraction } from "discord.js";
 
-import { colors } from "../constants/colors.ts"
+import { colors } from "../constants/colors.ts";
 
-export const DEFAULT_EMBED_COLOR = colors.primary
+export const DEFAULT_EMBED_COLOR = colors.primary;
 
 export type DefaultEmbedOptions = {
-	title?: string
-	description?: string
-	color?: ColorResolvable
-}
+  title?: string;
+  description?: string;
+  color?: ColorResolvable;
+};
 
-export function createDefaultEmbed(
-	options?: DefaultEmbedOptions
-): EmbedBuilder {
-	const embed = new EmbedBuilder()
-		.setColor(options?.color ?? DEFAULT_EMBED_COLOR)
-		.setTimestamp()
+export function createDefaultEmbed(options?: DefaultEmbedOptions): EmbedBuilder {
+  const embed = new EmbedBuilder().setColor(options?.color ?? DEFAULT_EMBED_COLOR).setTimestamp();
 
-	if (options?.title !== undefined) {
-		embed.setTitle(options.title)
-	}
-	if (options?.description !== undefined) {
-		embed.setDescription(options.description)
-	}
+  if (options?.title !== undefined) {
+    embed.setTitle(options.title);
+  }
+  if (options?.description !== undefined) {
+    embed.setDescription(options.description);
+  }
 
-	return embed
+  return embed;
 }
 
 export function createLogEmbed(options?: DefaultEmbedOptions): EmbedBuilder {
-	return createDefaultEmbed({
-		...options,
-		color: options?.color ?? colors.info,
-	})
+  return createDefaultEmbed({
+    ...options,
+    color: options?.color ?? colors.info,
+  });
 }
 
-export async function safeEphemeralReply(
-	interaction: MessageComponentInteraction,
-	content: string
-): Promise<void> {
-	const payload = { content, ephemeral: true } as const
-	if (interaction.deferred || interaction.replied) {
-		await interaction.followUp(payload).catch(() => {})
-	} else {
-		await interaction.reply(payload).catch(() => {})
-	}
+export async function safeEphemeralReply(interaction: MessageComponentInteraction, content: string): Promise<void> {
+  const payload = { content, ephemeral: true } as const;
+  if (interaction.deferred || interaction.replied) {
+    await interaction.followUp(payload).catch(() => {});
+  } else {
+    await interaction.reply(payload).catch(() => {});
+  }
 }

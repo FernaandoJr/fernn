@@ -1,91 +1,70 @@
-import {
-	InteractionContextType,
-	PermissionFlagsBits,
-	SlashCommandBuilder,
-} from "discord.js"
+import { InteractionContextType, PermissionFlagsBits, SlashCommandBuilder, time, TimestampStyles } from "discord.js";
 
-import { colors } from "../../../constants/colors.ts"
-import { getTranslator } from "../../../i18n/index.ts"
-import type { SlashCommand } from "../../../types/command.ts"
-import { createDefaultEmbed } from "../../../utils/defaultEmbed.ts"
-import {
-	ensureModerationTarget,
-	replyIfNotInGuild,
-	resolveMember,
-} from "../guards.ts"
+import { colors } from "../../../constants/colors.ts";
+import { getTranslator } from "../../../i18n/index.ts";
+import type { SlashCommand } from "../../../types/command.ts";
+import { createDefaultEmbed } from "../../../utils/defaultEmbed.ts";
+import { ensureModerationTarget, replyIfNotInGuild, resolveMember } from "../guards.ts";
 
-const MAX_TIMEOUT_SECONDS = 2_419_200
+const MAX_TIMEOUT_SECONDS = 2_419_200;
 
 export const muteCommand: SlashCommand = {
-	data: new SlashCommandBuilder()
-		.setName("mute")
-		.setDescription("Timeout a member (Discord mute).")
-		.setContexts(InteractionContextType.Guild)
-		.setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
-		.addUserOption((option) =>
-			option
-				.setName("member")
-				.setDescription("The member to timeout")
-				.setRequired(true)
-		)
-		.addIntegerOption((option) =>
-			option
-				.setName("duration")
-				.setDescription("Duration in seconds (max 28 days)")
-				.setRequired(true)
-				.setMinValue(1)
-				.setMaxValue(MAX_TIMEOUT_SECONDS)
-		)
-		.addStringOption((option) =>
-			option
-				.setName("reason")
-				.setDescription("Reason for the timeout")
-				.setRequired(false)
-		),
-	async execute(interaction) {
-		const t = getTranslator(interaction.locale)
+  data: new SlashCommandBuilder()
+    .setName("mute")
+    .setDescription("Timeout a member (Discord mute).")
+    .setContexts(InteractionContextType.Guild)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
+    .addUserOption((option) => option.setName("member").setDescription("The member to timeout").setRequired(true))
+    .addIntegerOption((option) =>
+      option
+        .setName("duration")
+        .setDescription("Duration in seconds (max 28 days)")
+        .setRequired(true)
+        .setMinValue(1)
+        .setMaxValue(MAX_TIMEOUT_SECONDS),
+    )
+    .addStringOption((option) => option.setName("reason").setDescription("Reason for the timeout").setRequired(false)),
+  async execute(interaction) {
+    const t = getTranslator(interaction.locale);
 
-		if (!(await replyIfNotInGuild(interaction))) {
-			return
-		}
+    if (!(await replyIfNotInGuild(interaction))) {
+      return;
+    }
 
-		const targetUser = interaction.options.getUser("member", true)
-		const durationSeconds = interaction.options.getInteger("duration", true)
-		const reason =
-			interaction.options.getString("reason") ?? t("muteNoReason")
-		const targetMember = await resolveMember(
-			interaction,
-			"member",
-			targetUser
-		)
+    const targetUser = interaction.options.getUser("member", true);
+    const durationSeconds = interaction.options.getInteger("duration", true);
+    const reason = interaction.options.getString("reason") ?? t("muteNoReason");
+    const targetMember = await resolveMember(interaction, "member", targetUser);
 
-		if (
-			!(await ensureModerationTarget(interaction, targetUser, targetMember, {
-				checkModeratable: true,
-			}))
-		) {
-			return
-		}
+    if (
+      !(await ensureModerationTarget(interaction, targetUser, targetMember, {
+        checkModeratable: true,
+      }))
+    ) {
+      return;
+    }
 
-		const durationMs = durationSeconds * 1000
-		await targetMember!.timeout(durationMs, reason)
+    const durationMs = durationSeconds * 1000;
+    await targetMember!.timeout(durationMs, reason);
 
-		const embed = createDefaultEmbed({
-			color: colors.success,
-			title: t("muteTitle"),
-			description: t("muteDescription", { target: targetUser.username }),
-		}).addFields(
-			{
-				name: t("muteFieldDuration"),
-				value: t("muteDuration", { seconds: durationSeconds }),
-			},
-			{ name: t("muteFieldReason"), value: reason },
-			{
-				name: t("muteFieldModerator"),
-				value: interaction.user.username,
-			},
-		)
+    const expiresAtUnix = Math.floor((Date.now() + durationMs) / 1000);
 
-		await interaction.reply({ embeds: [embed] })
-	},
-}
+    const embed = createDefaultEmbed({
+      color: colors.success,
+      title: t("muteTitle"),
+      description: t("muteDescription", { target: targetUser.username }),
+    }).addFields(
+      {
+        name: t("muteFieldDuration"),
+        value: `${time(expiresAtUnix, TimestampStyles.RelativeTime)} (${time(expiresAtUnix, TimestampStyles.LongDateTime)})`,
+      },
+      { name: t("muteFieldReason"), value: reason },
+      {
+        name: t("muteFieldModerator"),
+        value: interaction.user.username,
+      },
+    );
+
+    await interaction.reply({ embeds: [embed] });
+  },
+};

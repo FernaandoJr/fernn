@@ -61,28 +61,28 @@ src/
 
 ```ts
 // src/index.ts — current (discards return values)
-startPresenceCycle(readyClient)
-startServerIconRotationScheduler(readyClient)
+startPresenceCycle(readyClient);
+startServerIconRotationScheduler(readyClient);
 ```
 
 **Fix:** store cleanup functions and hook `SIGINT`/`SIGTERM`.
 
 ```ts
-let stopPresence: (() => void) | undefined
-let stopScheduler: (() => void) | undefined
+let stopPresence: (() => void) | undefined;
+let stopScheduler: (() => void) | undefined;
 
 client.once(Events.ClientReady, (readyClient) => {
-  stopPresence = startPresenceCycle(readyClient)
-  stopScheduler = startServerIconRotationScheduler(readyClient)
-})
+  stopPresence = startPresenceCycle(readyClient);
+  stopScheduler = startServerIconRotationScheduler(readyClient);
+});
 
 process.once("SIGTERM", async () => {
-  stopPresence?.()
-  stopScheduler?.()
-  await client.destroy()
-  await mongoose.disconnect()
-  process.exit(0)
-})
+  stopPresence?.();
+  stopScheduler?.();
+  await client.destroy();
+  await mongoose.disconnect();
+  process.exit(0);
+});
 ```
 
 ---
@@ -123,7 +123,7 @@ const mapImage = (img: ServerIconImageEntry): ServerIconImageEntry => ({
   addedByUserId: img.addedByUserId,
   label: img.label ?? null,
   createdAt: img.createdAt,
-})
+});
 ```
 
 ---
@@ -143,13 +143,13 @@ if (action === "kick" && targetMember && !targetMember.kickable) { ... }
 
 ```ts
 type ModerationGuardOptions = {
-  allowSelf?: boolean
-  requireMember?: boolean
-  checkKickable?: boolean
-  checkBannable?: boolean
-  checkModeratable?: boolean
-  checkManageable?: boolean
-}
+  allowSelf?: boolean;
+  requireMember?: boolean;
+  checkKickable?: boolean;
+  checkBannable?: boolean;
+  checkModeratable?: boolean;
+  checkManageable?: boolean;
+};
 ```
 
 This makes each call-site explicit and removes conditional coupling inside the helper.
@@ -164,7 +164,7 @@ Additionally, `normalizeLocale` trims and lowercases, but `resolveLocale` is the
 
 ```ts
 // Unused
-const supportedLocaleSet = new Set<string>(supportedLngs)
+const supportedLocaleSet = new Set<string>(supportedLngs);
 ```
 
 **Minimal fix:** remove `supportedLocaleSet`, or delegate locale resolution entirely to i18next.
@@ -189,8 +189,8 @@ await ServerLogSettingsModel.findOneAndUpdate(
     $set: { channelId, enabled: true },
     $setOnInsert: { events: defaultEvents() },
   },
-  { new: true, upsert: true }
-)
+  { new: true, upsert: true },
+);
 ```
 
 ---
@@ -201,24 +201,21 @@ Both `handleServerLogPanelInteraction` and `handleServerIconPanelInteraction` ha
 
 ```ts
 if (interaction.deferred || interaction.replied) {
-  await interaction.followUp({ content: err, ephemeral: true }).catch(() => {})
+  await interaction.followUp({ content: err, ephemeral: true }).catch(() => {});
 } else {
-  await interaction.reply({ content: err, ephemeral: true }).catch(() => {})
+  await interaction.reply({ content: err, ephemeral: true }).catch(() => {});
 }
 ```
 
 **Fix:** extract a shared utility.
 
 ```ts
-async function safeEphemeralReply(
-  interaction: MessageComponentInteraction,
-  content: string
-) {
-  const payload = { content, ephemeral: true }
+async function safeEphemeralReply(interaction: MessageComponentInteraction, content: string) {
+  const payload = { content, ephemeral: true };
   if (interaction.deferred || interaction.replied) {
-    await interaction.followUp(payload).catch(() => {})
+    await interaction.followUp(payload).catch(() => {});
   } else {
-    await interaction.reply(payload).catch(() => {})
+    await interaction.reply(payload).catch(() => {});
   }
 }
 ```
@@ -234,7 +231,7 @@ async function safeEphemeralReply(
 ### 9. `user.fetch()` called unconditionally in `userInfo`
 
 ```ts
-const user = await member.user.fetch()  // REST call every invocation
+const user = await member.user.fetch(); // REST call every invocation
 ```
 
 This forces a REST round-trip on every `/user-info` call to get the banner/accent color. If neither banner nor accent color is displayed in the embed, this is wasted. Either remove it, or only call when you need `user.banner`.
@@ -251,9 +248,9 @@ These helpers are only used internally in `interactionLog.ts`. Exporting them wi
 
 ```ts
 if (mime.startsWith("image/")) {
-  return "png"
+  return "png";
 }
-return "png"   // unreachable — both branches return the same value
+return "png"; // unreachable — both branches return the same value
 ```
 
 The last line is dead code; the `if` check above already covers all `image/*` types. Remove the block or consolidate.
@@ -264,7 +261,7 @@ The last line is dead code; the `if` check above already covers all `image/*` ty
 
 ```ts
 export async function connectDatabase(): Promise<void> {
-  await mongoose.connect(config.mongoUri)
+  await mongoose.connect(config.mongoUri);
 }
 ```
 
@@ -275,7 +272,7 @@ If the initial connection fails, the error propagates to the top-level `await` i
 ### 13. `deploy-commands.ts` hardcodes REST `version: "10"`
 
 ```ts
-const rest = new REST({ version: "10" }).setToken(config.token)
+const rest = new REST({ version: "10" }).setToken(config.token);
 ```
 
 discord.js v14 exports a pre-configured `REST` via `new REST()` that already defaults to the correct version. Pinning `"10"` manually can drift from what the library expects if the API version ever changes.
@@ -284,26 +281,26 @@ discord.js v14 exports a pre-configured `REST` via `new REST()` that already def
 
 ## Minor / Cosmetic
 
-| File | Note |
-|---|---|
-| `normalizeImage.ts` | `IMAGE_FILENAME` regex is only used in one place — could be inlined |
-| `index.ts` | `console.log` on startup — fine, but consider using `chalk` consistently (some places use it, some don't) |
+| File                  | Note                                                                                                                                                                       |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `normalizeImage.ts`   | `IMAGE_FILENAME` regex is only used in one place — could be inlined                                                                                                        |
+| `index.ts`            | `console.log` on startup — fine, but consider using `chalk` consistently (some places use it, some don't)                                                                  |
 | `serverInfo/index.ts` | `countGuildChannels` iterates all channels each call. `guild.channels.cache` is already in-memory so cost is low, but the function could use `reduce` to be more idiomatic |
-| `presenceCycle.ts` | Hardcoded English strings. If i18n is desired for presence, externalize |
+| `presenceCycle.ts`    | Hardcoded English strings. If i18n is desired for presence, externalize                                                                                                    |
 
 ---
 
 ## Priority Order
 
-| Priority | Item |
-|---|---|
-| High | Fix missing try/catch in `register.ts` event listeners |
-| High | Store & call interval cleanup functions; add graceful shutdown |
-| Medium | Extract `mapImage` helper in `ServerIconRotation.ts` |
-| Medium | Fix `setServerLogChannel` double DB call |
-| Medium | Refactor `ensureModerationTarget` action string |
-| Low | Remove `supportedLocaleSet` / simplify `resolveLocale` |
-| Low | Extract `safeEphemeralReply` from panel handlers |
-| Low | Remove redundant `return "png"` in `resolveServerIconStorageKind` |
-| Low | Remove unnecessary exports from `interactionLog.ts` |
-| Low | Remove `REST version: "10"` pin in `deploy-commands.ts` |
+| Priority | Item                                                              |
+| -------- | ----------------------------------------------------------------- |
+| High     | Fix missing try/catch in `register.ts` event listeners            |
+| High     | Store & call interval cleanup functions; add graceful shutdown    |
+| Medium   | Extract `mapImage` helper in `ServerIconRotation.ts`              |
+| Medium   | Fix `setServerLogChannel` double DB call                          |
+| Medium   | Refactor `ensureModerationTarget` action string                   |
+| Low      | Remove `supportedLocaleSet` / simplify `resolveLocale`            |
+| Low      | Extract `safeEphemeralReply` from panel handlers                  |
+| Low      | Remove redundant `return "png"` in `resolveServerIconStorageKind` |
+| Low      | Remove unnecessary exports from `interactionLog.ts`               |
+| Low      | Remove `REST version: "10"` pin in `deploy-commands.ts`           |

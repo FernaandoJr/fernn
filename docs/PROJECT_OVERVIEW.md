@@ -8,14 +8,14 @@ For local setup (install, env vars, scripts, Docker), see the [README](../README
 
 ## Tech stack
 
-| Layer | Choice |
-|--------|--------|
-| Language | TypeScript (`strict`, `moduleResolution: "bundler"`, `allowImportingTsExtensions`, `verbatimModuleSyntax`, `noEmit` — see [`tsconfig.json`](../tsconfig.json)) |
-| Runtime / PM | [Bun](https://bun.sh/) — ESM (`"type": "module"` in [`package.json`](../package.json)) |
-| Discord API | [discord.js](https://discord.js.org/) ^14 (REST v10 for command registration) |
-| Database | [MongoDB](https://www.mongodb.com/) via [mongoose](https://mongoosejs.com/) (per-server log channel settings) |
-| i18n | [i18next](https://www.i18next.com/) |
-| CLI styling | [chalk](https://github.com/chalk/chalk) |
+| Layer        | Choice                                                                                                                                                         |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language     | TypeScript (`strict`, `moduleResolution: "bundler"`, `allowImportingTsExtensions`, `verbatimModuleSyntax`, `noEmit` — see [`tsconfig.json`](../tsconfig.json)) |
+| Runtime / PM | [Bun](https://bun.sh/) — ESM (`"type": "module"` in [`package.json`](../package.json))                                                                         |
+| Discord API  | [discord.js](https://discord.js.org/) ^14 (REST v10 for command registration)                                                                                  |
+| Database     | [MongoDB](https://www.mongodb.com/) via [mongoose](https://mongoosejs.com/) (per-server log channel settings)                                                  |
+| i18n         | [i18next](https://www.i18next.com/)                                                                                                                            |
+| CLI styling  | [chalk](https://github.com/chalk/chalk)                                                                                                                        |
 
 Main npm scripts: `start`, `start:all` (deploy commands then start), `dev`, `deploy:commands`, `typecheck`.
 
@@ -23,10 +23,10 @@ Main npm scripts: `start`, `start:all` (deploy commands then start), `dev`, `dep
 
 ## Entry points
 
-| File | Role |
-|------|------|
-| [`index.ts`](../index.ts) (repo root) | Re-exports `./src/index.ts` — keeps Docker and tooling entry stable. |
-| [`src/index.ts`](../src/index.ts) | Bot process: `Client`, MongoDB connect, server log listeners, `InteractionCreate`, i18n init, `client.login`. |
+| File                                                  | Role                                                                                                                                |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| [`index.ts`](../index.ts) (repo root)                 | Re-exports `./src/index.ts` — keeps Docker and tooling entry stable.                                                                |
+| [`src/index.ts`](../src/index.ts)                     | Bot process: `Client`, MongoDB connect, server log listeners, `InteractionCreate`, i18n init, `client.login`.                       |
 | [`src/deploy-commands.ts`](../src/deploy-commands.ts) | If `DISCORD_GUILD_ID` is set, clears **guild** commands there first, then registers per `ENVIRONMENT` (P = global, G = that guild). |
 
 ---
@@ -61,13 +61,13 @@ sequenceDiagram
 
 [`src/config.ts`](../src/config.ts) reads:
 
-| Variable | Required | Effect |
-|----------|----------|--------|
-| `DISCORD_TOKEN` | yes | Bot token for login and REST. |
-| `DISCORD_CLIENT_ID` | yes | Application ID for command routes. |
-| `ENVIRONMENT` | yes | `P` → slash commands deploy **globally**. `G` → deploy to **`DISCORD_GUILD_ID` only** (guild id required). |
-| `DISCORD_GUILD_ID` | with `G` | Target guild for guild-scoped command registration. Omit when `ENVIRONMENT=P` unless you store it for other use. |
-| `MONGODB_URI` | yes | MongoDB connection string (e.g. local or [Atlas](https://www.mongodb.com/cloud/atlas)); used for server log channel configuration. |
+| Variable            | Required | Effect                                                                                                                             |
+| ------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `DISCORD_TOKEN`     | yes      | Bot token for login and REST.                                                                                                      |
+| `DISCORD_CLIENT_ID` | yes      | Application ID for command routes.                                                                                                 |
+| `ENVIRONMENT`       | yes      | `P` → slash commands deploy **globally**. `G` → deploy to **`DISCORD_GUILD_ID` only** (guild id required).                         |
+| `DISCORD_GUILD_ID`  | with `G` | Target guild for guild-scoped command registration. Omit when `ENVIRONMENT=P` unless you store it for other use.                   |
+| `MONGODB_URI`       | yes      | MongoDB connection string (e.g. local or [Atlas](https://www.mongodb.com/cloud/atlas)); used for server log channel configuration. |
 
 Template: [`.env.example`](../.env.example). Bun loads `.env` automatically (no `dotenv` package).
 

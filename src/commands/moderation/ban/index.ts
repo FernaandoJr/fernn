@@ -4,7 +4,8 @@ import { colors } from "../../../constants/colors.ts";
 import { getTranslator } from "../../../i18n/index.ts";
 import type { SlashCommand } from "../../../types/command.ts";
 import { createDefaultEmbed } from "../../../utils/defaultEmbed.ts";
-import { ensureModerationTarget, replyIfNotInGuild, resolveMember } from "../guards.ts";
+import { ensureModerationTarget, resolveMember } from "../guards.ts";
+import { replyIfNotInGuild } from "../../../utils/interactionGuards.ts";
 
 export const banCommand: SlashCommand = {
   data: new SlashCommandBuilder()

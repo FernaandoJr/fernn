@@ -10,7 +10,7 @@ import { colors } from "../../../constants/colors.ts";
 import { getTranslator } from "../../../i18n/index.ts";
 import type { SlashCommand } from "../../../types/command.ts";
 import { createDefaultEmbed } from "../../../utils/defaultEmbed.ts";
-import { replyIfNotInGuild } from "../guards.ts";
+import { replyIfNotInGuild } from "../../../utils/interactionGuards.ts";
 
 function isGuildTextBulkDeletable(channel: ChatInputCommandInteraction["channel"]): channel is GuildTextBasedChannel {
   return (

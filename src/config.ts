@@ -13,11 +13,16 @@ const clientId = getRequiredEnv("DISCORD_CLIENT_ID");
 const mongoUri = getRequiredEnv("MONGODB_URI");
 const environment = getRequiredEnv("ENVIRONMENT").trim().toUpperCase();
 
-if (environment !== "P" && environment !== "G") {
-  throw new Error(`Invalid ENVIRONMENT "${process.env.ENVIRONMENT}"; use P (global/production) or G (guild-scoped).`);
+const GLOBAL_ENVS = new Set(["P", "GLOBAL", "PRODUCTION"]);
+const GUILD_ENVS = new Set(["G", "GUILD", "DEVELOPMENT"]);
+
+if (!GLOBAL_ENVS.has(environment) && !GUILD_ENVS.has(environment)) {
+  throw new Error(
+    `Invalid ENVIRONMENT "${process.env.ENVIRONMENT}". Valid values: P | GLOBAL | PRODUCTION (global deploy) or G | GUILD | DEVELOPMENT (guild-scoped deploy).`,
+  );
 }
 
-const deployGlobally = environment === "P";
+const deployGlobally = GLOBAL_ENVS.has(environment);
 const guildId = deployGlobally ? process.env.DISCORD_GUILD_ID : getRequiredEnv("DISCORD_GUILD_ID");
 
 const r2AccountId = getRequiredEnv("R2_ACCOUNT_ID");

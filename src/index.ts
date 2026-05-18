@@ -5,8 +5,7 @@ import { Client, Events, GatewayIntentBits } from "discord.js";
 import { commandMap } from "./commands/index.ts";
 import { config } from "./config.ts";
 import { connectDatabase } from "./database/connect.ts";
-import { handleServerIconPanelInteraction, SERVERICON_PANEL_PREFIX } from "./features/serverIcon/panel.ts";
-import { handleServerLogPanelInteraction, SERVERLOG_PANEL_PREFIX } from "./features/serverLog/panel.ts";
+import { componentHandlers } from "./components/index.ts";
 import { registerServerLogListeners } from "./features/serverLog/register.ts";
 import { getTranslator, initializeI18n } from "./i18n/index.ts";
 import { logChatCommandExecuted, logChatCommandFailed } from "./utils/interactionLog.ts";
@@ -44,28 +43,16 @@ client.once(Events.ClientReady, (readyClient) => {
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
-  if (
-    (interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isButton()) &&
-    interaction.customId.startsWith(SERVERLOG_PANEL_PREFIX)
-  ) {
-    try {
-      await handleServerLogPanelInteraction(interaction);
-    } catch (error) {
-      console.error(error);
+  if (interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isButton()) {
+    const handler = componentHandlers.find((h) => interaction.customId.startsWith(h.prefix));
+    if (handler) {
+      try {
+        await handler.handle(interaction);
+      } catch (error) {
+        console.error("[component]", error);
+      }
+      return;
     }
-    return;
-  }
-
-  if (
-    (interaction.isStringSelectMenu() || interaction.isButton()) &&
-    interaction.customId.startsWith(SERVERICON_PANEL_PREFIX)
-  ) {
-    try {
-      await handleServerIconPanelInteraction(interaction);
-    } catch (error) {
-      console.error(error);
-    }
-    return;
   }
 
   if (!interaction.isChatInputCommand()) {

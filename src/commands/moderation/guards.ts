@@ -23,19 +23,6 @@ export async function resolveMember(
   }
 }
 
-export async function replyIfNotInGuild(interaction: ChatInputCommandInteraction): Promise<boolean> {
-  const t = getTranslator(interaction.locale);
-
-  if (!interaction.inGuild()) {
-    await interaction.reply({
-      content: t("errorGuildOnly"),
-      ephemeral: true,
-    });
-    return false;
-  }
-  return true;
-}
-
 type ModerationGuardOptions = {
   allowSelf?: boolean;
   memberOptional?: boolean;

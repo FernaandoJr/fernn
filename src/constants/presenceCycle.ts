@@ -18,14 +18,13 @@ export const PRESENCE_CYCLE_INTERVAL_MS = 30_000;
 export const PRESENCE_CYCLE: ReadonlyArray<PresenceCycleEntry> = [
   {
     name: "Visit our official server!",
-    type: ActivityType.Custom,
+    type: ActivityType.Watching,
     status: "idle",
   },
   {
     name: "Grand Theft Auto VI",
     type: ActivityType.Playing,
-    url: "https://www.youtube.com/watch?v=Fs98GQnPnFU",
   },
-  { name: "with slash commands", type: ActivityType.Custom },
-  { name: "using moderation commands", type: ActivityType.Custom },
+  { name: "with slash commands", type: ActivityType.Listening },
+  { name: "using moderation commands", type: ActivityType.Listening },
 ];

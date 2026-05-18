@@ -73,6 +73,8 @@ export function registerServerLogListeners(client: Client): void {
     try {
       const guild = newState.guild;
       const guildId = guild.id;
+      const settings = await getServerLogSettings(guildId);
+      if (!settings?.enabled || !settings.events.voice) return;
       const t = getTranslator(newState.guild.preferredLocale);
 
       const oldId = oldState.channelId;
@@ -95,6 +97,7 @@ export function registerServerLogListeners(client: Client): void {
               channel: channel ? `#${channel.name}` : newId,
             }),
           }),
+          settings,
         );
         return;
       }
@@ -112,6 +115,7 @@ export function registerServerLogListeners(client: Client): void {
               channel: channel ? `#${channel.name}` : oldId,
             }),
           }),
+          settings,
         );
         return;
       }
@@ -131,14 +135,19 @@ export function registerServerLogListeners(client: Client): void {
               to: newCh ? `#${newCh.name}` : newId,
             }),
           }),
+          settings,
         );
       }
-    } catch {}
+    } catch (error) {
+      console.error("[server-log] VoiceStateUpdate:", error);
+    }
   });
 
   client.on(Events.GuildMemberAdd, async (member) => {
     try {
       const guildId = member.guild.id;
+      const settings = await getServerLogSettings(guildId);
+      if (!settings?.enabled || !settings.events.members) return;
       const t = getTranslator(member.guild.preferredLocale);
       await sendServerLogEmbed(
         client,
@@ -151,8 +160,11 @@ export function registerServerLogListeners(client: Client): void {
             id: member.user.id,
           }),
         }),
+        settings,
       );
-    } catch {}
+    } catch (error) {
+      console.error("[server-log] GuildMemberAdd:", error);
+    }
   });
 
   client.on(Events.GuildMemberRemove, async (member) => {
@@ -183,7 +195,9 @@ export function registerServerLogListeners(client: Client): void {
         }),
         settings,
       );
-    } catch {}
+    } catch (error) {
+      console.error("[server-log] GuildMemberRemove:", error);
+    }
   });
 
   client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
@@ -251,7 +265,9 @@ export function registerServerLogListeners(client: Client): void {
         }),
         settings,
       );
-    } catch {}
+    } catch (error) {
+      console.error("[server-log] GuildMemberUpdate:", error);
+    }
   });
 
   client.on(Events.GuildAuditLogEntryCreate, async (entry, guild) => {
@@ -299,7 +315,9 @@ export function registerServerLogListeners(client: Client): void {
           }),
         );
       }
-    } catch {}
+    } catch (error) {
+      console.error("[server-log] GuildAuditLogEntryCreate:", error);
+    }
   });
 
   client.on(Events.MessageDelete, async (message) => {
@@ -324,7 +342,9 @@ export function registerServerLogListeners(client: Client): void {
           }),
         }),
       );
-    } catch {}
+    } catch (error) {
+      console.error("[server-log] MessageDelete:", error);
+    }
   });
 
   client.on(Events.MessageBulkDelete, async (messages, channel) => {
@@ -347,6 +367,8 @@ export function registerServerLogListeners(client: Client): void {
           }),
         }),
       );
-    } catch {}
+    } catch (error) {
+      console.error("[server-log] MessageBulkDelete:", error);
+    }
   });
 }

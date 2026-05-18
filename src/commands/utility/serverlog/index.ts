@@ -3,7 +3,7 @@ import { InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from
 import { buildServerLogPanel } from "../../../features/serverLog/panel.ts";
 import { getTranslator } from "../../../i18n/index.ts";
 import type { SlashCommand } from "../../../types/command.ts";
-import { replyIfNotInGuild } from "../../moderation/guards.ts";
+import { replyIfNotInGuild } from "../../../utils/interactionGuards.ts";
 
 export const serverLogCommand: SlashCommand = {
   data: new SlashCommandBuilder()

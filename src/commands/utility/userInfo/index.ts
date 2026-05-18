@@ -11,7 +11,7 @@ import { colors } from "../../../constants/colors.ts";
 import { getTranslator } from "../../../i18n/index.ts";
 import type { SlashCommand } from "../../../types/command.ts";
 import { createDefaultEmbed } from "../../../utils/defaultEmbed.ts";
-import { replyIfNotInGuild } from "../../moderation/guards.ts";
+import { replyIfNotInGuild } from "../../../utils/interactionGuards.ts";
 import { formatMemberRolesFieldValue } from "./utils/memberRolesField.ts";
 import { formatUserBadgeField } from "./utils/userFlagsDisplay.ts";
 

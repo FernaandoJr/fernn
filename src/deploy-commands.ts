@@ -7,7 +7,9 @@ const rest = new REST().setToken(config.token);
 
 if (config.guildId) {
   const guildRoute = Routes.applicationGuildCommands(config.clientId, config.guildId);
-  console.log(`Clearing guild slash commands for guild ${config.guildId}...`);
+  console.log(
+    `Clearing guild commands for guild ${config.guildId} (deploy scope: ${config.deployGlobally ? "global — cleanup pass" : "guild"})...`,
+  );
   await rest.put(guildRoute, { body: [] });
 }
 

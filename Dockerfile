@@ -18,4 +18,7 @@ COPY src ./src
 
 USER bun
 
+HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
+  CMD pgrep -f "bun" || exit 1
+
 CMD ["bun", "run", "start"]

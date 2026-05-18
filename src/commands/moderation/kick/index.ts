@@ -4,7 +4,8 @@ import { colors } from "../../../constants/colors.ts";
 import { getTranslator } from "../../../i18n/index.ts";
 import type { SlashCommand } from "../../../types/command.ts";
 import { createDefaultEmbed } from "../../../utils/defaultEmbed.ts";
-import { ensureModerationTarget, replyIfNotInGuild, resolveMember } from "../guards.ts";
+import { ensureModerationTarget, resolveMember } from "../guards.ts";
+import { replyIfNotInGuild } from "../../../utils/interactionGuards.ts";
 
 export const kickCommand: SlashCommand = {
   data: new SlashCommandBuilder()
@@ -15,15 +16,14 @@ export const kickCommand: SlashCommand = {
     .addUserOption((option) => option.setName("member").setDescription("The member to kick").setRequired(true))
     .addStringOption((option) => option.setName("reason").setDescription("Reason for the kick").setRequired(true)),
   async execute(interaction) {
-    const { options, locale } = interaction;
-    const t = getTranslator(locale);
+    const t = getTranslator(interaction.locale);
 
     if (!(await replyIfNotInGuild(interaction))) {
       return;
     }
 
-    const targetUser = options.getUser("member", true);
-    const reason = options.getString("reason", true);
+    const targetUser = interaction.options.getUser("member", true);
+    const reason = interaction.options.getString("reason", true);
     const targetMember = await resolveMember(interaction, "member", targetUser);
 
     if (
@@ -34,7 +34,11 @@ export const kickCommand: SlashCommand = {
       return;
     }
 
-    await targetMember!.kick(reason);
+    if (!targetMember) {
+      await interaction.reply({ content: t("errorMemberNotInGuild"), ephemeral: true });
+      return;
+    }
+    await targetMember.kick(reason);
 
     const embed = createDefaultEmbed({
       color: colors.success,

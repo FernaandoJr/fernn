@@ -1,4 +1,5 @@
 import mongoose, { type Document, Schema } from "mongoose";
+import { getOrCreateModel } from "../modelHelper.ts";
 
 /**
  * MongoDB stores only per-server configuration: which channel receives logs and which
@@ -47,9 +48,10 @@ const ServerLogSettingsSchema = new Schema(
   { timestamps: true, collection: "serverlogsettings" },
 );
 
-export const ServerLogSettingsModel =
-  (mongoose.models.ServerLogSettings as mongoose.Model<ServerLogSettingsDocument> | undefined) ??
-  mongoose.model<ServerLogSettingsDocument>("ServerLogSettings", ServerLogSettingsSchema);
+export const ServerLogSettingsModel = getOrCreateModel<ServerLogSettingsDocument>(
+  "ServerLogSettings",
+  ServerLogSettingsSchema,
+);
 
 export function mergeDefaultEvents(events: Partial<ServerLogEventFlags> | undefined): ServerLogEventFlags {
   const d = defaultEvents();

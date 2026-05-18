@@ -15,10 +15,10 @@ import { colors } from "../../../constants/colors.ts";
 import { getTranslator } from "../../../i18n/index.ts";
 import type { SlashCommand } from "../../../types/command.ts";
 import { createDefaultEmbed } from "../../../utils/defaultEmbed.ts";
-import { replyIfNotInGuild } from "../../moderation/guards.ts";
+import { replyIfNotInGuild } from "../../../utils/interactionGuards.ts";
 
 function countGuildChannels(guild: Guild) {
-  return guild.channels.cache.reduce(
+  const counts = guild.channels.cache.reduce(
     (acc, ch) => {
       switch (ch.type) {
         case ChannelType.GuildText:
@@ -47,6 +47,12 @@ function countGuildChannels(guild: Guild) {
     },
     { text: 0, voice: 0, category: 0, forum: 0, stage: 0, announcement: 0, media: 0 },
   );
+
+  return {
+    ...counts,
+    total:
+      counts.text + counts.voice + counts.category + counts.forum + counts.stage + counts.announcement + counts.media,
+  };
 }
 
 function verificationLabel(t: ReturnType<typeof getTranslator>, level: GuildVerificationLevel): string {
@@ -161,7 +167,7 @@ export const serverInfoCommand: SlashCommand = {
         },
         {
           name: t("serverInfoFieldChannels"),
-          value: channelsLine,
+          value: `**${counts.total}** total\n${channelsLine}`,
           inline: false,
         },
         {

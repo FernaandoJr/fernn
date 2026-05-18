@@ -1,4 +1,5 @@
 import mongoose, { type Document, Schema } from "mongoose";
+import { getOrCreateModel } from "../modelHelper.ts";
 
 import { SERVER_ICON_DEFAULT_INTERVAL_MINUTES, SERVER_ICON_MAX_IMAGES } from "../../constants/serverIcon.ts";
 
@@ -51,9 +52,10 @@ const ServerIconRotationSchema = new Schema(
   { timestamps: true, collection: "servericonrotations" },
 );
 
-export const ServerIconRotationModel =
-  (mongoose.models.ServerIconRotation as mongoose.Model<ServerIconRotationDocument> | undefined) ??
-  mongoose.model<ServerIconRotationDocument>("ServerIconRotation", ServerIconRotationSchema);
+export const ServerIconRotationModel = getOrCreateModel<ServerIconRotationDocument>(
+  "ServerIconRotation",
+  ServerIconRotationSchema,
+);
 
 function mapImage(img: ServerIconImageEntry): ServerIconImageEntry {
   return {

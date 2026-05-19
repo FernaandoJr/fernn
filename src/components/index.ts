@@ -1,5 +1,9 @@
 import { handleServerIconPanelInteraction, SERVERICON_PANEL_PREFIX } from "../features/serverIcon/panel.ts";
 import { handleServerLogPanelInteraction, SERVERLOG_PANEL_PREFIX } from "../features/serverLog/panel.ts";
+import {
+  handleVoiceChatPanelInteraction,
+  VOICECHAT_PANEL_PREFIX,
+} from "../features/voiceChat/panel.ts";
 import type { ComponentHandler } from "../types/componentHandler.ts";
 
 /**
@@ -14,5 +18,9 @@ export const componentHandlers: ComponentHandler[] = [
   {
     prefix: SERVERICON_PANEL_PREFIX,
     handle: handleServerIconPanelInteraction,
+  },
+  {
+    prefix: VOICECHAT_PANEL_PREFIX,
+    handle: handleVoiceChatPanelInteraction,
   },
 ];

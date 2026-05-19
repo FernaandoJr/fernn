@@ -3,11 +3,14 @@ import mongoose from "mongoose";
 import { Client, Events, GatewayIntentBits } from "discord.js";
 
 import { commandMap } from "./commands/index.ts";
+import { componentHandlers } from "./components/index.ts";
 import { config } from "./config.ts";
 import { connectDatabase } from "./database/connect.ts";
-import { componentHandlers } from "./components/index.ts";
+import { handleVoiceChatModal, VOICECHAT_PANEL_PREFIX } from "./features/voiceChat/panel.ts";
 import { registerServerLogListeners } from "./features/serverLog/register.ts";
+import { registerVoiceChatListeners } from "./features/voiceChat/register.ts";
 import { getTranslator, initializeI18n } from "./i18n/index.ts";
+import { safeEphemeralReply } from "./utils/defaultEmbed.ts";
 import { logChatCommandExecuted, logChatCommandFailed } from "./utils/interactionLog.ts";
 import { startServerIconRotationScheduler } from "./features/serverIcon/scheduler.ts";
 import { startPresenceCycle } from "./utils/startPresenceCycle.ts";
@@ -43,13 +46,35 @@ client.once(Events.ClientReady, (readyClient) => {
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
-  if (interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isButton()) {
+  if (interaction.isModalSubmit() && interaction.customId.startsWith(VOICECHAT_PANEL_PREFIX)) {
+    try {
+      await handleVoiceChatModal(interaction);
+    } catch (error) {
+      console.error("[voicechat]", error);
+      if (!interaction.replied && !interaction.deferred) {
+        const t = getTranslator(interaction.locale);
+        await safeEphemeralReply(interaction, t("errorCommandFailed"));
+      }
+    }
+    return;
+  }
+
+  if (
+    interaction.isStringSelectMenu() ||
+    interaction.isChannelSelectMenu() ||
+    interaction.isRoleSelectMenu() ||
+    interaction.isButton()
+  ) {
     const handler = componentHandlers.find((h) => interaction.customId.startsWith(h.prefix));
     if (handler) {
       try {
         await handler.handle(interaction);
       } catch (error) {
         console.error("[component]", error);
+        if (!interaction.replied && !interaction.deferred) {
+          const t = getTranslator(interaction.locale);
+          await safeEphemeralReply(interaction, t("errorCommandFailed"));
+        }
       }
       return;
     }
@@ -93,4 +118,5 @@ client.on(Events.InteractionCreate, async (interaction) => {
 await initializeI18n();
 await connectDatabase();
 registerServerLogListeners(client);
+registerVoiceChatListeners(client);
 await client.login(config.token);

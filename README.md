@@ -32,6 +32,8 @@ cp .env.example .env
 
 4. **Server logging** (`/server-log`): In the [Discord Developer Portal](https://discord.com/developers/applications) → your app → **Bot**, enable **Privileged Gateway Intents** that match the features you need (at minimum **Server Members Intent** for join/leave, and ensure intents align with the bot code — see [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md)). Misconfigured intents cause a _disallowed intents_ gateway error.
 
+5. **Dynamic voice** (`/voice-chat`): Admins pick a **hub** voice channel; members who join get a personal room (rename, user limit, role visibility via the command panel). The bot needs **Manage Channels** and **Move Members**. MongoDB collections: `voicechatsettings`, `voicechatchannels`, `voicechatevents` (activity timeline, kept after channels are deleted).
+
 ## Scripts
 
 ```bash

@@ -9,6 +9,7 @@ import { nicknameCommand } from "./moderation/nickname/index.ts"
 import { serverIconCommand } from "./utility/serverIcon/index.ts"
 import { serverInfoCommand } from "./utility/serverInfo/index.ts"
 import { serverLogCommand } from "./utility/serverlog/index.ts"
+import { voiceChatCommand } from "./utility/voiceChat/index.ts"
 import { userInfoCommand } from "./utility/userInfo/index.ts"
 
 import type { SlashCommand } from "../types/command.ts"
@@ -25,6 +26,7 @@ export const commands: SlashCommand[] = [
 	userInfoCommand,
 	serverInfoCommand,
 	serverLogCommand,
+	voiceChatCommand,
 	serverIconCommand,
 ]
 

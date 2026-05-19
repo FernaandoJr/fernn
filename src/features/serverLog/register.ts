@@ -147,7 +147,9 @@ export function registerServerLogListeners(client: Client): void {
 					})
 				)
 			}
-		} catch {}
+		} catch (err) {
+			console.error("[server-log] VoiceStateUpdate:", err)
+		}
 	})
 
 	client.on(Events.GuildMemberAdd, async (member) => {
@@ -166,7 +168,9 @@ export function registerServerLogListeners(client: Client): void {
 					}),
 				})
 			)
-		} catch {}
+		} catch (err) {
+			console.error("[server-log] GuildMemberAdd:", member.guild.id, err)
+		}
 	})
 
 	client.on(Events.GuildMemberRemove, async (member) => {
@@ -200,7 +204,9 @@ export function registerServerLogListeners(client: Client): void {
 				}),
 				settings
 			)
-		} catch {}
+		} catch (err) {
+			console.error("[server-log] GuildMemberRemove:", member.guild.id, err)
+		}
 	})
 
 	client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
@@ -277,7 +283,9 @@ export function registerServerLogListeners(client: Client): void {
 				}),
 				settings
 			)
-		} catch {}
+		} catch (err) {
+			console.error("[server-log] GuildMemberUpdate:", newMember.guild.id, err)
+		}
 	})
 
 	client.on(Events.GuildAuditLogEntryCreate, async (entry, guild) => {
@@ -325,7 +333,9 @@ export function registerServerLogListeners(client: Client): void {
 					})
 				)
 			}
-		} catch {}
+		} catch (err) {
+			console.error("[server-log] GuildAuditLogEntryCreate:", guild.id, err)
+		}
 	})
 
 	client.on(Events.MessageDelete, async (message) => {
@@ -354,7 +364,9 @@ export function registerServerLogListeners(client: Client): void {
 					}),
 				})
 			)
-		} catch {}
+		} catch (err) {
+			console.error("[server-log] MessageDelete:", message.guild?.id, err)
+		}
 	})
 
 	client.on(Events.MessageBulkDelete, async (messages, channel) => {
@@ -377,6 +389,12 @@ export function registerServerLogListeners(client: Client): void {
 					}),
 				})
 			)
-		} catch {}
+		} catch (err) {
+			const guildId =
+				channel.isTextBased() && "guild" in channel && channel.guild
+					? channel.guild.id
+					: undefined
+			console.error("[server-log] MessageBulkDelete:", guildId, err)
+		}
 	})
 }

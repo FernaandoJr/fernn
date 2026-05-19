@@ -100,7 +100,7 @@ export async function upsertServerIconRotation(
   const updated = await ServerIconRotationModel.findOneAndUpdate(
     { guildId },
     { $set: patch },
-    { new: true, upsert: true, setDefaultsOnInsert: true },
+    { returnDocument: "after", upsert: true, setDefaultsOnInsert: true },
   )
     .lean()
     .exec();
@@ -141,7 +141,7 @@ export async function pushServerIconImage(
     { guildId },
     { $push: { images: sub } },
     {
-      new: true,
+      returnDocument: "after",
       upsert: true,
       setDefaultsOnInsert: true,
       runValidators: true,
@@ -154,11 +154,53 @@ export async function pushServerIconImage(
   return toPlain(updated);
 }
 
+/** Recomputes rotation cursor after removing images[removeIndex] (see docs/servericon-rotation-diagnosis.md). */
+export function computeCursorAfterImageRemoval(
+  cursor: number,
+  removeIndex: number,
+  lengthBeforeRemoval: number,
+): number {
+  if (lengthBeforeRemoval <= 0) {
+    return 0;
+  }
+  const lengthAfter = lengthBeforeRemoval - 1;
+  if (lengthAfter <= 0) {
+    return 0;
+  }
+
+  const normalizedCursor = ((cursor % lengthBeforeRemoval) + lengthBeforeRemoval) % lengthBeforeRemoval;
+  let next = normalizedCursor;
+  if (removeIndex < normalizedCursor) {
+    next -= 1;
+  }
+  return ((next % lengthAfter) + lengthAfter) % lengthAfter;
+}
+
 export async function pullServerIconImageById(guildId: string, imageId: string): Promise<ServerIconRotationDoc | null> {
+  const before = await ServerIconRotationModel.findOne({ guildId }).exec();
+  if (!before) {
+    return null;
+  }
+
+  const removeIndex = before.images.findIndex((img) => img.id === imageId);
+  if (removeIndex === -1) {
+    return toPlain(before);
+  }
+
+  const lengthBefore = before.images.length;
+  const nextCursor = computeCursorAfterImageRemoval(before.cursor, removeIndex, lengthBefore);
+
+  const update: { $pull: { images: { id: string } }; $set?: { cursor: number } } = {
+    $pull: { images: { id: imageId } },
+  };
+  if (nextCursor !== before.cursor) {
+    update.$set = { cursor: nextCursor };
+  }
+
   const updated = await ServerIconRotationModel.findOneAndUpdate(
     { guildId, "images.id": imageId },
-    { $pull: { images: { id: imageId } } },
-    { new: true },
+    update,
+    { returnDocument: "after" },
   ).exec();
 
   if (!updated) {

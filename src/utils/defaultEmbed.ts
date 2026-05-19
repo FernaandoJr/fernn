@@ -1,4 +1,4 @@
-import { EmbedBuilder, type ColorResolvable, type MessageComponentInteraction } from "discord.js";
+import { EmbedBuilder, MessageFlags, type ColorResolvable, type MessageComponentInteraction } from "discord.js";
 
 import { colors } from "../constants/colors.ts";
 
@@ -31,7 +31,7 @@ export function createLogEmbed(options?: DefaultEmbedOptions): EmbedBuilder {
 }
 
 export async function safeEphemeralReply(interaction: MessageComponentInteraction, content: string): Promise<void> {
-  const payload = { content, ephemeral: true } as const;
+  const payload = { content, flags: MessageFlags.Ephemeral } as const;
   if (interaction.deferred || interaction.replied) {
     await interaction.followUp(payload).catch(() => {});
   } else {

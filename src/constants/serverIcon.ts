@@ -5,7 +5,7 @@ export const SERVER_ICON_MAX_IMAGES = 15;
 export const SERVER_ICON_MAX_LABEL_LENGTH = 50;
 
 /** Min rotation interval (minutes). Lower values may hit Discord rate limits. */
-export const SERVER_ICON_MIN_INTERVAL_MINUTES = 5;
+export const SERVER_ICON_MIN_INTERVAL_MINUTES = 2;
 
 export const SERVER_ICON_MAX_INTERVAL_MINUTES = 10_080;
 

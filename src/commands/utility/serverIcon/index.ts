@@ -1,6 +1,7 @@
 import {
   type ChatInputCommandInteraction,
   InteractionContextType,
+  MessageFlags,
   PermissionFlagsBits,
   SlashCommandBuilder,
 } from "discord.js";
@@ -101,7 +102,7 @@ export const serverIconCommand: SlashCommand = {
     if (!guild) {
       await interaction.reply({
         content: t("errorServericonGuildOnly"),
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
       return;
     }
@@ -110,7 +111,7 @@ export const serverIconCommand: SlashCommand = {
     if (!me?.permissions.has(PermissionFlagsBits.ManageGuild)) {
       await interaction.reply({
         content: t("errorServericonBotCannotManage"),
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
       return;
     }
@@ -118,7 +119,7 @@ export const serverIconCommand: SlashCommand = {
     const attachment = interaction.options.getAttachment("add-image");
 
     if (attachment) {
-      await interaction.deferReply({ ephemeral: true });
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       const result = await processServerIconAdd(interaction, guild.id, t);
       if (!result.ok) {
         await interaction.editReply({
@@ -137,7 +138,7 @@ export const serverIconCommand: SlashCommand = {
 
     await interaction.reply({
       ...(await buildServerIconPanel(guild, t)),
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
   },
 };

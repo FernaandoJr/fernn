@@ -1,4 +1,11 @@
-import { InteractionContextType, PermissionFlagsBits, SlashCommandBuilder, time, TimestampStyles } from "discord.js";
+import {
+  InteractionContextType,
+  MessageFlags,
+  PermissionFlagsBits,
+  SlashCommandBuilder,
+  time,
+  TimestampStyles,
+} from "discord.js";
 
 import { colors } from "../../../constants/colors.ts";
 import { getTranslator } from "../../../i18n/index.ts";
@@ -46,7 +53,7 @@ export const muteCommand: SlashCommand = {
     }
 
     if (!targetMember) {
-      await interaction.reply({ content: t("errorMemberNotInGuild"), ephemeral: true });
+      await interaction.reply({ content: t("errorMemberNotInGuild"), flags: MessageFlags.Ephemeral });
       return;
     }
 

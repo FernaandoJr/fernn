@@ -1,5 +1,6 @@
 import {
   InteractionContextType,
+  MessageFlags,
   PermissionFlagsBits,
   SlashCommandBuilder,
   type ChatInputCommandInteraction,
@@ -49,7 +50,7 @@ export const clearCommand: SlashCommand = {
     if (!isGuildTextBulkDeletable(channel)) {
       await interaction.reply({
         content: t("errorClearNotTextChannel"),
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
       return;
     }
@@ -60,7 +61,7 @@ export const clearCommand: SlashCommand = {
     } catch {
       await interaction.reply({
         content: t("errorClearFailed"),
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
       return;
     }
@@ -77,6 +78,6 @@ export const clearCommand: SlashCommand = {
       value: interaction.user.username,
     });
 
-    await interaction.reply({ embeds: [embed], ephemeral: true });
+    await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
   },
 };

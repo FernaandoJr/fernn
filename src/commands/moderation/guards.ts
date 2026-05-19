@@ -1,4 +1,4 @@
-import { GuildMember, type ChatInputCommandInteraction, type User } from "discord.js";
+import { GuildMember, MessageFlags, type ChatInputCommandInteraction, type User } from "discord.js";
 import { getTranslator } from "../../i18n/index.ts";
 
 export async function resolveMember(
@@ -43,7 +43,7 @@ export async function ensureModerationTarget(
   if (!opts.allowSelf && targetUser.id === interaction.user.id) {
     await interaction.reply({
       content: t("errorCannotModerateSelf"),
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
     return false;
   }
@@ -51,7 +51,7 @@ export async function ensureModerationTarget(
   if (!opts.allowSelf && targetUser.id === interaction.client.user.id) {
     await interaction.reply({
       content: t("errorCannotModerateBot"),
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
     return false;
   }
@@ -64,7 +64,7 @@ export async function ensureModerationTarget(
   if (targetUser.id === guild.ownerId) {
     await interaction.reply({
       content: t("errorCannotModerateOwner"),
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
     return false;
   }
@@ -72,7 +72,7 @@ export async function ensureModerationTarget(
   if (!opts.memberOptional && !targetMember) {
     await interaction.reply({
       content: t("errorMemberNotInGuild"),
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
     return false;
   }
@@ -80,7 +80,7 @@ export async function ensureModerationTarget(
   if (opts.checkKickable && targetMember && !targetMember.kickable) {
     await interaction.reply({
       content: t("errorTargetNotKickable"),
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
     return false;
   }
@@ -88,7 +88,7 @@ export async function ensureModerationTarget(
   if (opts.checkModeratable && targetMember && !targetMember.moderatable) {
     await interaction.reply({
       content: t("errorTargetNotModeratable"),
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
     return false;
   }
@@ -96,7 +96,7 @@ export async function ensureModerationTarget(
   if (opts.checkBannable && targetMember && !targetMember.bannable) {
     await interaction.reply({
       content: t("errorTargetNotBannable"),
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
     return false;
   }
@@ -104,7 +104,7 @@ export async function ensureModerationTarget(
   if (opts.checkManageable && targetMember && !targetMember.manageable) {
     await interaction.reply({
       content: t("errorTargetNotNicknamable"),
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
     return false;
   }

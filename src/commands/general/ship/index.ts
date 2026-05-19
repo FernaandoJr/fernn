@@ -1,4 +1,4 @@
-import { AttachmentBuilder, InteractionContextType, SlashCommandBuilder, userMention } from "discord.js";
+import { AttachmentBuilder, InteractionContextType, MessageFlags, SlashCommandBuilder, userMention } from "discord.js";
 
 import { colors } from "../../../constants/colors.ts";
 import { getTranslator } from "../../../i18n/index.ts";
@@ -34,7 +34,7 @@ export const shipCommand: SlashCommand = {
     if (user1.id === user2.id) {
       await interaction.reply({
         content: t("errorShipSameUser"),
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
       return;
     }

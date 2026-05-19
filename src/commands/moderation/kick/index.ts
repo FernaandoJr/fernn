@@ -1,4 +1,4 @@
-import { InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
+import { InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 
 import { colors } from "../../../constants/colors.ts";
 import { getTranslator } from "../../../i18n/index.ts";
@@ -35,7 +35,7 @@ export const kickCommand: SlashCommand = {
     }
 
     if (!targetMember) {
-      await interaction.reply({ content: t("errorMemberNotInGuild"), ephemeral: true });
+      await interaction.reply({ content: t("errorMemberNotInGuild"), flags: MessageFlags.Ephemeral });
       return;
     }
     await targetMember.kick(reason);

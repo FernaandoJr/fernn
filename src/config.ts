@@ -30,6 +30,7 @@ const r2AccessKeyId = getRequiredEnv("R2_ACCESS_KEY_ID");
 const r2SecretAccessKey = getRequiredEnv("R2_SECRET_ACCESS_KEY");
 const r2BucketName = getRequiredEnv("R2_BUCKET_NAME");
 const r2Endpoint = process.env.R2_ENDPOINT ?? `https://${r2AccountId}.r2.cloudflarestorage.com`;
+const r2PublicBaseUrl = getRequiredEnv("R2_PUBLIC_URL").replace(/\/$/, "");
 
 export const config = {
   token,
@@ -43,5 +44,6 @@ export const config = {
     secretAccessKey: r2SecretAccessKey,
     bucketName: r2BucketName,
     endpoint: r2Endpoint,
+    publicUrl: r2PublicBaseUrl,
   },
 } as const;

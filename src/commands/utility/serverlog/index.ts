@@ -1,4 +1,4 @@
-import { InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
+import { InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 
 import { buildServerLogPanel } from "../../../features/serverLog/panel.ts";
 import { getTranslator } from "../../../i18n/index.ts";
@@ -19,7 +19,7 @@ export const serverLogCommand: SlashCommand = {
 
     await interaction.reply({
       ...(await buildServerLogPanel(interaction.guild!, t)),
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
   },
 };

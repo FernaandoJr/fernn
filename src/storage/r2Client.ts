@@ -44,6 +44,10 @@ export async function r2GetBuffer(key: string): Promise<Buffer> {
   return Buffer.from(await body.transformToByteArray());
 }
 
+export function r2PublicUrl(r2Key: string): string {
+  return `${config.r2.publicUrl}/${r2Key}`;
+}
+
 export async function r2DeleteObject(key: string): Promise<void> {
   await getR2Client().send(
     new DeleteObjectCommand({

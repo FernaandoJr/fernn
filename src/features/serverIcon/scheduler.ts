@@ -59,9 +59,14 @@ async function processGuildRotation(client: Client, doc: ServerIconRotationDoc):
     return;
   }
 
-  const buffer = await r2GetBuffer(entry.r2Key);
-  await guild.setIcon(buffer, "Server icon rotation");
+  const iconBuffer = await r2GetBuffer(entry.r2Key);
+  await guild.setIcon(iconBuffer, "Server icon rotation");
 
   const nextCursor = (doc.cursor + 1) % n;
-  await updateServerIconRotationCursor(doc.guildId, nextCursor, new Date());
+  const rotatedAt = new Date();
+  await updateServerIconRotationCursor(doc.guildId, nextCursor, rotatedAt);
+
+  console.log(
+    `[server-icon] rotated guild=${doc.guildId} image=${entry.id} idx=${idx + 1}/${n} at=${rotatedAt.toISOString()}`,
+  );
 }

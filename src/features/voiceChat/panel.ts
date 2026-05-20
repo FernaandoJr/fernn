@@ -4,6 +4,7 @@ import {
 	ButtonStyle,
 	ChannelSelectMenuBuilder,
 	ChannelType,
+	MessageFlags,
 	ModalBuilder,
 	PermissionFlagsBits,
 	RoleSelectMenuBuilder,
@@ -35,6 +36,7 @@ import {
 	botCanManageVoice,
 } from "./channels.ts"
 import { logVoiceEvent } from "./events.ts"
+import { isVoiceRoomControlContext } from "./voiceRoomContext.ts"
 
 export const VOICECHAT_PANEL_PREFIX = "voicechat:" as const
 
@@ -132,10 +134,13 @@ export async function buildVoiceChatInfoPanel(
 export async function buildVoiceChatOwnerPanel(
 	guild: Guild,
 	ownerId: string,
-	t: Translator
+	t: Translator,
+	voiceChannelId?: string
 ): Promise<Pick<InteractionReplyOptions, "components" | "embeds"> | null> {
-	const doc = await findOwnedVoiceChannel(guild.id, ownerId)
-	if (!doc) return null
+	const doc = voiceChannelId
+		? await getVoiceChatChannel(voiceChannelId)
+		: await findOwnedVoiceChannel(guild.id, ownerId)
+	if (!doc || doc.ownerId !== ownerId) return null
 
 	const channel = guild.channels.cache.get(doc.channelId)
 	const limitLabel =
@@ -238,15 +243,37 @@ export function buildRenameModal(
 		)
 }
 
+type OwnerChannelContext = {
+	doc: NonNullable<Awaited<ReturnType<typeof findOwnedVoiceChannel>>>
+	channel: NonNullable<ReturnType<Guild["channels"]["cache"]["get"]>>
+}
+
 async function ownerChannelForInteraction(
 	interaction: MessageComponentInteraction | ModalSubmitInteraction
-) {
-	if (!interaction.inGuild() || !interaction.guild) return null
+): Promise<OwnerChannelContext | "not_owner" | "wrong_channel"> {
+	if (!interaction.inGuild() || !interaction.guild) return "not_owner"
 	const doc = await findOwnedVoiceChannel(interaction.guild.id, interaction.user.id)
-	if (!doc) return null
+	if (!doc) return "not_owner"
+	if (!isVoiceRoomControlContext(interaction, doc.channelId)) return "wrong_channel"
 	const channel = interaction.guild.channels.cache.get(doc.channelId)
-	if (!channel || channel.type !== ChannelType.GuildVoice) return null
+	if (!channel || channel.type !== ChannelType.GuildVoice) return "not_owner"
 	return { doc, channel }
+}
+
+async function replyIfNotOwnerInRoomChat(
+	interaction: MessageComponentInteraction | ModalSubmitInteraction,
+	owned: OwnerChannelContext | "not_owner" | "wrong_channel",
+	t: ReturnType<typeof getTranslator>
+): Promise<boolean> {
+	if (owned === "not_owner") {
+		await safeEphemeralReply(interaction, t("errorVoicechatNotOwner"))
+		return false
+	}
+	if (owned === "wrong_channel") {
+		await safeEphemeralReply(interaction, t("errorVoicechatUseRoomChat"))
+		return false
+	}
+	return true
 }
 
 export async function handleVoiceChatPanelInteraction(
@@ -300,10 +327,7 @@ export async function handleVoiceChatPanelInteraction(
 			interaction.customId === `${VOICECHAT_PANEL_PREFIX}rename`
 		) {
 			const owned = await ownerChannelForInteraction(interaction)
-			if (!owned) {
-				await safeEphemeralReply(interaction, t("errorVoicechatNotOwner"))
-				return
-			}
+			if (!(await replyIfNotOwnerInRoomChat(interaction, owned, t))) return
 			await interaction.showModal(buildRenameModal(owned.doc.name, t))
 			return
 		}
@@ -312,16 +336,14 @@ export async function handleVoiceChatPanelInteraction(
 			interaction.isButton() &&
 			interaction.customId === `${VOICECHAT_PANEL_PREFIX}refresh`
 		) {
+			const owned = await ownerChannelForInteraction(interaction)
+			if (!(await replyIfNotOwnerInRoomChat(interaction, owned, t))) return
 			const panel = await buildVoiceChatOwnerPanel(
 				guild,
 				interaction.user.id,
 				t
 			)
-			if (!panel) {
-				await safeEphemeralReply(interaction, t("errorVoicechatNotOwner"))
-				return
-			}
-			await interaction.update(panel)
+			if (panel) await interaction.update(panel)
 			return
 		}
 
@@ -330,10 +352,7 @@ export async function handleVoiceChatPanelInteraction(
 			interaction.customId === `${VOICECHAT_PANEL_PREFIX}limit`
 		) {
 			const owned = await ownerChannelForInteraction(interaction)
-			if (!owned) {
-				await safeEphemeralReply(interaction, t("errorVoicechatNotOwner"))
-				return
-			}
+			if (!(await replyIfNotOwnerInRoomChat(interaction, owned, t))) return
 			const userLimit = Number.parseInt(interaction.values[0] ?? "0", 10)
 			const updated = await updateVoiceChatChannel(owned.channel.id, {
 				userLimit: Number.isFinite(userLimit) ? userLimit : 0,
@@ -359,10 +378,7 @@ export async function handleVoiceChatPanelInteraction(
 			interaction.customId === `${VOICECHAT_PANEL_PREFIX}roles`
 		) {
 			const owned = await ownerChannelForInteraction(interaction)
-			if (!owned) {
-				await safeEphemeralReply(interaction, t("errorVoicechatNotOwner"))
-				return
-			}
+			if (!(await replyIfNotOwnerInRoomChat(interaction, owned, t))) return
 			const allowedRoleIds = interaction.values
 			const updated = await updateVoiceChatChannel(owned.channel.id, {
 				allowedRoleIds,
@@ -394,10 +410,14 @@ export async function handleVoiceChatModal(
 
 	const t = getTranslator(interaction.locale)
 	const owned = await ownerChannelForInteraction(interaction)
-	if (!owned) {
+	if (owned === "not_owner" || owned === "wrong_channel") {
 		await interaction.reply({
-			content: t("errorVoicechatNotOwner"),
-			ephemeral: true,
+			content: t(
+				owned === "wrong_channel"
+					? "errorVoicechatUseRoomChat"
+					: "errorVoicechatNotOwner"
+			),
+			flags: MessageFlags.Ephemeral,
 		})
 		return
 	}
@@ -406,7 +426,7 @@ export async function handleVoiceChatModal(
 	if (!name) {
 		await interaction.reply({
 			content: t("errorVoicechatInvalidName"),
-			ephemeral: true,
+			flags: MessageFlags.Ephemeral,
 		})
 		return
 	}
@@ -424,6 +444,6 @@ export async function handleVoiceChatModal(
 
 	await interaction.reply({
 		content: t("voicechatRenameSuccess"),
-		ephemeral: true,
+		flags: MessageFlags.Ephemeral,
 	})
 }

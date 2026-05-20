@@ -5,9 +5,13 @@
   "module": "src/index.ts",
   "scripts": {
     "start": "bun run src/index.ts",
-    "start:all": "bun run deploy:commands && bun run start",
-    "dev": "bun run --watch src/index.ts",
-    "deploy:commands": "bun run src/deploy-commands.ts",
+    "start:all": "bun run deploy:guild && bun run start",
+    "dev": "bun run deploy:guild && bun run --watch src/index.ts",
+    "deploy": "bun run src/deploys/deploy-guild.ts",
+    "deploy:guild": "bun run src/deploys/deploy-guild.ts",
+    "deploy:global": "bun run src/deploys/deploy-global.ts",
+    "clear:guild": "bun run src/deploys/clear-guild.ts",
+    "clear:global": "bun run src/deploys/clear-global.ts",
     "typecheck": "bunx tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

@@ -1,4 +1,4 @@
-import type { ChatInputCommandInteraction } from "discord.js";
+import { MessageFlags, type ChatInputCommandInteraction } from "discord.js";
 
 import { getTranslator } from "../i18n/index.ts";
 
@@ -12,7 +12,7 @@ export async function replyIfNotInGuild(interaction: ChatInputCommandInteraction
   if (!interaction.inGuild()) {
     await interaction.reply({
       content: t("errorGuildOnly"),
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     });
     return false;
   }

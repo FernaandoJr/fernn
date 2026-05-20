@@ -1,5 +1,7 @@
 import { ChannelType, Events, type Client, type VoiceChannel } from "discord.js"
 
+import { handleVoiceChatRoomMessage } from "./roomChat.ts"
+
 import {
 	deleteVoiceChatChannel,
 	getVoiceChatChannel,
@@ -63,6 +65,12 @@ export function registerVoiceChatListeners(client: Client): void {
 				scheduleEmptyChannelCheck(channel as VoiceChannel)
 			}
 		}
+	})
+
+	client.on(Events.MessageCreate, (message) => {
+		void handleVoiceChatRoomMessage(message).catch((error) => {
+			console.error("[voice-chat] MessageCreate:", error)
+		})
 	})
 
 	client.on(Events.ChannelDelete, async (channel) => {

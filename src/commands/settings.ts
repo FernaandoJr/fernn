@@ -18,7 +18,7 @@ import {
   type Snapshot,
 } from "../database/automation.ts";
 import { bannerName, downloadBanner, type BannerUpload } from "../discord/banners.ts";
-import { defaultGreeting, greeting } from "../discord/greetings.ts";
+import { greetingSettings, greeting } from "../discord/greetings.ts";
 import type { Panel } from "../ui/panels.ts";
 import {
   button,
@@ -96,7 +96,7 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
     const roles = key === "humans" || key === "bots" || key === "selectable";
     const greetings = key === "welcome" || key === "farewell";
     const ids = roles ? (draft[key] ?? []) : [];
-    const message = greetings ? (draft[key] ?? defaultGreeting(guild.id, key)) : undefined;
+    const message = greetings ? greetingSettings(guild.id, key, draft[key]) : undefined;
     const event = draft.events ?? { channel: "", groups: [...eventGroups] };
     const channel =
       key === "moderation" ? modChannel : key === "events" ? event.channel : message?.channel;
@@ -234,7 +234,6 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
               : key === "events"
                 ? i18n.t("eventGuide", { lng })
                 : i18n.t("chooseDestination", { lng }),
-            preview?.body,
           ]
             .filter(Boolean)
             .join("\n\n"));
@@ -246,7 +245,19 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
           title,
           label: title,
           body,
-          ...(preview?.image && !disable ? { image: pending?.url ?? preview.image } : {}),
+          ...(preview && !disable
+            ? {
+                profile: {
+                  ...preview,
+                  title,
+                  image: pending?.url ?? preview.image,
+                  avatar:
+                    input.member && "displayAvatarURL" in input.member
+                      ? input.member.displayAvatarURL({ size: 256 })
+                      : input.user.displayAvatarURL({ size: 256 }),
+                },
+              }
+            : {}),
           ...(greetings && !pending && !disable && message?.image.startsWith("attachment://")
             ? {
                 loadFile: async () => services.automation?.banner(guild.id, key, snapshot.revision),

@@ -12,6 +12,8 @@ import {
   MessageFlags,
   ModalBuilder,
   SeparatorBuilder,
+  SectionBuilder,
+  ThumbnailBuilder,
   StringSelectMenuBuilder,
   TextDisplayBuilder,
   TextInputBuilder,
@@ -28,7 +30,7 @@ export const theme = {
   error: { accent: 0xff5c78, emoji: "fernn_error", fallback: "❌" },
 } as const;
 export type Tone = keyof typeof theme;
-export type Card = { tone: Tone; body: string; title?: string; image?: string; file?: Buffer };
+export type Card = { tone: Tone; body: string; title?: string; image?: string };
 export type Icons = ReadonlyMap<string, string>;
 export type Choice = { label: string; value: string; description?: string };
 export type Field = {
@@ -87,12 +89,7 @@ export function card(
     .setAccentColor(style.accent)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(header))
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(body));
-  if (content.image)
-    container.addMediaGalleryComponents(
-      new MediaGalleryBuilder().addItems(
-        new MediaGalleryItemBuilder().setURL(content.image).setDescription(title),
-      ),
-    );
+  if (content.image) container.addMediaGalleryComponents(gallery(content.image, title));
   if (footer)
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent("-# " + footer));
   if (rows.length) container.addSeparatorComponents(new SeparatorBuilder());
@@ -101,10 +98,60 @@ export function card(
   validateLayout(json);
   return {
     flags: MessageFlags.IsComponentsV2 as const,
-    ...(content.file && content.image?.startsWith("attachment://")
-      ? { files: [{ attachment: content.file, name: content.image.slice("attachment://".length) }] }
-      : {}),
     components: [json],
+    allowedMentions: { parse: [] },
+  };
+}
+
+function gallery(url: string, description: string) {
+  return new MediaGalleryBuilder().addItems(
+    new MediaGalleryItemBuilder().setURL(url).setDescription(description),
+  );
+}
+
+export type GreetingProfile = {
+  avatar: string;
+  title: string;
+  body: string;
+  details: string;
+  image: string;
+};
+
+export function profileCard(
+  profile: GreetingProfile,
+  file?: Buffer | null,
+  panel?: { body: string; footer: string; rows: Row[] },
+) {
+  const { avatar, title, body, details, image } = profile;
+  const [first, ...rest] = body.split("\n");
+  const highlight = first?.trim() && first.length <= 90 && !/^\s*(?:#|>|- |\* |`)/.test(first);
+  const lines = highlight ? ["## " + first, rest.join("\n")] : [body];
+  if (details) lines.push("-# " + details);
+  const section = new SectionBuilder()
+    .addTextDisplayComponents(
+      ...lines
+        .filter((line) => line.trim())
+        .map((line) => new TextDisplayBuilder().setContent(line)),
+    )
+    .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatar));
+  const container = new ContainerBuilder().addSectionComponents(section);
+  const attached = image.startsWith("attachment://");
+  if (image && (!attached || file)) container.addMediaGalleryComponents(gallery(image, title));
+  const components = [container.toJSON()];
+  if (panel) {
+    const controls = new ContainerBuilder().addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(panel.body),
+      new TextDisplayBuilder().setContent("-# " + panel.footer),
+    );
+    for (const row of panel.rows) controls.addActionRowComponents(row.toJSON());
+    components.push(controls.toJSON());
+  }
+  return {
+    flags: MessageFlags.IsComponentsV2 as const,
+    components,
+    ...(attached && file
+      ? { files: [{ attachment: file, name: image.slice("attachment://".length) }] }
+      : {}),
     allowedMentions: { parse: [] },
   };
 }

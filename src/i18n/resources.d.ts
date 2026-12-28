@@ -246,8 +246,8 @@ declare module "i18next" {
         settingsGuide: string;
         welcome: string;
         farewell: string;
-        defaultWelcome: "{{server}} {{total}} {{user}}";
-        defaultFarewell: "{{server}} {{total}} {{user}}";
+        defaultWelcome: "{{user}}";
+        defaultFarewell: "{{user}}";
         greetingGuide: "{{variables}}";
         editGreeting: string;
         greetingMessage: string;
@@ -305,6 +305,10 @@ declare module "i18next" {
         removeBanner: string;
         bannerUnavailable: string;
         bannerPermissions: string;
+        legacyWelcome: "{{server}} {{total}} {{user}}";
+        legacyFarewell: "{{server}} {{total}} {{user}}";
+        oneMember: "{{total}}";
+        memberTotal: "{{total}}";
       };
     };
   }

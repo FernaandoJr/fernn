@@ -91,6 +91,7 @@ function fixture(automation: Automation = {}) {
   };
   const member = {
     id: actorId,
+    displayAvatarURL: () => "https://cdn.discordapp.com/avatars/123/abc.png",
     user: { id: actorId, bot: false },
     guild,
     roles,
@@ -234,6 +235,97 @@ it.each(["welcome", "farewell"])(
     expect(channel.send).not.toHaveBeenCalled();
   },
 );
+it.each([
+  {
+    kind: "welcome",
+    event: Events.GuildMemberAdd,
+    lng: Locale.EnglishUS,
+    text: "Welcome to {server}, {user}! We now have {memberCount} members.",
+    intro: "Hey, <@" + actorId + ">!",
+    line: "Make yourself at home.",
+    total: "1,200 members",
+  },
+  {
+    kind: "welcome",
+    event: Events.GuildMemberAdd,
+    lng: Locale.PortugueseBR,
+    text: "Boas-vindas a {server}, {user}! Agora somos {memberCount} membros.",
+    intro: "Oi, <@" + actorId + ">!",
+    line: "A casa é sua.",
+    total: "1.200 membros",
+  },
+  {
+    kind: "farewell",
+    event: Events.GuildMemberRemove,
+    lng: Locale.SpanishES,
+    text: "¡Hasta pronto, {user}!\nTe vamos a extrañar.",
+    intro: "¡Hasta pronto, <@" + actorId + ">!",
+    line: "Te vamos a extrañar.",
+    total: "1 miembro",
+  },
+] as const)(
+  "mostra o mesmo perfil na prévia e em $kind ($lng)",
+  async ({ kind, event, lng, text, intro, line, total }) => {
+    loadPreferences({ users: new Map(), guilds: new Map([[guildId, lng]]) });
+    const { member, guild, channel, emitter, open, act, banner, save } = fixture({
+      [kind]: { ...stored, text },
+    });
+    if (kind === "farewell") guild.memberCount = 1;
+    banner.mockResolvedValue(png);
+    const preview = await act(await open(), "nav-page", [kind]);
+    emitter.emit(event, member);
+    await vi.waitFor(() => expect(channel.send).toHaveBeenCalledOnce());
+    const expected = {
+      type: C.Container,
+      components: [
+        {
+          type: C.Section,
+          accessory: { type: C.Thumbnail, media: { url: member.displayAvatarURL() } },
+          components: [
+            { content: "## " + intro },
+            { content: line },
+            { content: "-# Fernn · " + total },
+          ],
+        },
+        { type: C.MediaGallery, items: [{ media: { url: "attachment://banner.png" } }] },
+      ],
+    };
+    expect(channel.send.mock.calls[0]?.[0]).toMatchObject({
+      components: [expected],
+      allowedMentions: { parse: [] },
+      files: [{ attachment: png, name: "banner.png" }],
+    });
+    expect(preview.editReply.mock.calls[0]?.[0]).toMatchObject({
+      components: [expected, { type: C.Container }],
+    });
+    for (const output of [preview.text, JSON.stringify(channel.send.mock.calls)]) {
+      expect(output).not.toContain("accent_color");
+      expect(output).not.toContain("ℹ");
+    }
+    expect(save).not.toHaveBeenCalled();
+  },
+);
+
+it("preserva Markdown personalizado sem repetir a contagem ou o servidor e funciona sem banner", async () => {
+  const { member, emitter, channel } = fixture({
+    welcome: { ...message, text: "### Alô, {user}!\n{server} · {memberCount}", image: "" },
+  });
+  emitter.emit(Events.GuildMemberAdd, member);
+  await vi.waitFor(() => expect(channel.send).toHaveBeenCalledOnce());
+  expect(channel.send.mock.calls[0]?.[0]).toMatchObject({
+    components: [
+      {
+        components: [
+          {
+            type: C.Section,
+            components: [{ content: "### Alô, <@" + actorId + ">!\nFernn · 1,200" }],
+          },
+        ],
+      },
+    ],
+  });
+});
+
 it("mantém um banner antigo sem novo anexo, permite removê-lo e descarta rascunhos ao trocar de seção", async () => {
   const { section, act, save } = fixture({ welcome: message });
   const edit = await act(await section("welcome"), "edit");

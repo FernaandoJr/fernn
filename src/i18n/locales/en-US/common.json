@@ -237,8 +237,8 @@
   "settingsGuide": "Choose a section below. Review the preview and confirm to save. Switching sections discards unsaved edits.",
   "welcome": "Welcome",
   "farewell": "Farewell",
-  "defaultWelcome": "Welcome to {{server}}, {{user}}! We now have {{total}} members.",
-  "defaultFarewell": "{{user}} left {{server}}. Members remaining · {{total}}",
+  "defaultWelcome": "Hey, {{user}}!\nMake yourself at home.",
+  "defaultFarewell": "Goodbye, {{user}}!\nWe’ll miss you.",
   "greetingGuide": "Choose a channel and edit the message or banner. Available variables · {{variables}}",
   "editGreeting": "Edit message and banner",
   "greetingMessage": "Message",
@@ -295,5 +295,9 @@
   "bannerFormats": "PNG, JPG, GIF or WebP up to 5 MB. Leave empty to keep the current image.",
   "removeBanner": "Remove banner",
   "bannerUnavailable": "I couldn’t read the image. Attach it again. Nothing was saved.",
-  "bannerPermissions": "Fernn needs permission to attach files in that channel."
+  "bannerPermissions": "Fernn needs permission to attach files in that channel.",
+  "legacyWelcome": "Welcome to {{server}}, {{user}}! We now have {{total}} members.",
+  "legacyFarewell": "{{user}} left {{server}}. Members remaining · {{total}}",
+  "oneMember": "{{total}} member",
+  "memberTotal": "{{total}} members"
 }

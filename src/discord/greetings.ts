@@ -1,6 +1,6 @@
 import type { Guild } from "discord.js";
-import { i18n, serverLanguage } from "../i18n/index.ts";
-import type { Greeting } from "../database/automation.ts";
+import { i18n, languages, serverLanguage } from "../i18n/index.ts";
+import type { Greeting, GreetingKind } from "../database/automation.ts";
 import { safe } from "../commands/details.ts";
 
 export function validBanner(value: string) {
@@ -19,10 +19,11 @@ export function validBanner(value: string) {
 }
 
 export function greeting(guild: Guild, userId: string, spec: Greeting) {
+  const lng = serverLanguage(guild.id);
   const values = {
     user: `<@${userId}>`,
     server: safe(guild.name),
-    memberCount: guild.memberCount.toLocaleString(serverLanguage(guild.id)),
+    memberCount: guild.memberCount.toLocaleString(lng),
   };
   const body = spec.text.replace(
     /\{(user|server|memberCount)\}/g,
@@ -35,19 +36,42 @@ export function greeting(guild: Guild, userId: string, spec: Greeting) {
     !validBanner(spec.image)
   )
     return;
-  return { tone: "info" as const, body, ...(spec.image ? { image: spec.image } : {}) };
+  const total = values.memberCount;
+  const members =
+    guild.memberCount === 1
+      ? i18n.t("oneMember", { lng, total })
+      : i18n.t("memberTotal", { lng, total });
+  const details = [
+    !spec.text.includes("{server}") && values.server,
+    !spec.text.includes("{memberCount}") && members,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return { body, details, image: spec.image };
 }
 
-export function defaultGreeting(guildId: string, kind: "welcome" | "farewell"): Greeting {
-  const params = {
-    lng: serverLanguage(guildId),
-    user: "{user}",
-    server: "{server}",
-    total: "{memberCount}",
-  };
+// Reconhecer apenas os modelos antigos exatos, sem regravar mensagens personalizadas.
+const templates = { welcome: new Set<string>(), farewell: new Set<string>() };
+const user = "{user}";
+for (const lng of languages) {
+  const params = { lng, user, server: "{server}", total: "{memberCount}" };
+  templates.welcome
+    .add(i18n.t("legacyWelcome", params))
+    .add(i18n.t("defaultWelcome", { lng, user }));
+  templates.farewell
+    .add(i18n.t("legacyFarewell", params))
+    .add(i18n.t("defaultFarewell", { lng, user }));
+}
+
+export function greetingSettings(guildId: string, kind: GreetingKind, saved?: Greeting): Greeting {
+  if (saved && !templates[kind].has(saved.text)) return saved;
+  const lng = serverLanguage(guildId);
   return {
-    channel: "",
-    text: kind === "welcome" ? i18n.t("defaultWelcome", params) : i18n.t("defaultFarewell", params),
-    image: "",
+    channel: saved?.channel ?? "",
+    text:
+      kind === "welcome"
+        ? i18n.t("defaultWelcome", { lng, user })
+        : i18n.t("defaultFarewell", { lng, user }),
+    image: saved?.image ?? "",
   };
 }

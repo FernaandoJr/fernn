@@ -17,6 +17,8 @@ import {
   button,
   buttons,
   card,
+  profileCard,
+  type GreetingProfile,
   confirmation,
   modal,
   pagination,
@@ -28,7 +30,12 @@ import {
 } from "./components.ts";
 
 type Input = ButtonInteraction | AnySelectMenuInteraction | ModalSubmitInteraction;
-type Page = Card & { label: string; loadFile?: () => Promise<Buffer | null | undefined> };
+type Page = Card & {
+  label: string;
+  profile?: GreetingProfile;
+  file?: Buffer;
+  loadFile?: () => Promise<Buffer | null | undefined>;
+};
 export type Panel = {
   pages: readonly Page[];
   picker?: string;
@@ -106,6 +113,7 @@ export function panels(log: Log, icons: Icons = new Map()) {
       expiry: `<t:${Math.floor(s.expires / 1000)}:R>`,
     });
     const body = spec.form?.preview && fields.size ? spec.form.preview(fields) : current.body;
+    if (current.profile) return profileCard(current.profile, current.file, { body, rows, footer });
     return card(lng, { ...current, body }, icons, rows, footer);
   }
 

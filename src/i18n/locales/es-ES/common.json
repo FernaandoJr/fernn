@@ -237,8 +237,8 @@
   "settingsGuide": "Elige una sección. Revisa la vista previa y confirma para guardar. Al cambiar de sección se descartan los cambios sin guardar.",
   "welcome": "Bienvenida",
   "farewell": "Despedida",
-  "defaultWelcome": "¡Te damos la bienvenida a {{server}}, {{user}}! Ahora somos {{total}} miembros.",
-  "defaultFarewell": "{{user}} salió de {{server}}. Miembros restantes · {{total}}",
+  "defaultWelcome": "¡Hola, {{user}}!\nEstás en tu casa.",
+  "defaultFarewell": "¡Hasta pronto, {{user}}!\nTe vamos a extrañar.",
   "greetingGuide": "Elige el canal y edita el mensaje o el banner. Variables disponibles · {{variables}}",
   "editGreeting": "Editar mensaje y banner",
   "greetingMessage": "Mensaje",
@@ -295,5 +295,9 @@
   "bannerFormats": "PNG, JPG, GIF o WebP de hasta 5 MB. Déjalo vacío para conservar la imagen actual.",
   "removeBanner": "Quitar banner",
   "bannerUnavailable": "No pude leer la imagen. Vuelve a adjuntarla. No se guardó nada.",
-  "bannerPermissions": "Fernn necesita permiso para adjuntar archivos en ese canal."
+  "bannerPermissions": "Fernn necesita permiso para adjuntar archivos en ese canal.",
+  "legacyWelcome": "¡Te damos la bienvenida a {{server}}, {{user}}! Ahora somos {{total}} miembros.",
+  "legacyFarewell": "{{user}} salió de {{server}}. Miembros restantes · {{total}}",
+  "oneMember": "{{total}} miembro",
+  "memberTotal": "{{total}} miembros"
 }

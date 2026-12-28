@@ -14,9 +14,9 @@ import { safe } from "../commands/details.ts";
 import type { Services } from "../database/session.ts";
 import type { EventGroup } from "../database/automation.ts";
 import { i18n, serverLanguage, type Language } from "../i18n/index.ts";
-import { card } from "../ui/components.ts";
+import { profileCard } from "../ui/components.ts";
 import { failure, type Log } from "../log.ts";
-import { greeting } from "./greetings.ts";
+import { greeting, greetingSettings } from "./greetings.ts";
 import type { eventManager } from "./events.ts";
 
 const user = (id: string) => `<@${id}>`;
@@ -75,7 +75,7 @@ export function automationEvents(
     const spec = snapshot?.automation[kind];
     if (!spec) return;
     const target = writable(guild, spec.channel);
-    const preview = greeting(guild, member.id, spec);
+    const preview = greeting(guild, member.id, greetingSettings(guild.id, kind, spec));
     if (!target || !preview) return;
     const lng = serverLanguage(guild.id);
     const title = kind === "welcome" ? i18n.t("welcome", { lng }) : i18n.t("farewell", { lng });
@@ -84,12 +84,9 @@ export function automationEvents(
       stored && guild.members.me && target.permissionsFor(guild.members.me)?.has(P.AttachFiles)
         ? await services.automation?.banner(guild.id, kind, snapshot.revision)
         : null;
-    // Se faltar permissão de anexo ou o banner tiver mudado, a mensagem ainda pode ser enviada.
-    const content =
-      stored && !file
-        ? { tone: preview.tone, body: preview.body, title }
-        : { ...preview, title, ...(file ? { file } : {}) };
-    await target.send(card(lng, content, new Map()));
+    await target.send(
+      profileCard({ ...preview, title, avatar: member.displayAvatarURL({ size: 256 }) }, file),
+    );
   }
   events.listen(Events.GuildMemberAdd, async (member) => {
     await Promise.all([

@@ -14,13 +14,39 @@ export type Language = keyof typeof catalogs;
 export const languages = Object.keys(catalogs) as Language[];
 export const defaultLanguage = Locale.EnglishUS;
 
-export function resolveLanguage(locale?: string | null): Language {
+export type Preferences = {
+  users: ReadonlyMap<string, Language>;
+  guilds: ReadonlyMap<string, Language | null>;
+};
+let preferences: Preferences = { users: new Map(), guilds: new Map() };
+export function loadPreferences(snapshot: Preferences) {
+  preferences = snapshot;
+}
+export function serverLanguage(guildId: string) {
+  return preferences.guilds.get(guildId) ?? defaultLanguage;
+}
+export function interactionLanguage(input: {
+  locale: string;
+  user?: { id: string };
+  guildId?: string | null;
+}): Language {
+  const selected = input.user && preferences.users.get(input.user.id);
+  return (
+    selected ??
+    resolveLanguage(input.locale, input.guildId ? serverLanguage(input.guildId) : defaultLanguage)
+  );
+}
+
+export function resolveLanguage(
+  locale?: string | null,
+  fallback: Language = defaultLanguage,
+): Language {
   const tag = locale?.toLowerCase();
   const language = tag?.split("-")[0];
   return (
     languages.find((id) => id.toLowerCase() === tag) ??
     languages.find((id) => id.split("-")[0] === language) ??
-    defaultLanguage
+    fallback
   );
 }
 

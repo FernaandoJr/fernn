@@ -2,11 +2,16 @@ import type { Client } from "discord.js";
 import type { Config } from "../config.ts";
 import { failure, type Log } from "../log.ts";
 
-export function lifecycle(client: Pick<Client, "login" | "destroy">, log: Log) {
+export function lifecycle(
+  client: Pick<Client, "login" | "destroy">,
+  log: Log,
+  close?: () => Promise<void>,
+) {
   let closing: Promise<void> | undefined;
   function stop() {
     closing ??= client
       .destroy()
+      .finally(close)
       .then(() => log("client.stopped"))
       .catch((error: unknown) => {
         log("client.stop_failed", failure(error));
@@ -15,9 +20,9 @@ export function lifecycle(client: Pick<Client, "login" | "destroy">, log: Log) {
     return closing;
   }
   async function start(config: Config, identify: () => Promise<void>) {
-    await identify();
-    if (closing) return;
     try {
+      await identify();
+      if (closing) return;
       await client.login(config.token);
     } catch (error) {
       await stop();

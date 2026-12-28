@@ -4,7 +4,7 @@ Bot de Discord em TypeScript para Node.js 24. O único comando é `/ping`, dispo
 
 ## Idiomas
 
-O Fernn usa o idioma da pessoa que enviou a interação. A tradução segue a variante exata, depois outra variante da mesma língua e, por fim, inglês americano. O nome `/ping` e a resposta curta, como `42 ms`, são iguais nos três idiomas.
+As respostas usam a preferência pessoal salva, depois o idioma do Discord (incluindo variantes da mesma língua), o idioma configurado para o servidor e, por fim, inglês americano. A descrição no seletor de comandos segue o idioma do Discord. O nome `/ping` e a resposta curta, como `42 ms`, são iguais nos três idiomas.
 
 | Idioma do Discord                        | Descrição no seletor de comandos | Antes da primeira medição          |
 | ---------------------------------------- | -------------------------------- | ---------------------------------- |
@@ -14,7 +14,7 @@ O Fernn usa o idioma da pessoa que enviou a interação. A tradução segue a va
 
 Cada idioma tem um arquivo [common.json](src/i18n/locales/pt-BR/common.json) com chaves simples em camelCase. O namespace padrão do i18next é `common`. Por exemplo, `i18n.t("latencyInMilliseconds", { lng, ms: 42 })` usa a mensagem `{{ms, number}} ms`. O código passa o idioma em cada chamada para manter as respostas independentes. As mensagens de erro do terminal seguem o idioma do sistema.
 
-Para adicionar um idioma, crie `src/i18n/locales/<idioma>/common.json` a partir do [inglês](src/i18n/locales/en-US/common.json) e registre o catálogo em [src/i18n/index.ts](src/i18n/index.ts). Preserve as variáveis e seus formatos nas traduções.
+Para adicionar um idioma, crie `src/i18n/locales/<idioma>/common.json` a partir do [inglês](src/i18n/locales/en-US/common.json) e registre o catálogo em [src/i18n/index.ts](src/i18n/index.ts). Preserve as variáveis e seus formatos nas traduções. Inclua também o idioma no enum em `src/database/schema.ts` e gere uma migração.
 
 - Execute `bun run i18n:generate` ao adicionar ou remover chaves ou alterar parâmetros. Inclua o arquivo de tipos gerado no commit.
 - Execute `bun run i18n:check` para validar os catálogos, os usos das chaves e os tipos. O CI também roda essa verificação.
@@ -63,12 +63,47 @@ Os testes funcionam sem token. Para conectar o bot, crie um arquivo local `.env`
 
 | Variável                | Conteúdo                                                                                                              |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_APP_FILE`     | Opcional. Caminho do perfil de conexão da aplicação. Sem ele, o bot funciona sem persistência.                        |
 | `DISCORD_TOKEN`         | Token do bot no Developer Portal, sem o prefixo Bot                                                                   |
 | `DISCORD_CLIENT_ID`     | ID da aplicação correspondente                                                                                        |
 | `DISCORD_DEVELOPER_IDS` | Opcional. IDs de usuários separados por vírgula. Se ficar vazio, ninguém pode usar ações exclusivas de desenvolvedor. |
 | `DISCORD_GUILD_ID`      | Opcional. O inventário falha se o bot estiver fora deste servidor. Esse valor não limita o alcance da sincronização.  |
 
 Use o [Developer Portal](https://discord.com/developers/applications) para instalar o bot com os escopos `bot` e `applications.commands`. Somente a intent `Guilds` é solicitada. Mantenha o token fora do repositório e dos logs.
+
+## PostgreSQL
+
+A persistência é opcional. Defina `DATABASE_APP_FILE` no `.env` com o caminho absoluto do perfil de aplicação. Guarde os perfis e o certificado fora do repositório, com acesso restrito. Cada perfil tem três variáveis.
+
+| Variável            | Valor                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`      | URL PostgreSQL com usuário, senha, host, porta e nome do banco, sem parâmetros de consulta.                   |
+| `DATABASE_SSL_CERT` | Caminho do PEM combinado da Square Cloud com chave e certificado. A conexão valida o certificado do servidor. |
+| `DATABASE_POOL_MAX` | Limite de conexões da aplicação, de 1 a 10. O padrão é 5.                                                     |
+
+Em desenvolvimento, o bot usa `fernn_dev_app` em `fernn_dev`. A migração usa o perfil separado de `fernn_dev_migrate`. O bot nunca aplica migrações ao iniciar. A conexão de aplicação com `fernn_prod` exige `NODE_ENV=production` e a conta `fernn_prod_app`. Os comandos locais de migração e preferências aceitam apenas desenvolvimento.
+
+### Migrações e preferências
+
+Gere o SQL quando alterar [o esquema](src/database/schema.ts), confira os arquivos em `drizzle/migrations` e inclua o SQL e os metadados no Git. O Drizzle Kit lê apenas o esquema local. Para aplicar o SQL, use o comando de migração com o caminho do perfil. Exemplo em PowerShell para os perfis locais da Square Cloud.
+
+```powershell
+bun run db:generate
+bun run db:check
+bun run db:migrate "$env:LOCALAPPDATA\Fernn\postgres\fernn_dev_migrate.env"
+```
+
+O bot sincroniza a lista de servidores ao ficar pronto, ao entrar ou sair de um servidor e ao retomar a conexão. Cada banco corresponde a uma única instância do bot com a lista completa de servidores. A coluna `guilds.left_at` marca a saída e permite recuperar as preferências de `guild_settings` em uma nova entrada. O banco guarda o ID de usuário em `user_settings` apenas quando há uma preferência explícita.
+
+Use IDs numéricos do Discord no lugar dos exemplos abaixo. As opções são `pt-BR`, `en-US`, `es-ES` e `reset`. Para o servidor, use um ID já sincronizado.
+
+```sh
+bun run db:language guild ID_DO_SERVIDOR pt-BR
+bun run db:language user ID_DO_USUARIO es-ES
+bun run db:language user ID_DO_USUARIO reset
+```
+
+As preferências são recarregadas a cada minuto. Se o servidor PostgreSQL ficar indisponível, o bot mantém a última leitura em memória e tenta novamente em intervalos de 1 a 60 segundos. O `/ping` independe da conexão. Um perfil inválido ou ilegível impede a inicialização para evitar conectar ao ambiente errado.
 
 ## Publicação de comandos
 
@@ -118,6 +153,8 @@ Use Ctrl+C para encerrar. O processo local permanece online enquanto o computado
 | `lint`, `typecheck`             | Oxlint com tipos e TypeScript estrito                                 |
 | `format`, `format:check`        | Formatar e conferir com Prettier                                      |
 
-O GitHub Actions executa as verificações em pushes e pull requests. A cobertura mínima é de 90% para linhas, funções e instruções e 85% para ramificações. A medição exclui os dois arquivos de entrada, cuja validação de ambiente é testada em subprocessos. A integração usa um cliente do discord.js sem login e um servidor HTTP local com dados fictícios, incluindo uma resposta 429.
+O GitHub Actions executa as verificações em pushes e pull requests. A cobertura mínima é de 90% para linhas, funções e instruções e 85% para ramificações. A medição exclui os arquivos de entrada, cuja validação de ambiente é testada em subprocessos. A integração usa um cliente do discord.js sem login e um servidor HTTP local com dados fictícios, incluindo uma resposta 429.
+
+A suíte local aplica as migrações em PostgreSQL em memória com PGlite. O CI executa os mesmos testes em um serviço PostgreSQL 18 temporário e verifica se o esquema está em dia com as migrações. Para repetir a segunda execução localmente, forneça `TEST_DATABASE_URL` apontando para um banco descartável vazio em `127.0.0.1`, com banco e usuário `fernn_test`. Os testes não usam os perfis da Square Cloud.
 
 O Dependabot tem configuração semanal para Bun e GitHub Actions. O GitHub lê essa configuração da branch padrão.

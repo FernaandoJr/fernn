@@ -140,7 +140,7 @@ describe("ciclo de vida", () => {
     expect(client.login).toHaveBeenCalledOnce();
   });
   it("não conecta com identidade divergente", async () => {
-    const client = { login: vi.fn(), destroy: vi.fn() };
+    const client = { login: vi.fn(), destroy: vi.fn().mockResolvedValue(undefined) };
     await expect(
       lifecycle(client, vi.fn()).start(config, vi.fn().mockRejectedValue(new Error("id"))),
     ).rejects.toThrow("id");

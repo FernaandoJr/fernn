@@ -1,3 +1,4 @@
+import { attachDatabase } from "./database/session.ts";
 import { readConfig } from "./config.ts";
 import { createClient } from "./discord/client.ts";
 import { lifecycle } from "./discord/lifecycle.ts";
@@ -7,7 +8,9 @@ import { failure, log } from "./log.ts";
 try {
   const config = readConfig(process.env);
   const api = createApi(config.token);
-  const bot = lifecycle(createClient(log, config.developerIds), log);
+  const client = createClient(log, config.developerIds);
+  const close = attachDatabase(client, process.env.DATABASE_APP_FILE, log);
+  const bot = lifecycle(client, log, close);
   const shutdown = () => {
     void bot.stop().catch(() => {
       process.exitCode = 1;

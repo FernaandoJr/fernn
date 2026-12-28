@@ -17,6 +17,20 @@ jobs:
     name: Validar Fernn
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: fernn_test
+          POSTGRES_PASSWORD: test_only
+          POSTGRES_DB: fernn_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fernn_test -d fernn_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,6 +43,11 @@ jobs:
           bun-version: 1.3.14
       - name: Instalar versões do lockfile
         run: bun ci
+      - name: Conferir histórico e esquema das migrações
+        run: |
+          bun run db:check
+          bun run db:generate
+          test -z "$(git status --porcelain -- drizzle/migrations)"
       - name: Validar catálogos e tipos de tradução
         run: bun run i18n:check
       - name: Conferir formatação
@@ -38,6 +57,8 @@ jobs:
       - name: Verificar tipos
         run: bun run typecheck
       - name: Testar unidades e integrações com cobertura
+        env:
+          TEST_DATABASE_URL: postgresql://fernn_test:test_only@127.0.0.1:5432/fernn_test
         run: bun run test:coverage
       - name: Salvar relatório de cobertura
         if: always() && hashFiles('coverage/lcov.info') != ''

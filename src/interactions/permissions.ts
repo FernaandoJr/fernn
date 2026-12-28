@@ -6,7 +6,7 @@ import {
   type Interaction,
   type RepliableInteraction,
 } from "discord.js";
-import { i18n, resolveLanguage } from "../i18n/index.ts";
+import { i18n, interactionLanguage } from "../i18n/index.ts";
 
 export type Access = {
   developerOnly?: boolean;
@@ -41,7 +41,7 @@ export function accessDenied(
   moderation: ModerationAction | undefined,
   developers: ReadonlySet<string>,
 ) {
-  const lng = resolveLanguage(input.locale);
+  const lng = interactionLanguage(input);
   if (access.developerOnly && !developers.has(input.user.id))
     return i18n.t("developerOnly", { lng });
   const required = moderation ? moderationPermissions[moderation] : 0n;
@@ -70,7 +70,7 @@ export async function moderationTarget(
   action: ModerationAction,
   id: string | null | undefined,
 ): Promise<GuildMember | string> {
-  const lng = resolveLanguage(input.locale);
+  const lng = interactionLanguage(input);
   const guild = input.guild;
   if (!guild || !guild.ownerId || guild.id !== input.guildId || !id || !/^[1-9]\d{16,19}$/.test(id))
     return i18n.t("targetUnavailable", { lng });

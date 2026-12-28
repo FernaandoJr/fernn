@@ -1,3 +1,9 @@
+import { createServer } from "node:net";
+import { once } from "node:events";
+import { connect, connectionOptions } from "../../src/database/client.ts";
+import { repository } from "../../src/database/repository.ts";
+import { synchronizeClient } from "../../src/database/session.ts";
+import { request } from "../request.ts";
 import { i18n } from "../../src/i18n/index.ts";
 import { InteractionType, ApplicationCommandType, Events, MessageFlags, Routes } from "discord.js";
 import { expect, it, vi } from "vitest";
@@ -251,4 +257,48 @@ it("detecta mudanças apenas nas traduções e ignora a ordem dos idiomas", asyn
   expect(api.post).toHaveBeenCalledOnce();
   await run("deploy", ...confirm);
   expect(api.post).toHaveBeenCalledOnce();
+});
+
+it("o listener do Discord continua respondendo quando o PostgreSQL fecha a conexão", async () => {
+  const server = createServer((socket) => socket.destroy());
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = server.address();
+  if (!address || typeof address === "string") throw new Error("Sem porta local");
+  const log = vi.fn();
+  const client = createClient(log);
+  const emitter: import("node:events").EventEmitter = client;
+  const { db, close } = connect(
+    connectionOptions(
+      "postgresql://fernn_test:fake@127.0.0.1:" + address.port + "/fernn_test",
+      "test",
+    ),
+    log,
+  );
+  const detach = synchronizeClient(client, repository(db), log);
+  try {
+    emitter.emit(Events.ClientReady, { user: { id: appId }, guilds: { cache: new Map() } });
+    await vi.waitFor(
+      () =>
+        expect(log).toHaveBeenCalledWith(
+          "database.unavailable",
+          expect.objectContaining({ retryMs: 1000 }),
+        ),
+      { timeout: 4000 },
+    );
+    const { input, reply } = request({ client: { ws: { ping: 33 } } });
+    emitter.emit(Events.InteractionCreate, input);
+    await vi.waitFor(() =>
+      expect(reply).toHaveBeenCalledExactlyOnceWith({
+        content: "33 ms",
+        flags: MessageFlags.Ephemeral,
+      }),
+    );
+    expect(JSON.stringify(log.mock.calls)).not.toContain("postgresql://");
+  } finally {
+    await detach();
+    await close();
+    await client.destroy();
+    server.close();
+  }
 });

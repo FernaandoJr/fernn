@@ -9,7 +9,7 @@ import {
   type ChatInputCommandInteraction,
 } from "discord.js";
 import { commandKey, commands } from "../commands/registry.ts";
-import { i18n, resolveLanguage } from "../i18n/index.ts";
+import { i18n, interactionLanguage } from "../i18n/index.ts";
 import { failure, type Log } from "../log.ts";
 import { accessDenied, moderationTarget } from "./permissions.ts";
 import { cooldowns } from "./cooldowns.ts";
@@ -70,7 +70,7 @@ export function dispatcher(
     key: string,
     data: D,
   ) {
-    const lng = resolveLanguage(input.locale);
+    const lng = interactionLanguage(input);
     if (!route) return i18n.t("interactionUnavailable", { lng });
     const denied = accessDenied(input, route.access, route.moderation?.action, developers);
     if (denied) return denied;
@@ -121,7 +121,7 @@ export function dispatcher(
       }
     }
     const parsed = parseCustomId(input.customId);
-    if (!parsed) return i18n.t("interactionUnavailable", { lng: resolveLanguage(input.locale) });
+    if (!parsed) return i18n.t("interactionUnavailable", { lng: interactionLanguage(input) });
     const { key, data } = parsed;
     if (input.type === InteractionType.ModalSubmit)
       return execute(input, components.modal.get(key), `modal:${key}`, data);
@@ -163,7 +163,7 @@ export function dispatcher(
             (details.code >= 400 && details.code < 600))
         )
           return;
-        message = i18n.t("interactionFailed", { lng: resolveLanguage(input.locale) });
+        message = i18n.t("interactionFailed", { lng: interactionLanguage(input) });
       }
       if (message) await notify(input, message);
     } catch (error) {

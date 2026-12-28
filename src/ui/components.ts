@@ -47,7 +47,7 @@ export type Form = {
   title: string;
   button: string;
   fields: readonly Field[];
-  upload?: { key: string; label: string; description: string };
+  upload?: { key: string; label: string; description: string; required?: boolean };
 };
 export type Row =
   | ActionRowBuilder<UserSelectMenuBuilder>
@@ -269,9 +269,9 @@ export function modal(id: string, form: Form) {
     const { key, label, description } = form.upload;
     const upload = new FileUploadBuilder()
       .setCustomId(text(key, 100))
-      .setMinValues(0)
+      .setMinValues(form.upload.required ? 1 : 0)
       .setMaxValues(1)
-      .setRequired(false)
+      .setRequired(form.upload.required ?? false)
       .setFileTypes(".png", ".jpg", ".jpeg", ".gif", ".webp");
     builder.addLabelComponents(
       new LabelBuilder()

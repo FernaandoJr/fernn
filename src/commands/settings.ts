@@ -1,3 +1,5 @@
+import { iconPanel } from "./icon-settings.ts";
+import type { Rotation } from "../database/icons.ts";
 import { eventSettings } from "./event-settings.ts";
 import { voiceSettings } from "./voice.ts";
 import {
@@ -40,12 +42,17 @@ import { reactionPanel } from "./reaction-settings.ts";
 import { assignable } from "./roles.ts";
 import { safe } from "./details.ts";
 
-type Section = "home" | "language" | "moderation" | keyof Automation;
+type Section = "icons" | "home" | "language" | "moderation" | keyof Automation;
 const idPattern = /^[1-9]\d{16,19}$/;
 const isDeparture = (value: string): value is DepartureReason =>
   departureReasons.some((reason) => reason === value);
 
-function dashboard(input: ChatInputCommandInteraction, services: Services, snapshot: Snapshot) {
+function dashboard(
+  input: ChatInputCommandInteraction,
+  services: Services,
+  snapshot: Snapshot,
+  rotation?: Rotation,
+) {
   const lng = interactionLanguage(input);
   const guild = input.guild!;
   const sections: Record<Section, string> = {
@@ -59,6 +66,7 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
     selectable: i18n.t("selectableRoles", { lng }),
     voice: i18n.t("voiceRooms", { lng }),
     reactions: i18n.t("reactionRoles", { lng }),
+    icons: i18n.t("iconLibrary", { lng }),
     events: i18n.t("eventLogs", { lng }),
   };
 
@@ -69,6 +77,10 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
   function overview() {
     const status: Record<Section, string> = {
       home: safe(guild.name),
+      icons:
+        String(rotation?.state.items.length ?? 0) +
+        " · " +
+        (rotation?.dueAt ? i18n.t("auditEnabled", { lng }) : disabled),
       language: new Intl.DisplayNames([lng], { type: "language" }).of(serverLanguage(guild.id))!,
       moderation: destination(snapshot.logChannelId),
       welcome: destination(saved.welcome?.channel),
@@ -98,6 +110,10 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
     disable = false,
     pending?: BannerUpload,
   ): Panel {
+    if (key === "icons")
+      return iconPanel(guild, lng, services.icons, rotation, (fresh) =>
+        dashboard(input, services, snapshot, fresh),
+      );
     if (key === "events")
       return eventSettings(guild, lng, services, snapshot, () => section("home"));
     if (key === "voice")
@@ -373,12 +389,15 @@ export async function openSettings(
 ) {
   const lng = interactionLanguage(input);
   await input.deferReply({ flags: MessageFlags.Ephemeral });
-  const snapshot = await services.automation?.read(input.guildId!, true);
+  const [snapshot, rotation] = await Promise.all([
+    services.automation?.read(input.guildId!, true),
+    services.icons?.read(input.guildId!),
+  ]);
   if (!snapshot || !input.guild) {
     await input.editReply(
       card(lng, { tone: "error", body: i18n.t("settingsUnavailable", { lng }) }, icons),
     );
     return;
   }
-  await open(input, dashboard(input, services, snapshot));
+  await open(input, dashboard(input, services, snapshot, rotation));
 }

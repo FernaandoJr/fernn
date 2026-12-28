@@ -179,18 +179,21 @@ it("fecha o banco uma vez mesmo se falhar ao desconectar o Discord", async () =>
   expect(close).toHaveBeenCalledOnce();
 });
 
+const startupTimeout = 10000;
 it.each(["migrate", "language"])(
   "a CLI de %s rejeita argumentos ausentes sem acessar o banco",
   (name) => {
     const result = spawnSync(process.execPath, ["src/cli/" + name + ".ts"], {
       encoding: "utf8",
       env: { ...process.env, DATABASE_APP_FILE: "" },
-      timeout: 10000,
+      timeout: startupTimeout,
     });
+    expect(result.error).toBeUndefined();
     expect(result.status).toBe(1);
     expect(result.stdout).toContain("database.");
     expect(result.stdout).not.toContain("postgresql://");
   },
+  startupTimeout + 2000,
 );
 
 it("ignora uma leitura iniciada antes de salvar a nova preferência", async () => {

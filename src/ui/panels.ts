@@ -45,13 +45,14 @@ export type Panel = {
     values: readonly string[],
     fields: ReadonlyMap<string, string>,
     upload?: Attachment,
-  ) => Panel | string | undefined;
+  ) => Panel | string | undefined | Promise<Panel | string | undefined>;
   permission?: bigint;
   confirmLabel?: (index: number) => string;
   shortcut?: number;
   form?: Form & { preview?: (fields: ReadonlyMap<string, string>) => string };
   initial?: number;
   saveError?: string;
+  afterSave?: () => Promise<Panel>;
   save?: (index: number, input: ButtonInteraction) => Promise<Card>;
   confirm?: (index: number, fields: ReadonlyMap<string, string>) => Card;
 };
@@ -114,7 +115,13 @@ export function panels(log: Log, icons: Icons = new Map()) {
     });
     const body = spec.form?.preview && fields.size ? spec.form.preview(fields) : current.body;
     if (current.profile) return profileCard(current.profile, current.file, { body, rows, footer });
-    return card(lng, { ...current, body }, icons, rows, footer);
+    const result = card(lng, { ...current, body }, icons, rows, footer);
+    if (current.file && current.image?.startsWith("attachment://"))
+      return {
+        ...result,
+        files: [{ attachment: current.file, name: current.image.slice("attachment://".length) }],
+      };
+    return result;
   }
 
   function remove(id: string, s: State) {
@@ -205,8 +212,19 @@ export function panels(log: Log, icons: Icons = new Map()) {
         values: readonly string[],
         fields: ReadonlyMap<string, string>,
         upload?: Attachment,
+        saved?: Panel,
       ) => {
-        const next = spec.navigate?.(action, values, fields, upload);
+        const pending = saved ?? spec.navigate?.(action, values, fields, upload);
+        const deferred = !!saved || pending instanceof Promise;
+        if (!saved && deferred) await input.deferUpdate();
+        const next = await pending;
+        if (deferred && (!next || typeof next === "string")) {
+          await input.followUp({
+            content: next ?? i18n.t("interactionUnavailable", { lng }),
+            flags: MessageFlags.Ephemeral,
+          });
+          return;
+        }
         if (typeof next === "string") return reject(next);
         if (!next || (input.type === InteractionType.ModalSubmit && !input.isFromMessage()))
           return invalid();
@@ -219,7 +237,7 @@ export function panels(log: Log, icons: Icons = new Map()) {
         };
         const current = next.pages[change.page]!;
         if (current.loadFile) {
-          await input.deferUpdate();
+          if (!deferred) await input.deferUpdate();
           const file = await current.loadFile();
           if (!file) {
             await input.followUp({
@@ -233,7 +251,9 @@ export function panels(log: Log, icons: Icons = new Map()) {
             ...render(id, { ...s, ...change, spec: { ...next, pages } }),
             attachments: [],
           });
-        } else await input.update({ ...render(id, { ...s, ...change }), attachments: [] });
+        } else if (deferred)
+          await input.editReply({ ...render(id, { ...s, ...change }), attachments: [] });
+        else await input.update({ ...render(id, { ...s, ...change }), attachments: [] });
         Object.assign(s, change);
       };
       let page = s.page;
@@ -293,6 +313,12 @@ export function panels(log: Log, icons: Icons = new Map()) {
               log("panel.save_failed", failure(error));
               return { tone: "error", body: spec.saveError ?? i18n.t("saveUnavailable", { lng }) };
             });
+            if (result.tone === "success" && spec.afterSave) {
+              const next = await spec.afterSave().catch((e: unknown) => {
+                log("panel.refresh_failed", failure(e));
+              });
+              if (next) return await navigate([], new Map(), undefined, next);
+            }
             remove(id, s);
             await input.editReply({
               ...card(interactionLanguage(input), result, icons),

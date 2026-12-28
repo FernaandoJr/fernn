@@ -59,6 +59,19 @@ Abra `/configuracoes` sem argumentos e use o seletor abaixo de **Geral**. Cada s
 
 Para configurar cargos, é preciso também **Gerenciar cargos**. Escolha cargos abaixo do seu e do cargo da Fernn. Cargos de integrações ou com permissões administrativas e de moderação são recusados. Confira quais canais privados cada cargo libera antes de disponibilizá-lo a todos.
 
+### Ícones do servidor
+
+Abra **/configuracoes → Ícones do servidor** com **Gerenciar servidor**. A Fernn também precisa dessa permissão para trocar o ícone. A rotação começa desligada.
+
+1. Use **Adicionar imagem**, dê um nome e anexe um PNG, JPG, WebP ou GIF de até 5 MiB. Confira o recorte quadrado central e confirme. A biblioteca continua aberta para os próximos envios e aceita até 12 imagens por servidor. Imagens animadas exigem suporte a ícones animados no servidor.
+2. Selecione uma imagem para ver a prévia ou removê-la. Escolha a ordem de envio ou aleatória sem repetição e o intervalo de 1, 3, 6, 12, 24, 48 ou 168 horas. O padrão é a ordem de envio a cada 24 horas.
+3. Com pelo menos duas imagens, use **Iniciar rotação**. A confirmação aplica imediatamente a imagem da prévia. **Próximo ícone** avança uma vez e mantém a rotação ligada ou desligada conforme a escolha anterior. Com a rotação ligada, o intervalo recomeça após cada troca.
+4. **Pausar rotação** mantém o ícone atual. Remover imagens da biblioteca também preserva o ícone atual e pausa a rotação se sobrar menos de duas. **Restaurar original** encerra a rotação e recupera a imagem que estava no servidor antes da primeira troca, inclusive a ausência de ícone.
+
+Os arquivos ficam no PostgreSQL, separados por servidor. A Fernn processa imagens de até 32 milhões de pixels somando os quadros, até 150 quadros e proporções de até 16 para 1. Antes da primeira troca, guarda uma cópia do ícone disponível no Discord. Se essa cópia não puder ser obtida, a troca é interrompida. A restauração bem-sucedida libera a cópia. A biblioteca permanece disponível.
+
+O agendador consulta os horários ao conectar e a cada minuto. Ao voltar, executa uma única troca vencida e retoma o ciclo salvo. Em caso de falha, confira a permissão, a imagem e o estado no painel antes de reativar. Para acompanhar as trocas em **/auditoria**, configure a categoria de eventos do servidor.
+
 ### Auditoria
 
 A Fernn registra entradas e saídas de membros, mudanças de perfil, cargos e boosts, mensagens editadas ou excluídas, alterações no servidor, canais, permissões, emojis e figurinhas. Em voz, registra movimentações, silêncio e áudio desativado pelo servidor, criação, exclusão e transferência de salas temporárias. Para mensagens, grava apenas o canal, o ID e o autor disponível ou a quantidade excluída em lote. O texto das mensagens fica de fora.

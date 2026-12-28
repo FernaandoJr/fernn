@@ -1,3 +1,5 @@
+import { iconStore, type IconStore } from "./icons.ts";
+import { startRotations } from "../discord/icon-rotation.ts";
 import { auditStore } from "./audit.ts";
 import { roomStore } from "./rooms.ts";
 import { automationStore, type AutomationStore } from "./automation.ts";
@@ -82,6 +84,7 @@ export function synchronizeClient(
 }
 
 export type Services = {
+  icons?: IconStore;
   audit?: ReturnType<typeof auditStore>;
   rooms?: ReturnType<typeof roomStore>;
   moderation?: ModerationStore;
@@ -99,6 +102,8 @@ export function attachDatabase(
   const store = repository(connection.db);
   const audit = auditStore(connection.db);
   services.audit = audit;
+  services.icons = iconStore(connection.db);
+  const stopRotations = startRotations(client, services.icons, log);
   const clean = () => {
     void audit.purge().catch((e: unknown) => log("audit.cleanup_failed", failure(e)));
   };
@@ -112,6 +117,8 @@ export function attachDatabase(
   return async () => {
     clearInterval(timer);
     client.off(Events.ClientReady, clean);
+    await stopRotations();
+    delete services.icons;
     delete services.audit;
     delete services.store;
     delete services.rooms;

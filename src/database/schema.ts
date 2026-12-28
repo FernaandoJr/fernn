@@ -1,3 +1,4 @@
+import type { IconState } from "./icons.ts";
 import { Locale } from "discord.js";
 import { sql } from "drizzle-orm";
 import {
@@ -153,5 +154,33 @@ export const cases = pgTable(
       "case_ids_valid",
       sql`${t.id} ~ '^[1-9][0-9]{16,19}$' and ${t.moderatorId} ~ '^[1-9][0-9]{16,19}$' and ${t.targetId} ~ '^[1-9][0-9]{16,19}$'`,
     ),
+  ],
+);
+
+export const iconRotations = pgTable(
+  "icon_rotations",
+  {
+    guildId: text("guild_id")
+      .primaryKey()
+      .references(() => guilds.id, { onDelete: "cascade" }),
+    revision: integer("revision").notNull(),
+    state: jsonb("state").$type<IconState>().notNull(),
+    dueAt: instant("due_at"),
+    lockedUntil: instant("locked_until"),
+  },
+  (t) => [index("icon_due").on(t.dueAt)],
+);
+export const iconFiles = pgTable(
+  "icon_files",
+  {
+    guildId: text("guild_id")
+      .notNull()
+      .references(() => iconRotations.guildId, { onDelete: "cascade" }),
+    id: text("id").notNull(),
+    bytes: binary("bytes").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.guildId, t.id] }),
+    check("icon_size", sql`octet_length(${t.bytes}) between 1 and 5242880`),
   ],
 );

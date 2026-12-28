@@ -90,12 +90,19 @@ it("exercita o REST do discord.js em um servidor HTTP local, inclusive rate limi
   }
 });
 
-it.each(["src/index.ts", "src/cli/commands.ts"])("recusa iniciar %s sem configuração", (file) => {
-  const proc = spawnSync(process.execPath, [file, "list"], {
-    encoding: "utf8",
-    env: { ...process.env, DISCORD_TOKEN: "", DISCORD_CLIENT_ID: "", DISCORD_GUILD_ID: "" },
-    timeout: 10000,
-  });
-  expect(proc.status).toBe(1);
-  expect(proc.stdout).toContain("DISCORD_TOKEN");
-});
+// O teste deve aguardar o limite do processo filho mesmo com os outros arquivos em paralelo.
+const startupTimeout = 10000;
+it.each(["src/index.ts", "src/cli/commands.ts"])(
+  "recusa iniciar %s sem configuração",
+  (file) => {
+    const proc = spawnSync(process.execPath, [file, "list"], {
+      encoding: "utf8",
+      env: { ...process.env, DISCORD_TOKEN: "", DISCORD_CLIENT_ID: "", DISCORD_GUILD_ID: "" },
+      timeout: startupTimeout,
+    });
+    expect(proc.error).toBeUndefined();
+    expect(proc.status).toBe(1);
+    expect(proc.stdout).toContain("DISCORD_TOKEN");
+  },
+  startupTimeout + 2000,
+);

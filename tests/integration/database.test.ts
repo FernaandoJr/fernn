@@ -1,3 +1,4 @@
+import { iconStore } from "../../src/database/icons.ts";
 import { auditStore } from "../../src/database/audit.ts";
 import { roomStore } from "../../src/database/rooms.ts";
 import { automationStore } from "../../src/database/automation.ts";
@@ -108,6 +109,7 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
   await expect(
     db.transaction(async (tx) => roomStore(tx).add({ ...room, channelId: b })),
   ).rejects.toThrow();
+  await verifyIcons(db);
   await verifyAudit(db);
   await verifyModeration(db);
   const [original] = await db.select().from(guilds).where(eq(guilds.id, a));
@@ -325,4 +327,48 @@ async function verifyAudit(db: PgDatabase<PgQueryResultHKT>) {
   });
   await audit.purge();
   expect(await db.select().from(auditEvents)).toHaveLength(2);
+}
+
+async function verifyIcons(db: PgDatabase<PgQueryResultHKT>) {
+  const store = iconStore(db);
+  const initial = await store.read(a);
+  expect(initial.state.items).toEqual([]);
+  const icon = { id: "a", name: "A", format: "png" as const };
+  const state = { ...initial.state, items: [icon] };
+  const past = new Date(Date.now() - 60000);
+  const bytes = Buffer.from([0, 255, 92, 1]);
+  const saved = await store.write(initial, state, past, { id: icon.id, bytes });
+  expect(saved).toBeDefined();
+  expect(await store.write(initial, state, null)).toBeUndefined();
+  expect(await store.file(b, icon.id)).toBeUndefined();
+  expect(await store.file(a, icon.id)).toEqual(bytes);
+  expect(await iconStore(db).read(a)).toEqual(saved);
+  expect(await store.due()).toEqual([saved]);
+  const claim = await store.write(
+    saved!,
+    { ...state, original: "png" },
+    past,
+    { id: "original", bytes },
+    "claim",
+  );
+  expect(claim).toBeDefined();
+  expect(await store.due()).toEqual([]);
+  expect(await store.write(saved!, state, null, undefined, "claim")).toBeUndefined();
+  expect(await store.write(claim!, state, null)).toBeUndefined();
+  expect(await store.file(a, "original")).toEqual(bytes);
+  const finished = await store.write(
+    claim!,
+    state,
+    null,
+    { id: "original", bytes: null },
+    "finish",
+  );
+  expect(await store.file(a, "original")).toBeUndefined();
+  expect(finished?.lockedUntil).toBeNull();
+  await expect(
+    store.write(finished!, state, null, { id: "bad", bytes: Buffer.alloc(0) }),
+  ).rejects.toThrow();
+  expect(await store.read(a)).toEqual(finished);
+  await store.write(finished!, initial.state, null, { id: "a", bytes: null });
+  expect(await store.file(a, "a")).toBeUndefined();
 }

@@ -50,6 +50,13 @@
       "when": 1798495834689,
       "tag": "0006_audit_events",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798497153397,
+      "tag": "0007_icon_rotation",
+      "breakpoints": true
     }
   ]
 }

@@ -38,7 +38,8 @@
     "discord.js": "14.29.0",
     "drizzle-orm": "0.45.4",
     "i18next": "27.2.17",
-    "pg": "8.23.1"
+    "pg": "8.23.1",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",

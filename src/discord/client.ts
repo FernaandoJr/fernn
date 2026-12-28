@@ -1,3 +1,4 @@
+import { voiceEvents } from "./voice.ts";
 import { automationEvents } from "./automation.ts";
 import { createRegistry } from "../commands/registry.ts";
 import type { Services } from "../database/session.ts";
@@ -26,6 +27,7 @@ export function createClient(
   });
   const events = eventManager(client, log);
   automationEvents(events, services, log);
+  voiceEvents(events, services, log);
   const icons = new Map<string, string>();
   const { registered, routes } = createRegistry(log, icons, services, previewGuild);
   events.listen(Events.InteractionCreate, dispatcher(log, registered, routes, developerIds));

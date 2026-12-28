@@ -79,6 +79,7 @@ describe("registro e resposta", () => {
       "uptime",
       "roleinfo",
       "channelinfo",
+      "room",
       "roles",
       "help",
       "settings",

@@ -1,3 +1,4 @@
+import { roomStore } from "../../src/database/rooms.ts";
 import { automationStore } from "../../src/database/automation.ts";
 import { moderationStore, type RecordAction } from "../../src/database/moderation.ts";
 import { getTableConfig } from "drizzle-orm/pg-core";
@@ -12,6 +13,7 @@ import { it, expect, vi } from "vitest";
 import { connect, connectionOptions } from "../../src/database/client.ts";
 import { repository } from "../../src/database/repository.ts";
 import {
+  voiceRooms,
   reactionGrants,
   cases,
   guilds,
@@ -83,6 +85,27 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
   await automation.grants.add(grant);
   await automation.grants.forget(a, user);
   expect(await automation.grants.take(grant)).toBe(false);
+  const rooms = roomStore(db);
+  const room = {
+    guildId: a,
+    channelId: user,
+    hubId: b,
+    ownerId: user,
+    access: { locked: false, allow: [], deny: [] },
+  };
+  await rooms.add(room);
+  expect(await rooms.get(b, user)).toBeUndefined();
+  expect(await rooms.update({ ...room, guildId: b })).toBe(false);
+  const changed = { ...room, ownerId: b, access: { locked: true, allow: [a], deny: [user] } };
+  expect(await rooms.update(changed)).toBe(true);
+  expect(await roomStore(db).list(a)).toEqual([changed]);
+  await rooms.remove(b, user);
+  expect(await rooms.get(a, user)).toEqual(changed);
+  await rooms.remove(a, user);
+  expect(await rooms.list(a)).toEqual([]);
+  await expect(
+    db.transaction(async (tx) => roomStore(tx).add({ ...room, channelId: b })),
+  ).rejects.toThrow();
   await verifyModeration(db);
   const [original] = await db.select().from(guilds).where(eq(guilds.id, a));
   expect(original?.leftAt).toBeNull();
@@ -124,6 +147,7 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
 it("vincula as preferências ao servidor e restringe os IDs do Discord", () => {
   expect(getTableConfig(guilds).checks.map((item) => item.name)).toEqual(["guild_id_valid"]);
   expect(getTableConfig(userSettings).checks.map((item) => item.name)).toEqual(["user_id_valid"]);
+  expect(getTableConfig(voiceRooms).foreignKeys[0]?.reference().foreignTable).toBe(guilds);
   const grants = getTableConfig(reactionGrants);
   expect(grants.foreignKeys[0]?.reference().foreignTable).toBe(guilds);
   expect(grants.foreignKeys[0]?.onDelete).toBe("cascade");

@@ -1,5 +1,6 @@
 import {
   ActionRowBuilder,
+  type UserSelectMenuBuilder,
   type RoleSelectMenuBuilder,
   type ChannelSelectMenuBuilder,
   FileUploadBuilder,
@@ -49,6 +50,7 @@ export type Form = {
   upload?: { key: string; label: string; description: string };
 };
 export type Row =
+  | ActionRowBuilder<UserSelectMenuBuilder>
   | ActionRowBuilder<RoleSelectMenuBuilder>
   | ActionRowBuilder<ChannelSelectMenuBuilder>
   | ActionRowBuilder<ButtonBuilder>

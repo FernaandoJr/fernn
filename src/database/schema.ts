@@ -50,6 +50,23 @@ export const guildSettings = pgTable("guild_settings", {
   updatedAt: instant("updated_at").defaultNow().notNull(),
 });
 
+export type RoomAccess = { locked: boolean; allow: string[]; deny: string[] };
+export const voiceRooms = pgTable(
+  "voice_rooms",
+  {
+    channelId: text("channel_id").primaryKey(),
+    guildId: text("guild_id")
+      .notNull()
+      .references(() => guilds.id, { onDelete: "cascade" }),
+    hubId: text("hub_id").notNull(),
+    ownerId: text("owner_id").notNull(),
+    access: jsonb("access").$type<RoomAccess>().notNull(),
+  },
+  (t) => [
+    index("voice_rooms_guild").on(t.guildId),
+    check("room_is_not_hub", sql`${t.channelId} <> ${t.hubId}`),
+  ],
+);
 export const reactionGrants = pgTable(
   "reaction_grants",
   {

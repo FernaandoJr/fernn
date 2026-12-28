@@ -1,3 +1,4 @@
+import { voiceSettings } from "./voice.ts";
 import {
   ActionRowBuilder,
   ChannelSelectMenuBuilder,
@@ -58,6 +59,7 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
     humans: i18n.t("humanRoles", { lng }),
     bots: i18n.t("botRoles", { lng }),
     selectable: i18n.t("selectableRoles", { lng }),
+    voice: i18n.t("voiceRooms", { lng }),
     reactions: i18n.t("reactionRoles", { lng }),
     events: i18n.t("eventLogs", { lng }),
   };
@@ -83,6 +85,7 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
       humans: String(saved.humans?.length ?? 0),
       bots: String(saved.bots?.length ?? 0),
       selectable: String(saved.selectable?.length ?? 0),
+      voice: destination(saved.voice),
       reactions: String(saved.reactions?.length ?? 0),
     };
     return (
@@ -101,6 +104,8 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
     disable = false,
     pending?: BannerUpload,
   ): Panel {
+    if (key === "voice")
+      return voiceSettings(guild, lng, services, snapshot, () => section("home"));
     if (key === "reactions")
       return reactionPanel(guild, lng, services, snapshot, () => section("home"));
     const title = sections[key];

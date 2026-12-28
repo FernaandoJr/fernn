@@ -1,6 +1,6 @@
 # Fernn
 
-Bot de Discord em TypeScript para Node.js 24. Os 27 comandos globais estão disponíveis nos servidores e respondem em privado. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
+Bot de Discord em TypeScript para Node.js 24. Os 28 comandos globais estão disponíveis nos servidores e respondem em privado. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
 
 ## Idiomas
 
@@ -31,6 +31,7 @@ Para adicionar um idioma, crie `src/i18n/locales/<idioma>/common.json` a partir 
 | `/banner`        | `/banner`      | Consulte o banner global do perfil.                                            |
 | `/usuario`       | `/userinfo`    | Veja as datas da conta e da entrada, as insígnias disponíveis e até 12 cargos. |
 | `/servidor`      | `/serverinfo`  | Consulte proprietário, membros, cargos e impulsos.                             |
+| `/sala`          | `/room`        | Gerencie a sala temporária em que você está.                                   |
 | `/cargos`        | `/roles`       | Escolha um cargo disponível e confirme para recebê-lo ou removê-lo.            |
 | `/cargo`         | `/roleinfo`    | Escolha um cargo para ver cor, posição e data de criação.                      |
 | `/canal`         | `/channelinfo` | Consulte o canal atual ou outro canal visível para você e para a Fernn.        |
@@ -59,6 +60,17 @@ Abra `/configuracoes` sem argumentos e use o seletor abaixo de **Geral**. Cada s
 Para configurar cargos, é preciso também **Gerenciar cargos**. Escolha cargos abaixo do seu e do cargo da Fernn. Cargos de integrações ou com permissões administrativas e de moderação são recusados. Confira quais canais privados cada cargo libera antes de disponibilizá-lo a todos.
 
 Os registros de edição e exclusão incluem o canal, o ID da mensagem e o autor quando disponível. Exclusões em lote registram a quantidade. O conteúdo das mensagens não é copiado. Quando o estado anterior de um membro não está disponível, a Fernn sinaliza a atualização sem inventar valores anteriores. Os eventos são enviados ao canal configurado, sem manter uma cópia no banco. O histórico de ações de moderação continua no PostgreSQL.
+
+### Salas de voz temporárias
+
+Abra `/configuracoes` → **Salas de voz temporárias** e escolha um canal de voz permanente de entrada. Confirme a escolha. É preciso gerenciar o servidor e o canal. A Fernn precisa de **Ver canal**, **Conectar**, **Mover membros**, **Gerenciar canais** e **Gerenciar cargos**. O canal de AFK e as salas temporárias não podem servir de entrada.
+
+Ao entrar, a pessoa ganha uma sala na mesma categoria com as permissões do canal de entrada. O dono pode usar `/sala` para alterar o nome, definir um limite de 0 a 99 pessoas (0 é ilimitado), fechar ou abrir a entrada e gerenciar um membro por vez.
+
+- Fechar a entrada mantém os participantes conectados e restringe novas conexões. O canal continua visível para quem já podia vê-lo. Administradores mantêm o acesso. Permitir a entrada exige que a pessoa tenha acesso ao canal de entrada.
+- **Desconectar** remove a pessoa da chamada. **Bloquear entrada** também impede que volte até o dono permitir. Os bloqueios individuais continuam ao reabrir a sala.
+- O dono pode transferir o controle a outro participante. Se sair, a Fernn procura outro participante humano. Ao ficar vazia, a sala é apagada.
+- Desativar interrompe a criação de novas salas. As atuais permanecem até esvaziarem. Ao reiniciar, a Fernn consulta os registros do PostgreSQL para recuperar as salas e remover as vazias.
 
 ## Moderação
 

@@ -1,3 +1,4 @@
+import { roomStore } from "./rooms.ts";
 import { automationStore, type AutomationStore } from "./automation.ts";
 import { moderationStore, type ModerationStore } from "./moderation.ts";
 import { Events, type Client } from "discord.js";
@@ -80,6 +81,7 @@ export function synchronizeClient(
 }
 
 export type Services = {
+  rooms?: ReturnType<typeof roomStore>;
   moderation?: ModerationStore;
   automation?: AutomationStore;
   store?: Pick<Repository, "setUserLanguage" | "setGuildLanguage">;
@@ -94,11 +96,13 @@ export function attachDatabase(
   const connection = connect(fileOptions(path, "app"), log);
   const store = repository(connection.db);
   services.store = store;
+  services.rooms = roomStore(connection.db);
   services.automation = automationStore(connection.db);
   services.moderation = moderationStore(connection.db);
   const detach = synchronizeClient(client, store, log);
   return async () => {
     delete services.store;
+    delete services.rooms;
     delete services.automation;
     delete services.moderation;
     await detach();

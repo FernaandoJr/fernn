@@ -98,7 +98,7 @@ function fixture(services: Services = {}) {
 afterEach(() => loadPreferences({ users: new Map(), guilds: new Map() }));
 
 it("limita os comandos globais aos servidores e traduz opções e descrições", () => {
-  expect(commands.payload).toHaveLength(27);
+  expect(commands.payload).toHaveLength(28);
   for (const data of commands.payload) {
     expect(data.contexts).toEqual([InteractionContextType.Guild]);
     if (!("description" in data)) throw Error();

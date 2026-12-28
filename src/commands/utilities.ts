@@ -1,3 +1,4 @@
+import { roomData, openRoom } from "./voice.ts";
 import { rolesData, openRoles } from "./roles.ts";
 import { openSettings } from "./settings.ts";
 import { definitions, names, labels } from "./moderation-data.ts";
@@ -126,7 +127,7 @@ function help(input: Input, log: Log): Panel {
     owner: input.guild?.ownerId === input.user.id,
   });
   const modLabel = i18n.t("moderation", { lng });
-  const guild = [serverinfoData, channelinfoData, roleinfoData, rolesData];
+  const guild = [serverinfoData, channelinfoData, roleinfoData, rolesData, roomData];
   if (input.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) guild.push(settingsData);
   return {
     picker: i18n.t("helpCategory", { lng }),
@@ -183,6 +184,7 @@ export function utilities(
     command(uptimeData, (input) => reply(input, uptime(input))),
     command(roleinfoData, (input) => reply(input, role(input))),
     command(channelinfoData, (input) => reply(input, channel(input))),
+    command(roomData, (input) => openRoom(input, open, services)),
     command(rolesData, (input) => openRoles(input, open, services, icons)),
     command(helpData, (input) => open(input, help(input, log))),
     {

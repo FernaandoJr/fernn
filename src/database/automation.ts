@@ -27,6 +27,7 @@ export type Grant = typeof reactionGrants.$inferInsert;
 export type Automation = Partial<
   Record<RoleGroup, string[]> &
     Record<GreetingKind, Greeting> & {
+      voice: string;
       reactions: ReactionPost[];
       events: { channel: string; groups: EventGroup[] };
     }

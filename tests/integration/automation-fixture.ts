@@ -1,3 +1,4 @@
+import { voiceEvents } from "../../src/discord/voice.ts";
 import { EventEmitter } from "node:events";
 import {
   ChannelType,
@@ -32,7 +33,15 @@ export function fixture(automation: Automation = {}) {
   };
   const save = vi.fn().mockResolvedValue(true);
   const setLogChannel = vi.fn().mockResolvedValue(true);
+  const rooms = {
+    get: vi.fn(),
+    list: vi.fn().mockResolvedValue([]),
+    add: vi.fn(),
+    remove: vi.fn(),
+    update: vi.fn().mockResolvedValue(true),
+  };
   const services = {
+    rooms,
     automation: { read, save, banner, grants },
     moderation: {
       setLogChannel,
@@ -61,6 +70,7 @@ export function fixture(automation: Automation = {}) {
   const emitter = new EventEmitter();
   const events = eventManager(emitter as Client, log);
   automationEvents(events, services, log);
+  voiceEvents(events, services, log);
   const guild = {
     id: guildId,
     ownerId: "owner",
@@ -131,13 +141,15 @@ export function fixture(automation: Automation = {}) {
     extra: Record<string, unknown> = {},
   ) {
     const componentType =
-      key === "nav-channel"
-        ? C.ChannelSelect
-        : key === "nav-roles"
-          ? C.RoleSelect
-          : values.length
-            ? C.StringSelect
-            : C.Button;
+      key === "nav-person"
+        ? C.UserSelect
+        : key === "nav-channel"
+          ? C.ChannelSelect
+          : key === "nav-roles"
+            ? C.RoleSelect
+            : values.length
+              ? C.StringSelect
+              : C.Button;
     const action = click(control(previous, key), { ...context, componentType, values, ...extra });
     await dispatch(action.input);
     const text = JSON.stringify([
@@ -152,6 +164,7 @@ export function fixture(automation: Automation = {}) {
   }
   return {
     section,
+    rooms,
     open,
     act,
     read,

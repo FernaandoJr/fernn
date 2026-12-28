@@ -36,6 +36,13 @@
       "when": 1798493362054,
       "tag": "0004_reaction_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798494413348,
+      "tag": "0005_voice_rooms",
+      "breakpoints": true
     }
   ]
 }

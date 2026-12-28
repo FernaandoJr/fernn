@@ -67,11 +67,12 @@ export function greetingSettings(guildId: string, kind: GreetingKind, saved?: Gr
   if (saved && !templates[kind].has(saved.text)) return saved;
   const lng = serverLanguage(guildId);
   return {
-    channel: saved?.channel ?? "",
+    channel: "",
+    image: "",
+    ...saved,
     text:
       kind === "welcome"
         ? i18n.t("defaultWelcome", { lng, user })
         : i18n.t("defaultFarewell", { lng, user }),
-    image: saved?.image ?? "",
   };
 }

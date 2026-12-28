@@ -12,10 +12,11 @@ import {
 import { assignable } from "../commands/roles.ts";
 import { safe } from "../commands/details.ts";
 import type { Services } from "../database/session.ts";
-import type { EventGroup } from "../database/automation.ts";
+import { defaultDepartures, type EventGroup } from "../database/automation.ts";
 import { i18n, serverLanguage, type Language } from "../i18n/index.ts";
 import { profileCard } from "../ui/components.ts";
 import { failure, type Log } from "../log.ts";
+import { departureFilter } from "./departures.ts";
 import { greeting, greetingSettings } from "./greetings.ts";
 import type { eventManager } from "./events.ts";
 
@@ -69,11 +70,17 @@ export function automationEvents(
       }
     }
   }
+  const shouldAnnounce = departureFilter(log);
   async function announce(member: GuildMember | PartialGuildMember, kind: "welcome" | "farewell") {
+    const at = Date.now();
     const guild = member.guild;
     const snapshot = await services.automation?.read(guild.id);
     const spec = snapshot?.automation[kind];
     if (!spec) return;
+    if (kind === "farewell") {
+      if (!(await shouldAnnounce(member, spec.reasons ?? defaultDepartures, at))) return;
+      if ((await services.automation?.read(guild.id))?.revision !== snapshot.revision) return;
+    }
     const target = writable(guild, spec.channel);
     const preview = greeting(guild, member.id, greetingSettings(guild.id, kind, spec));
     if (!target || !preview) return;

@@ -6,7 +6,15 @@ export const eventGroups = ["messages", "membership", "identity", "structure", "
 export type EventGroup = (typeof eventGroups)[number];
 export type GreetingKind = "welcome" | "farewell";
 export type BannerWrite = { kind: GreetingKind; bytes: Buffer };
-export type Greeting = { channel: string; text: string; image: string };
+export const departureReasons = ["leave", "kick", "ban"] as const;
+export type DepartureReason = (typeof departureReasons)[number];
+export const defaultDepartures: readonly DepartureReason[] = ["leave"];
+export type Greeting = {
+  channel: string;
+  text: string;
+  image: string;
+  reasons?: DepartureReason[];
+};
 export type RoleGroup = "humans" | "bots" | "selectable";
 export type Automation = Partial<
   Record<RoleGroup, string[]> &

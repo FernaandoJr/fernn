@@ -299,5 +299,11 @@
   "legacyWelcome": "¡Te damos la bienvenida a {{server}}, {{user}}! Ahora somos {{total}} miembros.",
   "legacyFarewell": "{{user}} salió de {{server}}. Miembros restantes · {{total}}",
   "oneMember": "{{total}} miembro",
-  "memberTotal": "{{total}} miembros"
+  "memberTotal": "{{total}} miembros",
+  "voluntaryLeave": "Salida voluntaria",
+  "memberKicked": "Expulsión",
+  "memberBanned": "Baneo",
+  "farewellWhen": "¿Cuándo enviar la despedida?",
+  "farewellGuide": "Elige los tipos de salida que recibirán una despedida.",
+  "farewellAuditPermission": "Para filtrar las salidas, dale a Fernn el permiso Ver el registro de auditoría o selecciona las tres opciones para enviar siempre una despedida."
 }

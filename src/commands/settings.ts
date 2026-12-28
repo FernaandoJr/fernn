@@ -12,11 +12,15 @@ import {
 import { i18n, interactionLanguage, serverLanguage } from "../i18n/index.ts";
 import type { Services } from "../database/session.ts";
 import {
+  defaultDepartures,
+  departureReasons,
+  type DepartureReason,
   eventGroups,
   type Automation,
   type EventGroup,
   type Snapshot,
 } from "../database/automation.ts";
+import { needsAudit } from "../discord/departures.ts";
 import { bannerName, downloadBanner, type BannerUpload } from "../discord/banners.ts";
 import { greetingSettings, greeting } from "../discord/greetings.ts";
 import type { Panel } from "../ui/panels.ts";
@@ -36,6 +40,8 @@ import { safe } from "./details.ts";
 
 type Section = "home" | "language" | "moderation" | keyof Automation;
 const idPattern = /^[1-9]\d{16,19}$/;
+const isDeparture = (value: string): value is DepartureReason =>
+  departureReasons.some((reason) => reason === value);
 const isGroup = (value: string): value is EventGroup =>
   eventGroups.some((group) => value === group);
 
@@ -97,6 +103,9 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
     const greetings = key === "welcome" || key === "farewell";
     const ids = roles ? (draft[key] ?? []) : [];
     const message = greetings ? greetingSettings(guild.id, key, draft[key]) : undefined;
+    const reasons = message?.reasons ?? defaultDepartures;
+    const filtered = key === "farewell" && needsAudit(reasons);
+    const auditWarning = i18n.t("farewellAuditPermission", { lng });
     const event = draft.events ?? { channel: "", groups: [...eventGroups] };
     const channel =
       key === "moderation" ? modChannel : key === "events" ? event.channel : message?.channel;
@@ -130,6 +139,26 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
           .setChannelTypes(ChannelType.GuildText);
         if (channel && guild.channels.cache.has(channel)) menu.setDefaultChannels(channel);
         result.push(new ActionRowBuilder<ChannelSelectMenuBuilder>().addComponents(menu));
+        if (key === "farewell" && !disable) {
+          const labels: Record<DepartureReason, string> = {
+            leave: i18n.t("voluntaryLeave", { lng }),
+            kick: i18n.t("memberKicked", { lng }),
+            ban: i18n.t("memberBanned", { lng }),
+          };
+          const menu = new StringSelectMenuBuilder()
+            .setCustomId(prefix + "nav-departures")
+            .setPlaceholder(i18n.t("farewellWhen", { lng }))
+            .setMinValues(1)
+            .setMaxValues(departureReasons.length)
+            .addOptions(
+              departureReasons.map((value) => ({
+                value,
+                label: labels[value],
+                default: reasons.includes(value),
+              })),
+            );
+          result.push(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(menu));
+        }
         if (key === "events") {
           const types = new StringSelectMenuBuilder()
             .setCustomId(prefix + "nav-types")
@@ -191,6 +220,22 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
         new Set(values).size === values.length
       )
         return section(key, { ...draft, events: { ...event, groups: [...values] } });
+      if (
+        action === "nav-departures" &&
+        key === "farewell" &&
+        !disable &&
+        message &&
+        values.length &&
+        values.every(isDeparture) &&
+        new Set(values).size === values.length
+      )
+        return section(
+          key,
+          { ...draft, farewell: { ...message, reasons: [...values] } },
+          modChannel,
+          false,
+          pending,
+        );
       if (action === "submit" && message) {
         const name = upload && bannerName(upload);
         if (upload && !name) return i18n.t("invalidBanner", { lng });
@@ -226,6 +271,8 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
         ? roleHint + "\n\n" + (ids.map((id) => `<@&${id}>`).join(" ") || disabled)
         : [
             destination(channel),
+            key === "farewell" && i18n.t("farewellGuide", { lng }),
+            filtered && !guild.members.me?.permissions.has(P.ViewAuditLog) && auditWarning,
             message
               ? i18n.t("greetingGuide", {
                   lng,
@@ -301,6 +348,7 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
       } else if (!disable) {
         const target = guild.channels.cache.get(channel!);
         const me = guild.members.me;
+        if (filtered && !me?.permissions.has(P.ViewAuditLog)) return warning(auditWarning);
         const write = P.ViewChannel | P.SendMessages;
         const attachment = message?.image.startsWith("attachment://");
         if (

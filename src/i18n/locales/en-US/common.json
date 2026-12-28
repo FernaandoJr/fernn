@@ -299,5 +299,11 @@
   "legacyWelcome": "Welcome to {{server}}, {{user}}! We now have {{total}} members.",
   "legacyFarewell": "{{user}} left {{server}}. Members remaining · {{total}}",
   "oneMember": "{{total}} member",
-  "memberTotal": "{{total}} members"
+  "memberTotal": "{{total}} members",
+  "voluntaryLeave": "Voluntary leave",
+  "memberKicked": "Kick",
+  "memberBanned": "Ban",
+  "farewellWhen": "When should I send a farewell?",
+  "farewellGuide": "Choose which departures should trigger a farewell.",
+  "farewellAuditPermission": "To filter departures, give Fernn the View Audit Log permission or select all three options to always send a farewell."
 }

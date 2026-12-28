@@ -309,6 +309,12 @@ declare module "i18next" {
         legacyFarewell: "{{server}} {{total}} {{user}}";
         oneMember: "{{total}}";
         memberTotal: "{{total}}";
+        voluntaryLeave: string;
+        memberKicked: string;
+        memberBanned: string;
+        farewellWhen: string;
+        farewellGuide: string;
+        farewellAuditPermission: string;
       };
     };
   }

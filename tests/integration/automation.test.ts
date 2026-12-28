@@ -1,5 +1,6 @@
 import { EventEmitter } from "node:events";
 import {
+  AuditLogEvent,
   ChannelType,
   Collection,
   ComponentType as C,
@@ -13,7 +14,11 @@ import {
 import { afterEach, expect, it, vi } from "vitest";
 import { createRegistry } from "../../src/commands/registry.ts";
 import { dispatcher } from "../../src/interactions/dispatcher.ts";
-import { type Automation, eventGroups } from "../../src/database/automation.ts";
+import {
+  type Automation,
+  type DepartureReason,
+  eventGroups,
+} from "../../src/database/automation.ts";
 import { automationEvents } from "../../src/discord/automation.ts";
 import { eventManager } from "../../src/discord/events.ts";
 import { validBanner } from "../../src/discord/greetings.ts";
@@ -80,7 +85,8 @@ function fixture(automation: Automation = {}) {
         [other, second],
       ]),
     },
-    members: { me: { permissions: admin } },
+    members: { me: { permissions: admin }, cache: new Map<string, unknown>() },
+    fetchAuditLogs: vi.fn().mockResolvedValue({ entries: new Map() }),
     channels: { cache: new Map([[channelId, channel]]) },
   };
   const roles = {
@@ -268,7 +274,7 @@ it.each([
   async ({ kind, event, lng, text, intro, line, total }) => {
     loadPreferences({ users: new Map(), guilds: new Map([[guildId, lng]]) });
     const { member, guild, channel, emitter, open, act, banner, save } = fixture({
-      [kind]: { ...stored, text },
+      [kind]: { ...stored, text, reasons: ["leave", "kick", "ban"] },
     });
     if (kind === "farewell") guild.memberCount = 1;
     banner.mockResolvedValue(png);
@@ -532,7 +538,7 @@ it.each([true, false])("recebe membros e separa cargos de bots e pessoas (%s)", 
     humans: [roleId],
     bots: [other],
     welcome: message,
-    farewell: message,
+    farewell: { ...message, reasons: ["leave", "kick", "ban"] },
     events: logConfig,
   });
   member.user.bot = bot;
@@ -661,4 +667,132 @@ it("não envia boas-vindas se o destino ficar indisponível", async () => {
   emitter.emit(Events.GuildMemberAdd, member);
   await new Promise((resolve) => setImmediate(resolve));
   expect(channel.send).not.toHaveBeenCalled();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+it("filtra as despedidas por saída voluntária por padrão e grava múltiplas opções só ao confirmar", async () => {
+  const { act, section, save } = fixture({ farewell: message });
+  const view = await section("farewell");
+  const text = JSON.stringify(view.mock.calls);
+  expect(text).toContain("Saída voluntária");
+  expect(text).toContain("Expulsão");
+  expect(view.mock.calls[0]?.[0]).toMatchObject({
+    components: [
+      {},
+      {
+        components: [
+          {},
+          {},
+          {},
+          {},
+          {
+            components: [
+              {
+                options: [
+                  { value: "leave", default: true },
+                  { value: "kick", default: false },
+                  { value: "ban", default: false },
+                ],
+              },
+            ],
+          },
+          {},
+          {},
+        ],
+      },
+    ],
+  });
+  for (const values of [["other"], ["leave", "leave"], []]) {
+    expect((await act(view, "nav-departures", values)).reply).toHaveBeenCalledOnce();
+  }
+  const selected = await act(view, "nav-departures", ["kick", "ban"]);
+  const edited = await act(selected.update, "edit");
+  const preview = await act(edited.showModal, "submit", [], submitted("Tchau!"));
+  expect(save).not.toHaveBeenCalled();
+  await act(preview.update, "confirm");
+  expect(save).toHaveBeenCalledWith(guildId, 7, {
+    farewell: { ...message, text: "Tchau!", reasons: ["kick", "ban"] },
+  });
+});
+
+it.each([true, false])("requer auditoria só para filtrar (%s)", async (filtered) => {
+  const { act, section, save, guild } = fixture({ farewell: message });
+  guild.members.me.permissions = none;
+  const view = await section("farewell");
+  expect(JSON.stringify(view.mock.calls)).toContain("registro de auditoria");
+  const current = filtered
+    ? view
+    : (await act(view, "nav-departures", ["leave", "kick", "ban"])).update;
+  await act(current, "confirm");
+  expect(save).toHaveBeenCalledTimes(filtered ? 0 : 1);
+});
+
+function auditEntry(action: AuditLogEvent, targetId = actorId, delta = 0) {
+  return { action, targetId, createdTimestamp: Date.now() + delta };
+}
+it.each([
+  [undefined, undefined, true],
+  [undefined, AuditLogEvent.MemberKick, false],
+  [undefined, AuditLogEvent.MemberBanAdd, false],
+  [["kick"], AuditLogEvent.MemberKick, true],
+  [["ban"], AuditLogEvent.MemberKick, false],
+  [["kick", "ban"], AuditLogEvent.MemberBanAdd, true],
+  [["kick", "ban"], undefined, false],
+  [undefined, AuditLogEvent.MemberPrune, false],
+  [undefined, AuditLogEvent.MemberRoleUpdate, true],
+] as const)("filtra despedidas %j com evento %s", async (reasons, action, expected) => {
+  vi.useFakeTimers();
+  const settings: DepartureReason[] = [...(reasons ?? [])];
+  const { guild, member, channel, emitter } = fixture({
+    farewell: reasons ? { ...message, reasons: settings } : message,
+  });
+  guild.fetchAuditLogs.mockResolvedValue({
+    entries: [
+      auditEntry(AuditLogEvent.MemberKick, other),
+      auditEntry(AuditLogEvent.MemberBanAdd, actorId, -60000),
+      ...(action ? [auditEntry(action)] : []),
+    ],
+  });
+  emitter.emit(Events.GuildMemberRemove, member);
+  await vi.advanceTimersByTimeAsync(3900);
+  expect(channel.send).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(150);
+  expect(guild.fetchAuditLogs).toHaveBeenCalledOnce();
+  expect(channel.send).toHaveBeenCalledTimes(expected ? 1 : 0);
+});
+
+it.each(["denied", "failed", "ambiguous", "truncated", "rejoined", "changed"])(
+  "omite despedida em caso de dúvida (%s)",
+  async (mode) => {
+    vi.useFakeTimers();
+    const { guild, member, channel, emitter, read } = fixture({ farewell: message });
+    if (mode === "denied") guild.members.me.permissions = none;
+    if (mode === "failed") guild.fetchAuditLogs.mockRejectedValue(Error());
+    if (mode === "ambiguous")
+      guild.fetchAuditLogs.mockResolvedValue({
+        entries: [auditEntry(AuditLogEvent.MemberKick), auditEntry(AuditLogEvent.MemberBanAdd)],
+      });
+    if (mode === "truncated") guild.fetchAuditLogs.mockResolvedValue({ entries: { size: 100 } });
+    emitter.emit(Events.GuildMemberRemove, member);
+    await vi.advanceTimersByTimeAsync(1500);
+    if (mode === "rejoined") guild.members.cache.set(actorId, member);
+    if (mode === "changed") read.mockResolvedValue({ revision: 8, automation: {} });
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(channel.send).not.toHaveBeenCalled();
+  },
+);
+
+it("agrupa consultas de auditoria e separa os membros de cada saída", async () => {
+  vi.useFakeTimers();
+  const { guild, member, channel, emitter } = fixture({ farewell: message });
+  guild.fetchAuditLogs.mockResolvedValue({ entries: [auditEntry(AuditLogEvent.MemberKick)] });
+  emitter.emit(Events.GuildMemberRemove, member);
+  emitter.emit(Events.GuildMemberRemove, { ...member, id: other });
+  await vi.advanceTimersByTimeAsync(4500);
+  expect(guild.fetchAuditLogs).toHaveBeenCalledOnce();
+  expect(channel.send).toHaveBeenCalledOnce();
+  expect(JSON.stringify(channel.send.mock.calls)).toContain(other);
 });

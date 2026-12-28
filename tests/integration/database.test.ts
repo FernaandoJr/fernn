@@ -44,13 +44,17 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
     await automation.save(
       a,
       3,
-      { welcome: uploaded, farewell: uploaded },
+      { welcome: uploaded, farewell: { ...uploaded, reasons: ["kick", "ban"] } },
       { kind: "farewell", bytes: second },
     ),
   ).toBe(true);
   expect(await automation.save(a, 3, {})).toBe(false);
   expect(await automation.banner(a, "welcome", 4)).toEqual(bytes);
   expect(await automation.banner(a, "farewell", 4)).toEqual(second);
+  expect((await automationStore(db).read(a))?.automation.farewell?.reasons).toEqual([
+    "kick",
+    "ban",
+  ]);
   expect(await automation.save(a, 4, { welcome: setup.welcome })).toBe(true);
   expect(await automation.banner(a, "welcome", 5)).toBeNull();
   expect(await automation.banner(a, "farewell", 5)).toBeNull();

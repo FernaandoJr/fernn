@@ -4,7 +4,7 @@ import type { Greeting } from "../database/automation.ts";
 import { safe } from "../commands/details.ts";
 
 export function validBanner(value: string) {
-  if (!value) return true;
+  if (!value || /^attachment:\/\/banner\.(?:png|jpg|gif|webp)$/.test(value)) return true;
   if (!URL.canParse(value)) return false;
   const url = new URL(value);
   return (

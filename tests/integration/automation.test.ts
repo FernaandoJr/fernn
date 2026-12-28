@@ -37,10 +37,11 @@ const logConfig = { channel: channelId, groups: [...eventGroups] };
 afterEach(() => loadPreferences({ users: new Map(), guilds: new Map() }));
 function fixture(automation: Automation = {}) {
   const read = vi.fn().mockResolvedValue({ automation, revision: 7, logChannelId: null });
+  const banner = vi.fn();
   const save = vi.fn().mockResolvedValue(true);
   const setLogChannel = vi.fn().mockResolvedValue(true);
   const services = {
-    automation: { read, save },
+    automation: { read, save, banner },
     moderation: {
       setLogChannel,
       logChannel: vi.fn(),
@@ -155,6 +156,7 @@ function fixture(automation: Automation = {}) {
     act,
     read,
     save,
+    banner,
     setLogChannel,
     role,
     roles,
@@ -166,45 +168,143 @@ function fixture(automation: Automation = {}) {
   };
 }
 
+const png = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
+  "base64",
+);
+const upload = {
+  name: "minha imagem.png",
+  contentType: "image/png",
+  size: png.length,
+  url: "https://cdn.discordapp.com/ephemeral-attachments/123/456/banner.png?ex=123",
+};
+const stored = { ...message, image: "attachment://banner.png" };
+function submitted(text: string, files: (typeof upload)[] = []) {
+  return {
+    type: InteractionType.ModalSubmit,
+    isFromMessage: () => true,
+    fields: {
+      getTextInputValue: () => text,
+      getUploadedFiles: () => new Collection(files.map((file, i) => [String(i), file])),
+    },
+  };
+}
+afterEach(() => vi.unstubAllGlobals());
+
 it.each(["welcome", "farewell"])(
-  "edita %s, exibe a prévia, só grava ao confirmar e não envia ao canal",
+  "recebe anexo em %s, exibe a prévia e só grava ao confirmar",
   async (key) => {
+    const fetch = vi.fn().mockResolvedValue(new Response(png));
+    vi.stubGlobal("fetch", fetch);
     const { section, act, save, channel } = fixture({ bots: [roleId] });
-    const choice = await act(await section(key), "nav-channel", [channelId]);
-    expect(choice.text).toContain("Fernn");
-    const edit = await act(choice.update, "edit");
-    const submit = async (text: string, banner: string) =>
-      act(edit.showModal, "submit", [], {
-        type: InteractionType.ModalSubmit,
-        isFromMessage: () => true,
-        fields: { getTextInputValue: (name: string) => (name === "text" ? text : banner) },
-      });
-    expect((await submit("{bad}", "")).text).toContain("variáveis");
-    expect((await submit("oi", "http://local/bad.png")).text).toContain("HTTPS");
-    const preview = await submit(message.text, image);
+    const edit = await act(await section(key), "edit");
+    const modal = JSON.stringify(edit.showModal.mock.calls);
+    expect(modal).toContain('"type":19');
+    expect(modal).toContain('"required":false');
+    expect(modal).toContain('"max_values":1');
+    expect(modal).not.toContain("URL");
+    const submit = (text: string, files: (typeof upload)[]) =>
+      act(edit.showModal, "submit", [], submitted(text, files));
+    expect((await submit("{bad}", [])).text).toContain("variáveis");
+    expect((await submit("oi", [upload, upload])).reply).toHaveBeenCalledOnce();
+    expect((await submit("oi", [{ ...upload, contentType: "application/pdf" }])).text).toContain(
+      "5 MB",
+    );
+    const preview = await submit(message.text, [upload]);
     expect(preview.text).toContain("Oi <@" + actorId + ">, Fernn tem 1,200 membros!");
-    expect(preview.text).toContain(image);
+    expect(preview.text).toContain(upload.url);
+    const choice = await act(preview.update, "nav-channel", [channelId]);
+    const again = await act(choice.update, "edit");
+    const textOnly = await act(again.showModal, "submit", [], submitted(message.text));
+    expect(textOnly.text).toContain(upload.url);
     expect(save).not.toHaveBeenCalled();
-    const result = await act(preview.update, "confirm");
+    expect(fetch).not.toHaveBeenCalled();
+    const result = await act(textOnly.update, "confirm");
     expect(result.text).toContain("salvas");
-    expect(save).toHaveBeenCalledExactlyOnceWith(guildId, 7, { bots: [roleId], [key]: message });
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(
+      upload.url,
+      expect.objectContaining({ redirect: "error" }),
+    );
+    expect(save).toHaveBeenCalledExactlyOnceWith(
+      guildId,
+      7,
+      { bots: [roleId], [key]: stored },
+      { kind: key, bytes: png },
+    );
     expect(channel.send).not.toHaveBeenCalled();
   },
 );
-it("aceita limpar a imagem opcional e descarta rascunhos ao trocar de seção", async () => {
+it("mantém um banner antigo sem novo anexo, permite removê-lo e descarta rascunhos ao trocar de seção", async () => {
   const { section, act, save } = fixture({ welcome: message });
   const edit = await act(await section("welcome"), "edit");
-  const preview = await act(edit.showModal, "submit", [], {
-    type: InteractionType.ModalSubmit,
-    isFromMessage: () => true,
-    fields: { getTextInputValue: (key: string) => (key === "text" ? "nova" : "") },
-  });
-  expect(preview.text).not.toContain(image);
-  const home = await act(preview.update, "nav-page", ["home"]);
+  const preview = await act(edit.showModal, "submit", [], submitted("nova"));
+  expect(preview.text).toContain(image);
+  const cleared = await act(preview.update, "nav-remove");
+  expect(cleared.text).not.toContain(image);
+  const home = await act(cleared.update, "nav-page", ["home"]);
   const back = await act(home.update, "nav-page", ["welcome"]);
   expect(back.text).toContain(image);
   expect(save).not.toHaveBeenCalled();
 });
+it("recupera o anexo salvo ao reabrir o painel e apaga ao confirmar a remoção", async () => {
+  const { open, act, save, banner } = fixture({ welcome: stored });
+  banner.mockResolvedValue(png);
+  const view = await act(await open(), "nav-page", ["welcome"]);
+  expect(banner).toHaveBeenCalledWith(guildId, "welcome", 7);
+  expect(view.editReply).toHaveBeenCalledWith(
+    expect.objectContaining({ files: [{ attachment: png, name: "banner.png" }] }),
+  );
+  const remove = await act(view.editReply, "nav-remove");
+  expect(remove.update).toHaveBeenCalledWith(expect.objectContaining({ attachments: [] }));
+  await act(remove.update, "confirm");
+  expect(save).toHaveBeenCalledWith(guildId, 7, { welcome: { ...message, image: "" } });
+});
+it("recusa uma prévia se a versão do arquivo mudou", async () => {
+  const { open, act, save } = fixture({ welcome: stored });
+  const result = await act(await open(), "nav-page", ["welcome"]);
+  expect(result.followUp).toHaveBeenCalledOnce();
+  expect(save).not.toHaveBeenCalled();
+});
+it.each(["permission", "network", "signature"])(
+  "não sobrescreve a imagem se o envio falhar (%s)",
+  async (mode) => {
+    const fetch = vi.fn().mockResolvedValue(new Response(Buffer.alloc(png.length)));
+    if (mode === "network") fetch.mockRejectedValue(Error());
+    vi.stubGlobal("fetch", fetch);
+    const { section, act, save, channel } = fixture({ welcome: message });
+    if (mode === "permission")
+      channel.permissionsFor.mockReturnValue(
+        new PermissionsBitField(P.ViewChannel | P.SendMessages),
+      );
+    const edit = await act(await section("welcome"), "edit");
+    const preview = await act(edit.showModal, "submit", [], submitted("hello", [upload]));
+    const result = await act(preview.update, "confirm");
+    expect(result.text).toContain(mode === "permission" ? "Anexar arquivos" : "Nada foi salvo");
+    expect(save).not.toHaveBeenCalled();
+  },
+);
+it.each([true, false])(
+  "envia o banner como arquivo quando há permissão de anexar (%s)",
+  async (allowed) => {
+    const { banner, member, channel, emitter } = fixture({ welcome: stored });
+    banner.mockResolvedValue(png);
+    if (!allowed)
+      channel.permissionsFor.mockReturnValue(
+        new PermissionsBitField(P.ViewChannel | P.SendMessages),
+      );
+    emitter.emit(Events.GuildMemberAdd, member);
+    await vi.waitFor(() => expect(channel.send).toHaveBeenCalledOnce());
+    if (allowed) {
+      expect(channel.send).toHaveBeenCalledWith(
+        expect.objectContaining({ files: [{ name: "banner.png", attachment: png }] }),
+      );
+      expect(JSON.stringify(channel.send.mock.calls)).toContain("attachment://banner.png");
+    } else {
+      expect(banner).not.toHaveBeenCalled();
+      expect(JSON.stringify(channel.send.mock.calls)).not.toContain("attachment://");
+    }
+  },
+);
 it.each([
   "ftp://a.com/a.png",
   "javascript:alert(1)",

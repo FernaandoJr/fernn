@@ -2,6 +2,7 @@ import { Locale } from "discord.js";
 import { sql } from "drizzle-orm";
 import {
   index,
+  customType,
   integer,
   jsonb,
   uniqueIndex,
@@ -31,12 +32,18 @@ export const guilds = pgTable(
   (t) => [check("guild_id_valid", sql`${t.id} ~ '^[1-9][0-9]{16,19}$'`)],
 );
 
+const binary = customType<{ data: Buffer; driverData: Uint8Array }>({
+  dataType: () => "bytea",
+  fromDriver: (value) => Buffer.from(value),
+});
 export const guildSettings = pgTable("guild_settings", {
   guildId: text("guild_id")
     .primaryKey()
     .references(() => guilds.id, { onDelete: "cascade" }),
   language: language("language"),
   logChannelId: text("log_channel_id"),
+  welcomeBanner: binary("welcome_banner"),
+  farewellBanner: binary("farewell_banner"),
   automation: jsonb("automation").$type<Automation>().notNull().default({}),
   revision: integer("automation_revision").notNull().default(0),
   updatedAt: instant("updated_at").defaultNow().notNull(),

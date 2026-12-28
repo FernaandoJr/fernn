@@ -33,6 +33,27 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
   expect((await automationStore(db).read(a))?.revision).toBe(1);
   expect((await automation.read(b))?.automation).toEqual({});
   expect(await automation.save(a, 1, {})).toBe(true);
+  const bytes = Buffer.from([0, 42, 92, 255, 128]);
+  const uploaded = { ...setup.welcome, image: "attachment://banner.png" };
+  expect(await automation.save(a, 2, { welcome: uploaded }, { kind: "welcome", bytes })).toBe(true);
+  expect(await automationStore(db).banner(a, "welcome", 3)).toEqual(bytes);
+  expect(await automation.banner(b, "welcome", 0)).toBeNull();
+  expect(await automation.banner(a, "welcome", 2)).toBeUndefined();
+  const second = Buffer.from([23, 11]);
+  expect(
+    await automation.save(
+      a,
+      3,
+      { welcome: uploaded, farewell: uploaded },
+      { kind: "farewell", bytes: second },
+    ),
+  ).toBe(true);
+  expect(await automation.save(a, 3, {})).toBe(false);
+  expect(await automation.banner(a, "welcome", 4)).toEqual(bytes);
+  expect(await automation.banner(a, "farewell", 4)).toEqual(second);
+  expect(await automation.save(a, 4, { welcome: setup.welcome })).toBe(true);
+  expect(await automation.banner(a, "welcome", 5)).toBeNull();
+  expect(await automation.banner(a, "farewell", 5)).toBeNull();
   await verifyModeration(db);
   const [original] = await db.select().from(guilds).where(eq(guilds.id, a));
   expect(original?.leftAt).toBeNull();

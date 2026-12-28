@@ -242,8 +242,7 @@
   "greetingGuide": "Choose a channel and edit the message or banner. Available variables · {{variables}}",
   "editGreeting": "Edit message and banner",
   "greetingMessage": "Message",
-  "bannerAddress": "Banner URL (optional)",
-  "invalidBanner": "Use a public HTTPS link to a PNG, JPG, GIF or WebP image, or leave it blank.",
+  "invalidBanner": "Attach one PNG, JPG, GIF or WebP image up to 5 MB.",
   "invalidTemplate": "Check the variables and keep the final message under 1,900 characters.",
   "chooseDestination": "Choose a text channel",
   "off": "Disabled",
@@ -291,5 +290,10 @@
   "messageEdited": "Message edited",
   "messagesDeleted": "Messages deleted · {{total, number}}",
   "noNickname": "No nickname",
-  "outsideVoice": "Disconnected"
+  "outsideVoice": "Disconnected",
+  "bannerUpload": "Banner image (optional)",
+  "bannerFormats": "PNG, JPG, GIF or WebP up to 5 MB. Leave empty to keep the current image.",
+  "removeBanner": "Remove banner",
+  "bannerUnavailable": "I couldn’t read the image. Attach it again. Nothing was saved.",
+  "bannerPermissions": "Fernn needs permission to attach files in that channel."
 }

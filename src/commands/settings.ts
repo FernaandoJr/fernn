@@ -17,7 +17,8 @@ import {
   type EventGroup,
   type Snapshot,
 } from "../database/automation.ts";
-import { defaultGreeting, greeting, validBanner } from "../discord/greetings.ts";
+import { bannerName, downloadBanner, type BannerUpload } from "../discord/banners.ts";
+import { defaultGreeting, greeting } from "../discord/greetings.ts";
 import type { Panel } from "../ui/panels.ts";
 import {
   button,
@@ -89,6 +90,7 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
     draft: Automation = saved,
     modChannel = snapshot.logChannelId,
     disable = false,
+    pending?: BannerUpload,
   ): Panel {
     const title = sections[key];
     const roles = key === "humans" || key === "bots" || key === "selectable";
@@ -143,16 +145,22 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
           result.push(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(types));
         }
       }
-      result.push(buttons(button(prefix + "nav-disable", i18n.t("disableFeature", { lng }))));
+      const actions = buttons(button(prefix + "nav-disable", i18n.t("disableFeature", { lng })));
+      if (message?.image && !disable)
+        actions.addComponents(button(prefix + "nav-remove", i18n.t("removeBanner", { lng })));
+      result.push(actions);
       return result;
     }
 
-    const navigate: NonNullable<Panel["navigate"]> = (action, values, fields) => {
+    const navigate: NonNullable<Panel["navigate"]> = (action, values, fields, upload) => {
       const value = values[0];
       if (action === "nav-page" && values.length === 1 && value && Object.hasOwn(sections, value))
         return section(value as Section);
       if (key === "home" || key === "language") return;
-      if (action === "nav-disable" && !values.length) return section(key, draft, modChannel, true);
+      if (action === "nav-disable" && !values.length)
+        return section(key, draft, modChannel, true, pending);
+      if (action === "nav-remove" && message?.image && !values.length)
+        return section(key, { ...draft, [key]: { ...message, image: "" } });
       if (
         action === "nav-roles" &&
         roles &&
@@ -166,7 +174,14 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
         if (key === "moderation") return section(key, draft, value);
         if (key === "events")
           return section(key, { ...draft, events: { ...event, channel: value } });
-        if (message) return section(key, { ...draft, [key]: { ...message, channel: value } });
+        if (message)
+          return section(
+            key,
+            { ...draft, [key]: { ...message, channel: value } },
+            modChannel,
+            false,
+            pending,
+          );
       }
       if (
         action === "nav-types" &&
@@ -177,10 +192,15 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
       )
         return section(key, { ...draft, events: { ...event, groups: [...values] } });
       if (action === "submit" && message) {
-        const edited = { ...message, text: fields.get("text")!, image: fields.get("image")! };
-        if (!validBanner(edited.image)) return i18n.t("invalidBanner", { lng });
+        const name = upload && bannerName(upload);
+        if (upload && !name) return i18n.t("invalidBanner", { lng });
+        const edited = {
+          ...message,
+          text: fields.get("text")!,
+          image: name ? "attachment://" + name : message.image,
+        };
         if (!greeting(guild, input.user.id, edited)) return i18n.t("invalidTemplate", { lng });
-        return section(key, { ...draft, [key]: edited });
+        return section(key, { ...draft, [key]: edited }, modChannel, false, upload ?? pending);
       }
     };
     const common = { rows, navigate, permission: P.ManageGuild };
@@ -226,7 +246,12 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
           title,
           label: title,
           body,
-          ...(preview?.image && !disable ? { image: preview.image } : {}),
+          ...(preview?.image && !disable ? { image: pending?.url ?? preview.image } : {}),
+          ...(greetings && !pending && !disable && message?.image.startsWith("attachment://")
+            ? {
+                loadFile: async () => services.automation?.banner(guild.id, key, snapshot.revision),
+              }
+            : {}),
         },
       ],
       saveError: unavailable,
@@ -243,14 +268,12 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
             paragraph: true,
             value: message.text,
           },
-          {
-            key: "image",
-            label: i18n.t("bannerAddress", { lng }),
-            optional: true,
-            max: 1000,
-            value: message.image,
-          },
         ],
+        upload: {
+          key: "image",
+          label: i18n.t("bannerUpload", { lng }),
+          description: i18n.t("bannerFormats", { lng }),
+        },
       };
     if (key === "moderation") return spec;
     if (!disable && (roles ? !ids.length : !channel)) return spec;
@@ -268,11 +291,21 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
         const target = guild.channels.cache.get(channel!);
         const me = guild.members.me;
         const write = P.ViewChannel | P.SendMessages;
+        const attachment = message?.image.startsWith("attachment://");
+        if (
+          attachment &&
+          me &&
+          target?.type === ChannelType.GuildText &&
+          !target.permissionsFor(me)?.has(P.AttachFiles)
+        )
+          return warning(i18n.t("bannerPermissions", { lng }));
         if (
           !me ||
           target?.type !== ChannelType.GuildText ||
           !target.permissionsFor(actor)?.has(write) ||
-          !target.permissionsFor(me)?.has(write | (message?.image ? P.EmbedLinks : 0n))
+          !target
+            .permissionsFor(me)
+            ?.has(write | (message?.image && !attachment ? P.EmbedLinks : 0n))
         )
           return warning(i18n.t("logDenied", { lng }));
         if (
@@ -283,7 +316,14 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
       }
       const next = { ...draft };
       if (disable) delete next[key];
-      const ok = await services.automation?.save(guild.id, snapshot.revision, next);
+      const save = services.automation?.save;
+      if (!save) return warning(unavailable);
+      let ok: boolean;
+      if (pending && greetings && !disable) {
+        const bytes = await downloadBanner(pending).catch(() => undefined);
+        if (!bytes) return warning(i18n.t("bannerUnavailable", { lng }));
+        ok = await save(guild.id, snapshot.revision, next, { kind: key, bytes });
+      } else ok = await save(guild.id, snapshot.revision, next);
       return ok
         ? { tone: "success", body: i18n.t("settingsSaved", { lng }) }
         : warning(i18n.t("settingsConflict", { lng }));

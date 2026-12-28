@@ -251,7 +251,6 @@ declare module "i18next" {
         greetingGuide: "{{variables}}";
         editGreeting: string;
         greetingMessage: string;
-        bannerAddress: string;
         invalidBanner: string;
         invalidTemplate: string;
         chooseDestination: string;
@@ -301,6 +300,11 @@ declare module "i18next" {
         messagesDeleted: "{{total, number}}";
         noNickname: string;
         outsideVoice: string;
+        bannerUpload: string;
+        bannerFormats: string;
+        removeBanner: string;
+        bannerUnavailable: string;
+        bannerPermissions: string;
       };
     };
   }

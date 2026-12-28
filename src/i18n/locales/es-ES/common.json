@@ -242,8 +242,7 @@
   "greetingGuide": "Elige el canal y edita el mensaje o el banner. Variables disponibles · {{variables}}",
   "editGreeting": "Editar mensaje y banner",
   "greetingMessage": "Mensaje",
-  "bannerAddress": "URL del banner (opcional)",
-  "invalidBanner": "Usa un enlace HTTPS público a una imagen PNG, JPG, GIF o WebP o déjalo en blanco.",
+  "invalidBanner": "Adjunta una imagen PNG, JPG, GIF o WebP de hasta 5 MB.",
   "invalidTemplate": "Revisa las variables y deja el mensaje final con menos de 1900 caracteres.",
   "chooseDestination": "Elige un canal de texto",
   "off": "Desactivado",
@@ -291,5 +290,10 @@
   "messageEdited": "Mensaje editado",
   "messagesDeleted": "Mensajes eliminados en lote · {{total, number}}",
   "noNickname": "Sin apodo",
-  "outsideVoice": "Desconectado"
+  "outsideVoice": "Desconectado",
+  "bannerUpload": "Imagen del banner (opcional)",
+  "bannerFormats": "PNG, JPG, GIF o WebP de hasta 5 MB. Déjalo vacío para conservar la imagen actual.",
+  "removeBanner": "Quitar banner",
+  "bannerUnavailable": "No pude leer la imagen. Vuelve a adjuntarla. No se guardó nada.",
+  "bannerPermissions": "Fernn necesita permiso para adjuntar archivos en ese canal."
 }

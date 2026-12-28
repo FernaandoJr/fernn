@@ -242,8 +242,7 @@
   "greetingGuide": "Escolha o canal e edite a mensagem ou o banner. Variáveis disponíveis · {{variables}}",
   "editGreeting": "Editar mensagem e banner",
   "greetingMessage": "Mensagem",
-  "bannerAddress": "URL do banner (opcional)",
-  "invalidBanner": "Use um link HTTPS público para uma imagem PNG, JPG, GIF ou WebP, ou deixe em branco.",
+  "invalidBanner": "Anexe uma imagem PNG, JPG, GIF ou WebP de até 5 MB.",
   "invalidTemplate": "Confira as variáveis e deixe a mensagem final com menos de 1.900 caracteres.",
   "chooseDestination": "Escolha um canal de texto",
   "off": "Desativado",
@@ -291,5 +290,10 @@
   "messageEdited": "Mensagem editada",
   "messagesDeleted": "Mensagens excluídas em lote · {{total, number}}",
   "noNickname": "Sem apelido",
-  "outsideVoice": "Desconectado"
+  "outsideVoice": "Desconectado",
+  "bannerUpload": "Imagem do banner (opcional)",
+  "bannerFormats": "PNG, JPG, GIF ou WebP de até 5 MB. Deixe vazio para manter a imagem atual.",
+  "removeBanner": "Remover banner",
+  "bannerUnavailable": "Não consegui ler a imagem. Anexe novamente. Nada foi salvo.",
+  "bannerPermissions": "A Fernn precisa da permissão Anexar arquivos nesse canal."
 }

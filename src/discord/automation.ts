@@ -71,14 +71,25 @@ export function automationEvents(
   }
   async function announce(member: GuildMember | PartialGuildMember, kind: "welcome" | "farewell") {
     const guild = member.guild;
-    const spec = (await services.automation?.read(guild.id))?.automation[kind];
+    const snapshot = await services.automation?.read(guild.id);
+    const spec = snapshot?.automation[kind];
     if (!spec) return;
     const target = writable(guild, spec.channel);
     const preview = greeting(guild, member.id, spec);
     if (!target || !preview) return;
     const lng = serverLanguage(guild.id);
     const title = kind === "welcome" ? i18n.t("welcome", { lng }) : i18n.t("farewell", { lng });
-    await target.send(card(lng, { ...preview, title }, new Map()));
+    const stored = spec.image.startsWith("attachment://");
+    const file =
+      stored && guild.members.me && target.permissionsFor(guild.members.me)?.has(P.AttachFiles)
+        ? await services.automation?.banner(guild.id, kind, snapshot.revision)
+        : null;
+    // Se faltar permissão de anexo ou o banner tiver mudado, a mensagem ainda pode ser enviada.
+    const content =
+      stored && !file
+        ? { tone: preview.tone, body: preview.body, title }
+        : { ...preview, title, ...(file ? { file } : {}) };
+    await target.send(card(lng, content, new Map()));
   }
   events.listen(Events.GuildMemberAdd, async (member) => {
     await Promise.all([

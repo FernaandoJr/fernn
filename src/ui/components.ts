@@ -2,6 +2,7 @@ import {
   ActionRowBuilder,
   type RoleSelectMenuBuilder,
   type ChannelSelectMenuBuilder,
+  FileUploadBuilder,
   ButtonBuilder,
   ButtonStyle,
   ContainerBuilder,
@@ -27,7 +28,7 @@ export const theme = {
   error: { accent: 0xff5c78, emoji: "fernn_error", fallback: "❌" },
 } as const;
 export type Tone = keyof typeof theme;
-export type Card = { tone: Tone; body: string; title?: string; image?: string };
+export type Card = { tone: Tone; body: string; title?: string; image?: string; file?: Buffer };
 export type Icons = ReadonlyMap<string, string>;
 export type Choice = { label: string; value: string; description?: string };
 export type Field = {
@@ -39,7 +40,12 @@ export type Field = {
   value?: string;
   placeholder?: string;
 };
-export type Form = { title: string; button: string; fields: readonly Field[] };
+export type Form = {
+  title: string;
+  button: string;
+  fields: readonly Field[];
+  upload?: { key: string; label: string; description: string };
+};
 export type Row =
   | ActionRowBuilder<RoleSelectMenuBuilder>
   | ActionRowBuilder<ChannelSelectMenuBuilder>
@@ -95,6 +101,9 @@ export function card(
   validateLayout(json);
   return {
     flags: MessageFlags.IsComponentsV2 as const,
+    ...(content.file && content.image?.startsWith("attachment://")
+      ? { files: [{ attachment: content.file, name: content.image.slice("attachment://".length) }] }
+      : {}),
     components: [json],
     allowedMentions: { parse: [] },
   };
@@ -188,7 +197,8 @@ export function selection(
 export function modal(id: string, form: Form) {
   check(
     form.fields.length > 0 &&
-      form.fields.length <= 5 &&
+      form.fields.length + (form.upload ? 1 : 0) <= 5 &&
+      !form.fields.some((field) => field.key === form.upload?.key) &&
       new Set(form.fields.map((f) => f.key)).size === form.fields.length,
   );
   const builder = new ModalBuilder().setTitle(text(form.title, 45)).setCustomId(text(id, 100));
@@ -204,6 +214,21 @@ export function modal(id: string, form: Form) {
     if (field.placeholder) input.setPlaceholder(text(field.placeholder, 100));
     builder.addLabelComponents(
       new LabelBuilder().setLabel(text(field.label, 45)).setTextInputComponent(input),
+    );
+  }
+  if (form.upload) {
+    const { key, label, description } = form.upload;
+    const upload = new FileUploadBuilder()
+      .setCustomId(text(key, 100))
+      .setMinValues(0)
+      .setMaxValues(1)
+      .setRequired(false)
+      .setFileTypes(".png", ".jpg", ".jpeg", ".gif", ".webp");
+    builder.addLabelComponents(
+      new LabelBuilder()
+        .setLabel(text(label, 45))
+        .setDescription(text(description, 100))
+        .setFileUploadComponent(upload),
     );
   }
   return builder.toJSON();

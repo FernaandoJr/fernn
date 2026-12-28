@@ -5,6 +5,7 @@ import {
   InteractionType,
   MessageFlags,
   type AnySelectMenuInteraction,
+  type Attachment,
   type ButtonInteraction,
   type ChatInputCommandInteraction,
   type ModalSubmitInteraction,
@@ -27,7 +28,7 @@ import {
 } from "./components.ts";
 
 type Input = ButtonInteraction | AnySelectMenuInteraction | ModalSubmitInteraction;
-type Page = Card & { label: string };
+type Page = Card & { label: string; loadFile?: () => Promise<Buffer | null | undefined> };
 export type Panel = {
   pages: readonly Page[];
   picker?: string;
@@ -36,6 +37,7 @@ export type Panel = {
     action: string,
     values: readonly string[],
     fields: ReadonlyMap<string, string>,
+    upload?: Attachment,
   ) => Panel | string | undefined;
   permission?: bigint;
   confirmLabel?: (index: number) => string;
@@ -115,9 +117,10 @@ export function panels(log: Log, icons: Icons = new Map()) {
     if (!active.has(id) || s.busy) return;
     remove(id, s);
     try {
-      await s.origin.editReply(
-        card(s.lng, { tone: "warning", body: i18n.t("panelExpired", { lng: s.lng }) }, icons),
-      );
+      await s.origin.editReply({
+        ...card(s.lng, { tone: "warning", body: i18n.t("panelExpired", { lng: s.lng }) }, icons),
+        attachments: [],
+      });
     } catch (error) {
       log("panel.expire_failed", failure(error));
     }
@@ -190,8 +193,12 @@ export function panels(log: Log, icons: Icons = new Map()) {
       return reject(i18n.t("missingMemberPermissions", { lng }));
     s.busy = true;
     try {
-      const navigate = async (values: readonly string[], fields: ReadonlyMap<string, string>) => {
-        const next = spec.navigate?.(action, values, fields);
+      const navigate = async (
+        values: readonly string[],
+        fields: ReadonlyMap<string, string>,
+        upload?: Attachment,
+      ) => {
+        const next = spec.navigate?.(action, values, fields, upload);
         if (typeof next === "string") return reject(next);
         if (!next || (input.type === InteractionType.ModalSubmit && !input.isFromMessage()))
           return invalid();
@@ -202,7 +209,23 @@ export function panels(log: Log, icons: Icons = new Map()) {
           fields: new Map<string, string>(),
           pending: null,
         };
-        await input.update(render(id, { ...s, ...change }));
+        const current = next.pages[change.page]!;
+        if (current.loadFile) {
+          await input.deferUpdate();
+          const file = await current.loadFile();
+          if (!file) {
+            await input.followUp({
+              content: i18n.t("settingsConflict", { lng }),
+              flags: MessageFlags.Ephemeral,
+            });
+            return;
+          }
+          const pages = next.pages.map((page) => (page === current ? { ...page, file } : page));
+          await input.editReply({
+            ...render(id, { ...s, ...change, spec: { ...next, pages } }),
+            attachments: [],
+          });
+        } else await input.update({ ...render(id, { ...s, ...change }), attachments: [] });
         Object.assign(s, change);
       };
       let page = s.page;
@@ -223,7 +246,13 @@ export function panels(log: Log, icons: Icons = new Map()) {
             return await reject(i18n.t("invalidPanelInput", { lng }));
           fields.set(field.key, value);
         }
-        if (spec.navigate) return await navigate([], fields);
+        if (spec.navigate) {
+          const uploaded = spec.form.upload
+            ? input.fields.getUploadedFiles(spec.form.upload.key)
+            : null;
+          if (uploaded && uploaded.size > 1) return await invalid();
+          return await navigate([], fields, uploaded?.first());
+        }
       } else if (nonce !== undefined) return await invalid();
       else if (spec.navigate && action.startsWith("nav-"))
         return await navigate(
@@ -257,7 +286,10 @@ export function panels(log: Log, icons: Icons = new Map()) {
               return { tone: "error", body: spec.saveError ?? i18n.t("saveUnavailable", { lng }) };
             });
             remove(id, s);
-            await input.editReply(card(interactionLanguage(input), result, icons));
+            await input.editReply({
+              ...card(interactionLanguage(input), result, icons),
+              attachments: [],
+            });
             return;
           }
           if (action === "confirm" && !spec.confirm) return await invalid();
@@ -272,7 +304,7 @@ export function panels(log: Log, icons: Icons = new Map()) {
                       : i18n.t("panelClosed", { lng: s.lng }),
                 };
           const message = card(s.lng, result, icons);
-          await input.update(message);
+          await input.update({ ...message, attachments: [] });
           remove(id, s);
           return;
         }

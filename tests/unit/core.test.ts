@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { GatewayIntentBits, MessageFlags, SlashCommandBuilder } from "discord.js";
 import { commands, registry } from "../../src/commands/registry.ts";
 import { ping, pingText, runPing } from "../../src/commands/ping.ts";
@@ -11,7 +11,6 @@ import { lifecycle } from "../../src/discord/lifecycle.ts";
 const appId = "123456789123456789";
 const config = { token: "test", appId };
 const env = { DISCORD_TOKEN: " test ", DISCORD_CLIENT_ID: appId };
-afterEach(() => vi.useRealTimers());
 
 describe("ambiente e logs", () => {
   it("lê e normaliza credenciais e servidor opcional", () => {
@@ -53,7 +52,7 @@ describe("registro e resposta", () => {
           "contexts": [
             0,
           ],
-          "description": "Mostra a latência e o tempo de atividade do Fernn.",
+          "description": "Mostra a latência do Fernn.",
           "name": "ping",
           "options": [],
           "type": 1,
@@ -67,19 +66,15 @@ describe("registro e resposta", () => {
     expect(() => registry([definition, definition])).toThrow(/duplicado/);
     expect(() => registry([{ ...definition, data: new SlashCommandBuilder() }])).toThrow();
   });
-  it("mostra a latência e a duração com arredondamento", () => {
-    expect(pingText(42.2, 17.9, 3661000)).toBe(
-      "🏓 **Pong!**\nGateway · 42 ms\nConfirmação da interação · 18 ms\nOnline há 1h 1min 1s",
-    );
-    expect(pingText(-1, 0, 0)).toContain("aguardando medição");
+  it("mostra apenas a latência em milissegundos", () => {
+    expect(pingText(42.2)).toBe("42 ms");
+    expect(pingText(0)).toBe("0 ms");
+    expect(pingText(-1)).toBe("Aguardando medição.");
   });
-  it("mede a confirmação privada antes da edição", async () => {
-    vi.useFakeTimers();
-    const deferReply = vi.fn().mockImplementation(() => vi.advanceTimersByTimeAsync(35));
-    const editReply = vi.fn();
-    await runPing({ deferReply, editReply }, 1, 0);
-    expect(deferReply).toHaveBeenCalledWith({ flags: MessageFlags.Ephemeral });
-    expect(editReply).toHaveBeenCalledWith({ content: pingText(1, 35, 0) });
+  it("responde em privado", async () => {
+    const reply = vi.fn();
+    await runPing({ reply }, 35);
+    expect(reply).toHaveBeenCalledWith({ content: "35 ms", flags: MessageFlags.Ephemeral });
   });
   it("ignora comandos desconhecidos e respostas já iniciadas", async () => {
     const interaction = {
@@ -87,14 +82,13 @@ describe("registro e resposta", () => {
       replied: false,
       deferred: false,
       id: "1",
-      deferReply: vi.fn(),
-      editReply: vi.fn(),
+      reply: vi.fn(),
     };
     const dispatch = dispatcher(vi.fn());
     for (const change of [{ replied: true }, { deferred: true }, { commandName: "outro" }]) {
-      await dispatch({ ...interaction, ...change }, 0, 0);
+      await dispatch({ ...interaction, ...change }, 0);
     }
-    expect(interaction.deferReply).not.toHaveBeenCalled();
+    expect(interaction.reply).not.toHaveBeenCalled();
   });
   it("processa uma interação concorrente uma vez", async () => {
     const dispatch = dispatcher(vi.fn());
@@ -103,12 +97,10 @@ describe("registro e resposta", () => {
       replied: false,
       deferred: false,
       id: "2",
-      deferReply: vi.fn(),
-      editReply: vi.fn(),
+      reply: vi.fn(),
     };
-    await Promise.all([dispatch(interaction, 40, 10), dispatch(interaction, 40, 10)]);
-    expect(interaction.deferReply).toHaveBeenCalledOnce();
-    expect(interaction.editReply).toHaveBeenCalledOnce();
+    await Promise.all([dispatch(interaction, 40), dispatch(interaction, 40)]);
+    expect(interaction.reply).toHaveBeenCalledOnce();
   });
   it.each([403, 404, 429, 500, 10062])(
     "registra erro %s sem enviar uma segunda resposta",
@@ -120,12 +112,11 @@ describe("registro e resposta", () => {
         replied: false,
         deferred: false,
         id: "2",
-        deferReply: vi.fn().mockRejectedValue({ code }),
-        editReply: vi.fn(),
+        reply: vi.fn().mockRejectedValue({ code }),
       };
-      await dispatch(interaction, 1, 1);
+      await dispatch(interaction, 1);
       expect(logger).toHaveBeenCalledWith("command.failed", expect.objectContaining({ code }));
-      expect(interaction.editReply).not.toHaveBeenCalled();
+      expect(interaction.reply).toHaveBeenCalledOnce();
     },
   );
 });

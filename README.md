@@ -1,6 +1,6 @@
 # Fernn
 
-Bot de Discord em TypeScript para Node.js 24. O único comando é `/ping`, disponível nos servidores. Ele responde em privado com a latência do Gateway, o tempo para confirmar a interação e o tempo online. A primeira medição do Gateway pode demorar alguns segundos.
+Bot de Discord em TypeScript para Node.js 24. O único comando é `/ping`, disponível nos servidores. Ele responde em privado com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
 
 ## Preparação
 

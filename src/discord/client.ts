@@ -4,18 +4,18 @@ import { failure, type Log } from "../log.ts";
 
 type Request = Pick<
   ChatInputCommandInteraction,
-  "id" | "commandName" | "replied" | "deferred" | "deferReply" | "editReply"
+  "id" | "commandName" | "replied" | "deferred" | "reply"
 >;
 
 export function dispatcher(log: Log) {
   const active = new Set<string>();
-  return async function dispatch(interaction: Request, gateway: number, uptime: number) {
+  return async function dispatch(interaction: Request, gateway: number) {
     const handler = commands.handlers.get(interaction.commandName);
     if (!handler || interaction.deferred || interaction.replied || active.has(interaction.id))
       return;
     active.add(interaction.id);
     try {
-      await handler(interaction, gateway, uptime);
+      await handler(interaction, gateway);
       log("command.ok", { command: interaction.commandName });
     } catch (error) {
       log("command.failed", { command: interaction.commandName, ...failure(error) });
@@ -32,8 +32,7 @@ export function createClient(log: Log) {
   });
   const dispatch = dispatcher(log);
   client.on(Events.InteractionCreate, (interaction) => {
-    if (interaction.isChatInputCommand())
-      void dispatch(interaction, client.ws.ping, client.uptime ?? 0);
+    if (interaction.isChatInputCommand()) void dispatch(interaction, client.ws.ping);
   });
   client.on(Events.Error, (error) => log("client.error", failure(error)));
   client.on(Events.ShardError, (error, shard) =>

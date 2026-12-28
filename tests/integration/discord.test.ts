@@ -54,16 +54,18 @@ it("entrega /ping ao listener real do cliente sem abrir uma conexão", async () 
     isChatInputCommand: () => true,
     deferred: false,
     replied: false,
-    deferReply: vi.fn(),
-    editReply: vi.fn(),
+    reply: vi.fn(),
   };
   try {
     const emitter: import("node:events").EventEmitter = client;
     emitter.emit(Events.InteractionCreate, { isChatInputCommand: () => false });
     emitter.emit(Events.InteractionCreate, interaction);
     await vi.waitFor(() => expect(log).toHaveBeenCalledWith("command.ok", { command: "ping" }));
-    expect(interaction.deferReply).toHaveBeenCalledWith({ flags: MessageFlags.Ephemeral });
-    expect(interaction.editReply).toHaveBeenCalledOnce();
+    expect(interaction.reply).toHaveBeenCalledWith({
+      content: "Aguardando medição.",
+      flags: MessageFlags.Ephemeral,
+    });
+    expect(interaction.reply).toHaveBeenCalledOnce();
     emitter.emit(Events.ClientReady, { user: { id: appId }, guilds: { cache: new Map() } });
     emitter.emit(Events.Error, new Error("error"));
     emitter.emit(Events.ShardError, new Error("error"), 0);

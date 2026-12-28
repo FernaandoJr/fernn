@@ -1,3 +1,4 @@
+import type { RaidStore } from "../../src/database/raids.ts";
 import {
   ChannelType,
   Collection,
@@ -46,7 +47,7 @@ const row: Case = {
   reversedBy: null,
   createdAt: new Date(),
 };
-function fixture(enabled = true) {
+function fixture(enabled = true, raids?: RaidStore) {
   const target = member(targetId, 1),
     actor = member(actorId, 4),
     bot = member(botId, 3);
@@ -97,7 +98,7 @@ function fixture(enabled = true) {
   const { registered, routes } = createRegistry(
     log,
     new Map(),
-    enabled ? { moderation: store } : {},
+    enabled ? { moderation: store, ...(raids ? { raids } : {}) } : {},
   );
   const dispatch = dispatcher(log, registered, routes);
   const send = vi.fn();
@@ -432,3 +433,20 @@ it("não confirma a configuração dos registros quando o servidor não existe n
   store.setLogChannel.mockResolvedValue(false);
   expect(await (await start("settings", { logs: channel })).confirm()).toContain("indisponíveis");
 });
+
+it.each(["lock", "unlock"] as const)(
+  "não concorre com o bloqueio da emergência em %s",
+  async (action) => {
+    const raids = {
+      get: vi.fn().mockResolvedValue({ locks: [{ channel: channelId }] }),
+      open: vi.fn(),
+      close: vi.fn(),
+      save: vi.fn(),
+      due: vi.fn(),
+    };
+    const { start, store, channel } = fixture(true, raids);
+    expect(await (await start(action)).confirm()).toContain("Emergência em andamento");
+    expect(store.begin).not.toHaveBeenCalled();
+    expect(channel.permissionOverwrites.edit).not.toHaveBeenCalled();
+  },
+);

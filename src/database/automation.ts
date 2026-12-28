@@ -25,10 +25,19 @@ export type ReactionPost = {
   pairs: { emoji: string; role: string; seeded?: boolean }[];
 };
 export type Grant = typeof reactionGrants.$inferInsert;
+export type RaidConfig = {
+  mode: "off" | "simulate" | "active";
+  joins: number;
+  seconds: number;
+  ageHours: number;
+  minutes: number;
+  channels: string[];
+};
 export type Automation = Partial<
   Record<RoleGroup, string[]> &
     Record<GreetingKind, Greeting> & {
       protection: Protection;
+      raid: RaidConfig;
       voice: string;
       reactions: ReactionPost[];
       events: {

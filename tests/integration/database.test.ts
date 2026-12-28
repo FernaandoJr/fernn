@@ -1,3 +1,4 @@
+import { raidStore } from "../../src/database/raids.ts";
 import { defaults } from "../../src/discord/filters.ts";
 import { iconStore } from "../../src/database/icons.ts";
 import { auditStore } from "../../src/database/audit.ts";
@@ -114,6 +115,7 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
   await verifyAudit(db);
   await verifyModeration(db);
   await verifyProtection(db);
+  await verifyRaids(db);
   const [original] = await db.select().from(guilds).where(eq(guilds.id, a));
   expect(original?.leftAt).toBeNull();
   expect(await db.select().from(guildSettings)).toHaveLength(2);
@@ -394,4 +396,26 @@ async function verifyProtection(db: PgDatabase<PgQueryResultHKT>) {
   config.invalidate(a);
   expect((await config.read(a))?.logChannelId).toBe(user);
   expect(await config.save(a, loaded.revision, next)).toBe(false);
+}
+
+async function verifyRaids(db: PgDatabase<PgQueryResultHKT>) {
+  const store = raidStore(db);
+  const row = await store.open(a, new Date(Date.now() - 60000));
+  expect(row).toBeDefined();
+  expect(await store.open(a, new Date())).toBeUndefined();
+  expect(await store.get(b)).toBeUndefined();
+  expect(await store.save({ ...row!, guildId: b })).toBe(false);
+  const locked = { ...row!, locks: [{ channel: user, previous: "allow" as const }] };
+  expect(await store.save(locked)).toBe(true);
+  expect(await raidStore(db).get(a)).toEqual(locked);
+  expect(await store.due()).toEqual([{ id: row!.id, guildId: a }]);
+  expect(await store.save({ ...locked, retryAt: new Date(Date.now() + 60000) })).toBe(true);
+  expect(await store.due()).toEqual([]);
+  expect(await store.close({ ...locked, id: "stale" })).toBe(false);
+  expect(await store.close(locked)).toBe(true);
+  const next = await store.open(a, new Date(Date.now() + 60000));
+  expect(next?.id).not.toBe(locked.id);
+  expect(await store.close(locked)).toBe(false);
+  expect(await store.due()).toEqual([]);
+  expect(await store.close(next!)).toBe(true);
 }

@@ -1,3 +1,4 @@
+import type { RaidLock } from "./raids.ts";
 import type { IconState } from "./icons.ts";
 import { Locale } from "discord.js";
 import { sql } from "drizzle-orm";
@@ -183,4 +184,18 @@ export const iconFiles = pgTable(
     primaryKey({ columns: [t.guildId, t.id] }),
     check("icon_size", sql`octet_length(${t.bytes}) between 1 and 5242880`),
   ],
+);
+
+export const raidIncidents = pgTable(
+  "raid_incidents",
+  {
+    guildId: text("guild_id")
+      .primaryKey()
+      .references(() => guilds.id, { onDelete: "cascade" }),
+    id: text("id").notNull(),
+    until: instant("until").notNull(),
+    retryAt: instant("retry_at"),
+    locks: jsonb("locks").$type<RaidLock[]>().notNull(),
+  },
+  (t) => [index("raid_expiry").on(t.until)],
 );

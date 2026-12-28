@@ -1,3 +1,4 @@
+import { exclusive } from "../discord/emergency.ts";
 import {
   ChannelType,
   MessageFlags,
@@ -162,6 +163,13 @@ export function moderationCommands(
     const label = i18n.t("caseNumber", { lng, id: entry.id });
     let started = false;
     try {
+      if (
+        (entry.action === "lock" || entry.action === "unlock") &&
+        (await services.raids?.get(entry.guildId))?.locks.some(
+          (lock) => lock.channel === entry.targetId,
+        )
+      )
+        return { tone: "warning", body: i18n.t("raidBusy", { lng }) };
       const execute = await prepare(input, entry, store);
       if (typeof execute === "string") return { tone: "warning", body: execute };
       if (!(await store.begin(entry)))
@@ -240,7 +248,10 @@ export function moderationCommands(
           {
             pages: [{ tone: "warning", title, label: title, body: summary(lng, entry, true) }],
             saveError: i18n.t("caseUnknown", { lng }),
-            save: (_, button) => apply(button, entry, cutoff),
+            save: (_, button) =>
+              button.guild && (entry.action === "lock" || entry.action === "unlock")
+                ? exclusive(button.guild, () => apply(button, entry, cutoff))
+                : apply(button, entry, cutoff),
           },
           60000,
         );

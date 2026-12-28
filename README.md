@@ -81,6 +81,22 @@ Abra **/configuracoes → AutoMod** com **Gerenciar servidor**. A proteção da 
 
 A Fernn avalia novas mensagens e edições recentes. Editar não aumenta o contador de flood. O contador é temporário, separado por servidor e membro, e considera até 64 mensagens recentes. A detecção de repetição compara assinaturas em memória. As configurações ficam no PostgreSQL. Os contadores reiniciam quando a Fernn reinicia ou a revisão das configurações muda.
 
+### Proteção contra raids
+
+Em **/configuracoes → Moderação**, escolha um canal privado para receber avisos. Depois, abra **Proteção contra raids** com **Gerenciar servidor**. Cada servidor começa com a proteção desligada, sem canais de emergência e sem exigência de idade. A detecção de entradas independe dos filtros de mensagens.
+
+1. Selecione **Simular e registrar** para observar a atividade sem alterar permissões ou aplicar silenciamentos. Os alertas também aparecem em **/auditoria** como **Proteção contra raids** ou **Conta recém-criada**.
+2. Em **Limites**, ajuste o número de membros distintos (3 a 100), a janela (5 a 120 segundos), a idade mínima da conta (0 a 720 horas) e a duração das restrições (1 a 60 minutos). Os valores iniciais são 8 entradas em 15 segundos, idade zero e duração de 5 minutos.
+3. Escolha até cinco canais de texto. O canal de avisos fica de fora. Para bloquear canais, você e a Fernn precisam de **Gerenciar cargos** e de acesso aos canais selecionados. Sem canais selecionados, uma onda de entradas gera apenas um alerta.
+4. Escolha **Aplicar proteção**, confira os limites e confirme. Ao atingir o limite de entradas, a Fernn nega temporariamente **Enviar mensagens** para @everyone nos canais selecionados. Permissões explícitas de cargos e membros ainda podem permitir o envio. A entrada de novos membros continua aberta.
+5. Para agir manualmente, reabra o painel depois de salvar e confirme **Iniciar emergência**. **Encerrar emergência** antecipa a restauração dos canais. Enquanto a emergência estiver em andamento, encerre-a antes de alterar as regras.
+
+**A idade mínima funciona mesmo fora de uma raid.** Em modo ativo, a Fernn silencia uma conta abaixo da idade mínima até ela atingir a idade definida ou acabar a duração configurada, o que ocorrer primeiro. Silenciamentos existentes são preservados e continuam até a própria expiração, inclusive se a emergência terminar antes. Para usar essa regra, você e a Fernn precisam de **Moderar membros**. Use zero para desativá-la.
+
+Bots, o dono e membros com Gerenciar servidor, Gerenciar cargos ou Moderar membros são isentos. As entradas recentes são contadas em memória por servidor e por usuário. O contador reinicia com o processo ou quando muda a revisão das configurações. A Fernn limita alertas de contas novas a um por dez segundos e os alertas de onda ao maior dos dois prazos, janela e duração. A detecção exige um canal privado de moderação acessível.
+
+Antes de bloquear, a Fernn registra no PostgreSQL a permissão de envio anterior. Ela preserva bloqueios preexistentes e não reverte um envio que a equipe já liberou. A recuperação consulta as emergências ao conectar e a cada 15 segundos. Se a Fernn estiver offline, o bloqueio dos canais pode durar até a reconexão. Em caso de falha, ela tenta restaurar novamente após um minuto. Evite alterar a mesma permissão durante uma emergência, pois uma nova negação manual idêntica à do bot não pode ser distinguida da anterior.
+
 ### Ícones do servidor
 
 Abra **/configuracoes → Ícones do servidor** com **Gerenciar servidor**. A Fernn também precisa dessa permissão para trocar o ícone. A rotação começa desligada.

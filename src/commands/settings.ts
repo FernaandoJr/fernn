@@ -1,3 +1,5 @@
+import type { Incident } from "../database/raids.ts";
+import { raidPanel, raidMode } from "./raid-settings.ts";
 import { protectionPanel, modeName } from "./protection.ts";
 import { iconPanel } from "./icon-settings.ts";
 import type { Rotation } from "../database/icons.ts";
@@ -53,6 +55,7 @@ function dashboard(
   services: Services,
   snapshot: Snapshot,
   rotation?: Rotation,
+  incident?: Incident,
 ) {
   const lng = interactionLanguage(input);
   const guild = input.guild!;
@@ -67,6 +70,7 @@ function dashboard(
     selectable: i18n.t("selectableRoles", { lng }),
     voice: i18n.t("voiceRooms", { lng }),
     reactions: i18n.t("reactionRoles", { lng }),
+    raid: i18n.t("raidTitle", { lng }),
     protection: i18n.t("guardTitle", { lng }),
     icons: i18n.t("iconLibrary", { lng }),
     events: i18n.t("eventLogs", { lng }),
@@ -79,6 +83,7 @@ function dashboard(
   function overview() {
     const status: Record<Section, string> = {
       home: safe(guild.name),
+      raid: raidMode(saved.raid?.mode ?? "off", lng),
       protection: modeName(saved.protection?.mode ?? "off", lng),
       icons:
         String(rotation?.state.items.length ?? 0) +
@@ -113,11 +118,13 @@ function dashboard(
     disable = false,
     pending?: BannerUpload,
   ): Panel {
+    if (key === "raid")
+      return raidPanel(guild, lng, services, snapshot, () => section("home"), incident);
     if (key === "protection")
       return protectionPanel(guild, lng, services, snapshot, () => section("home"));
     if (key === "icons")
       return iconPanel(guild, lng, services.icons, rotation, (fresh) =>
-        dashboard(input, services, snapshot, fresh),
+        dashboard(input, services, snapshot, fresh, incident),
       );
     if (key === "events")
       return eventSettings(guild, lng, services, snapshot, () => section("home"));
@@ -394,9 +401,10 @@ export async function openSettings(
 ) {
   const lng = interactionLanguage(input);
   await input.deferReply({ flags: MessageFlags.Ephemeral });
-  const [snapshot, rotation] = await Promise.all([
+  const [snapshot, rotation, incident] = await Promise.all([
     services.automation?.read(input.guildId!, true),
     services.icons?.read(input.guildId!),
+    services.raids?.get(input.guildId!),
   ]);
   if (!snapshot || !input.guild) {
     await input.editReply(
@@ -404,5 +412,5 @@ export async function openSettings(
     );
     return;
   }
-  await open(input, dashboard(input, services, snapshot, rotation));
+  await open(input, dashboard(input, services, snapshot, rotation, incident));
 }

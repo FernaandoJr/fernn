@@ -1,3 +1,5 @@
+import { recoverEmergencies } from "../discord/emergency.ts";
+import { raidStore, type RaidStore } from "./raids.ts";
 import { iconStore, type IconStore } from "./icons.ts";
 import { startRotations } from "../discord/icon-rotation.ts";
 import { auditStore } from "./audit.ts";
@@ -85,6 +87,7 @@ export function synchronizeClient(
 
 export type Services = {
   messageContent?: boolean;
+  raids?: RaidStore;
   icons?: IconStore;
   audit?: ReturnType<typeof auditStore>;
   rooms?: ReturnType<typeof roomStore>;
@@ -114,11 +117,14 @@ export function attachDatabase(
   services.rooms = roomStore(connection.db);
   services.automation = automationStore(connection.db);
   services.moderation = moderationStore(connection.db);
+  services.raids = raidStore(connection.db);
+  const stopRecovery = recoverEmergencies(client, services, log);
   const detach = synchronizeClient(client, store, log);
   return async () => {
     clearInterval(timer);
     client.off(Events.ClientReady, clean);
-    await stopRotations();
+    await Promise.all([stopRotations(), stopRecovery()]);
+    delete services.raids;
     delete services.icons;
     delete services.audit;
     delete services.store;

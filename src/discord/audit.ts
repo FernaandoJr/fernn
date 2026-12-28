@@ -18,6 +18,8 @@ import type { Services } from "../database/session.ts";
 
 export function auditLabels(lng: Language) {
   return {
+    raid: i18n.t("raidTitle", { lng }),
+    young: i18n.t("raidYoung", { lng }),
     automod: i18n.t("guardTitle", { lng }),
     ban: i18n.t("memberBanned", { lng }),
     unban: i18n.t("auditEventUnban", { lng }),

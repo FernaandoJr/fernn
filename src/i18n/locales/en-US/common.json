@@ -22,5 +22,19 @@
   "interactionUnavailable": "This action is no longer available.",
   "interactionDenied": "You can’t use this action.",
   "interactionFailed": "Something went wrong. Please try again.",
-  "cooldownActive": "Wait {{seconds, number}} s before trying again."
+  "cooldownActive": "Wait {{seconds, number}} s before trying again.",
+  "developerOnly": "Only Fernn developers can use this action.",
+  "guildOnly": "Use this action in a server.",
+  "guildRestricted": "This action is unavailable in this server.",
+  "channelRestricted": "This action is unavailable in this channel.",
+  "roleRequired": "You need one of the authorized roles to use this action.",
+  "missingMemberPermissions": "You don’t have the permissions needed for this action.",
+  "missingBotPermissions": "Fernn lacks the permissions needed for this action.",
+  "targetUnavailable": "I couldn’t verify this member in the server.",
+  "cannotModerateSelf": "You can’t use this action on yourself.",
+  "cannotModerateFernn": "You can’t use this action on Fernn.",
+  "cannotModerateOwner": "You can’t use this action on the server owner.",
+  "memberHierarchy": "Your highest role must be above the member’s highest role.",
+  "botHierarchy": "Fernn’s highest role must be above the member’s highest role.",
+  "cannotTimeoutAdmin": "You can’t time out an administrator."
 }

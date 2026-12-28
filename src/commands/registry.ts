@@ -113,6 +113,7 @@ export function registry(definitions: readonly CommandDefinition[]) {
 export const commands = registry([
   {
     data: ping,
+    access: { guildOnly: true },
     cooldownMs: 2000,
     execute: (interaction) => runPing(interaction, interaction.client.ws.ping),
   },

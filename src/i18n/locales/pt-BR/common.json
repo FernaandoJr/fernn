@@ -22,5 +22,19 @@
   "interactionUnavailable": "Esta ação não está mais disponível.",
   "interactionDenied": "Você não pode usar esta ação.",
   "interactionFailed": "Algo deu errado. Tente novamente.",
-  "cooldownActive": "Aguarde {{seconds, number}} s para tentar novamente."
+  "cooldownActive": "Aguarde {{seconds, number}} s para tentar novamente.",
+  "developerOnly": "Esta ação é exclusiva para desenvolvedores do Fernn.",
+  "guildOnly": "Use esta ação em um servidor.",
+  "guildRestricted": "Esta ação não está disponível neste servidor.",
+  "channelRestricted": "Esta ação não está disponível neste canal.",
+  "roleRequired": "Você precisa de um dos cargos autorizados para usar esta ação.",
+  "missingMemberPermissions": "Você não tem as permissões necessárias para esta ação.",
+  "missingBotPermissions": "O Fernn não tem as permissões necessárias para esta ação.",
+  "targetUnavailable": "Não consegui verificar esse membro no servidor.",
+  "cannotModerateSelf": "Você não pode usar esta ação em si mesmo.",
+  "cannotModerateFernn": "Você não pode usar esta ação no Fernn.",
+  "cannotModerateOwner": "Você não pode usar esta ação no dono do servidor.",
+  "memberHierarchy": "Seu cargo mais alto precisa estar acima do cargo mais alto desse membro.",
+  "botHierarchy": "O cargo mais alto do Fernn precisa estar acima do cargo mais alto desse membro.",
+  "cannotTimeoutAdmin": "Você não pode aplicar um castigo a um administrador."
 }

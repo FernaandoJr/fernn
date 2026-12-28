@@ -11,6 +11,7 @@ import {
 import { commandKey, commands } from "../commands/registry.ts";
 import { i18n, resolveLanguage } from "../i18n/index.ts";
 import { failure, type Log } from "../log.ts";
+import { accessDenied, moderationTarget } from "./permissions.ts";
 import { cooldowns } from "./cooldowns.ts";
 import { components as defaultComponents, parseCustomId, type Action } from "./routes.ts";
 
@@ -32,7 +33,13 @@ async function notify(input: RepliableInteraction, content: string) {
   else await input.followUp(message);
 }
 
-export function dispatcher(log: Log, registered = commands, components = defaultComponents) {
+export function dispatcher(
+  log: Log,
+  registered = commands,
+  components = defaultComponents,
+  developerIds: readonly string[] = [],
+) {
+  const developers = new Set(developerIds);
   const active = new Set<string>();
   const limits = cooldowns();
 
@@ -43,7 +50,12 @@ export function dispatcher(log: Log, registered = commands, components = default
       const name = input.options.getFocused(true).name;
       const options = route?.autocomplete;
       const suggest = options && Object.hasOwn(options, name) ? options[name] : undefined;
-      if (suggest && (!route?.validateAutocomplete || (await route.validateAutocomplete(input)))) {
+      if (
+        suggest &&
+        route &&
+        !accessDenied(input, route.access, route.moderation?.action, developers) &&
+        (!route.validateAutocomplete || (await route.validateAutocomplete(input)))
+      ) {
         suggestions = (await suggest(input)).slice(0, 25);
       }
     } catch (error) {
@@ -60,14 +72,27 @@ export function dispatcher(log: Log, registered = commands, components = default
   ) {
     const lng = resolveLanguage(input.locale);
     if (!route) return i18n.t("interactionUnavailable", { lng });
+    const denied = accessDenied(input, route.access, route.moderation?.action, developers);
+    if (denied) return denied;
     if (route.validate && !(await route.validate(input, data)))
       return i18n.t("interactionDenied", { lng });
-    const remaining = limits.take(
-      JSON.stringify([key, input.guildId, input.user.id]),
-      route.cooldownMs ?? 0,
-    );
+    const bucket = JSON.stringify([key, input.guildId, input.user.id]);
+    const duration = route.cooldownMs ?? 0;
+    let run: () => void | Promise<unknown>;
+    if (route.moderation) {
+      const wait = limits.remaining(bucket);
+      if (wait) return i18n.t("cooldownActive", { lng, seconds: Math.ceil(wait / 1000) });
+      const { action, targetId, execute } = route.moderation;
+      const target = await moderationTarget(input, action, targetId(input, data));
+      if (typeof target === "string") return target;
+      run = () => execute(input, data, target);
+    } else {
+      run = () => route.execute(input, data);
+    }
+    // Outra interação pode ter sido autorizada durante a consulta ao Discord.
+    const remaining = limits.take(bucket, duration);
     if (remaining) return i18n.t("cooldownActive", { lng, seconds: Math.ceil(remaining / 1000) });
-    await route.execute(input, data);
+    await run();
     if (input.type === InteractionType.ApplicationCommand)
       log("command.ok", { command: input.commandName });
     else log("interaction.ok", { route: key });

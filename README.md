@@ -32,6 +32,24 @@ O [registro](src/commands/registry.ts) reúne a definição enviada ao Discord e
 
 Os testes de [comandos](tests/unit/commands.test.ts) e [interações](tests/unit/interactions.test.ts) mostram exemplos que funcionam sem publicar comandos adicionais.
 
+## Permissões
+
+Declare `access` na ação que executa o comando, subcomando ou componente. O [controle de acesso](src/interactions/permissions.ts) verifica a interação antes da validação personalizada e do cooldown. O autocomplete da mesma ação passa pelas mesmas regras e devolve uma lista vazia se o acesso for recusado. Cada botão, seletor e modal precisa declarar suas próprias regras.
+
+| Campo de `access`                     | Regra                                                                               |
+| ------------------------------------- | ----------------------------------------------------------------------------------- |
+| `guildOnly`                           | Exige uma interação em servidor.                                                    |
+| `guildIds`, `channelIds`              | O servidor e o canal precisam constar nas respectivas listas, quando definidas.     |
+| `roleIds`                             | A pessoa precisa de pelo menos um dos cargos indicados.                             |
+| `memberPermissions`, `botPermissions` | Exigem todas as permissões indicadas para a pessoa e para o Fernn, respectivamente. |
+| `developerOnly`                       | Exige um ID presente em `DISCORD_DEVELOPER_IDS`, mesmo para administradores.        |
+
+Todas as condições declaradas precisam ser atendidas. Uma lista vazia bloqueia o acesso. Restrições por servidor, canal, cargo ou permissão exigem um servidor. As permissões consideram o canal da interação. Se a ação operar em outro canal, verifique também o destino em `validate`.
+
+Para moderar um membro, declare `moderation` com `action` (`ban`, `kick`, `timeout` ou `nickname`), `targetId` e `execute`. A ação exige automaticamente a permissão correspondente do autor e do Fernn. O bot bloqueia ações contra o autor, o próprio Fernn e o dono do servidor. O maior cargo do autor e o do bot precisam superar o do alvo. O dono do servidor dispensa apenas a comparação do próprio cargo. Administradores são protegidos contra castigo.
+
+O bot inicia uma resposta privada antes de consultar o membro e o próprio bot no Discord. A função `moderation.execute` recebe o membro verificado como terceiro argumento e deve concluir a resposta com `editReply`. Consulte os [testes de acesso](tests/unit/permissions.test.ts) e os [testes de moderação](tests/unit/moderation.test.ts) para exemplos.
+
 ## Preparação
 
 Instale Node.js conforme `.node-version` e Bun 1.3.14. O Node executa o bot e o Vitest. O Bun instala as dependências e inicia os scripts.
@@ -43,11 +61,12 @@ bun run check
 
 Os testes funcionam sem token. Para conectar o bot, crie um arquivo local `.env` a partir de `.env.example` e configure as variáveis abaixo.
 
-| Variável            | Conteúdo                                                                                                             |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `DISCORD_TOKEN`     | Token do bot no Developer Portal, sem o prefixo Bot                                                                  |
-| `DISCORD_CLIENT_ID` | ID da aplicação correspondente                                                                                       |
-| `DISCORD_GUILD_ID`  | Opcional. O inventário falha se o bot estiver fora deste servidor. Esse valor não limita o alcance da sincronização. |
+| Variável                | Conteúdo                                                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `DISCORD_TOKEN`         | Token do bot no Developer Portal, sem o prefixo Bot                                                                   |
+| `DISCORD_CLIENT_ID`     | ID da aplicação correspondente                                                                                        |
+| `DISCORD_DEVELOPER_IDS` | Opcional. IDs de usuários separados por vírgula. Se ficar vazio, ninguém pode usar ações exclusivas de desenvolvedor. |
+| `DISCORD_GUILD_ID`      | Opcional. O inventário falha se o bot estiver fora deste servidor. Esse valor não limita o alcance da sincronização.  |
 
 Use o [Developer Portal](https://discord.com/developers/applications) para instalar o bot com os escopos `bot` e `applications.commands`. Somente a intent `Guilds` é solicitada. Mantenha o token fora do repositório e dos logs.
 

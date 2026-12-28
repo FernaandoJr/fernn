@@ -22,5 +22,19 @@
   "interactionUnavailable": "Esta acción ya no está disponible.",
   "interactionDenied": "No puedes usar esta acción.",
   "interactionFailed": "Algo salió mal. Vuelve a intentarlo.",
-  "cooldownActive": "Espera {{seconds, number}} s antes de volver a intentarlo."
+  "cooldownActive": "Espera {{seconds, number}} s antes de volver a intentarlo.",
+  "developerOnly": "Solo los desarrolladores de Fernn pueden usar esta acción.",
+  "guildOnly": "Usa esta acción en un servidor.",
+  "guildRestricted": "Esta acción no está disponible en este servidor.",
+  "channelRestricted": "Esta acción no está disponible en este canal.",
+  "roleRequired": "Necesitas uno de los roles autorizados para usar esta acción.",
+  "missingMemberPermissions": "No tienes los permisos necesarios para esta acción.",
+  "missingBotPermissions": "Fernn no tiene los permisos necesarios para esta acción.",
+  "targetUnavailable": "No pude verificar a este miembro en el servidor.",
+  "cannotModerateSelf": "No puedes usar esta acción sobre ti mismo.",
+  "cannotModerateFernn": "No puedes usar esta acción sobre Fernn.",
+  "cannotModerateOwner": "No puedes usar esta acción sobre el propietario del servidor.",
+  "memberHierarchy": "Tu rol más alto debe estar por encima del rol más alto del miembro.",
+  "botHierarchy": "El rol más alto de Fernn debe estar por encima del rol más alto del miembro.",
+  "cannotTimeoutAdmin": "No puedes aplicar un aislamiento temporal a un administrador."
 }

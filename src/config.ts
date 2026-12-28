@@ -4,6 +4,7 @@ export interface Config {
   token: string;
   appId: string;
   guildId?: string;
+  developerIds?: readonly string[];
 }
 
 export function readConfig(env: Readonly<Record<string, string | undefined>>): Config {
@@ -17,5 +18,14 @@ export function readConfig(env: Readonly<Record<string, string | undefined>>): C
     throw new SetupError(i18n.t("invalidSetting", { setting: "DISCORD_CLIENT_ID" }));
   if (guildId && !snowflake.test(guildId))
     throw new SetupError(i18n.t("invalidSetting", { setting: "DISCORD_GUILD_ID" }));
-  return { token, appId, ...(guildId ? { guildId } : {}) };
+  const raw = env.DISCORD_DEVELOPER_IDS?.trim();
+  const developerIds = raw ? raw.split(",").map((id) => id.trim()) : undefined;
+  if (developerIds?.some((id) => !snowflake.test(id)))
+    throw new SetupError(i18n.t("invalidSetting", { setting: "DISCORD_DEVELOPER_IDS" }));
+  return {
+    token,
+    appId,
+    ...(developerIds ? { developerIds } : {}),
+    ...(guildId ? { guildId } : {}),
+  };
 }

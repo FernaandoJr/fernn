@@ -1,16 +1,28 @@
 import type {
   AnySelectMenuInteraction,
+  GuildMember,
   ButtonInteraction,
   MenuActionItemInteraction,
   ModalSubmitInteraction,
 } from "discord.js";
 import { i18n } from "../i18n/index.ts";
+import type { Access, ModerationAction } from "./permissions.ts";
 
 export type Action<I, Data = void> = {
-  execute: (interaction: I, data: Data) => void | Promise<unknown>;
+  access?: Access;
   validate?: (interaction: I, data: Data) => boolean | Promise<boolean>;
   cooldownMs?: number;
-};
+} & (
+  | { moderation?: never; execute: (interaction: I, data: Data) => void | Promise<unknown> }
+  | {
+      execute?: never;
+      moderation: {
+        action: ModerationAction;
+        targetId: (interaction: I, data: Data) => string | null | undefined;
+        execute: (interaction: I, data: Data, target: GuildMember) => void | Promise<unknown>;
+      };
+    }
+);
 
 export function validateCooldown(ms: number | undefined) {
   if (ms !== undefined && (!Number.isSafeInteger(ms) || ms < 0 || ms > 2_147_483_647))

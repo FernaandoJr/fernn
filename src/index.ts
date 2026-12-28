@@ -7,7 +7,7 @@ import { failure, log } from "./log.ts";
 try {
   const config = readConfig(process.env);
   const api = createApi(config.token);
-  const bot = lifecycle(createClient(log), log);
+  const bot = lifecycle(createClient(log, config.developerIds), log);
   const shutdown = () => {
     void bot.stop().catch(() => {
       process.exitCode = 1;

@@ -32,6 +32,20 @@ declare module "i18next" {
         interactionDenied: string;
         interactionFailed: string;
         cooldownActive: "{{seconds, number}}";
+        developerOnly: string;
+        guildOnly: string;
+        guildRestricted: string;
+        channelRestricted: string;
+        roleRequired: string;
+        missingMemberPermissions: string;
+        missingBotPermissions: string;
+        targetUnavailable: string;
+        cannotModerateSelf: string;
+        cannotModerateFernn: string;
+        cannotModerateOwner: string;
+        memberHierarchy: string;
+        botHierarchy: string;
+        cannotTimeoutAdmin: string;
       };
     };
   }

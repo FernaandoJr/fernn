@@ -25,6 +25,13 @@ declare module "i18next" {
         commandVerificationFailed: string;
         duplicateCommand: string;
         duplicateLocalizedCommand: "{{locale}} {{name}}";
+        invalidCooldown: string;
+        invalidComponentRoute: "{{id}}";
+        invalidCommandRoute: "{{name}}";
+        interactionUnavailable: string;
+        interactionDenied: string;
+        interactionFailed: string;
+        cooldownActive: "{{seconds, number}}";
       };
     };
   }

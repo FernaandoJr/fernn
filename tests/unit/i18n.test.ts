@@ -2,7 +2,8 @@ import { Locale, MessageFlags, SlashCommandBuilder } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 import { commands, registry } from "../../src/commands/registry.ts";
 import { runPing } from "../../src/commands/ping.ts";
-import { dispatcher } from "../../src/discord/client.ts";
+import { dispatcher } from "../../src/interactions/dispatcher.ts";
+import { request } from "../request.ts";
 import {
   catalogs,
   defaultLanguage,
@@ -74,10 +75,7 @@ describe("idiomas e variantes", () => {
     await Promise.all(
       requests.map(async ([locale, expected]) => {
         const reply = vi.fn();
-        await dispatch(
-          { id: locale, commandName: "ping", deferred: false, replied: false, locale, reply },
-          -1,
-        );
+        await dispatch(request({ id: locale, user: { id: locale }, locale, reply }).input);
         expect(reply).toHaveBeenCalledWith({ content: expected, flags: MessageFlags.Ephemeral });
       }),
     );
@@ -106,6 +104,7 @@ describe("integridade dos catálogos", () => {
   });
   it.each(languages)("%s registra o nome e a descrição do ping", (lng) => {
     const target = commands.payload.find((command) => command.name === "ping")!;
+    if (!("description" in target)) throw new Error("Esperava comando de barra");
     const name = target.name_localizations?.[lng] ?? target.name;
     const description = target.description_localizations?.[lng] ?? target.description;
     expect(name).toBe(catalogs[lng].common.pingCommand);
@@ -119,7 +118,7 @@ describe("integridade dos catálogos", () => {
       .setDescription("First")
       .setNameLocalization(Locale.PortugueseBR, "outro");
     const second = new SlashCommandBuilder().setName("outro").setDescription("Second");
-    expect(() => registry([first, second].map((data) => ({ data, execute: runPing })))).toThrow(
+    expect(() => registry([first, second].map((data) => ({ data, execute: vi.fn() })))).toThrow(
       i18n.t("duplicateLocalizedCommand", { locale: "pt-BR", name: "outro" }),
     );
   });

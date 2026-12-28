@@ -1,4 +1,4 @@
-import { Locale, SlashCommandBuilder } from "discord.js";
+import { ApplicationCommandType, Locale, SlashCommandBuilder } from "discord.js";
 import { i18n, defaultLanguage, resolveLanguage, type Language } from "./index.ts";
 
 // O Discord omite traduções iguais ao valor padrão ao devolver os comandos.
@@ -15,17 +15,18 @@ export function localizedCommand(labels: (lng: Language) => { name: string; desc
 }
 
 export function checkLocalizedNames(
-  commands: readonly Pick<
+  commands: readonly (Pick<
     ReturnType<SlashCommandBuilder["toJSON"]>,
     "name" | "name_localizations"
-  >[],
+  > & { type?: number | undefined })[],
 ) {
   for (const locale of Object.values(Locale)) {
     const names = new Set<string>();
     for (const command of commands) {
       const name = command.name_localizations?.[locale] ?? command.name;
-      if (names.has(name)) throw new Error(i18n.t("duplicateLocalizedCommand", { locale, name }));
-      names.add(name);
+      const key = (command.type ?? ApplicationCommandType.ChatInput) + ":" + name;
+      if (names.has(key)) throw new Error(i18n.t("duplicateLocalizedCommand", { locale, name }));
+      names.add(key);
     }
   }
 }

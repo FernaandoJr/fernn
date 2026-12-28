@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { SetupError } from "../log.ts";
 import { ApplicationCommandType, Routes } from "discord.js";
 import type { Config } from "../config.ts";
-import { commands } from "../commands/registry.ts";
+import { commandKey, commands } from "../commands/registry.ts";
 import { guildIds, object, verifyIdentity, type Api } from "../discord/api.ts";
 
 export type Mode = "list" | "diff" | "deploy" | "clear" | "sync";
@@ -49,37 +49,59 @@ export async function inventory(api: Api, config: Config): Promise<Inventory> {
   return scopes;
 }
 
+// A API pode devolver valores padrão que o builder omite em opções aninhadas.
+function normalizeOptions(options: unknown): unknown {
+  return JSON.parse(
+    JSON.stringify(options ?? [], (key, value: unknown) => {
+      if (value === null && (key === "name_localizations" || key === "description_localizations"))
+        return undefined;
+      if (value === false && (key === "required" || key === "autocomplete")) return undefined;
+      if (Array.isArray(value) && value.length === 0 && (key === "options" || key === "choices"))
+        return undefined;
+      return value;
+    }),
+  ) as unknown;
+}
+
 function matches(remote: Remote, desired: Target) {
   return (
-    remote.raw.description === desired.description &&
+    (remote.raw.description ?? "") === ("description" in desired ? desired.description : "") &&
     isDeepStrictEqual(remote.raw.name_localizations ?? {}, desired.name_localizations ?? {}) &&
     isDeepStrictEqual(
       remote.raw.description_localizations ?? {},
-      desired.description_localizations ?? {},
+      "description_localizations" in desired ? (desired.description_localizations ?? {}) : {},
     ) &&
     isDeepStrictEqual(
-      remote.raw.options ?? [],
-      JSON.parse(JSON.stringify(desired.options ?? [])) as unknown,
+      normalizeOptions(remote.raw.options),
+      normalizeOptions("options" in desired ? desired.options : []),
     ) &&
-    isDeepStrictEqual(remote.raw.contexts, desired.contexts) &&
-    remote.raw.default_member_permissions == null &&
-    !remote.raw.nsfw
+    (!desired.contexts || isDeepStrictEqual(remote.raw.contexts, desired.contexts)) &&
+    (remote.raw.default_member_permissions ?? null) ===
+      (desired.default_member_permissions ?? null) &&
+    (remote.raw.nsfw ?? false) === (desired.nsfw ?? false)
   );
 }
 
 // O destino é um único conjunto global. Uma cópia local sombrearia o comando global.
-export function plan(scopes: Inventory, mode: Mode): Action[] {
+export function plan(
+  scopes: Inventory,
+  mode: Mode,
+  targets: readonly Target[] = commands.payload,
+): Action[] {
   if (mode === "list") return [];
   const actions: Action[] = [];
-  const required = new Map(commands.payload.map((command) => [command.name, command]));
+  const required = new Map(
+    targets.map((command) => [
+      commandKey(command.type ?? ApplicationCommandType.ChatInput, command.name),
+      command,
+    ]),
+  );
   for (const scope of scopes) {
     for (const command of scope.commands) {
-      const desired =
-        scope.guild === null && command.type === ApplicationCommandType.ChatInput
-          ? required.get(command.name)
-          : undefined;
+      const key = commandKey(command.type, command.name);
+      const desired = scope.guild === null ? required.get(key) : undefined;
       if (mode !== "clear" && desired) {
-        if (matches(command, desired)) required.delete(command.name);
+        if (matches(command, desired)) required.delete(key);
       } else if (mode !== "deploy" && command.type !== ApplicationCommandType.PrimaryEntryPoint) {
         actions.push({ kind: "delete", guild: scope.guild, command });
       }

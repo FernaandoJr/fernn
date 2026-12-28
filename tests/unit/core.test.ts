@@ -6,7 +6,9 @@ import { ping, runPing } from "../../src/commands/ping.ts";
 import { readConfig } from "../../src/config.ts";
 import { failure, log, SetupError } from "../../src/log.ts";
 import { createApi, object } from "../../src/discord/api.ts";
-import { createClient, dispatcher } from "../../src/discord/client.ts";
+import { createClient } from "../../src/discord/client.ts";
+import { dispatcher } from "../../src/interactions/dispatcher.ts";
+import { request } from "../request.ts";
 import { lifecycle } from "../../src/discord/lifecycle.ts";
 
 const appId = "123456789123456789";
@@ -68,7 +70,7 @@ describe("registro e resposta", () => {
     expect([...commands.handlers.keys()]).toEqual(["ping"]);
   });
   it("recusa nomes duplicados e comandos incompletos", () => {
-    const definition = { data: ping, execute: runPing };
+    const definition = { data: ping, execute: vi.fn() };
     expect(() => registry([definition, definition])).toThrow(i18n.t("duplicateCommand"));
     expect(() => registry([{ ...definition, data: new SlashCommandBuilder() }])).toThrow();
   });
@@ -87,50 +89,30 @@ describe("registro e resposta", () => {
     await runPing({ reply, locale: Locale.PortugueseBR }, 35);
     expect(reply).toHaveBeenCalledWith({ content: "35 ms", flags: MessageFlags.Ephemeral });
   });
-  it("ignora comandos desconhecidos e respostas já iniciadas", async () => {
-    const interaction = {
-      commandName: "ping",
-      locale: Locale.PortugueseBR,
-      replied: false,
-      deferred: false,
-      id: "1",
-      reply: vi.fn(),
-    };
+  it("ignora respostas já iniciadas", async () => {
     const dispatch = dispatcher(vi.fn());
-    for (const change of [{ replied: true }, { deferred: true }, { commandName: "outro" }]) {
-      await dispatch({ ...interaction, ...change }, 0);
+    for (const change of [{ replied: true }, { deferred: true }]) {
+      const { input, reply } = request(change);
+      await dispatch(input);
+      expect(reply).not.toHaveBeenCalled();
     }
-    expect(interaction.reply).not.toHaveBeenCalled();
   });
   it("processa uma interação concorrente uma vez", async () => {
     const dispatch = dispatcher(vi.fn());
-    const interaction = {
-      commandName: "ping",
-      locale: Locale.PortugueseBR,
-      replied: false,
-      deferred: false,
-      id: "2",
-      reply: vi.fn(),
-    };
-    await Promise.all([dispatch(interaction, 40), dispatch(interaction, 40)]);
-    expect(interaction.reply).toHaveBeenCalledOnce();
+    const { input, reply } = request();
+    await Promise.all([dispatch(input), dispatch(input)]);
+    expect(reply).toHaveBeenCalledOnce();
   });
-  it.each([403, 404, 429, 500, 10062])(
+  it.each([403, 404, 429, 500, 10062, 40060])(
     "registra erro %s sem enviar uma segunda resposta",
     async (code) => {
       const logger = vi.fn();
       const dispatch = dispatcher(logger);
-      const interaction = {
-        commandName: "ping",
-        locale: Locale.PortugueseBR,
-        replied: false,
-        deferred: false,
-        id: "2",
-        reply: vi.fn().mockRejectedValue({ code }),
-      };
-      await dispatch(interaction, 1);
+      const { input, reply } = request();
+      reply.mockRejectedValue({ code });
+      await dispatch(input);
       expect(logger).toHaveBeenCalledWith("command.failed", expect.objectContaining({ code }));
-      expect(interaction.reply).toHaveBeenCalledOnce();
+      expect(reply).toHaveBeenCalledOnce();
     },
   );
 });

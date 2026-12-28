@@ -1,3 +1,4 @@
+import { ApplicationCommandType } from "discord.js";
 import { i18n } from "../i18n/index.ts";
 import { SetupError } from "../log.ts";
 import type { Config } from "../config.ts";
@@ -52,6 +53,7 @@ export async function manage(
       action: action.kind,
       scope: action.guild ?? "global",
       name: action.command.name,
+      type: action.command.type ?? ApplicationCommandType.ChatInput,
     });
   if (!confirmed || !actions.length) return;
   await backup(scopes);

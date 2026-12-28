@@ -15,5 +15,12 @@
   "invalidConfirmation": "Confirmación no válida. Revisa la operación y el ID de la aplicación.",
   "commandVerificationFailed": "Los comandos registrados difieren del resultado esperado.",
   "duplicateCommand": "Nombre de comando duplicado.",
-  "duplicateLocalizedCommand": "Nombre de comando duplicado en {{locale}} ({{name}})."
+  "duplicateLocalizedCommand": "Nombre de comando duplicado en {{locale}} ({{name}}).",
+  "invalidCooldown": "El tiempo de espera no es válido.",
+  "invalidComponentRoute": "El identificador del componente no es válido o está duplicado ({{id}}).",
+  "invalidCommandRoute": "Las acciones no coinciden con la definición del comando {{name}}.",
+  "interactionUnavailable": "Esta acción ya no está disponible.",
+  "interactionDenied": "No puedes usar esta acción.",
+  "interactionFailed": "Algo salió mal. Vuelve a intentarlo.",
+  "cooldownActive": "Espera {{seconds, number}} s antes de volver a intentarlo."
 }

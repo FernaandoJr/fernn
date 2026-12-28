@@ -20,6 +20,18 @@ Para adicionar um idioma, crie `src/i18n/locales/<idioma>/common.json` a partir 
 - Execute `bun run i18n:check` para validar os catálogos, os usos das chaves e os tipos. O CI também roda essa verificação.
 - Use `bun run check` para validar o projeto inteiro. Mudanças em nomes ou descrições exigem atualizar o registro no Discord. Mudanças nas respostas exigem reiniciar o processo com a nova compilação.
 
+## Comandos e interações
+
+O [registro](src/commands/registry.ts) reúne a definição enviada ao Discord e a função que executa cada ação. O cliente e a ferramenta de publicação usam o mesmo registro. O `/ping` tem um intervalo de dois segundos por pessoa em cada servidor. O intervalo fica em memória e reinicia com o processo.
+
+- Para um comando de barra simples, informe `data` e `execute`. Para subcomandos, use `subcommands` com uma entrada por caminho, como `recent` ou `by title`. Cada opção com autocomplete precisa de uma função em `autocomplete` com o mesmo nome da opção.
+- Para menus de contexto, informe `kind` como `user` ou `message` e use um `ContextMenuCommandBuilder` do tipo correspondente. O registro verifica nomes e traduções por tipo.
+- Registre botões, seletores, itens de menu e modais em [components](src/interactions/routes.ts). Em `confirm:123`, a chave `confirm` seleciona a ação e `123` chega como segundo argumento. Valide os dados e a autorização em `validate` antes de executar a ação. Use `validateAutocomplete` para restringir as sugestões separadamente.
+- Cada ação pode definir `cooldownMs`. O [dispatcher](src/interactions/dispatcher.ts) aplica o intervalo após a validação, evita execução simultânea da mesma interação e trata erros no idioma da pessoa.
+- Para novos eventos do cliente, use `events.listen` em [client.ts](src/discord/client.ts). A função devolvida remove o listener. O terceiro argumento ativa a execução única.
+
+Os testes de [comandos](tests/unit/commands.test.ts) e [interações](tests/unit/interactions.test.ts) mostram exemplos que funcionam sem publicar comandos adicionais.
+
 ## Preparação
 
 Instale Node.js conforme `.node-version` e Bun 1.3.14. O Node executa o bot e o Vitest. O Bun instala as dependências e inicia os scripts.

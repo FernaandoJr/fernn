@@ -15,5 +15,12 @@
   "invalidConfirmation": "Invalid confirmation. Check the operation and application ID.",
   "commandVerificationFailed": "The registered commands differ from the expected result.",
   "duplicateCommand": "Duplicate command name.",
-  "duplicateLocalizedCommand": "Duplicate command name in {{locale}} ({{name}})."
+  "duplicateLocalizedCommand": "Duplicate command name in {{locale}} ({{name}}).",
+  "invalidCooldown": "Invalid cooldown duration.",
+  "invalidComponentRoute": "Invalid or duplicate component ID ({{id}}).",
+  "invalidCommandRoute": "Command handlers do not match the definition of {{name}}.",
+  "interactionUnavailable": "This action is no longer available.",
+  "interactionDenied": "You can’t use this action.",
+  "interactionFailed": "Something went wrong. Please try again.",
+  "cooldownActive": "Wait {{seconds, number}} s before trying again."
 }

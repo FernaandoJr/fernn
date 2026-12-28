@@ -1,5 +1,5 @@
 import { i18n } from "../../src/i18n/index.ts";
-import { Events, MessageFlags, Routes } from "discord.js";
+import { InteractionType, ApplicationCommandType, Events, MessageFlags, Routes } from "discord.js";
 import { expect, it, vi } from "vitest";
 import { commands } from "../../src/commands/registry.ts";
 import { manage } from "../../src/cli/manage.ts";
@@ -52,7 +52,12 @@ it("entrega /ping ao listener real do cliente sem abrir uma conexão", async () 
   const interaction = {
     id: "1",
     commandName: "ping",
-    isChatInputCommand: () => true,
+    type: InteractionType.ApplicationCommand,
+    commandType: ApplicationCommandType.ChatInput,
+    client,
+    user: { id: "1" },
+    guildId,
+    options: { getSubcommand: () => null, getSubcommandGroup: () => null },
     locale: "pt-BR",
     deferred: false,
     replied: false,
@@ -60,7 +65,10 @@ it("entrega /ping ao listener real do cliente sem abrir uma conexão", async () 
   };
   try {
     const emitter: import("node:events").EventEmitter = client;
-    emitter.emit(Events.InteractionCreate, { isChatInputCommand: () => false });
+    emitter.emit(Events.InteractionCreate, {
+      type: InteractionType.ApplicationCommand,
+      commandType: ApplicationCommandType.PrimaryEntryPoint,
+    });
     emitter.emit(Events.InteractionCreate, interaction);
     await vi.waitFor(() => expect(log).toHaveBeenCalledWith("command.ok", { command: "ping" }));
     expect(interaction.reply).toHaveBeenCalledWith({
@@ -222,6 +230,7 @@ it("trata opções omitidas como vazias e remove permissões antigas de ping", a
 it("detecta mudanças apenas nas traduções e ignora a ordem dos idiomas", async () => {
   const { api, global, run } = discord();
   const definition = commands.payload[0]!;
+  if (!("description" in definition)) throw new Error("Esperava comando de barra");
   const translated = { ...definition.description_localizations };
   const remote = {
     ...definition,

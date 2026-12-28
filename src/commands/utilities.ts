@@ -1,3 +1,5 @@
+import { rolesData, openRoles } from "./roles.ts";
+import { openSettings } from "./settings.ts";
 import { definitions, names, labels } from "./moderation-data.ts";
 import { logSettings } from "./records.ts";
 import {
@@ -124,7 +126,7 @@ function help(input: Input, log: Log): Panel {
     owner: input.guild?.ownerId === input.user.id,
   });
   const modLabel = i18n.t("moderation", { lng });
-  const guild = [serverinfoData, channelinfoData, roleinfoData];
+  const guild = [serverinfoData, channelinfoData, roleinfoData, rolesData];
   if (input.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) guild.push(settingsData);
   return {
     picker: i18n.t("helpCategory", { lng }),
@@ -181,6 +183,7 @@ export function utilities(
     command(uptimeData, (input) => reply(input, uptime(input))),
     command(roleinfoData, (input) => reply(input, role(input))),
     command(channelinfoData, (input) => reply(input, channel(input))),
+    command(rolesData, (input) => openRoles(input, open, services, icons)),
     command(helpData, (input) => open(input, help(input, log))),
     {
       data: settingsData,
@@ -194,12 +197,8 @@ export function utilities(
             tone: "warning",
             body: i18n.t("invalidAction", { lng: interactionLanguage(input) }),
           });
-        return open(
-          input,
-          channel || off
-            ? logSettings(input, services, channel?.id ?? null)
-            : languagePanel(input, "guilds", services),
-        );
+        if (channel || off) return open(input, logSettings(input, services, channel?.id ?? null));
+        return openSettings(input, open, services, icons);
       },
     },
   ];

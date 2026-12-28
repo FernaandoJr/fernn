@@ -31,6 +31,10 @@ const person = {
 };
 function fixture(services: Services = {}) {
   const log = vi.fn();
+  services.automation ??= {
+    read: vi.fn().mockResolvedValue({ automation: {}, revision: 0, logChannelId: null }),
+    save: vi.fn(),
+  };
   const { registered, routes } = createRegistry(log, new Map([["discordstaff", "100"]]), services);
   const dispatch = dispatcher(log, registered, routes);
   async function run(
@@ -38,10 +42,13 @@ function fixture(services: Services = {}) {
     fields: Record<string, unknown> = {},
     options: Record<string, unknown> = {},
   ) {
-    const deferReply = vi.fn();
+    const deferReply = vi.fn(() => {
+      Object.assign(data.input, { deferred: true, ephemeral: true });
+    });
     const data = request({
       commandName,
       channelId: "channel",
+      ...(commandName === "settings" ? { guild: { id: "guild", name: "Fernn" } } : {}),
       user: person,
       deferReply,
       options: {
@@ -56,6 +63,7 @@ function fixture(services: Services = {}) {
       ...fields,
     });
     data.reply.mockResolvedValue({ resource: { message: { id: "m" } } });
+    data.editReply.mockResolvedValue({ id: "m" });
     await dispatch(data.input);
     return { ...data, deferReply, text: JSON.stringify(data.reply.mock.calls) };
   }
@@ -63,21 +71,32 @@ function fixture(services: Services = {}) {
     const next = click(control(reply, "pick"), {
       componentType: ComponentType.StringSelect,
       values: [value],
+      memberPermissions: manage,
     });
     await dispatch(next.input);
     return next.update;
   }
+  async function settingsLanguage() {
+    const opened = await run("settings", { memberPermissions: manage });
+    const select = click(control(opened.editReply, "nav-page"), {
+      componentType: ComponentType.StringSelect,
+      values: ["language"],
+      memberPermissions: manage,
+    });
+    await dispatch(select.input);
+    return select.update;
+  }
   async function confirm(reply: ReturnType<typeof request>["reply"], admin = false) {
     const action = click(control(reply, "confirm"), { memberPermissions: admin ? manage : null });
     await dispatch(action.input);
-    return JSON.stringify(action.editReply.mock.calls);
+    return JSON.stringify([action.editReply.mock.calls, action.reply.mock.calls]);
   }
-  return { run, dispatch, pick, confirm, log };
+  return { run, dispatch, pick, confirm, log, settingsLanguage };
 }
 afterEach(() => loadPreferences({ users: new Map(), guilds: new Map() }));
 
 it("limita os comandos globais aos servidores e traduz opções e descrições", () => {
-  expect(commands.payload).toHaveLength(26);
+  expect(commands.payload).toHaveLength(27);
   for (const data of commands.payload) {
     expect(data.contexts).toEqual([InteractionContextType.Guild]);
     if (!("description" in data)) throw Error();
@@ -115,18 +134,18 @@ it("aplica o idioma pessoal na confirmação, reabre na preferência salva e per
 
 it("verifica Gerenciar servidor ao abrir e novamente ao confirmar", async () => {
   const store = { setUserLanguage: vi.fn(), setGuildLanguage: vi.fn() };
-  const { run, pick, confirm } = fixture({ store });
-  expect((await run("settings")).text).toContain("permiss");
-  const opened = await run("settings", { memberPermissions: manage });
-  expect(await confirm(await pick(opened.reply, "2"))).toContain("permiss");
+  const { settingsLanguage, pick, confirm } = fixture({ store });
+  expect((await fixture().run("settings")).text).toContain("permiss");
+  const opened = await settingsLanguage();
+  expect(await confirm(await pick(opened, "2"))).toContain("permiss");
   expect(store.setGuildLanguage).not.toHaveBeenCalled();
 });
 it("salva o idioma do servidor, respeita a preferência pessoal e restaura o padrão", async () => {
   const store = { setUserLanguage: vi.fn(), setGuildLanguage: vi.fn().mockResolvedValue(true) };
   for (const choice of ["2", "0"]) {
-    const { run, pick, confirm } = fixture({ store });
-    const opened = await run("settings", { memberPermissions: manage });
-    expect(await confirm(await pick(opened.reply, choice), true)).toContain(
+    const { settingsLanguage, pick, confirm } = fixture({ store });
+    const opened = await settingsLanguage();
+    expect(await confirm(await pick(opened, choice), true)).toContain(
       "Idioma do servidor definido",
     );
     expect(store.setGuildLanguage).toHaveBeenLastCalledWith(
@@ -146,8 +165,8 @@ it.each(["absent", "missing", "error"])(
   async (failure) => {
     const store = { setUserLanguage: vi.fn(), setGuildLanguage: vi.fn().mockResolvedValue(false) };
     if (failure === "error") store.setGuildLanguage.mockRejectedValue(new Error("database"));
-    const { run, pick, confirm } = fixture(failure === "absent" ? {} : { store });
-    const { reply } = await run("settings", { memberPermissions: manage });
+    const { settingsLanguage, pick, confirm } = fixture(failure === "absent" ? {} : { store });
+    const reply = await settingsLanguage();
     expect(await confirm(await pick(reply, "3"), true)).toContain("Não consegui salvar");
     expect(currentPreferences().guilds.size).toBe(0);
   },

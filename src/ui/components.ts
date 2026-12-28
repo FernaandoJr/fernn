@@ -1,5 +1,7 @@
 import {
   ActionRowBuilder,
+  type RoleSelectMenuBuilder,
+  type ChannelSelectMenuBuilder,
   ButtonBuilder,
   ButtonStyle,
   ContainerBuilder,
@@ -33,10 +35,16 @@ export type Field = {
   label: string;
   max: number;
   paragraph?: boolean;
+  optional?: boolean;
+  value?: string;
   placeholder?: string;
 };
 export type Form = { title: string; button: string; fields: readonly Field[] };
-export type Row = ActionRowBuilder<ButtonBuilder> | ActionRowBuilder<StringSelectMenuBuilder>;
+export type Row =
+  | ActionRowBuilder<RoleSelectMenuBuilder>
+  | ActionRowBuilder<ChannelSelectMenuBuilder>
+  | ActionRowBuilder<ButtonBuilder>
+  | ActionRowBuilder<StringSelectMenuBuilder>;
 
 function check(valid: boolean) {
   if (!valid) throw new RangeError(i18n.t("invalidInterface"));
@@ -189,9 +197,10 @@ export function modal(id: string, form: Form) {
     const input = new TextInputBuilder()
       .setCustomId(text(field.key, 100))
       .setStyle(field.paragraph ? TextInputStyle.Paragraph : TextInputStyle.Short)
-      .setRequired(true)
-      .setMinLength(1)
+      .setRequired(!field.optional)
+      .setMinLength(field.optional ? 0 : 1)
       .setMaxLength(field.max);
+    if (field.value) input.setValue(field.value);
     if (field.placeholder) input.setPlaceholder(text(field.placeholder, 100));
     builder.addLabelComponents(
       new LabelBuilder().setLabel(text(field.label, 45)).setTextInputComponent(input),

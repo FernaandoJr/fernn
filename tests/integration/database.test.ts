@@ -1,3 +1,4 @@
+import { automationStore } from "../../src/database/automation.ts";
 import { moderationStore, type RecordAction } from "../../src/database/moderation.ts";
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { PGlite } from "@electric-sql/pglite";
@@ -21,6 +22,17 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
   const store = repository(db);
   expect(language.enumValues.toSorted()).toEqual(languages.toSorted());
   await store.synchronize([a, a, b]);
+  const automation = automationStore(db);
+  const snapshot = await automation.read(a);
+  expect(snapshot).toEqual({ revision: 0, automation: {}, logChannelId: null });
+  expect(await automation.read(a)).toBe(snapshot);
+  const setup = { humans: [user], welcome: { text: "{user}", image: "", channel: b } };
+  expect(await automation.save(a, 0, setup)).toBe(true);
+  expect(await automation.save(a, 0, {})).toBe(false);
+  expect((await automation.read(a))?.automation).toEqual(setup);
+  expect((await automationStore(db).read(a))?.revision).toBe(1);
+  expect((await automation.read(b))?.automation).toEqual({});
+  expect(await automation.save(a, 1, {})).toBe(true);
   await verifyModeration(db);
   const [original] = await db.select().from(guilds).where(eq(guilds.id, a));
   expect(original?.leftAt).toBeNull();

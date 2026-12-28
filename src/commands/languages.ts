@@ -28,6 +28,7 @@ export function languagePanel(
   const title = guild ? i18n.t("serverLanguage", { lng }) : i18n.t("personalLanguage", { lng });
   const hint = guild ? i18n.t("guildHint", { lng }) : i18n.t("personalHint", { lng });
   return {
+    ...(guild ? { permission: PermissionFlagsBits.ManageGuild } : {}),
     initial: choices.indexOf(current),
     picker: i18n.t("chooseLanguage", { lng }),
     pages: choices.map((language) => {
@@ -45,8 +46,6 @@ export function languagePanel(
     }),
     async save(index, input) {
       const language = choices[index] ?? null;
-      if (guild && !input.memberPermissions?.has(PermissionFlagsBits.ManageGuild))
-        return { tone: "warning", body: i18n.t("missingMemberPermissions", { lng }) };
       const store = services.store;
       if (!store || (guild && !(await store.setGuildLanguage(id, language))))
         return { tone: "error", body: i18n.t("saveUnavailable", { lng }) };

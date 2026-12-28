@@ -31,8 +31,16 @@ type Page = Card & { label: string };
 export type Panel = {
   pages: readonly Page[];
   picker?: string;
+  rows?: (prefix: string) => Row[];
+  navigate?: (
+    action: string,
+    values: readonly string[],
+    fields: ReadonlyMap<string, string>,
+  ) => Panel | string | undefined;
+  permission?: bigint;
+  confirmLabel?: (index: number) => string;
   shortcut?: number;
-  form?: Form & { preview: (fields: ReadonlyMap<string, string>) => string };
+  form?: Form & { preview?: (fields: ReadonlyMap<string, string>) => string };
   initial?: number;
   saveError?: string;
   save?: (index: number, input: ButtonInteraction) => Promise<Card>;
@@ -59,7 +67,7 @@ export function panels(log: Log, icons: Icons = new Map()) {
     const { spec, lng, page, fields } = s;
     const current = spec.pages[page]!;
     const prefix = `panel:${id}:${s.revision}:`;
-    const rows: Row[] = [];
+    const rows: Row[] = spec.rows?.(prefix) ?? [];
     if (spec.picker)
       rows.push(
         selection(
@@ -74,6 +82,7 @@ export function panels(log: Log, icons: Icons = new Map()) {
       spec.confirm || spec.save
         ? confirmation(lng, prefix)
         : buttons(button(prefix + "cancel", i18n.t("closePanel", { lng })));
+    if (spec.confirmLabel) actions.components[0]!.setLabel(spec.confirmLabel(page));
     if (spec.shortcut !== undefined && page !== spec.shortcut) {
       const jump = spec.pages[spec.shortcut];
       if (!jump) throw new RangeError(i18n.t("invalidInterface"));
@@ -94,7 +103,7 @@ export function panels(log: Log, icons: Icons = new Map()) {
       total: spec.pages.length,
       expiry: `<t:${Math.floor(s.expires / 1000)}:R>`,
     });
-    const body = spec.form && fields.size ? spec.form.preview(fields) : current.body;
+    const body = spec.form?.preview && fields.size ? spec.form.preview(fields) : current.body;
     return card(lng, { ...current, body }, icons, rows, footer);
   }
 
@@ -138,12 +147,15 @@ export function panels(log: Log, icons: Icons = new Map()) {
       busy: false,
     };
     const message = render(id, s);
-    const result = await origin.reply({
-      ...message,
-      flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
-      withResponse: true,
-    });
-    s.messageId = result.resource?.message?.id ?? (await origin.fetchReply()).id;
+    if (origin.deferred) s.messageId = (await origin.editReply(message)).id;
+    else {
+      const result = await origin.reply({
+        ...message,
+        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
+        withResponse: true,
+      });
+      s.messageId = result.resource?.message?.id ?? (await origin.fetchReply()).id;
+    }
     active.set(id, s);
     s.timer = setTimeout(
       () => {
@@ -174,8 +186,25 @@ export function panels(log: Log, icons: Icons = new Map()) {
       return reject(i18n.t("panelOwnerOnly", { lng }));
     if (s.busy || String(s.revision) !== revision || extra.length || !action) return invalid();
     const { spec } = s;
+    if (spec.permission && !input.memberPermissions?.has(spec.permission))
+      return reject(i18n.t("missingMemberPermissions", { lng }));
     s.busy = true;
     try {
+      const navigate = async (values: readonly string[], fields: ReadonlyMap<string, string>) => {
+        const next = spec.navigate?.(action, values, fields);
+        if (typeof next === "string") return reject(next);
+        if (!next || (input.type === InteractionType.ModalSubmit && !input.isFromMessage()))
+          return invalid();
+        const change = {
+          spec: next,
+          page: next.initial ?? 0,
+          revision: s.revision + 1,
+          fields: new Map<string, string>(),
+          pending: null,
+        };
+        await input.update(render(id, { ...s, ...change }));
+        Object.assign(s, change);
+      };
       let page = s.page;
       let fields = s.fields;
       if (input.type === InteractionType.ModalSubmit) {
@@ -190,11 +219,17 @@ export function panels(log: Log, icons: Icons = new Map()) {
         fields = new Map();
         for (const field of spec.form.fields) {
           const value = input.fields.getTextInputValue(field.key).trim();
-          if (!value || value.length > field.max)
+          if ((!value && !field.optional) || value.length > field.max)
             return await reject(i18n.t("invalidPanelInput", { lng }));
           fields.set(field.key, value);
         }
+        if (spec.navigate) return await navigate([], fields);
       } else if (nonce !== undefined) return await invalid();
+      else if (spec.navigate && action.startsWith("nav-"))
+        return await navigate(
+          input.componentType === ComponentType.Button ? [] : input.values,
+          fields,
+        );
       else if (input.componentType === ComponentType.StringSelect) {
         const value = input.values[0];
         if (

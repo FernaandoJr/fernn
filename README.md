@@ -1,6 +1,6 @@
 # Fernn
 
-Bot de Discord em TypeScript para Node.js 24. Os 26 comandos globais estão disponíveis nos servidores e respondem em privado. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
+Bot de Discord em TypeScript para Node.js 24. Os 27 comandos globais estão disponíveis nos servidores e respondem em privado. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
 
 ## Idiomas
 
@@ -22,24 +22,39 @@ Para adicionar um idioma, crie `src/i18n/locales/<idioma>/common.json` a partir 
 
 ## Comandos disponíveis
 
-| Português        | Inglês         | Uso                                                                                                |
-| ---------------- | -------------- | -------------------------------------------------------------------------------------------------- |
-| `/ajuda`         | `/help`        | Navegue por perfis, servidor e informações da Fernn.                                               |
-| `/idioma`        | `/language`    | Escolha um idioma para todos os servidores ou volte a seguir o Discord.                            |
-| `/configuracoes` | `/settings`    | Escolha o idioma padrão ou o canal de registros. Exige Gerenciar servidor ao abrir e ao confirmar. |
-| `/avatar`        | `/avatar`      | Veja o avatar global e, se houver, o do servidor.                                                  |
-| `/banner`        | `/banner`      | Consulte o banner global do perfil.                                                                |
-| `/usuario`       | `/userinfo`    | Veja as datas da conta e da entrada, as insígnias disponíveis e até 12 cargos.                     |
-| `/servidor`      | `/serverinfo`  | Consulte proprietário, membros, cargos e impulsos.                                                 |
-| `/cargo`         | `/roleinfo`    | Escolha um cargo para ver cor, posição e data de criação.                                          |
-| `/canal`         | `/channelinfo` | Consulte o canal atual ou outro canal visível para você e para a Fernn.                            |
-| `/bot`           | `/botinfo`     | Consulte versões, número de servidores e latência.                                                 |
-| `/atividade`     | `/uptime`      | Veja o tempo da sessão atual em horas, minutos e segundos.                                         |
-| `/ping`          | `/ping`        | Consulte a latência.                                                                               |
+| Português        | Inglês         | Uso                                                                            |
+| ---------------- | -------------- | ------------------------------------------------------------------------------ |
+| `/ajuda`         | `/help`        | Navegue por perfis, servidor e informações da Fernn.                           |
+| `/idioma`        | `/language`    | Escolha um idioma para todos os servidores ou volte a seguir o Discord.        |
+| `/configuracoes` | `/settings`    | Abra a central de configurações. Exige Gerenciar servidor.                     |
+| `/avatar`        | `/avatar`      | Veja o avatar global e, se houver, o do servidor.                              |
+| `/banner`        | `/banner`      | Consulte o banner global do perfil.                                            |
+| `/usuario`       | `/userinfo`    | Veja as datas da conta e da entrada, as insígnias disponíveis e até 12 cargos. |
+| `/servidor`      | `/serverinfo`  | Consulte proprietário, membros, cargos e impulsos.                             |
+| `/cargos`        | `/roles`       | Escolha um cargo disponível e confirme para recebê-lo ou removê-lo.            |
+| `/cargo`         | `/roleinfo`    | Escolha um cargo para ver cor, posição e data de criação.                      |
+| `/canal`         | `/channelinfo` | Consulte o canal atual ou outro canal visível para você e para a Fernn.        |
+| `/bot`           | `/botinfo`     | Consulte versões, número de servidores e latência.                             |
+| `/atividade`     | `/uptime`      | Veja o tempo da sessão atual em horas, minutos e segundos.                     |
+| `/ping`          | `/ping`        | Consulte a latência.                                                           |
 
 Nos comandos de perfil, omitir o usuário mostra seu próprio perfil. Na ajuda, os nomes seguem o idioma do seletor do Discord e as descrições seguem sua preferência de resposta.
 
 Nos painéis de idioma, escolha uma opção e clique em **Confirmar**. A alteração passa a valer depois que o PostgreSQL confirma a gravação. **Cancelar** preserva a escolha anterior. Se o banco estiver indisponível, as consultas continuam funcionando com a última preferência conhecida.
+
+## Central de configurações
+
+Abra `/configuracoes` sem argumentos e use o seletor abaixo de **Geral**. Cada servidor começa com as automações desativadas. A prévia é privada. Clique em **Confirmar** para salvar uma seção ou em **Desativar** e depois **Confirmar** para removê-la. Trocar de seção descarta o rascunho. Se outro administrador salvar uma automação primeiro, reabra o painel para carregar as mudanças.
+
+- **Idioma do servidor** define o idioma padrão das mensagens automáticas e a alternativa para idiomas do Discord sem tradução. Mensagens personalizadas conservam o texto que foi salvo.
+- **Boas-vindas** e **Despedida** têm canais e mensagens independentes. Clique em **Editar mensagem e banner** para usar `{user}`, `{server}` e `{memberCount}`. Por exemplo, `Olá, {user}! Agora somos {memberCount} em {server}.` A prévia usa sua conta. O campo de imagem aceita um link HTTPS direto para PNG, JPG, GIF ou WebP. Use um endereço estável e deixe o campo em branco para remover a imagem. A Fernn não baixa o arquivo localmente e bloqueia notificações de menções.
+- **Cargos automáticos** aceita até dez cargos para pessoas e dez para bots. Só afeta novas entradas. Se o membro precisar passar pela triagem do Discord, a atribuição aguarda a aprovação.
+- **Cargos selecionáveis** oferece até dez cargos pelo comando privado `/cargos`. O membro escolhe pelo menu ou pelos botões e confirma em **Adicionar cargo** ou **Remover cargo**. Desativar a lista preserva os cargos já atribuídos.
+- **Registros de eventos** exige um canal de texto oculto para `@everyone`. Revise quais cargos podem vê-lo. Selecione os grupos de eventos de interesse, como mensagens, entrada e saída, apelidos e cargos dos membros, alterações em canais e cargos ou movimentação em voz. O canal de moderação é configurado separadamente.
+
+Para configurar cargos, é preciso também **Gerenciar cargos**. Escolha cargos abaixo do seu e do cargo da Fernn. Cargos de integrações ou com permissões administrativas e de moderação são recusados. Confira quais canais privados cada cargo libera antes de disponibilizá-lo a todos.
+
+Os registros de edição e exclusão incluem o canal, o ID da mensagem e o autor quando disponível. Exclusões em lote registram a quantidade. O conteúdo das mensagens não é copiado. Quando o estado anterior de um membro não está disponível, a Fernn sinaliza a atualização sem inventar valores anteriores. Os eventos são enviados ao canal configurado, sem manter uma cópia no banco. O histórico de ações de moderação continua no PostgreSQL.
 
 ## Moderação
 
@@ -62,7 +77,7 @@ Use os comandos de canal no próprio canal de texto ou anúncios. A confirmaçã
 
 ### Registros e avisos
 
-Em **/configuracoes**, escolha a opção **registros** e selecione um canal de texto reservado à equipe. Quem puder vê-lo terá acesso aos motivos das ações. Confirme para ativar. Use **desativar-registros** para interromper os envios. Sem opções, o comando continua abrindo o painel de idioma.
+Em **/configuracoes**, escolha a opção **registros** e selecione um canal de texto reservado à equipe. Quem puder vê-lo terá acesso aos motivos das ações. Confirme para ativar. Use **desativar-registros** para interromper os envios. Sem opções, o comando abre a central. Escolha **Moderação** para configurar o mesmo canal por lá.
 
 O PostgreSQL guarda o ID da interação como identificador da ocorrência, servidor, alvo, moderador, ação, data, motivo e duração quando aplicável. A Fernn cria a ocorrência antes de executar a ação. Se a confirmação do resultado falhar, confira o histórico e o registro de auditoria do Discord antes de repetir. Os avisos ao canal configurado e ao membro são enviados após a conclusão. A entrega de mensagens privadas pode falhar, inclusive após uma expulsão ou banimento.
 
@@ -134,7 +149,7 @@ Os testes funcionam sem token. Para conectar o bot, crie um arquivo local `.env`
 | `FERNN_PREVIEW`         | Opcional. Ativa o painel privado no servidor de teste quando definido como `true`.                                    |
 | `DISCORD_GUILD_ID`      | Opcional. O inventário falha se o bot estiver fora deste servidor. Esse valor não limita o alcance da sincronização.  |
 
-Use o [Developer Portal](https://discord.com/developers/applications) para instalar o bot com os escopos `bot` e `applications.commands`. Somente a intent `Guilds` é solicitada. Mantenha o token fora do repositório e dos logs.
+Use o [Developer Portal](https://discord.com/developers/applications) para instalar o bot com os escopos `bot` e `applications.commands`. Habilite **Server Members Intent** em **Bot** para receber entradas, saídas e mudanças de membros. A Fernn solicita `Guilds`, `GuildMembers`, `GuildMessages` e `GuildVoiceStates`. Ela dispensa `MessageContent` e `GuildPresences`. Mantenha o token fora do repositório e dos logs.
 
 ## PostgreSQL
 

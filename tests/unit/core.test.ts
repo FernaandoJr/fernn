@@ -79,6 +79,7 @@ describe("registro e resposta", () => {
       "uptime",
       "roleinfo",
       "channelinfo",
+      "roles",
       "help",
       "settings",
       "ban",
@@ -146,9 +147,14 @@ describe("registro e resposta", () => {
 });
 
 describe("ciclo de vida", () => {
-  it("usa apenas Guilds e não conecta na construção", async () => {
+  it("usa os eventos da automação sem acesso ao conteúdo e não conecta na construção", async () => {
     const client = createClient(vi.fn());
-    expect(client.options.intents.bitfield).toBe(GatewayIntentBits.Guilds);
+    expect(client.options.intents.bitfield).toBe(
+      GatewayIntentBits.Guilds |
+        GatewayIntentBits.GuildMembers |
+        GatewayIntentBits.GuildMessages |
+        GatewayIntentBits.GuildVoiceStates,
+    );
     expect(client.isReady()).toBe(false);
     await client.destroy();
   });

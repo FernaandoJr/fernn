@@ -1,3 +1,4 @@
+import { automationStore, type AutomationStore } from "./automation.ts";
 import { moderationStore, type ModerationStore } from "./moderation.ts";
 import { Events, type Client } from "discord.js";
 import { eventManager } from "../discord/events.ts";
@@ -80,6 +81,7 @@ export function synchronizeClient(
 
 export type Services = {
   moderation?: ModerationStore;
+  automation?: AutomationStore;
   store?: Pick<Repository, "setUserLanguage" | "setGuildLanguage">;
 };
 export function attachDatabase(
@@ -92,10 +94,12 @@ export function attachDatabase(
   const connection = connect(fileOptions(path, "app"), log);
   const store = repository(connection.db);
   services.store = store;
+  services.automation = automationStore(connection.db);
   services.moderation = moderationStore(connection.db);
   const detach = synchronizeClient(client, store, log);
   return async () => {
     delete services.store;
+    delete services.automation;
     delete services.moderation;
     await detach();
     await connection.close();

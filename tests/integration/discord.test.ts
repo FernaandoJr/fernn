@@ -1,3 +1,4 @@
+import { automationStore } from "../../src/database/automation.ts";
 import { createServer } from "node:net";
 import { once } from "node:events";
 import { connect, connectionOptions } from "../../src/database/client.ts";
@@ -310,6 +311,9 @@ it("o listener do Discord continua respondendo quando o PostgreSQL fecha a conex
         ),
       { timeout: 4000 },
     );
+    const cache = automationStore(db);
+    await expect(cache.read(guildId)).rejects.toThrow();
+    await expect(cache.read(guildId)).rejects.toThrow();
     const { input, reply } = request({ client: { ws: { ping: 33 } } });
     emitter.emit(Events.InteractionCreate, input);
     await vi.waitFor(() =>

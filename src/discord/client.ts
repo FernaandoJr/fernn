@@ -1,6 +1,7 @@
+import { automationEvents } from "./automation.ts";
 import { createRegistry } from "../commands/registry.ts";
 import type { Services } from "../database/session.ts";
-import { Client, Events, GatewayIntentBits } from "discord.js";
+import { Client, Events, GatewayIntentBits, Partials } from "discord.js";
 import { dispatcher } from "../interactions/dispatcher.ts";
 import { failure, type Log } from "../log.ts";
 import { eventManager } from "./events.ts";
@@ -12,10 +13,17 @@ export function createClient(
   services: Services = {},
 ) {
   const client = new Client({
-    intents: [GatewayIntentBits.Guilds],
+    intents: [
+      GatewayIntentBits.Guilds,
+      GatewayIntentBits.GuildMembers,
+      GatewayIntentBits.GuildMessages,
+      GatewayIntentBits.GuildVoiceStates,
+    ],
+    partials: [Partials.Message, Partials.GuildMember, Partials.User],
     allowedMentions: { parse: [] },
   });
   const events = eventManager(client, log);
+  automationEvents(events, services, log);
   const icons = new Map<string, string>();
   const { registered, routes } = createRegistry(log, icons, services, previewGuild);
   events.listen(Events.InteractionCreate, dispatcher(log, registered, routes, developerIds));

@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import {
   index,
   integer,
+  jsonb,
   uniqueIndex,
   check,
   pgTable,
@@ -10,6 +11,7 @@ import {
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
+import type { Automation } from "./automation.ts";
 import type { Language } from "../i18n/index.ts";
 
 export const language = pgEnum("language", [
@@ -35,6 +37,8 @@ export const guildSettings = pgTable("guild_settings", {
     .references(() => guilds.id, { onDelete: "cascade" }),
   language: language("language"),
   logChannelId: text("log_channel_id"),
+  automation: jsonb("automation").$type<Automation>().notNull().default({}),
+  revision: integer("automation_revision").notNull().default(0),
   updatedAt: instant("updated_at").defaultNow().notNull(),
 });
 

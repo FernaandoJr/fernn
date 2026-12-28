@@ -110,11 +110,12 @@ export function registry(definitions: readonly CommandDefinition[]) {
   return { handlers, users, messages, payload };
 }
 
-export const commands = registry([
+export const defaults: readonly CommandDefinition[] = [
   {
     data: ping,
     access: { guildOnly: true },
     cooldownMs: 2000,
     execute: (interaction) => runPing(interaction, interaction.client.ws.ping),
   },
-]);
+];
+export const commands = registry(defaults);

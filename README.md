@@ -1,6 +1,6 @@
 # Fernn
 
-Bot de Discord em TypeScript para Node.js 24. O único comando é `/ping`, disponível nos servidores. Ele responde em privado com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
+Bot de Discord em TypeScript para Node.js 24. O único comando global é `/ping`, disponível nos servidores. Ele responde em privado com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
 
 ## Idiomas
 
@@ -31,6 +31,24 @@ O [registro](src/commands/registry.ts) reúne a definição enviada ao Discord e
 - Para novos eventos do cliente, use `events.listen` em [client.ts](src/discord/client.ts). A função devolvida remove o listener. O terceiro argumento ativa a execução única.
 
 Os testes de [comandos](tests/unit/commands.test.ts) e [interações](tests/unit/interactions.test.ts) mostram exemplos que funcionam sem publicar comandos adicionais.
+
+## Painel de teste
+
+Com `FERNN_PREVIEW=true` e `DISCORD_GUILD_ID` definidos, o registro inclui `/painel` apenas nesse servidor. O nome exibido em inglês e espanhol é `/panel`. O comando abre uma mensagem privada com quatro exemplos. Use o seletor ou os botões para navegar entre informação, sucesso, aviso e erro. **Editar texto** abre um formulário. **Confirmar** mostra o resultado e **Cancelar** descarta a prévia. Os exemplos não criam canais nem gravam preferências.
+
+Cada painel aceita ações do autor na mesma mensagem, canal e servidor. O painel expira após cinco minutos. O bot tenta substituir os controles pelo aviso de expiração. As sessões ficam na memória do processo e as interações antigas são recusadas após reiniciar. O texto digitado segue para o Discord como parte da interação privada. Evite incluir dados sigilosos.
+
+- [Componentes](src/ui/components.ts) reúne cartões Components V2, cores, ícones, botões, paginação, seleção e modais com campos rotulados. O cartão usa `IsComponentsV2` e bloqueia menções. O `/ping` preserva o formato curto de texto.
+- [Painéis](src/ui/panels.ts) controla sessões, versões dos controles, validade dos formulários e cliques simultâneos. Reserve a chave `panel` para essas rotas.
+- [Prévia](src/commands/preview.ts) demonstra como compor uma interface com as mensagens dos três catálogos. O texto de exemplo é transitório.
+- [Ícones](assets/emojis) contém os quatro PNGs de 128 × 128. Os emojis pertencem à aplicação. O painel usa símbolos Unicode se os ícones estiverem indisponíveis.
+
+Para verificar o que falta, rode `bun run emojis:sync` e `bun run commands:diff`. Depois de conferir a aplicação e o servidor, use os comandos abaixo. A sincronização dos emojis só cria os nomes ausentes e mantém os demais. Para desativar a prévia, remova `FERNN_PREVIEW`, reinicie o processo e revise `commands:diff` antes de aplicar `commands:sync`.
+
+```sh
+bun run emojis:sync --apply ID_DA_APLICACAO
+bun run commands:deploy --apply ID_DA_APLICACAO
+```
 
 ## Permissões
 
@@ -67,6 +85,7 @@ Os testes funcionam sem token. Para conectar o bot, crie um arquivo local `.env`
 | `DISCORD_TOKEN`         | Token do bot no Developer Portal, sem o prefixo Bot                                                                   |
 | `DISCORD_CLIENT_ID`     | ID da aplicação correspondente                                                                                        |
 | `DISCORD_DEVELOPER_IDS` | Opcional. IDs de usuários separados por vírgula. Se ficar vazio, ninguém pode usar ações exclusivas de desenvolvedor. |
+| `FERNN_PREVIEW`         | Opcional. Ativa o painel privado no servidor de teste quando definido como `true`.                                    |
 | `DISCORD_GUILD_ID`      | Opcional. O inventário falha se o bot estiver fora deste servidor. Esse valor não limita o alcance da sincronização.  |
 
 Use o [Developer Portal](https://discord.com/developers/applications) para instalar o bot com os escopos `bot` e `applications.commands`. Somente a intent `Guilds` é solicitada. Mantenha o token fora do repositório e dos logs.
@@ -121,7 +140,7 @@ bun run commands:sync --apply ID_DA_APLICACAO
 bun run commands:diff
 ```
 
-- `sync` remove comandos obsoletos, inclusive cópias locais, e publica ou atualiza o `/ping` global.
+- `sync` remove comandos obsoletos, inclusive cópias locais obsoletas, e atualiza o registro global e a prévia habilitada.
 - `deploy` publica ou atualiza os comandos do projeto e preserva os demais.
 - `clear` remove os comandos globais e locais da aplicação sem publicar substitutos. Os pontos de entrada de Activities são preservados em todas as operações.
 

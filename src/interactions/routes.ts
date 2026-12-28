@@ -41,8 +41,14 @@ type ComponentDefinitions = {
 
 const validKey = /^[a-zA-Z][a-zA-Z0-9_.-]{0,99}$/;
 
-function register<I>(entries: readonly ({ id: string } & Action<I, string>)[] = []) {
-  const map = new Map<string, Action<I, string>>();
+type Routes = {
+  [K in keyof ComponentTypes]: ReadonlyMap<string, Action<ComponentTypes[K], string>>;
+};
+function register<I>(
+  entries: readonly ({ id: string } & Action<I, string>)[] = [],
+  base?: ReadonlyMap<string, Action<I, string>>,
+) {
+  const map = new Map<string, Action<I, string>>(base);
   for (const entry of entries) {
     if (!validKey.test(entry.id) || map.has(entry.id))
       throw new Error(i18n.t("invalidComponentRoute", { id: entry.id }));
@@ -52,12 +58,12 @@ function register<I>(entries: readonly ({ id: string } & Action<I, string>)[] = 
   return map;
 }
 
-export function componentRoutes(entries: ComponentDefinitions = {}) {
+export function componentRoutes(entries: ComponentDefinitions = {}, base?: Routes) {
   return {
-    button: register<ButtonInteraction>(entries.button),
-    select: register<AnySelectMenuInteraction>(entries.select),
-    menu: register<MenuActionItemInteraction>(entries.menu),
-    modal: register<ModalSubmitInteraction>(entries.modal),
+    button: register<ButtonInteraction>(entries.button, base?.button),
+    select: register<AnySelectMenuInteraction>(entries.select, base?.select),
+    menu: register<MenuActionItemInteraction>(entries.menu, base?.menu),
+    modal: register<ModalSubmitInteraction>(entries.modal, base?.modal),
   };
 }
 

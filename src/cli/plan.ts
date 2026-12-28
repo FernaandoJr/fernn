@@ -1,3 +1,4 @@
+import { preview } from "../commands/preview.ts";
 import { i18n } from "../i18n/index.ts";
 import { isDeepStrictEqual } from "node:util";
 import { SetupError } from "../log.ts";
@@ -13,7 +14,7 @@ export type Inventory = Scope[];
 type Target = (typeof commands.payload)[number];
 export type Action =
   | { kind: "delete"; guild: string | null; command: Remote }
-  | { kind: "publish"; guild: null; command: Target };
+  | { kind: "publish"; guild: string | null; command: Target };
 
 export async function inventory(api: Api, config: Config): Promise<Inventory> {
   await verifyIdentity(api, config.appId);
@@ -82,11 +83,12 @@ function matches(remote: Remote, desired: Target) {
   );
 }
 
-// O destino é um único conjunto global. Uma cópia local sombrearia o comando global.
+// A prévia só pode ser publicada no servidor configurado.
 export function plan(
   scopes: Inventory,
   mode: Mode,
   targets: readonly Target[] = commands.payload,
+  previewGuild?: string,
 ): Action[] {
   if (mode === "list") return [];
   const actions: Action[] = [];
@@ -96,9 +98,20 @@ export function plan(
       command,
     ]),
   );
+  let pending = previewGuild ? preview.toJSON() : undefined;
   for (const scope of scopes) {
     for (const command of scope.commands) {
       const key = commandKey(command.type, command.name);
+      if (
+        mode !== "clear" &&
+        scope.guild === previewGuild &&
+        pending &&
+        command.type === ApplicationCommandType.ChatInput &&
+        command.name === pending.name
+      ) {
+        if (matches(command, pending)) pending = undefined;
+        continue;
+      }
       const desired = scope.guild === null ? required.get(key) : undefined;
       if (mode !== "clear" && desired) {
         if (matches(command, desired)) required.delete(key);
@@ -108,6 +121,8 @@ export function plan(
     }
   }
   if (mode !== "clear") {
+    if (pending && previewGuild)
+      actions.push({ kind: "publish", guild: previewGuild, command: pending });
     for (const command of required.values())
       actions.push({ kind: "publish", guild: null, command });
   }
@@ -117,7 +132,12 @@ export function plan(
 export async function apply(api: Api, appId: string, actions: Action[]) {
   for (const action of actions) {
     if (action.kind === "publish") {
-      await api.post(Routes.applicationCommands(appId), { body: action.command });
+      await api.post(
+        action.guild === null
+          ? Routes.applicationCommands(appId)
+          : Routes.applicationGuildCommands(appId, action.guild),
+        { body: action.command },
+      );
     } else {
       const path =
         action.guild === null

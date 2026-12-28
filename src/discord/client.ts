@@ -1,15 +1,41 @@
+import { previewCommand } from "../commands/preview.ts";
+import { defaults, registry } from "../commands/registry.ts";
+import { panels } from "../ui/panels.ts";
 import { Client, Events, GatewayIntentBits } from "discord.js";
 import { dispatcher } from "../interactions/dispatcher.ts";
 import { failure, type Log } from "../log.ts";
 import { eventManager } from "./events.ts";
 
-export function createClient(log: Log, developerIds: readonly string[] = []) {
+export function createClient(
+  log: Log,
+  developerIds: readonly string[] = [],
+  previewGuild?: string,
+) {
   const client = new Client({
     intents: [GatewayIntentBits.Guilds],
     allowedMentions: { parse: [] },
   });
   const events = eventManager(client, log);
-  events.listen(Events.InteractionCreate, dispatcher(log, undefined, undefined, developerIds));
+  const icons = new Map<string, string>();
+  const ui = panels(log, icons);
+  const definitions = previewGuild
+    ? [...defaults, previewCommand(previewGuild, ui.open)]
+    : defaults;
+  events.listen(
+    Events.InteractionCreate,
+    dispatcher(log, registry(definitions), previewGuild ? ui.routes : undefined, developerIds),
+  );
+  if (previewGuild)
+    events.listen(
+      Events.ClientReady,
+      async (ready) => {
+        const emojis = await ready.application.emojis.fetch();
+        for (const emoji of emojis.values())
+          if (emoji.name && emoji.available) icons.set(emoji.name, emoji.id);
+        log("emojis.loaded", { count: icons.size });
+      },
+      true,
+    );
   events.listen(Events.Error, (error) => log("client.error", failure(error)));
   events.listen(Events.ShardError, (error, shard) =>
     log("gateway.error", { shard, ...failure(error) }),

@@ -8,7 +8,11 @@ import { failure, log } from "./log.ts";
 try {
   const config = readConfig(process.env);
   const api = createApi(config.token);
-  const client = createClient(log, config.developerIds);
+  const client = createClient(
+    log,
+    config.developerIds,
+    config.preview ? config.guildId : undefined,
+  );
   const close = attachDatabase(client, process.env.DATABASE_APP_FILE, log);
   const bot = lifecycle(client, log, close);
   const shutdown = () => {

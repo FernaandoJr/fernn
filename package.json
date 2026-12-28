@@ -23,6 +23,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "bun run db:check && bun run i18n:check && bun run format:check && bun run lint && bun run typecheck && bun run test:coverage && bun run build && bun audit --audit-level=high",
+    "emojis:sync": "node --env-file-if-exists=.env scripts/emojis.ts",
     "commands:list": "node --env-file-if-exists=.env src/cli/commands.ts list",
     "commands:diff": "node --env-file-if-exists=.env src/cli/commands.ts diff",
     "commands:clear": "node --env-file-if-exists=.env src/cli/commands.ts clear",

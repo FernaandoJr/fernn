@@ -30,7 +30,8 @@ export async function manage(
   if (args.length !== 1 && (!confirmed || mode === "list" || mode === "diff"))
     throw new SetupError(i18n.t("invalidConfirmation"));
   const scopes = await inventory(api, config);
-  const actions = plan(scopes, mode);
+  const previewGuild = config.preview ? config.guildId : undefined;
+  const actions = plan(scopes, mode, undefined, previewGuild);
   log("commands.inventory", {
     application: config.appId,
     guilds: scopes.length - 1,
@@ -58,7 +59,7 @@ export async function manage(
   if (!confirmed || !actions.length) return;
   await backup(scopes);
   await apply(api, config.appId, actions);
-  const remaining = plan(await inventory(api, config), mode);
+  const remaining = plan(await inventory(api, config), mode, undefined, previewGuild);
   if (remaining.length) throw new SetupError(i18n.t("commandVerificationFailed"));
   log("commands.verified", { changes: actions.length });
 }

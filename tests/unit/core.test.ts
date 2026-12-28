@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { GatewayIntentBits, MessageFlags, SlashCommandBuilder } from "discord.js";
+import { GatewayIntentBits, Locale, MessageFlags, SlashCommandBuilder } from "discord.js";
 import { commands, registry } from "../../src/commands/registry.ts";
 import { ping, pingText, runPing } from "../../src/commands/ping.ts";
 import { readConfig } from "../../src/config.ts";
@@ -52,7 +52,12 @@ describe("registro e resposta", () => {
           "contexts": [
             0,
           ],
-          "description": "Mostra a latência do Fernn.",
+          "description": "Shows Fernn’s latency.",
+          "description_localizations": {
+            "es-419": "Muestra la latencia de Fernn.",
+            "es-ES": "Muestra la latencia de Fernn.",
+            "pt-BR": "Mostra a latência do Fernn.",
+          },
           "name": "ping",
           "options": [],
           "type": 1,
@@ -67,18 +72,19 @@ describe("registro e resposta", () => {
     expect(() => registry([{ ...definition, data: new SlashCommandBuilder() }])).toThrow();
   });
   it("mostra apenas a latência em milissegundos", () => {
-    expect(pingText(42.2)).toBe("42 ms");
-    expect(pingText(0)).toBe("0 ms");
-    expect(pingText(-1)).toBe("Aguardando medição.");
+    expect(pingText(42.2, Locale.PortugueseBR)).toBe("42 ms");
+    expect(pingText(0, Locale.PortugueseBR)).toBe("0 ms");
+    expect(pingText(-1, Locale.PortugueseBR)).toBe("Aguardando medição.");
   });
   it("responde em privado", async () => {
     const reply = vi.fn();
-    await runPing({ reply }, 35);
+    await runPing({ reply, locale: Locale.PortugueseBR }, 35);
     expect(reply).toHaveBeenCalledWith({ content: "35 ms", flags: MessageFlags.Ephemeral });
   });
   it("ignora comandos desconhecidos e respostas já iniciadas", async () => {
     const interaction = {
       commandName: "ping",
+      locale: Locale.PortugueseBR,
       replied: false,
       deferred: false,
       id: "1",
@@ -94,6 +100,7 @@ describe("registro e resposta", () => {
     const dispatch = dispatcher(vi.fn());
     const interaction = {
       commandName: "ping",
+      locale: Locale.PortugueseBR,
       replied: false,
       deferred: false,
       id: "2",
@@ -109,6 +116,7 @@ describe("registro e resposta", () => {
       const dispatch = dispatcher(logger);
       const interaction = {
         commandName: "ping",
+        locale: Locale.PortugueseBR,
         replied: false,
         deferred: false,
         id: "2",

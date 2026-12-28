@@ -2,6 +2,20 @@
 
 Bot de Discord em TypeScript para Node.js 24. O único comando é `/ping`, disponível nos servidores. Ele responde em privado com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
 
+## Idiomas
+
+O Fernn usa o idioma da pessoa que enviou a interação. A tradução segue a variante exata, depois outra variante da mesma língua e, por fim, inglês americano. O nome `/ping` e a resposta curta, como `42 ms`, são iguais nos três idiomas.
+
+| Idioma do Discord                        | Descrição no seletor de comandos | Antes da primeira medição          |
+| ---------------------------------------- | -------------------------------- | ---------------------------------- |
+| Português brasileiro                     | Mostra a latência do Fernn.      | Aguardando medição.                |
+| Inglês americano ou britânico            | Shows Fernn’s latency.           | Waiting for the first measurement. |
+| Espanhol da Espanha ou da América Latina | Muestra la latencia de Fernn.    | Esperando la primera medición.     |
+
+Os catálogos ficam em [src/i18n/locales](src/i18n/locales). Para adicionar uma língua, crie o catálogo a partir de `en-US.ts` e registre a variante em [src/i18n/index.ts](src/i18n/index.ts). Mantenha os parâmetros entre chaves, como `{ms}`. Use `localizedCommand` ao definir comandos e `translator(interaction.locale)` para respostas individuais. Em eventos automáticos, passe `guild.preferredLocale` ao tradutor. A função `plural` escolhe a forma de acordo com o idioma.
+
+Execute `bun run check` para conferir traduções, variáveis, limites de texto, colisões de nomes e respostas simultâneas. Alterações em nomes ou descrições exigem atualizar o registro no Discord. Alterações nas mensagens exigem reiniciar o processo com a nova compilação.
+
 ## Preparação
 
 Instale Node.js conforme `.node-version` e Bun 1.3.14. O Node executa o bot e o Vitest. O Bun instala as dependências e inicia os scripts.

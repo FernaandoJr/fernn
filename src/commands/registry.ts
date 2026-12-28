@@ -1,3 +1,4 @@
+import { checkLocalizedNames } from "../i18n/discord.ts";
 import { type SlashCommandBuilder } from "discord.js";
 import { ping, runPing } from "./ping.ts";
 
@@ -11,6 +12,7 @@ export function registry(
     handlers.set(command.name, execute);
     return command;
   });
+  checkLocalizedNames(payload);
   return { handlers, payload };
 }
 

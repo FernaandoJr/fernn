@@ -4,7 +4,7 @@ import { failure, type Log } from "../log.ts";
 
 type Request = Pick<
   ChatInputCommandInteraction,
-  "id" | "commandName" | "replied" | "deferred" | "reply"
+  "id" | "commandName" | "replied" | "deferred" | "reply" | "locale"
 >;
 
 export function dispatcher(log: Log) {

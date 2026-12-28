@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { SetupError } from "../log.ts";
 import { ApplicationCommandType, Routes } from "discord.js";
 import type { Config } from "../config.ts";
@@ -24,7 +25,9 @@ export async function inventory(api: Api, config: Config): Promise<Inventory> {
       guild === null
         ? Routes.applicationCommands(config.appId)
         : Routes.applicationGuildCommands(config.appId, guild);
-    const response: unknown = await api.get(route);
+    const response: unknown = await api.get(route, {
+      query: new URLSearchParams({ with_localizations: "true" }),
+    });
     if (!Array.isArray(response)) throw new SetupError("Lista de comandos inválida.");
     const items = response.map((item: unknown) => {
       const raw = object(item);
@@ -48,8 +51,16 @@ export async function inventory(api: Api, config: Config): Promise<Inventory> {
 function matches(remote: Remote, desired: Target) {
   return (
     remote.raw.description === desired.description &&
-    JSON.stringify(remote.raw.options ?? []) === JSON.stringify(desired.options ?? []) &&
-    JSON.stringify(remote.raw.contexts) === JSON.stringify(desired.contexts) &&
+    isDeepStrictEqual(remote.raw.name_localizations ?? {}, desired.name_localizations ?? {}) &&
+    isDeepStrictEqual(
+      remote.raw.description_localizations ?? {},
+      desired.description_localizations ?? {},
+    ) &&
+    isDeepStrictEqual(
+      remote.raw.options ?? [],
+      JSON.parse(JSON.stringify(desired.options ?? [])) as unknown,
+    ) &&
+    isDeepStrictEqual(remote.raw.contexts, desired.contexts) &&
     remote.raw.default_member_permissions == null &&
     !remote.raw.nsfw
   );

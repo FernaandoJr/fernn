@@ -52,6 +52,7 @@ it("entrega /ping ao listener real do cliente sem abrir uma conexão", async () 
     id: "1",
     commandName: "ping",
     isChatInputCommand: () => true,
+    locale: "pt-BR",
     deferred: false,
     replied: false,
     reply: vi.fn(),
@@ -213,6 +214,31 @@ it("trata opções omitidas como vazias e remove permissões antigas de ping", a
   await run("deploy", ...confirm);
   expect(api.post).not.toHaveBeenCalled();
   Object.assign(current, { default_member_permissions: "8" });
+  await run("deploy", ...confirm);
+  expect(api.post).toHaveBeenCalledOnce();
+});
+
+it("detecta mudanças apenas nas traduções e ignora a ordem dos idiomas", async () => {
+  const { api, global, run } = discord();
+  const definition = commands.payload[0]!;
+  const translated = { ...definition.description_localizations };
+  const remote = {
+    ...definition,
+    application_id: appId,
+    id: "3",
+    name_localizations: null,
+    description_localizations: Object.fromEntries(Object.entries(translated).reverse()),
+  };
+  global.push(remote);
+  await run("deploy", ...confirm);
+  expect(api.post).not.toHaveBeenCalled();
+  for (const path of [globalPath, guildPath]) {
+    const call = api.get.mock.calls.find(([route]) => route === path);
+    expect(call?.[1]?.query?.get("with_localizations")).toBe("true");
+  }
+  remote.description_localizations["pt-BR"] = "Texto anterior";
+  await run("deploy", ...confirm);
+  expect(api.post).toHaveBeenCalledOnce();
   await run("deploy", ...confirm);
   expect(api.post).toHaveBeenCalledOnce();
 });

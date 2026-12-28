@@ -7,6 +7,7 @@ import {
   jsonb,
   uniqueIndex,
   check,
+  primaryKey,
   pgTable,
   pgEnum,
   text,
@@ -48,6 +49,19 @@ export const guildSettings = pgTable("guild_settings", {
   revision: integer("automation_revision").notNull().default(0),
   updatedAt: instant("updated_at").defaultNow().notNull(),
 });
+
+export const reactionGrants = pgTable(
+  "reaction_grants",
+  {
+    guildId: text("guild_id")
+      .notNull()
+      .references(() => guilds.id, { onDelete: "cascade" }),
+    messageId: text("message_id").notNull(),
+    userId: text("user_id").notNull(),
+    roleId: text("role_id").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.guildId, t.messageId, t.userId, t.roleId] })],
+);
 
 export const userSettings = pgTable(
   "user_settings",

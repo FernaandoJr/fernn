@@ -1,6 +1,6 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { guildSettings } from "./schema.ts";
+import { guildSettings, reactionGrants } from "./schema.ts";
 
 export const eventGroups = ["messages", "membership", "identity", "structure", "voice"] as const;
 export type EventGroup = (typeof eventGroups)[number];
@@ -16,9 +16,20 @@ export type Greeting = {
   reasons?: DepartureReason[];
 };
 export type RoleGroup = "humans" | "bots" | "selectable";
+export type ReactionPost = {
+  channel: string;
+  message: string;
+  managed: boolean;
+  title: string;
+  pairs: { emoji: string; role: string; seeded?: boolean }[];
+};
+export type Grant = typeof reactionGrants.$inferInsert;
 export type Automation = Partial<
   Record<RoleGroup, string[]> &
-    Record<GreetingKind, Greeting> & { events: { channel: string; groups: EventGroup[] } }
+    Record<GreetingKind, Greeting> & {
+      reactions: ReactionPost[];
+      events: { channel: string; groups: EventGroup[] };
+    }
 >;
 export type Snapshot = { automation: Automation; revision: number; logChannelId: string | null };
 
@@ -79,6 +90,41 @@ export function automationStore(db: PgDatabase<PgQueryResultHKT>) {
     cache.delete(guildId);
     return rows.length === 1;
   }
-  return { read, save, banner };
+  const grants = {
+    async add(grant: Grant) {
+      await db.insert(reactionGrants).values(grant).onConflictDoNothing();
+    },
+    async take(grant: Grant) {
+      const rows = await db
+        .delete(reactionGrants)
+        .where(
+          and(
+            eq(reactionGrants.guildId, grant.guildId),
+            eq(reactionGrants.messageId, grant.messageId),
+            eq(reactionGrants.userId, grant.userId),
+            eq(reactionGrants.roleId, grant.roleId),
+          ),
+        )
+        .returning({ id: reactionGrants.roleId });
+      return rows.length > 0;
+    },
+    async forget(guildId: string, userId: string, roles?: string[]) {
+      await db
+        .delete(reactionGrants)
+        .where(
+          and(
+            eq(reactionGrants.guildId, guildId),
+            eq(reactionGrants.userId, userId),
+            roles ? inArray(reactionGrants.roleId, roles) : undefined,
+          ),
+        );
+    },
+    async clear(guildId: string, messageId: string) {
+      await db
+        .delete(reactionGrants)
+        .where(and(eq(reactionGrants.guildId, guildId), eq(reactionGrants.messageId, messageId)));
+    },
+  };
+  return { read, save, banner, grants };
 }
 export type AutomationStore = ReturnType<typeof automationStore>;

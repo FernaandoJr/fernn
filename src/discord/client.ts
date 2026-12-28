@@ -17,9 +17,11 @@ export function createClient(
       GatewayIntentBits.Guilds,
       GatewayIntentBits.GuildMembers,
       GatewayIntentBits.GuildMessages,
+      GatewayIntentBits.GuildMessageReactions,
+      GatewayIntentBits.GuildExpressions,
       GatewayIntentBits.GuildVoiceStates,
     ],
-    partials: [Partials.Message, Partials.GuildMember, Partials.User],
+    partials: [Partials.Message, Partials.Reaction, Partials.GuildMember, Partials.User],
     allowedMentions: { parse: [] },
   });
   const events = eventManager(client, log);

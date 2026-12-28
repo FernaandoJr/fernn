@@ -1,7 +1,15 @@
-import { EventEmitter } from "node:events";
+import {
+  fixture,
+  guildId,
+  actorId,
+  roleId,
+  channelId,
+  other,
+  admin,
+  none,
+} from "./automation-fixture.ts";
 import {
   AuditLogEvent,
-  ChannelType,
   Collection,
   ComponentType as C,
   Events,
@@ -9,29 +17,12 @@ import {
   Locale,
   PermissionFlagsBits as P,
   PermissionsBitField,
-  type Client,
 } from "discord.js";
 import { afterEach, expect, it, vi } from "vitest";
-import { createRegistry } from "../../src/commands/registry.ts";
-import { dispatcher } from "../../src/interactions/dispatcher.ts";
-import {
-  type Automation,
-  type DepartureReason,
-  eventGroups,
-} from "../../src/database/automation.ts";
-import { automationEvents } from "../../src/discord/automation.ts";
-import { eventManager } from "../../src/discord/events.ts";
+import { type DepartureReason, eventGroups } from "../../src/database/automation.ts";
 import { validBanner } from "../../src/discord/greetings.ts";
 import { loadPreferences } from "../../src/i18n/index.ts";
-import { request, control, click } from "../request.ts";
 
-const guildId = "111111111111111111",
-  actorId = "222222222222222222",
-  roleId = "333333333333333333",
-  channelId = "444444444444444444",
-  other = "555555555555555555";
-const admin = new PermissionsBitField(P.Administrator);
-const none = new PermissionsBitField();
 const image = "https://cdn.example.com/hello.png";
 const message = {
   channel: channelId,
@@ -40,141 +31,6 @@ const message = {
 };
 const logConfig = { channel: channelId, groups: [...eventGroups] };
 afterEach(() => loadPreferences({ users: new Map(), guilds: new Map() }));
-function fixture(automation: Automation = {}) {
-  const read = vi.fn().mockResolvedValue({ automation, revision: 7, logChannelId: null });
-  const banner = vi.fn();
-  const save = vi.fn().mockResolvedValue(true);
-  const setLogChannel = vi.fn().mockResolvedValue(true);
-  const services = {
-    automation: { read, save, banner },
-    moderation: {
-      setLogChannel,
-      logChannel: vi.fn(),
-      history: vi.fn(),
-      begin: vi.fn(),
-      finish: vi.fn(),
-      locked: vi.fn(),
-    },
-  };
-  const log = vi.fn();
-  const { registered, routes } = createRegistry(log, new Map(), services);
-  const dispatch = dispatcher(log, registered, routes);
-  const everyone = { id: guildId };
-  const role = { id: roleId, name: "Jogos", editable: true, managed: false, permissions: none };
-  const second = { ...role, id: other, name: "Notícias" };
-  const channel = {
-    id: channelId,
-    type: ChannelType.GuildText,
-    send: vi.fn(),
-    permissionsFor: vi.fn((target: unknown) => (target === everyone ? none : admin)),
-    permissionOverwrites: { cache: new Map() },
-  };
-  const emitter = new EventEmitter();
-  const events = eventManager(emitter as Client, log);
-  automationEvents(events, services, log);
-  const guild = {
-    id: guildId,
-    ownerId: "owner",
-    name: "Fernn",
-    client: { user: { id: "bot" } },
-    memberCount: 1200,
-    roles: {
-      everyone,
-      cache: new Map([
-        [roleId, role],
-        [other, second],
-      ]),
-    },
-    members: { me: { permissions: admin }, cache: new Map<string, unknown>() },
-    fetchAuditLogs: vi.fn().mockResolvedValue({ entries: new Map() }),
-    channels: { cache: new Map([[channelId, channel]]) },
-  };
-  const roles = {
-    cache: new Collection<string, typeof role>(),
-    add: vi.fn(),
-    remove: vi.fn(),
-    highest: { comparePositionTo: vi.fn().mockReturnValue(1) },
-  };
-  const member = {
-    id: actorId,
-    displayAvatarURL: () => "https://cdn.discordapp.com/avatars/123/abc.png",
-    user: { id: actorId, bot: false },
-    guild,
-    roles,
-    permissions: admin,
-    pending: false,
-    nickname: null,
-  };
-  const context = {
-    guildId,
-    guild,
-    member,
-    memberPermissions: admin,
-    user: member.user,
-    channelId,
-  };
-  async function open(name = "settings") {
-    const origin = request({
-      ...context,
-      commandName: name,
-      deferReply: vi.fn(() => {
-        Object.assign(origin.input, { deferred: true, ephemeral: true });
-      }),
-      options: {
-        getSubcommandGroup: () => null,
-        getSubcommand: () => null,
-        getChannel: () => null,
-        getBoolean: () => null,
-      },
-    });
-    origin.editReply.mockResolvedValue({ id: "m" });
-    await dispatch(origin.input);
-    return origin.editReply;
-  }
-  async function act(
-    previous: ReturnType<typeof request>["reply"],
-    key: string,
-    values: string[] = [],
-    extra: Record<string, unknown> = {},
-  ) {
-    const componentType =
-      key === "nav-channel"
-        ? C.ChannelSelect
-        : key === "nav-roles"
-          ? C.RoleSelect
-          : values.length
-            ? C.StringSelect
-            : C.Button;
-    const action = click(control(previous, key), { ...context, componentType, values, ...extra });
-    await dispatch(action.input);
-    const text = JSON.stringify([
-      action.update.mock.calls,
-      action.reply.mock.calls,
-      action.editReply.mock.calls,
-    ]);
-    return { ...action, text };
-  }
-  async function section(name: string) {
-    return (await act(await open(), "nav-page", [name])).update;
-  }
-  return {
-    section,
-    open,
-    act,
-    read,
-    save,
-    banner,
-    setLogChannel,
-    role,
-    roles,
-    channel,
-    guild,
-    member,
-    emitter,
-    log,
-  };
-}
-
 const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
   "base64",

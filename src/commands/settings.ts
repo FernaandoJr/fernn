@@ -35,6 +35,7 @@ import {
 } from "../ui/components.ts";
 import { languagePanel } from "./languages.ts";
 import { logSettings } from "./records.ts";
+import { reactionPanel } from "./reaction-settings.ts";
 import { assignable } from "./roles.ts";
 import { safe } from "./details.ts";
 
@@ -57,6 +58,7 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
     humans: i18n.t("humanRoles", { lng }),
     bots: i18n.t("botRoles", { lng }),
     selectable: i18n.t("selectableRoles", { lng }),
+    reactions: i18n.t("reactionRoles", { lng }),
     events: i18n.t("eventLogs", { lng }),
   };
   const groups: Record<EventGroup, string> = {
@@ -81,6 +83,7 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
       humans: String(saved.humans?.length ?? 0),
       bots: String(saved.bots?.length ?? 0),
       selectable: String(saved.selectable?.length ?? 0),
+      reactions: String(saved.reactions?.length ?? 0),
     };
     return (
       Object.entries(sections)
@@ -98,6 +101,8 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
     disable = false,
     pending?: BannerUpload,
   ): Panel {
+    if (key === "reactions")
+      return reactionPanel(guild, lng, services, snapshot, () => section("home"));
     const title = sections[key];
     const roles = key === "humans" || key === "bots" || key === "selectable";
     const greetings = key === "welcome" || key === "farewell";

@@ -16,6 +16,7 @@ import { defaultDepartures, type EventGroup } from "../database/automation.ts";
 import { i18n, serverLanguage, type Language } from "../i18n/index.ts";
 import { profileCard } from "../ui/components.ts";
 import { failure, type Log } from "../log.ts";
+import { reactionEvents } from "./reactions.ts";
 import { departureFilter } from "./departures.ts";
 import { greeting, greetingSettings } from "./greetings.ts";
 import type { eventManager } from "./events.ts";
@@ -70,6 +71,7 @@ export function automationEvents(
       }
     }
   }
+  reactionEvents(events, services);
   const shouldAnnounce = departureFilter(log);
   async function announce(member: GuildMember | PartialGuildMember, kind: "welcome" | "farewell") {
     const at = Date.now();

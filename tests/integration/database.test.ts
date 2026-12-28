@@ -11,7 +11,14 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { it, expect, vi } from "vitest";
 import { connect, connectionOptions } from "../../src/database/client.ts";
 import { repository } from "../../src/database/repository.ts";
-import { cases, guilds, guildSettings, userSettings, language } from "../../src/database/schema.ts";
+import {
+  reactionGrants,
+  cases,
+  guilds,
+  guildSettings,
+  userSettings,
+  language,
+} from "../../src/database/schema.ts";
 import { languages } from "../../src/i18n/index.ts";
 
 const migrations = { migrationsFolder: "drizzle/migrations" };
@@ -58,6 +65,24 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
   expect(await automation.save(a, 4, { welcome: setup.welcome })).toBe(true);
   expect(await automation.banner(a, "welcome", 5)).toBeNull();
   expect(await automation.banner(a, "farewell", 5)).toBeNull();
+  const grant = { guildId: a, userId: user, messageId: b, roleId: user };
+  await automation.grants.add(grant);
+  await automation.grants.add(grant);
+  expect(await automation.grants.take({ ...grant, guildId: b })).toBe(false);
+  expect(await automationStore(db).grants.take(grant)).toBe(true);
+  expect(await automation.grants.take(grant)).toBe(false);
+  await automation.grants.add(grant);
+  await automation.grants.clear(a, b);
+  expect(await automation.grants.take(grant)).toBe(false);
+  await automation.grants.add(grant);
+  await automation.grants.forget(a, user, [b]);
+  expect(await automation.grants.take(grant)).toBe(true);
+  await automation.grants.add(grant);
+  await automation.grants.forget(a, user, [user]);
+  expect(await automation.grants.take(grant)).toBe(false);
+  await automation.grants.add(grant);
+  await automation.grants.forget(a, user);
+  expect(await automation.grants.take(grant)).toBe(false);
   await verifyModeration(db);
   const [original] = await db.select().from(guilds).where(eq(guilds.id, a));
   expect(original?.leftAt).toBeNull();
@@ -99,6 +124,15 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
 it("vincula as preferências ao servidor e restringe os IDs do Discord", () => {
   expect(getTableConfig(guilds).checks.map((item) => item.name)).toEqual(["guild_id_valid"]);
   expect(getTableConfig(userSettings).checks.map((item) => item.name)).toEqual(["user_id_valid"]);
+  const grants = getTableConfig(reactionGrants);
+  expect(grants.foreignKeys[0]?.reference().foreignTable).toBe(guilds);
+  expect(grants.foreignKeys[0]?.onDelete).toBe("cascade");
+  expect(grants.primaryKeys[0]?.columns.map((c) => c.name)).toEqual([
+    "guild_id",
+    "message_id",
+    "user_id",
+    "role_id",
+  ]);
   const audit = getTableConfig(cases);
   expect(audit.foreignKeys[0]?.reference().foreignTable).toBe(guilds);
   expect(audit.checks.map((c) => c.name)).toContain("case_ids_valid");

@@ -35,6 +35,7 @@ function fixture(services: Services = {}) {
     read: vi.fn().mockResolvedValue({ automation: {}, revision: 0, logChannelId: null }),
     save: vi.fn(),
     banner: vi.fn(),
+    grants: { add: vi.fn(), take: vi.fn(), forget: vi.fn(), clear: vi.fn() },
   };
   const { registered, routes } = createRegistry(log, new Map([["discordstaff", "100"]]), services);
   const dispatch = dispatcher(log, registered, routes);

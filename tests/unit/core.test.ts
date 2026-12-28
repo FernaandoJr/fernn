@@ -153,6 +153,8 @@ describe("ciclo de vida", () => {
       GatewayIntentBits.Guilds |
         GatewayIntentBits.GuildMembers |
         GatewayIntentBits.GuildMessages |
+        GatewayIntentBits.GuildMessageReactions |
+        GatewayIntentBits.GuildExpressions |
         GatewayIntentBits.GuildVoiceStates,
     );
     expect(client.isReady()).toBe(false);

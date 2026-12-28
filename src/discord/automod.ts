@@ -1,3 +1,4 @@
+import { progress } from "./progression.ts";
 import { Events, PermissionFlagsBits as P, type Message, type PartialMessage } from "discord.js";
 import type { Services } from "../database/session.ts";
 import { i18n, serverLanguage } from "../i18n/index.ts";
@@ -60,12 +61,14 @@ export function protect(events: ReturnType<typeof eventManager>, services: Servi
     const latest = channel.messages.cache.get(id);
     if (latest && latest.editedTimestamp !== message.editedTimestamp) return;
     const lng = serverLanguage(guild.id);
+    let removed = false;
     let outcome = i18n.t("guardSimulated", { lng });
     if (config.mode === "delete") {
       outcome = i18n.t("guardFailed", { lng });
       if (message.deletable) {
         try {
           await message.delete();
+          removed = true;
           outcome = i18n.t("guardRemoved", { lng });
         } catch (error) {
           log("automod.delete_failed", failure(error));
@@ -87,6 +90,12 @@ export function protect(events: ReturnType<typeof eventManager>, services: Servi
       if (notified.size >= 10000) notified.delete(notified.keys().next().value!);
       notified.set(key, now + 10000);
     }
+    const result = await progress(services, snapshot, member, id, hits, removed, log).catch(
+      (error: unknown) => {
+        log("automod.progression_failed", { id, ...failure(error) });
+        return i18n.t("caseUnknown", { lng });
+      },
+    );
     await record(
       services,
       guild,
@@ -100,7 +109,10 @@ export function protect(events: ReturnType<typeof eventManager>, services: Servi
           "<@" + author.id + "> · <#" + channelId + "> · " + id,
           hits.map((k) => labels[k]).join(" · "),
           outcome,
-        ].join("\n"),
+          result,
+        ]
+          .filter(Boolean)
+          .join("\n"),
         quiet,
       },
       dest,

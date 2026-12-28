@@ -1,9 +1,11 @@
-import { and, desc, eq, isNull, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gt, or, isNull, lte, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { cases, guildSettings } from "./schema.ts";
 
 export type Case = typeof cases.$inferSelect;
-export type RecordAction = Omit<Case, "createdAt" | "status" | "reversedBy">;
+export type RecordAction = Omit<Case, "createdAt" | "status" | "reversedBy" | "expiresAt"> & {
+  expiresAt?: Date | null;
+};
 export type ActionName = Case["action"];
 export const pageSize = 4;
 
@@ -15,6 +17,7 @@ export function moderationStore(db: PgDatabase<PgQueryResultHKT>) {
       eq(cases.action, action),
       eq(cases.status, "done"),
       isNull(cases.reversedBy),
+      action === "warn" ? or(isNull(cases.expiresAt), gt(cases.expiresAt, sql`now()`)) : undefined,
     );
   }
   async function history(

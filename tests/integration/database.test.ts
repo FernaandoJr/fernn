@@ -1,3 +1,5 @@
+import { strikeStore } from "../../src/database/strikes.ts";
+import { policy } from "../../src/discord/policy.ts";
 import { raidStore } from "../../src/database/raids.ts";
 import { defaults } from "../../src/discord/filters.ts";
 import { iconStore } from "../../src/database/icons.ts";
@@ -17,6 +19,7 @@ import { it, expect, vi } from "vitest";
 import { connect, connectionOptions } from "../../src/database/client.ts";
 import { repository } from "../../src/database/repository.ts";
 import {
+  strikes,
   auditEvents,
   voiceRooms,
   reactionGrants,
@@ -116,6 +119,7 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
   await verifyModeration(db);
   await verifyProtection(db);
   await verifyRaids(db);
+  await verifyStrikes(db);
   const [original] = await db.select().from(guilds).where(eq(guilds.id, a));
   expect(original?.leftAt).toBeNull();
   expect(await db.select().from(guildSettings)).toHaveLength(2);
@@ -418,4 +422,94 @@ async function verifyRaids(db: PgDatabase<PgQueryResultHKT>) {
   expect(await store.close(locked)).toBe(false);
   expect(await store.due()).toEqual([]);
   expect(await store.close(next!)).toBe(true);
+}
+
+async function verifyStrikes(db: PgDatabase<PgQueryResultHKT>) {
+  const config = automationStore(db);
+  const snapshot = (await config.read(a))!;
+  const progression = policy();
+  progression.mode = "simulate";
+  expect(await config.save(a, snapshot.revision, { ...snapshot.automation, progression })).toBe(
+    true,
+  );
+  const { automation, revision } = (await automationStore(db).read(a))!;
+  expect(automation.progression).toEqual(progression);
+  const store = strikeStore(db);
+  const now = Date.now();
+  const entry = {
+    id: "888888888888888888",
+    guildId: a,
+    targetId: user,
+    simulated: false,
+    createdAt: new Date(now - 240000),
+    expiresAt: new Date(now + 86400000),
+  };
+  expect(await store.reserve(entry, revision - 1)).toBeUndefined();
+  expect(await store.reserve(entry, revision)).toBe(1);
+  expect(await store.reserve({ ...entry, id: "777777777777777777" }, revision)).toBeUndefined();
+  expect(await store.reserve({ ...entry, createdAt: new Date(now) }, revision)).toBeUndefined();
+  expect(
+    await store.reserve({ ...entry, id: "777777777777777777", simulated: true }, revision),
+  ).toBe(1);
+  expect(
+    await strikeStore(db).reserve(
+      { ...entry, id: "666666666666666666", createdAt: new Date(now - 180000) },
+      revision,
+    ),
+  ).toBe(2);
+  const moderation = moderationStore(db);
+  const action: RecordAction = {
+    guildId: a,
+    id: entry.id,
+    targetId: user,
+    moderatorId: b,
+    reason: "test",
+    action: "warn",
+    detail: "automod",
+    seconds: null,
+    expiresAt: entry.expiresAt,
+  };
+  const cutoff = new Date(now + 60000);
+  for (const warn of [action, { ...action, id: "555555555555555555", expiresAt: new Date(0) }]) {
+    expect(await moderation.begin(warn)).toBe(true);
+    await moderation.finish(warn, "done", cutoff);
+  }
+  expect((await moderation.history(a, user, 1, true)).map((x) => x.id)).toEqual([entry.id]);
+  const clear: RecordAction = {
+    ...action,
+    id: "444444444444444444",
+    action: "clearwarnings",
+    detail: null,
+    expiresAt: null,
+  };
+  expect(await moderation.begin(clear)).toBe(true);
+  expect((await moderation.finish(clear, "done", cutoff)).detail).toBe("1");
+  expect(await moderation.history(a, user, 1, true)).toHaveLength(0);
+  expect(
+    (await moderation.history(a, user, 1, false)).some((x) => x.expiresAt?.getTime() === 0),
+  ).toBe(true);
+  await db
+    .insert(strikes)
+    .values({ ...entry, id: "333333333333333333", expiresAt: new Date(now - 120000) });
+  expect(
+    await store.reserve({ ...entry, id: "222222222222222222", createdAt: new Date(now) }, revision),
+  ).toBe(2);
+  await store.purge();
+  expect(await db.select().from(strikes)).toHaveLength(4);
+  await auditStore(db).insert({
+    guildId: a,
+    id: "automod:test",
+    action: "automod",
+    group: "moderation",
+    actorId: null,
+    targetId: user,
+    body: "test",
+    createdAt: new Date(now),
+  });
+  const stats = await store.stats(a, 7);
+  expect(stats.events).toEqual([{ action: "automod", total: 1 }]);
+  expect(stats.active).toContainEqual({ simulated: false, total: 2, members: 1 });
+  expect(stats.active).toContainEqual({ simulated: true, total: 1, members: 1 });
+  expect(stats.actions).toEqual([{ action: "warn", total: 2 }]);
+  expect(await store.stats(b, 30)).toEqual({ events: [], active: [], actions: [] });
 }

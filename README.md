@@ -81,6 +81,23 @@ Abra **/configuracoes → AutoMod** com **Gerenciar servidor**. A proteção da 
 
 A Fernn avalia novas mensagens e edições recentes. Editar não aumenta o contador de flood. O contador é temporário, separado por servidor e membro, e considera até 64 mensagens recentes. A detecção de repetição compara assinaturas em memória. As configurações ficam no PostgreSQL. Os contadores reiniciam quando a Fernn reinicia ou a revisão das configurações muda.
 
+### Central de proteção e punições progressivas
+
+1. Escolha um canal privado em **/configuracoes → Moderação**. Entre na **Central de proteção** e escolha um perfil. Os três perfis preparam o AutoMod e a progressão em **Simular e registrar**. As exceções e listas personalizadas ficam salvas. A proteção contra raids tem modo próprio e continua como estava.
+2. Abra **Punições progressivas**. Selecione uma das seis posições e a ação desejada. Você pode escolher apenas registro, aviso privado, advertência, silenciamento (5, 10, 30, 60, 360 ou 1.440 minutos), expulsão ou banimento. **Validade em dias** aceita de 1 a 365. Volte à central, revise e confirme.
+3. Consulte **Estatísticas** ao reabrir a central. O relatório mostra infrações vigentes reais e simuladas, membros distintos, registros de AutoMod, raids, contas novas e ações automáticas confirmadas. A janela dos registros e ações é de 30 dias ou o prazo de retenção configurado, se menor. Consulte **/auditoria → AutoMod** para ver os filtros, a etapa, o resultado e a validade de cada infração.
+4. Para ativar, escolha **Aplicar proteção** e confirme. Isso também ativa a exclusão de mensagens. Você e a Fernn precisam de **Gerenciar mensagens** e das permissões correspondentes às etapas selecionadas, como **Moderar membros**, **Expulsar membros** e **Banir membros**. Para desligar os dois recursos, selecione **Desativado** na central. Mudar o modo dentro de **AutoMod** desativa a progressão.
+
+| Perfil   | Filtros principais                      | Validade | Ações da 1ª à 6ª infração                             |
+| -------- | --------------------------------------- | -------- | ----------------------------------------------------- |
+| Leve     | Flood, repetição e menções              | 7 dias   | Aviso, aviso, advertência, advertência, 5 min, 10 min |
+| Moderado | Leve mais convites, emojis e maiúsculas | 30 dias  | Aviso, advertência, 10 min, 1 h, 6 h, 24 h            |
+| Rigoroso | Moderado mais todos os links            | 30 dias  | Aviso, advertência, 10 min, 1 h, expulsão, banimento  |
+
+Sem acesso ao conteúdo das mensagens, os perfis usam somente flood e menções. A simulação mantém mensagens e registra as etapas sem punir ou enviar DMs. Cada servidor tem contagens separadas por membro e por modo. Vários filtros na mesma mensagem contam uma vez. Há um intervalo mínimo de 60 segundos entre infrações. A sexta etapa se repete. A validade definida no momento da infração continua valendo mesmo após alterações ou reinícios.
+
+Em modo ativo, a progressão exige um canal de moderação privado acessível e a exclusão confirmada da mensagem. A Fernn isenta a equipe com permissões de gerenciamento ou moderação e verifica a hierarquia antes de agir. Uma ação que falhar aparece na auditoria e a infração continua contando. As advertências automáticas expiram em **/advertencias** e ficam em **/historico**. Revogá-las com **/limpar-advertencias** também desconta as infrações correspondentes. As advertências manuais seguem independentes. A expiração de uma infração não desfaz um banimento nem altera o prazo de um silenciamento.
+
 ### Proteção contra raids
 
 Em **/configuracoes → Moderação**, escolha um canal privado para receber avisos. Depois, abra **Proteção contra raids** com **Gerenciar servidor**. Cada servidor começa com a proteção desligada, sem canais de emergência e sem exigência de idade. A detecção de entradas independe dos filtros de mensagens.
@@ -155,7 +172,7 @@ Use os comandos de canal no próprio canal de texto ou anúncios. A confirmaçã
 
 Em **/configuracoes**, escolha a opção **registros** e selecione um canal de texto reservado à equipe. Quem puder vê-lo terá acesso aos motivos das ações. Confirme para ativar. Use **desativar-registros** para interromper os envios. Sem opções, o comando abre a central. Escolha **Moderação** para configurar o mesmo canal por lá.
 
-O PostgreSQL guarda o ID da interação como identificador da ocorrência, servidor, alvo, moderador, ação, data, motivo e duração quando aplicável. A Fernn cria a ocorrência antes de executar a ação. Se a confirmação do resultado falhar, confira o histórico e o registro de auditoria do Discord antes de repetir. Os avisos ao canal configurado e ao membro são enviados após a conclusão. A entrega de mensagens privadas pode falhar, inclusive após uma expulsão ou banimento.
+O PostgreSQL guarda o ID da interação ou da mensagem do AutoMod como identificador da ocorrência, servidor, alvo, moderador, ação, data, motivo e duração quando aplicável. A Fernn cria a ocorrência antes de executar a ação. Se a confirmação do resultado falhar, confira o histórico e o registro de auditoria do Discord antes de repetir. Os avisos ao canal configurado e ao membro são enviados após a conclusão. A entrega de mensagens privadas pode falhar, inclusive após uma expulsão ou banimento.
 
 ## Comandos e interações
 

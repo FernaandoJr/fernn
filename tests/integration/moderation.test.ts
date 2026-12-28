@@ -35,6 +35,7 @@ function member(id: string, rank: number) {
   };
 }
 const row: Case = {
+  expiresAt: null,
   id,
   guildId,
   moderatorId: actorId,

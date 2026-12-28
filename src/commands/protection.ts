@@ -1,3 +1,4 @@
+import { required } from "../discord/policy.ts";
 import {
   ActionRowBuilder,
   ChannelSelectMenuBuilder,
@@ -119,7 +120,10 @@ export function protectionPanel(
       ...draft.roles.map((id) => "<@&" + id + ">"),
       ...draft.channels.map((id) => "<#" + id + ">"),
     ].join(" ");
+    const progression = snapshot.automation.progression;
+    const reset = progression && progression.mode !== "off" && draft.mode !== original.mode;
     const overview = [
+      reset && i18n.t("centerReset", { lng }),
       "**" + mode + "**",
       summary,
       exceptions && headings.exceptions + " · " + exceptions,
@@ -304,9 +308,21 @@ export function protectionPanel(
         if (problem) return { tone: "warning", body: problem };
         if (draft.mode === "delete" && !input.memberPermissions?.has(P.ManageMessages))
           return { tone: "error", body: i18n.t("missingMemberPermissions", { lng }) };
+        if (!reset && progression?.mode === "active" && draft.mode === "delete") {
+          const actor = input.member;
+          if (
+            !actor ||
+            !("guild" in actor) ||
+            actor.guild.id !== guild.id ||
+            actor.id !== input.user.id ||
+            !actor.permissions.has(required(progression.steps))
+          )
+            return { tone: "error", body: i18n.t("missingMemberPermissions", { lng }) };
+        }
         const saved = await services.automation?.save(guild.id, snapshot.revision, {
           ...snapshot.automation,
           protection: draft,
+          ...(reset ? { progression: { ...progression, mode: "off" as const } } : {}),
         });
         return saved
           ? { tone: "success", body: i18n.t("settingsSaved", { lng }) + " · " + mode }

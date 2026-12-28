@@ -64,6 +64,13 @@
       "when": 1798498926376,
       "tag": "0008_raid_incidents",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798500169086,
+      "tag": "0009_automod_strikes",
+      "breakpoints": true
     }
   ]
 }

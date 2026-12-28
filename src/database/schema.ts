@@ -3,6 +3,7 @@ import type { IconState } from "./icons.ts";
 import { Locale } from "discord.js";
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   index,
   customType,
   integer,
@@ -141,6 +142,7 @@ export const cases = pgTable(
     reason: text("reason").notNull(),
     seconds: integer("seconds"),
     detail: text("detail"),
+    expiresAt: instant("expires_at"),
     reversedBy: text("reversed_by"),
     status: caseStatus("status").default("pending").notNull(),
     createdAt: instant("created_at").notNull().defaultNow(),
@@ -198,4 +200,22 @@ export const raidIncidents = pgTable(
     locks: jsonb("locks").$type<RaidLock[]>().notNull(),
   },
   (t) => [index("raid_expiry").on(t.until)],
+);
+
+export const strikes = pgTable(
+  "automod_strikes",
+  {
+    id: text("id").primaryKey(),
+    guildId: text("guild_id")
+      .notNull()
+      .references(() => guilds.id, { onDelete: "cascade" }),
+    targetId: text("target_id").notNull(),
+    simulated: boolean("simulated").notNull(),
+    createdAt: instant("created_at").notNull(),
+    expiresAt: instant("expires_at").notNull(),
+  },
+  (t) => [
+    index("strike_target").on(t.guildId, t.targetId, t.simulated, t.createdAt),
+    index("strike_expiry").on(t.expiresAt),
+  ],
 );

@@ -42,6 +42,14 @@ export function summary(
         ? i18n.t("checkMessages", { lng, total: Number(detail) })
         : i18n.t("deletedCount", { lng, total: Number(detail) }),
     );
+  if (entry.expiresAt) {
+    const options = { lng, when: date(entry.expiresAt.getTime()) };
+    lines.push(
+      entry.expiresAt.getTime() <= Date.now()
+        ? i18n.t("strikeExpired", options)
+        : i18n.t("strikeExpires", options),
+    );
+  }
   lines.push(line(i18n.t("reasonLabel", { lng }), safe(reason)));
   return lines.join("\n");
 }

@@ -1,3 +1,4 @@
+import { strikeStore } from "./strikes.ts";
 import { recoverEmergencies } from "../discord/emergency.ts";
 import { raidStore, type RaidStore } from "./raids.ts";
 import { iconStore, type IconStore } from "./icons.ts";
@@ -87,6 +88,7 @@ export function synchronizeClient(
 
 export type Services = {
   messageContent?: boolean;
+  strikes?: ReturnType<typeof strikeStore>;
   raids?: RaidStore;
   icons?: IconStore;
   audit?: ReturnType<typeof auditStore>;
@@ -106,9 +108,12 @@ export function attachDatabase(
   const store = repository(connection.db);
   const audit = auditStore(connection.db);
   services.audit = audit;
+  const strikes = strikeStore(connection.db);
+  services.strikes = strikes;
   services.icons = iconStore(connection.db);
   const stopRotations = startRotations(client, services.icons, log);
   const clean = () => {
+    void strikes.purge().catch((e: unknown) => log("strikes.cleanup_failed", failure(e)));
     void audit.purge().catch((e: unknown) => log("audit.cleanup_failed", failure(e)));
   };
   const timer = setInterval(clean, 3600000).unref();
@@ -124,6 +129,7 @@ export function attachDatabase(
     clearInterval(timer);
     client.off(Events.ClientReady, clean);
     await Promise.all([stopRotations(), stopRecovery()]);
+    delete services.strikes;
     delete services.raids;
     delete services.icons;
     delete services.audit;

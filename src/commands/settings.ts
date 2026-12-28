@@ -1,3 +1,4 @@
+import { centerPanel } from "./protection-center.ts";
 import type { Incident } from "../database/raids.ts";
 import { raidPanel, raidMode } from "./raid-settings.ts";
 import { protectionPanel, modeName } from "./protection.ts";
@@ -70,6 +71,7 @@ function dashboard(
     selectable: i18n.t("selectableRoles", { lng }),
     voice: i18n.t("voiceRooms", { lng }),
     reactions: i18n.t("reactionRoles", { lng }),
+    progression: i18n.t("centerTitle", { lng }),
     raid: i18n.t("raidTitle", { lng }),
     protection: i18n.t("guardTitle", { lng }),
     icons: i18n.t("iconLibrary", { lng }),
@@ -83,6 +85,7 @@ function dashboard(
   function overview() {
     const status: Record<Section, string> = {
       home: safe(guild.name),
+      progression: raidMode(saved.progression?.mode ?? "off", lng),
       raid: raidMode(saved.raid?.mode ?? "off", lng),
       protection: modeName(saved.protection?.mode ?? "off", lng),
       icons:
@@ -118,6 +121,8 @@ function dashboard(
     disable = false,
     pending?: BannerUpload,
   ): Panel {
+    if (key === "progression")
+      return centerPanel(guild, lng, services, snapshot, (page) => section(page));
     if (key === "raid")
       return raidPanel(guild, lng, services, snapshot, () => section("home"), incident);
     if (key === "protection")

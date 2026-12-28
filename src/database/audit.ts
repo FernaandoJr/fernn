@@ -7,7 +7,7 @@ export const defaultRetention = 30;
 export type LogEntry = typeof events.$inferSelect;
 export type Filters = { user: string | null; action: string | null; days: number; page: number };
 export const auditPageSize = 4;
-const expires = sql`${events.createdAt} < now() - make_interval(days => coalesce((select cast(${guildSettings.automation}->'events'->>'retentionDays' as integer) from ${guildSettings} where ${guildSettings.guildId}=${events.guildId}),${defaultRetention}::integer))`;
+export const expires = sql`${events.createdAt} < now() - make_interval(days => coalesce((select cast(${guildSettings.automation}->'events'->>'retentionDays' as integer) from ${guildSettings} where ${guildSettings.guildId}=${events.guildId}),${defaultRetention}::integer))`;
 
 export function auditStore(db: PgDatabase<PgQueryResultHKT>) {
   return {

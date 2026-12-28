@@ -1,3 +1,4 @@
+import type { Progression } from "../discord/policy.ts";
 import type { Protection } from "../discord/filters.ts";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
@@ -37,6 +38,7 @@ export type Automation = Partial<
   Record<RoleGroup, string[]> &
     Record<GreetingKind, Greeting> & {
       protection: Protection;
+      progression: Progression;
       raid: RaidConfig;
       voice: string;
       reactions: ReactionPost[];

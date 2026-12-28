@@ -81,6 +81,20 @@ describe("registro e resposta", () => {
       "channelinfo",
       "help",
       "settings",
+      "ban",
+      "unban",
+      "kick",
+      "timeout",
+      "untimeout",
+      "nickname",
+      "warn",
+      "warnings",
+      "clearwarnings",
+      "clear",
+      "lock",
+      "unlock",
+      "slowmode",
+      "history",
     ]);
   });
   it("recusa nomes duplicados e comandos incompletos", () => {

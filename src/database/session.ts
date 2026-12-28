@@ -1,3 +1,4 @@
+import { moderationStore, type ModerationStore } from "./moderation.ts";
 import { Events, type Client } from "discord.js";
 import { eventManager } from "../discord/events.ts";
 import { currentPreferences, loadPreferences } from "../i18n/index.ts";
@@ -77,7 +78,10 @@ export function synchronizeClient(
   };
 }
 
-export type Services = { store?: Pick<Repository, "setUserLanguage" | "setGuildLanguage"> };
+export type Services = {
+  moderation?: ModerationStore;
+  store?: Pick<Repository, "setUserLanguage" | "setGuildLanguage">;
+};
 export function attachDatabase(
   client: Client,
   path: string | undefined,
@@ -88,9 +92,11 @@ export function attachDatabase(
   const connection = connect(fileOptions(path, "app"), log);
   const store = repository(connection.db);
   services.store = store;
+  services.moderation = moderationStore(connection.db);
   const detach = synchronizeClient(client, store, log);
   return async () => {
     delete services.store;
+    delete services.moderation;
     await detach();
     await connection.close();
   };

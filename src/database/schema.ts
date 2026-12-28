@@ -1,6 +1,15 @@
 import { Locale } from "discord.js";
 import { sql } from "drizzle-orm";
-import { check, pgTable, pgEnum, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  index,
+  integer,
+  uniqueIndex,
+  check,
+  pgTable,
+  pgEnum,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 import type { Language } from "../i18n/index.ts";
 
 export const language = pgEnum("language", [
@@ -25,6 +34,7 @@ export const guildSettings = pgTable("guild_settings", {
     .primaryKey()
     .references(() => guilds.id, { onDelete: "cascade" }),
   language: language("language"),
+  logChannelId: text("log_channel_id"),
   updatedAt: instant("updated_at").defaultNow().notNull(),
 });
 
@@ -36,4 +46,49 @@ export const userSettings = pgTable(
     updatedAt: instant("updated_at").defaultNow().notNull(),
   },
   (t) => [check("user_id_valid", sql`${t.userId} ~ '^[1-9][0-9]{16,19}$'`)],
+);
+
+export const actionType = pgEnum("moderation_action", [
+  "ban",
+  "unban",
+  "kick",
+  "timeout",
+  "untimeout",
+  "nickname",
+  "warn",
+  "clearwarnings",
+  "clear",
+  "lock",
+  "unlock",
+  "slowmode",
+]);
+export const caseStatus = pgEnum("case_status", ["pending", "done", "failed", "unknown"]);
+export const cases = pgTable(
+  "moderation_cases",
+  {
+    id: text("id").primaryKey(),
+    guildId: text("guild_id")
+      .notNull()
+      .references(() => guilds.id, { onDelete: "cascade" }),
+    moderatorId: text("moderator_id").notNull(),
+    targetId: text("target_id").notNull(),
+    action: actionType("action").notNull(),
+    reason: text("reason").notNull(),
+    seconds: integer("seconds"),
+    detail: text("detail"),
+    reversedBy: text("reversed_by"),
+    status: caseStatus("status").default("pending").notNull(),
+    createdAt: instant("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("moderation_history").on(t.guildId, t.createdAt),
+    index("moderation_target").on(t.guildId, t.targetId, t.action),
+    uniqueIndex("moderation_active_lock")
+      .on(t.guildId, t.targetId)
+      .where(sql`"action"='lock' and "status"='done' and "reversed_by" is null`),
+    check(
+      "case_ids_valid",
+      sql`${t.id} ~ '^[1-9][0-9]{16,19}$' and ${t.moderatorId} ~ '^[1-9][0-9]{16,19}$' and ${t.targetId} ~ '^[1-9][0-9]{16,19}$'`,
+    ),
+  ],
 );

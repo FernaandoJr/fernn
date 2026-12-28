@@ -47,6 +47,7 @@ function fixture(services: Services = {}) {
         getSubcommand: () => null,
         getUser: () => null,
         getChannel: () => null,
+        getBoolean: () => null,
         getRole: () => ({ id: "role" }),
         ...options,
       },
@@ -74,14 +75,16 @@ function fixture(services: Services = {}) {
 afterEach(() => loadPreferences({ users: new Map(), guilds: new Map() }));
 
 it("limita os comandos globais aos servidores e traduz opções e descrições", () => {
-  expect(commands.payload).toHaveLength(12);
+  expect(commands.payload).toHaveLength(26);
   for (const data of commands.payload) {
     expect(data.contexts).toEqual([InteractionContextType.Guild]);
     if (!("description" in data)) throw Error();
     for (const locale of [Locale.PortugueseBR, Locale.SpanishES, Locale.SpanishLATAM]) {
       expect(data.description_localizations?.[locale]).toBeTruthy();
-      for (const option of data.options ?? [])
+      for (const option of data.options ?? []) {
         expect(option.name_localizations?.[locale]).toBeTruthy();
+        expect(option.description_localizations?.[locale]).toBeTruthy();
+      }
     }
   }
   expect(commands.payload.find((x) => x.name === "settings")?.default_member_permissions).toBe(
@@ -294,4 +297,15 @@ it.each(["user", "bot", "thread"])("oculta dados sem acesso confirmado (%s)", as
   );
   expect(text).not.toContain("segredo");
   expect(text).toContain("verificar o acesso");
+});
+
+it("lista na ajuda somente as ações da equipe permitidas ao moderador", async () => {
+  const { run, pick } = fixture();
+  const { reply } = await run("help", {
+    memberPermissions: new PermissionsBitField(P.KickMembers),
+  });
+  const page = JSON.stringify((await pick(reply, "3")).mock.calls);
+  expect(page).toContain("/expulsar");
+  expect(page).not.toContain("/banir");
+  expect(page).not.toContain("/historico");
 });

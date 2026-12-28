@@ -33,6 +33,7 @@ export type Panel = {
   picker?: string;
   form?: Form & { preview: (fields: ReadonlyMap<string, string>) => string };
   initial?: number;
+  saveError?: string;
   save?: (index: number, input: ButtonInteraction) => Promise<Card>;
   confirm?: (index: number, fields: ReadonlyMap<string, string>) => Card;
 };
@@ -209,7 +210,7 @@ export function panels(log: Log, icons: Icons = new Map()) {
             await input.deferUpdate();
             const result = await spec.save(s.page, input).catch((error: unknown): Card => {
               log("panel.save_failed", failure(error));
-              return { tone: "error", body: i18n.t("saveUnavailable", { lng }) };
+              return { tone: "error", body: spec.saveError ?? i18n.t("saveUnavailable", { lng }) };
             });
             remove(id, s);
             await input.editReply(card(interactionLanguage(input), result, icons));

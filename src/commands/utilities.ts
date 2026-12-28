@@ -1,4 +1,7 @@
+import { definitions, names, labels } from "./moderation-data.ts";
+import { logSettings } from "./records.ts";
 import {
+  ChannelType,
   InteractionContextType,
   MessageFlags,
   PermissionFlagsBits,
@@ -33,7 +36,9 @@ const settingsData = localizedCommand((lng) => ({
   description: i18n.t("settingsDescription", { lng }),
 }))
   .setContexts(InteractionContextType.Guild)
-  .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild);
+  .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+  .addChannelOption((o) => localize(o, labels.logChannel).addChannelTypes(ChannelType.GuildText))
+  .addBooleanOption((o) => localize(o, labels.disableLogs));
 const helpData = localizedCommand((lng) => ({
   name: i18n.t("helpCommand", { lng }),
   description: i18n.t("helpDescription", { lng }),
@@ -100,6 +105,10 @@ function help(input: Input): Panel {
     });
     return { tone: "info" as const, title: label, label, body: lines.join("\n\n") };
   }
+  const moderation = names
+    .map((name) => definitions[name])
+    .filter((def) => input.memberPermissions?.has(def.access.memberPermissions))
+    .map((def) => def.data);
   const guild = [serverinfoData, channelinfoData, roleinfoData];
   if (input.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) guild.push(settingsData);
   return {
@@ -113,6 +122,7 @@ function help(input: Input): Panel {
       ]),
       group(i18n.t("serverCategory", { lng }), guild),
       group(i18n.t("botCategory", { lng }), [helpData, ping, botinfoData, uptimeData]),
+      ...(moderation.length ? [group(i18n.t("moderation", { lng }), moderation)] : []),
     ],
   };
 }
@@ -152,7 +162,21 @@ export function utilities(
       data: settingsData,
       access: { guildOnly: true, memberPermissions: PermissionFlagsBits.ManageGuild },
       cooldownMs: 2000,
-      execute: (input: Input) => open(input, languagePanel(input, "guilds", services)),
+      execute: (input: Input) => {
+        const channel = input.options.getChannel("logs");
+        const off = input.options.getBoolean("disable-logs");
+        if (channel && off)
+          return reply(input, {
+            tone: "warning",
+            body: i18n.t("invalidAction", { lng: interactionLanguage(input) }),
+          });
+        return open(
+          input,
+          channel || off
+            ? logSettings(input, services, channel?.id ?? null)
+            : languagePanel(input, "guilds", services),
+        );
+      },
     },
   ];
 }

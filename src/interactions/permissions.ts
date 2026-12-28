@@ -67,7 +67,7 @@ export function accessDenied(
 // O executor recebe o membro verificado e completa a resposta privada com editReply.
 export async function moderationTarget(
   input: RepliableInteraction,
-  action: ModerationAction,
+  action: ModerationAction | "warn" | "clearwarnings",
   id: string | null | undefined,
 ): Promise<GuildMember | string> {
   const lng = interactionLanguage(input);
@@ -81,7 +81,7 @@ export async function moderationTarget(
   if (!actor || !("guild" in actor) || actor.guild.id !== guild.id || actor.id !== input.user.id)
     return i18n.t("interactionDenied", { lng });
 
-  await input.deferReply({ flags: MessageFlags.Ephemeral });
+  if (!input.deferred) await input.deferReply({ flags: MessageFlags.Ephemeral });
   let target: GuildMember, bot: GuildMember;
   try {
     [target, bot] = await Promise.all([

@@ -2,6 +2,9 @@ import {
   ApplicationCommandType,
   Locale,
   SlashCommandBuilder,
+  type SlashCommandStringOption,
+  type SlashCommandIntegerOption,
+  type SlashCommandBooleanOption,
   type SlashCommandUserOption,
   type SlashCommandRoleOption,
   type SlashCommandChannelOption,
@@ -17,6 +20,9 @@ export function localize<
   T extends
     | SlashCommandBuilder
     | SlashCommandUserOption
+    | SlashCommandStringOption
+    | SlashCommandIntegerOption
+    | SlashCommandBooleanOption
     | SlashCommandRoleOption
     | SlashCommandChannelOption,
 >(builder: T, labels: (lng: Language) => { name: string; description: string }) {

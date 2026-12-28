@@ -1,3 +1,4 @@
+import { moderationCommands } from "./moderation.ts";
 import {
   ApplicationCommandOptionType as Option,
   ApplicationCommandType as Type,
@@ -131,6 +132,7 @@ export function createRegistry(
       execute: (interaction) => runPing(interaction, interaction.client.ws.ping),
     },
     ...utilities(ui.open, icons, services),
+    ...moderationCommands(ui.open, icons, services, logger),
     ...(previewGuild ? [previewCommand(previewGuild, ui.open)] : []),
   ]);
   return { registered, routes: ui.routes };

@@ -1,6 +1,6 @@
 # Fernn
 
-Bot de Discord em TypeScript para Node.js 24. Os 12 comandos globais estão disponíveis nos servidores e respondem em privado. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
+Bot de Discord em TypeScript para Node.js 24. Os 26 comandos globais estão disponíveis nos servidores e respondem em privado. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
 
 ## Idiomas
 
@@ -22,24 +22,49 @@ Para adicionar um idioma, crie `src/i18n/locales/<idioma>/common.json` a partir 
 
 ## Comandos disponíveis
 
-| Português        | Inglês         | Uso                                                                                    |
-| ---------------- | -------------- | -------------------------------------------------------------------------------------- |
-| `/ajuda`         | `/help`        | Navegue por perfis, servidor e informações da Fernn.                                   |
-| `/idioma`        | `/language`    | Escolha um idioma para todos os servidores ou volte a seguir o Discord.                |
-| `/configuracoes` | `/settings`    | Escolha o idioma padrão do servidor. Exige Gerenciar servidor ao abrir e ao confirmar. |
-| `/avatar`        | `/avatar`      | Veja o avatar global e, se houver, o do servidor.                                      |
-| `/banner`        | `/banner`      | Consulte o banner global do perfil.                                                    |
-| `/usuario`       | `/userinfo`    | Veja as datas da conta e da entrada, as insígnias disponíveis e até 12 cargos.         |
-| `/servidor`      | `/serverinfo`  | Consulte proprietário, membros, cargos e impulsos.                                     |
-| `/cargo`         | `/roleinfo`    | Escolha um cargo para ver cor, posição e data de criação.                              |
-| `/canal`         | `/channelinfo` | Consulte o canal atual ou outro canal visível para você e para a Fernn.                |
-| `/bot`           | `/botinfo`     | Consulte versões, número de servidores e latência.                                     |
-| `/atividade`     | `/uptime`      | Veja o tempo da sessão atual em horas, minutos e segundos.                             |
-| `/ping`          | `/ping`        | Consulte a latência.                                                                   |
+| Português        | Inglês         | Uso                                                                                                |
+| ---------------- | -------------- | -------------------------------------------------------------------------------------------------- |
+| `/ajuda`         | `/help`        | Navegue por perfis, servidor e informações da Fernn.                                               |
+| `/idioma`        | `/language`    | Escolha um idioma para todos os servidores ou volte a seguir o Discord.                            |
+| `/configuracoes` | `/settings`    | Escolha o idioma padrão ou o canal de registros. Exige Gerenciar servidor ao abrir e ao confirmar. |
+| `/avatar`        | `/avatar`      | Veja o avatar global e, se houver, o do servidor.                                                  |
+| `/banner`        | `/banner`      | Consulte o banner global do perfil.                                                                |
+| `/usuario`       | `/userinfo`    | Veja as datas da conta e da entrada, as insígnias disponíveis e até 12 cargos.                     |
+| `/servidor`      | `/serverinfo`  | Consulte proprietário, membros, cargos e impulsos.                                                 |
+| `/cargo`         | `/roleinfo`    | Escolha um cargo para ver cor, posição e data de criação.                                          |
+| `/canal`         | `/channelinfo` | Consulte o canal atual ou outro canal visível para você e para a Fernn.                            |
+| `/bot`           | `/botinfo`     | Consulte versões, número de servidores e latência.                                                 |
+| `/atividade`     | `/uptime`      | Veja o tempo da sessão atual em horas, minutos e segundos.                                         |
+| `/ping`          | `/ping`        | Consulte a latência.                                                                               |
 
 Nos comandos de perfil, omitir o usuário mostra seu próprio perfil. Na ajuda, os nomes seguem o idioma do seletor do Discord e as descrições seguem sua preferência de resposta.
 
 Nos painéis de idioma, escolha uma opção e clique em **Confirmar**. A alteração passa a valer depois que o PostgreSQL confirma a gravação. **Cancelar** preserva a escolha anterior. Se o banco estiver indisponível, as consultas continuam funcionando com a última preferência conhecida.
+
+## Moderação
+
+A ajuda mostra os comandos de moderação conforme as permissões de quem a abriu. Para executar uma ação, informe o motivo, confira o alvo e confirme em até 60 segundos. O motivo fica no histórico e pode chegar ao membro por mensagem privada. Não inclua dados sigilosos.
+
+| Comandos em português     | Em inglês            | Permissão do moderador    | Como usar                                                                                                                                                |
+| ------------------------- | -------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| /banir, /desbanir         | /ban, /unban         | Banir membros             | Selecione o membro para banir. Para desfazer, informe o ID do usuário.                                                                                   |
+| /expulsar                 | /kick                | Expulsar membros          | Remove o membro do servidor.                                                                                                                             |
+| /silenciar, /dessilenciar | /timeout, /untimeout | Moderar membros           | Selecione o membro e, ao silenciar, informe a duração em minutos, de 1 a 40320.                                                                          |
+| /apelido                  | /nickname            | Gerenciar apelidos        | Omita o nome para restaurar o apelido.                                                                                                                   |
+| /advertir, /advertencias  | /warn, /warnings     | Moderar membros           | Registre ou consulte as advertências ativas de um membro.                                                                                                |
+| /limpar-advertencias      | /clearwarnings       | Moderar membros           | Informe o ID da ocorrência ou omita para revogar todas as advertências anteriores à solicitação. A revogação conserva o histórico.                       |
+| /limpar                   | /clear               | Gerenciar mensagens       | Verifica de 1 a 100 mensagens anteriores ao comando. Pula as fixadas, as de 14 dias ou mais e as que a Fernn não pode apagar. A exclusão é definitiva.   |
+| /bloquear, /desbloquear   | /lock, /unlock       | Gerenciar cargos          | Nega o envio de mensagens para @everyone e restaura a permissão anterior. Permissões específicas de cargos e membros podem continuar permitindo o envio. |
+| /modo-lento               | /slowmode            | Gerenciar canais          | Informe de 0 a 21600 segundos. Zero desativa.                                                                                                            |
+| /historico                | /history             | Ver registro de auditoria | Mostra quatro ocorrências por página. O filtro por usuário é opcional.                                                                                   |
+
+Use os comandos de canal no próprio canal de texto ou anúncios. A confirmação verifica novamente as permissões. Ações contra membros verificam também a hierarquia. A Fernn só desfaz um bloqueio que registrou e que ainda nega o envio para @everyone.
+
+### Registros e avisos
+
+Em **/configuracoes**, escolha a opção **registros** e selecione um canal de texto reservado à equipe. Quem puder vê-lo terá acesso aos motivos das ações. Confirme para ativar. Use **desativar-registros** para interromper os envios. Sem opções, o comando continua abrindo o painel de idioma.
+
+O PostgreSQL guarda o ID da interação como identificador da ocorrência, servidor, alvo, moderador, ação, data, motivo e duração quando aplicável. A Fernn cria a ocorrência antes de executar a ação. Se a confirmação do resultado falhar, confira o histórico e o registro de auditoria do Discord antes de repetir. Os avisos ao canal configurado e ao membro são enviados após a conclusão. A entrega de mensagens privadas pode falhar, inclusive após uma expulsão ou banimento.
 
 ## Comandos e interações
 

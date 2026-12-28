@@ -1,3 +1,4 @@
+import { moderationStore, type RecordAction } from "../../src/database/moderation.ts";
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { PGlite } from "@electric-sql/pglite";
 import { Locale } from "discord.js";
@@ -9,7 +10,7 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { it, expect, vi } from "vitest";
 import { connect, connectionOptions } from "../../src/database/client.ts";
 import { repository } from "../../src/database/repository.ts";
-import { guilds, guildSettings, userSettings, language } from "../../src/database/schema.ts";
+import { cases, guilds, guildSettings, userSettings, language } from "../../src/database/schema.ts";
 import { languages } from "../../src/i18n/index.ts";
 
 const migrations = { migrationsFolder: "drizzle/migrations" };
@@ -20,6 +21,7 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
   const store = repository(db);
   expect(language.enumValues.toSorted()).toEqual(languages.toSorted());
   await store.synchronize([a, a, b]);
+  await verifyModeration(db);
   const [original] = await db.select().from(guilds).where(eq(guilds.id, a));
   expect(original?.leftAt).toBeNull();
   expect(await db.select().from(guildSettings)).toHaveLength(2);
@@ -60,6 +62,12 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
 it("vincula as preferências ao servidor e restringe os IDs do Discord", () => {
   expect(getTableConfig(guilds).checks.map((item) => item.name)).toEqual(["guild_id_valid"]);
   expect(getTableConfig(userSettings).checks.map((item) => item.name)).toEqual(["user_id_valid"]);
+  const audit = getTableConfig(cases);
+  expect(audit.foreignKeys[0]?.reference().foreignTable).toBe(guilds);
+  expect(audit.checks.map((c) => c.name)).toContain("case_ids_valid");
+  expect(audit.indexes.find((x) => x.config.name === "moderation_active_lock")?.config.unique).toBe(
+    true,
+  );
   const keys = getTableConfig(guildSettings).foreignKeys;
   expect(keys).toHaveLength(1);
   expect(keys[0]?.reference().foreignTable).toBe(guilds);
@@ -103,4 +111,75 @@ if (process.env.TEST_DATABASE_URL || process.env.GITHUB_ACTIONS) {
       await close();
     }
   }, 30000);
+}
+
+async function verifyModeration(db: PgDatabase<PgQueryResultHKT>) {
+  const audit = moderationStore(db);
+  expect(await audit.logChannel(a)).toBeNull();
+  expect(await audit.setLogChannel(a, user)).toBe(true);
+  expect(await audit.logChannel(a)).toBe(user);
+  expect(await audit.logChannel(b)).toBeNull();
+  expect(await audit.setLogChannel(a, null)).toBe(true);
+  const base: RecordAction = {
+    id: "111111111111111101",
+    guildId: a,
+    moderatorId: b,
+    targetId: user,
+    reason: "teste",
+    action: "warn",
+    detail: null,
+    seconds: null,
+  };
+  const cutoff = new Date(Date.now() + 60000);
+  const record = async (
+    entry: RecordAction,
+    status: "done" | "failed" = "done",
+    until = cutoff,
+  ) => {
+    expect(await audit.begin(entry)).toBe(true);
+    return audit.finish(entry, status, until);
+  };
+  await record(base);
+  expect(await audit.begin(base)).toBe(false);
+  await record({ ...base, id: "111111111111111102" });
+  await record({ ...base, id: "111111111111111103", guildId: b });
+  await record({ ...base, id: "111111111111111104" }, "failed");
+  expect(await audit.history(a, user, 1, true)).toHaveLength(2);
+  const revoke = {
+    ...base,
+    id: "111111111111111105",
+    action: "clearwarnings" as const,
+    detail: base.id,
+  };
+  expect((await record(revoke)).detail).toBe("1");
+  expect(await audit.history(a, user, 1, true)).toHaveLength(1);
+  expect(
+    (await record({ ...revoke, id: "111111111111111106", detail: null }, "done", new Date(0)))
+      .detail,
+  ).toBe("0");
+  expect((await record({ ...revoke, id: "111111111111111107", detail: null })).detail).toBe("1");
+  expect(await audit.history(a, user, 1, true)).toHaveLength(0);
+  expect(await audit.history(b, user, 1, true)).toHaveLength(1);
+  expect(await audit.history(a, null, 1, false)).toHaveLength(5);
+  expect(
+    (await audit.history(a, user, 2, false)).find((row) => row.id === base.id)?.reversedBy,
+  ).toBe(revoke.id);
+  const lock = { ...base, id: "111111111111111108", action: "lock" as const, detail: "allow" };
+  await record(lock);
+  expect((await audit.locked(a, user))?.detail).toBe("allow");
+  expect(await audit.locked(b, user)).toBeUndefined();
+  const unlock = { ...base, id: "111111111111111109", action: "unlock" as const };
+  await record(unlock);
+  expect(await audit.locked(a, user)).toBeUndefined();
+  await expect(audit.finish(unlock, "done", cutoff)).rejects.toThrow();
+  for (const [action, id] of [
+    ["ban", "111111111111111110"],
+    ["unban", "111111111111111111"],
+    ["timeout", "111111111111111112"],
+    ["untimeout", "111111111111111113"],
+  ] as const)
+    await record({ ...base, id, action });
+  const recent = await audit.history(a, user, 1, false);
+  expect(recent.find((item) => item.action === "ban")?.reversedBy).toBe("111111111111111111");
+  expect(recent.find((item) => item.action === "timeout")?.reversedBy).toBe("111111111111111113");
 }

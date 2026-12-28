@@ -7,7 +7,12 @@ import { Events, Locale, MessageFlags, type Client } from "discord.js";
 import { afterEach, expect, it, vi } from "vitest";
 import { connect, connectionOptions, fileOptions } from "../../src/database/client.ts";
 import { attachDatabase, synchronizeClient } from "../../src/database/session.ts";
-import { loadPreferences, interactionLanguage, serverLanguage } from "../../src/i18n/index.ts";
+import {
+  rememberLanguage,
+  loadPreferences,
+  interactionLanguage,
+  serverLanguage,
+} from "../../src/i18n/index.ts";
 import { dispatcher } from "../../src/interactions/dispatcher.ts";
 import { request } from "../request.ts";
 import { lifecycle } from "../../src/discord/lifecycle.ts";
@@ -187,3 +192,17 @@ it.each(["migrate", "language"])(
     expect(result.stdout).not.toContain("postgresql://");
   },
 );
+
+it("ignora uma leitura iniciada antes de salvar a nova preferência", async () => {
+  const { client, events } = clientFixture();
+  const pending = Promise.withResolvers<typeof prefs>();
+  const preferences = vi.fn().mockReturnValue(pending.promise);
+  const close = synchronizeClient(client, { synchronize: vi.fn(), preferences }, vi.fn());
+  events.emit(Events.ClientReady);
+  await vi.waitFor(() => expect(preferences).toHaveBeenCalledOnce());
+  rememberLanguage("users", "user", Locale.EnglishUS);
+  pending.resolve(prefs);
+  await pending.promise;
+  expect(interactionLanguage({ locale: "pt-BR", user: { id: "user" } })).toBe(Locale.EnglishUS);
+  await close();
+});

@@ -22,6 +22,21 @@ let preferences: Preferences = { users: new Map(), guilds: new Map() };
 export function loadPreferences(snapshot: Preferences) {
   preferences = snapshot;
 }
+export function currentPreferences() {
+  return preferences;
+}
+export function rememberLanguage(scope: "users" | "guilds", id: string, language: Language | null) {
+  function changed<T extends Language | null>(old: ReadonlyMap<string, T | Language>) {
+    const entries = new Map(old);
+    if (language) entries.set(id, language);
+    else entries.delete(id);
+    return entries;
+  }
+  preferences =
+    scope === "users"
+      ? { ...preferences, users: changed(preferences.users) }
+      : { ...preferences, guilds: changed(preferences.guilds) };
+}
 export function serverLanguage(guildId: string) {
   return preferences.guilds.get(guildId) ?? defaultLanguage;
 }

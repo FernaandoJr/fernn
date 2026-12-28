@@ -1,6 +1,5 @@
-import { previewCommand } from "../commands/preview.ts";
-import { defaults, registry } from "../commands/registry.ts";
-import { panels } from "../ui/panels.ts";
+import { createRegistry } from "../commands/registry.ts";
+import type { Services } from "../database/session.ts";
 import { Client, Events, GatewayIntentBits } from "discord.js";
 import { dispatcher } from "../interactions/dispatcher.ts";
 import { failure, type Log } from "../log.ts";
@@ -10,6 +9,7 @@ export function createClient(
   log: Log,
   developerIds: readonly string[] = [],
   previewGuild?: string,
+  services: Services = {},
 ) {
   const client = new Client({
     intents: [GatewayIntentBits.Guilds],
@@ -17,25 +17,19 @@ export function createClient(
   });
   const events = eventManager(client, log);
   const icons = new Map<string, string>();
-  const ui = panels(log, icons);
-  const definitions = previewGuild
-    ? [...defaults, previewCommand(previewGuild, ui.open)]
-    : defaults;
+  const { registered, routes } = createRegistry(log, icons, services, previewGuild);
+  events.listen(Events.InteractionCreate, dispatcher(log, registered, routes, developerIds));
+
   events.listen(
-    Events.InteractionCreate,
-    dispatcher(log, registry(definitions), previewGuild ? ui.routes : undefined, developerIds),
+    Events.ClientReady,
+    async (ready) => {
+      const emojis = await ready.application.emojis.fetch();
+      for (const emoji of emojis.values())
+        if (emoji.name && emoji.available) icons.set(emoji.name, emoji.id);
+      log("emojis.loaded", { count: icons.size });
+    },
+    true,
   );
-  if (previewGuild)
-    events.listen(
-      Events.ClientReady,
-      async (ready) => {
-        const emojis = await ready.application.emojis.fetch();
-        for (const emoji of emojis.values())
-          if (emoji.name && emoji.available) icons.set(emoji.name, emoji.id);
-        log("emojis.loaded", { count: icons.size });
-      },
-      true,
-    );
   events.listen(Events.Error, (error) => log("client.error", failure(error)));
   events.listen(Events.ShardError, (error, shard) =>
     log("gateway.error", { shard, ...failure(error) }),

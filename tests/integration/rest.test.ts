@@ -12,7 +12,7 @@ it("exercita o REST do discord.js em um servidor HTTP local, inclusive rate limi
   const old = { id: "100", application_id: appId, guild_id: guildId, name: "old", type: 1 };
   const globalPath = `/api/v10/applications/${appId}/commands`;
   const guildPath = `/api/v10/applications/${appId}/guilds/${guildId}/commands`;
-  let published: unknown;
+  const published: Record<string, unknown>[] = [];
   let removed = false;
   const server = createServer((req, res) => {
     const route = new URL(req.url ?? "/", "http://localhost").pathname;
@@ -31,7 +31,7 @@ it("exercita o REST do discord.js em um servidor HTTP local, inclusive rate limi
     }
     if (route === "/api/v10/applications/@me") res.end(JSON.stringify({ id: appId }));
     else if (route === "/api/v10/users/@me/guilds") res.end(JSON.stringify([{ id: guildId }]));
-    else if (key === "GET " + globalPath) res.end(JSON.stringify(published ? [published] : []));
+    else if (key === "GET " + globalPath) res.end(JSON.stringify(published));
     else if (key === "GET " + guildPath) res.end(JSON.stringify(removed ? [] : [old]));
     else if (key === "DELETE " + guildPath + "/100") {
       removed = true;
@@ -44,12 +44,13 @@ it("exercita o REST do discord.js em um servidor HTTP local, inclusive rate limi
         text += chunk;
       });
       req.on("end", () => {
-        published = {
+        const command = {
           ...(JSON.parse(text) as Record<string, unknown>),
-          id: "101",
+          id: String(published.length + 101),
           application_id: appId,
         };
-        res.end(JSON.stringify(published));
+        published.push(command);
+        res.end(JSON.stringify(command));
       });
     } else res.writeHead(404).end("{}");
   });
@@ -77,9 +78,10 @@ it("exercita o REST do discord.js em um servidor HTTP local, inclusive rate limi
     ]);
     expect(requests.filter((r) => !r.startsWith("GET"))).toEqual([
       "DELETE " + guildPath + "/100",
-      "POST " + globalPath,
+      ...published.map(() => "POST " + globalPath),
     ]);
-    expect(published).toMatchObject({ name: "ping", contexts: [0] });
+    expect(published).toHaveLength(12);
+    expect(published[0]).toMatchObject({ name: "ping", contexts: [0] });
   } finally {
     rest.clearHashSweeper();
     rest.clearHandlerSweeper();

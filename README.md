@@ -1,6 +1,6 @@
 # Fernn
 
-Bot de Discord em TypeScript para Node.js 24. O único comando global é `/ping`, disponível nos servidores. Ele responde em privado com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
+Bot de Discord em TypeScript para Node.js 24. Os 12 comandos globais estão disponíveis nos servidores e respondem em privado. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
 
 ## Idiomas
 
@@ -19,6 +19,27 @@ Para adicionar um idioma, crie `src/i18n/locales/<idioma>/common.json` a partir 
 - Execute `bun run i18n:generate` ao adicionar ou remover chaves ou alterar parâmetros. Inclua o arquivo de tipos gerado no commit.
 - Execute `bun run i18n:check` para validar os catálogos, os usos das chaves e os tipos. O CI também roda essa verificação.
 - Use `bun run check` para validar o projeto inteiro. Mudanças em nomes ou descrições exigem atualizar o registro no Discord. Mudanças nas respostas exigem reiniciar o processo com a nova compilação.
+
+## Comandos disponíveis
+
+| Português        | Inglês         | Uso                                                                                    |
+| ---------------- | -------------- | -------------------------------------------------------------------------------------- |
+| `/ajuda`         | `/help`        | Navegue por perfis, servidor e informações da Fernn.                                   |
+| `/idioma`        | `/language`    | Escolha um idioma para todos os servidores ou volte a seguir o Discord.                |
+| `/configuracoes` | `/settings`    | Escolha o idioma padrão do servidor. Exige Gerenciar servidor ao abrir e ao confirmar. |
+| `/avatar`        | `/avatar`      | Veja o avatar global e, se houver, o do servidor.                                      |
+| `/banner`        | `/banner`      | Consulte o banner global do perfil.                                                    |
+| `/usuario`       | `/userinfo`    | Veja as datas da conta e da entrada, as insígnias disponíveis e até 12 cargos.         |
+| `/servidor`      | `/serverinfo`  | Consulte proprietário, membros, cargos e impulsos.                                     |
+| `/cargo`         | `/roleinfo`    | Escolha um cargo para ver cor, posição e data de criação.                              |
+| `/canal`         | `/channelinfo` | Consulte o canal atual ou outro canal visível para você e para a Fernn.                |
+| `/bot`           | `/botinfo`     | Consulte versões, número de servidores e latência.                                     |
+| `/atividade`     | `/uptime`      | Veja o tempo da sessão atual em horas, minutos e segundos.                             |
+| `/ping`          | `/ping`        | Consulte a latência.                                                                   |
+
+Nos comandos de perfil, omitir o usuário mostra seu próprio perfil. Na ajuda, os nomes seguem o idioma do seletor do Discord e as descrições seguem sua preferência de resposta.
+
+Nos painéis de idioma, escolha uma opção e clique em **Confirmar**. A alteração passa a valer depois que o PostgreSQL confirma a gravação. **Cancelar** preserva a escolha anterior. Se o banco estiver indisponível, as consultas continuam funcionando com a última preferência conhecida.
 
 ## Comandos e interações
 

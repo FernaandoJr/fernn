@@ -20,8 +20,12 @@ const confirm = ["--apply", appId];
 const globalPath = Routes.applicationCommands(appId);
 const guildPath = Routes.applicationGuildCommands(appId, guildId);
 
-function discord() {
+function discord(withUtilities = true) {
+  const utilities = commands.payload
+    .slice(1)
+    .map((command, i) => ({ ...command, application_id: appId, id: String(i + 10) }));
   let global: Record<string, unknown>[] = [
+    ...(withUtilities ? utilities : []),
     { application_id: appId, id: "1", name: "antigo", type: 1 },
   ];
   let local: Record<string, unknown>[] = [
@@ -36,12 +40,18 @@ function discord() {
   });
   const post = vi.fn<Api["post"]>(async (path, options) => {
     if (path !== globalPath) throw new Error("Rota inesperada");
-    expect(options?.body).toEqual(commands.payload[0]);
-    global = global.filter((entry) => entry.name !== "ping");
-    global.push({ ...commands.payload[0], application_id: appId, id: "3" });
+    if (!options?.body) throw new Error("Comando ausente");
+    const command = commands.payload.find(
+      (entry) => entry.name === (options.body as { name: string }).name,
+    );
+    expect(command).toBeDefined();
+    expect(options?.body).toEqual(command);
+    global = global.filter((entry) => entry.name !== command!.name);
+    global.push({ ...command, application_id: appId, id: String(global.length + 100) });
   });
   const remove = vi.fn<Api["delete"]>(async (path) => {
-    if (path === Routes.applicationCommand(appId, "1")) global = [];
+    if (path === Routes.applicationCommand(appId, "1"))
+      global = global.filter((entry) => entry.id !== "1");
     else if (path === Routes.applicationGuildCommand(appId, guildId, "2")) local = [];
     else throw new Error("Rota inesperada");
   });
@@ -82,7 +92,11 @@ it("entrega /ping ao listener real do cliente sem abrir uma conexão", async () 
       flags: MessageFlags.Ephemeral,
     });
     expect(interaction.reply).toHaveBeenCalledOnce();
-    emitter.emit(Events.ClientReady, { user: { id: appId }, guilds: { cache: new Map() } });
+    emitter.emit(Events.ClientReady, {
+      application: { emojis: { fetch: async () => new Map() } },
+      user: { id: appId },
+      guilds: { cache: new Map() },
+    });
     emitter.emit(Events.Error, new Error("error"));
     emitter.emit(Events.ShardError, new Error("error"), 0);
     emitter.emit(Events.ShardReconnecting, 0);
@@ -110,24 +124,24 @@ it("lista e simula alterações sem escrever", async () => {
 });
 
 it("limpa antes de publicar, verifica o resultado e é idempotente", async () => {
-  const { api, run, backup } = discord();
+  const { api, run, backup } = discord(false);
   await run("sync", ...confirm);
   expect(backup).toHaveBeenCalledBefore(api.delete);
   expect(api.delete).toHaveBeenCalledTimes(2);
   expect(api.delete).toHaveBeenCalledBefore(api.post);
   await run("sync", ...confirm);
-  expect(api.post).toHaveBeenCalledOnce();
+  expect(api.post).toHaveBeenCalledTimes(commands.payload.length);
   expect(backup).toHaveBeenCalledOnce();
   expect(plan(await inventory(api, config), "diff")).toEqual([]);
 });
 
 it("limpa e publica em operações independentes", async () => {
-  const { api, run } = discord();
+  const { api, run } = discord(false);
   await run("clear", ...confirm);
   expect(api.delete).toHaveBeenCalledTimes(2);
   expect(api.post).not.toHaveBeenCalled();
   await run("deploy", ...confirm);
-  expect(api.post).toHaveBeenCalledOnce();
+  expect(api.post).toHaveBeenCalledTimes(commands.payload.length);
   expect(api.delete).toHaveBeenCalledTimes(2);
 });
 
@@ -140,7 +154,7 @@ it("deploy preserva comandos não relacionados e atualiza a descrição", async 
 });
 
 it("preserva o ponto de entrada de atividades", async () => {
-  const { api, global, run } = discord();
+  const { api, global, run } = discord(false);
   global.push({ name: "launch", type: 4, id: "4", application_id: appId });
   const before = await inventory(api, config);
   expect(plan(before, "clear")).toHaveLength(2);
@@ -277,7 +291,11 @@ it("o listener do Discord continua respondendo quando o PostgreSQL fecha a conex
   );
   const detach = synchronizeClient(client, repository(db), log);
   try {
-    emitter.emit(Events.ClientReady, { user: { id: appId }, guilds: { cache: new Map() } });
+    emitter.emit(Events.ClientReady, {
+      application: { emojis: { fetch: async () => new Map() } },
+      user: { id: appId },
+      guilds: { cache: new Map() },
+    });
     await vi.waitFor(
       () =>
         expect(log).toHaveBeenCalledWith(

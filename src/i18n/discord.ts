@@ -1,10 +1,27 @@
-import { ApplicationCommandType, Locale, SlashCommandBuilder } from "discord.js";
+import {
+  ApplicationCommandType,
+  Locale,
+  SlashCommandBuilder,
+  type SlashCommandUserOption,
+  type SlashCommandRoleOption,
+  type SlashCommandChannelOption,
+} from "discord.js";
 import { i18n, defaultLanguage, resolveLanguage, type Language } from "./index.ts";
 
 // O Discord omite traduções iguais ao valor padrão ao devolver os comandos.
 export function localizedCommand(labels: (lng: Language) => { name: string; description: string }) {
+  return localize(new SlashCommandBuilder(), labels);
+}
+
+export function localize<
+  T extends
+    | SlashCommandBuilder
+    | SlashCommandUserOption
+    | SlashCommandRoleOption
+    | SlashCommandChannelOption,
+>(builder: T, labels: (lng: Language) => { name: string; description: string }) {
   const base = labels(defaultLanguage);
-  const builder = new SlashCommandBuilder().setName(base.name).setDescription(base.description);
+  builder.setName(base.name).setDescription(base.description);
   for (const locale of Object.values(Locale)) {
     const entry = labels(resolveLanguage(locale));
     if (entry.name !== base.name) builder.setNameLocalization(locale, entry.name);

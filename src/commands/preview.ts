@@ -9,7 +9,7 @@ export const preview = localizedCommand((lng) => ({
   description: i18n.t("panelDescription", { lng }),
 }));
 
-export function previewSpec(lng: Language): Panel {
+export function previewSpec(lng: Language) {
   const labels = titles(lng);
   const samples: Record<Tone, string> = {
     info: i18n.t("previewInfo", { lng }),
@@ -52,7 +52,7 @@ export function previewSpec(lng: Language): Panel {
         "\n\n-# " +
         i18n.t("previewComplete", { lng }),
     }),
-  };
+  } satisfies Panel;
 }
 
 export function previewCommand(

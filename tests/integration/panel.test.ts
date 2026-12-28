@@ -12,34 +12,11 @@ import { registry } from "../../src/commands/registry.ts";
 import { dispatcher } from "../../src/interactions/dispatcher.ts";
 import { panels } from "../../src/ui/panels.ts";
 import { createClient } from "../../src/discord/client.ts";
-import { request } from "../request.ts";
+import { request, click, control } from "../request.ts";
 import type { EventEmitter } from "node:events";
 
 afterEach(() => vi.useRealTimers());
 const privateV2 = MessageFlags.Ephemeral | MessageFlags.IsComponentsV2;
-function control(mock: { mock: { calls: unknown[][] } }, action: string) {
-  const payload = JSON.stringify(mock.mock.calls[0]);
-  const match = [...payload.matchAll(/"custom_id":"([^"]+)"/g)].find(
-    (item) => item[1]?.split(":")[3] === action,
-  );
-  if (!match?.[1]) throw Error("Controle ausente " + action);
-  return match[1];
-}
-function click(customId: string, changes: Record<string, unknown> = {}) {
-  const update = vi.fn(),
-    showModal = vi.fn();
-  const data = request({
-    customId,
-    type: Type.MessageComponent,
-    componentType: Component.Button,
-    channelId: "channel",
-    message: { id: "m" },
-    update,
-    showModal,
-    ...changes,
-  });
-  return { ...data, update, showModal };
-}
 function submit(customId: string, value: string) {
   return click(customId, {
     type: Type.ModalSubmit,

@@ -14,6 +14,7 @@ import { failure, type Log } from "../log.ts";
 import { componentRoutes, components } from "../interactions/routes.ts";
 import {
   button,
+  buttons,
   card,
   confirmation,
   modal,
@@ -31,7 +32,9 @@ export type Panel = {
   pages: readonly Page[];
   picker?: string;
   form?: Form & { preview: (fields: ReadonlyMap<string, string>) => string };
-  confirm: (index: number, fields: ReadonlyMap<string, string>) => Card;
+  initial?: number;
+  save?: (index: number, input: ButtonInteraction) => Promise<Card>;
+  confirm?: (index: number, fields: ReadonlyMap<string, string>) => Card;
 };
 type State = {
   spec: Panel;
@@ -65,7 +68,10 @@ export function panels(log: Log, icons: Icons = new Map()) {
         ),
       );
     if (spec.pages.length > 1) rows.push(pagination(lng, prefix, page, spec.pages.length));
-    const actions = confirmation(lng, prefix);
+    const actions =
+      spec.confirm || spec.save
+        ? confirmation(lng, prefix)
+        : buttons(button(prefix + "cancel", i18n.t("closePanel", { lng })));
     if (spec.form)
       actions.setComponents(
         button(prefix + "edit", spec.form.button, ButtonStyle.Primary),
@@ -99,7 +105,14 @@ export function panels(log: Log, icons: Icons = new Map()) {
   }
 
   async function open(origin: ChatInputCommandInteraction, spec: Panel, ttl = 300000) {
-    if (!spec.pages.length || !Number.isInteger(ttl) || ttl < 1000 || ttl > 840000)
+    const page = spec.initial ?? 0;
+    if (
+      !Number.isInteger(page) ||
+      !spec.pages[page] ||
+      !Number.isInteger(ttl) ||
+      ttl < 1000 ||
+      ttl > 840000
+    )
       throw new RangeError(i18n.t("invalidInterface"));
     const id = randomUUID();
     const s: State = {
@@ -107,7 +120,7 @@ export function panels(log: Log, icons: Icons = new Map()) {
       lng: interactionLanguage(origin),
       spec,
       messageId: "",
-      page: 0,
+      page,
       revision: 0,
       fields: new Map(),
       expires: Date.now() + ttl,
@@ -192,10 +205,27 @@ export function panels(log: Log, icons: Icons = new Map()) {
           return;
         }
         if (action === "confirm" || action === "cancel") {
+          if (action === "confirm" && spec.save) {
+            await input.deferUpdate();
+            const result = await spec.save(s.page, input).catch((error: unknown): Card => {
+              log("panel.save_failed", failure(error));
+              return { tone: "error", body: i18n.t("saveUnavailable", { lng }) };
+            });
+            remove(id, s);
+            await input.editReply(card(interactionLanguage(input), result, icons));
+            return;
+          }
+          if (action === "confirm" && !spec.confirm) return await invalid();
           const result: Card =
             action === "confirm"
-              ? spec.confirm(s.page, s.fields)
-              : { tone: "info", body: i18n.t("panelCancelled", { lng: s.lng }) };
+              ? spec.confirm!(s.page, s.fields)
+              : {
+                  tone: "info",
+                  body:
+                    spec.confirm || spec.save
+                      ? i18n.t("panelCancelled", { lng: s.lng })
+                      : i18n.t("panelClosed", { lng: s.lng }),
+                };
           const message = card(s.lng, result, icons);
           await input.update(message);
           remove(id, s);

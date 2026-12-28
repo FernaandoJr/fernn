@@ -12,6 +12,12 @@ import {
 import { i18n } from "../i18n/index.ts";
 import { checkLocalizedNames } from "../i18n/discord.ts";
 import { validateCooldown, type Action } from "../interactions/routes.ts";
+import type { Services } from "../database/session.ts";
+import { log, type Log } from "../log.ts";
+import { panels } from "../ui/panels.ts";
+import type { Icons } from "../ui/components.ts";
+import { previewCommand } from "./preview.ts";
+import { utilities } from "./utilities.ts";
 import { ping, runPing } from "./ping.ts";
 
 type Suggestions = readonly ApplicationCommandOptionChoiceData[];
@@ -110,12 +116,25 @@ export function registry(definitions: readonly CommandDefinition[]) {
   return { handlers, users, messages, payload };
 }
 
-export const defaults: readonly CommandDefinition[] = [
-  {
-    data: ping,
-    access: { guildOnly: true },
-    cooldownMs: 2000,
-    execute: (interaction) => runPing(interaction, interaction.client.ws.ping),
-  },
-];
-export const commands = registry(defaults);
+export function createRegistry(
+  logger: Log,
+  icons: Icons,
+  services: Services,
+  previewGuild?: string,
+) {
+  const ui = panels(logger, icons);
+  const registered = registry([
+    {
+      data: ping,
+      access: { guildOnly: true },
+      cooldownMs: 2000,
+      execute: (interaction) => runPing(interaction, interaction.client.ws.ping),
+    },
+    ...utilities(ui.open, icons, services),
+    ...(previewGuild ? [previewCommand(previewGuild, ui.open)] : []),
+  ]);
+  return { registered, routes: ui.routes };
+}
+const globalRegistry = createRegistry(log, new Map(), {});
+export const commands = globalRegistry.registered;
+export const defaultRoutes = globalRegistry.routes;

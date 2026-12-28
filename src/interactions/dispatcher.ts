@@ -8,12 +8,12 @@ import {
   type AutocompleteInteraction,
   type ChatInputCommandInteraction,
 } from "discord.js";
-import { commandKey, commands } from "../commands/registry.ts";
+import { commandKey, commands, defaultRoutes } from "../commands/registry.ts";
 import { i18n, interactionLanguage } from "../i18n/index.ts";
 import { failure, type Log } from "../log.ts";
 import { accessDenied, moderationTarget } from "./permissions.ts";
 import { cooldowns } from "./cooldowns.ts";
-import { components as defaultComponents, parseCustomId, type Action } from "./routes.ts";
+import { parseCustomId, type Action } from "./routes.ts";
 
 function slashPath(input: ChatInputCommandInteraction | AutocompleteInteraction) {
   return [
@@ -36,7 +36,7 @@ async function notify(input: RepliableInteraction, content: string) {
 export function dispatcher(
   log: Log,
   registered = commands,
-  components = defaultComponents,
+  components = defaultRoutes,
   developerIds: readonly string[] = [],
 ) {
   const developers = new Set(developerIds);

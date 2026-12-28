@@ -1,6 +1,6 @@
 import { Events, type Client } from "discord.js";
 import { eventManager } from "../discord/events.ts";
-import { loadPreferences } from "../i18n/index.ts";
+import { currentPreferences, loadPreferences } from "../i18n/index.ts";
 import { failure, type Log } from "../log.ts";
 import { connect, fileOptions } from "./client.ts";
 import { repository, type Repository } from "./repository.ts";
@@ -29,8 +29,10 @@ export function synchronizeClient(
           await store.synchronize(ids);
           log("database.synced", { guilds: ids.length });
         }
+        // Uma confirmação no Discord pode substituir o cache durante esta leitura.
+        const before = currentPreferences();
         const snapshot = await store.preferences();
-        if (!closed) loadPreferences(snapshot);
+        if (!closed && currentPreferences() === before) loadPreferences(snapshot);
       } while (dirty && !closed);
       retry = 1000;
       schedule(60000);
@@ -75,11 +77,20 @@ export function synchronizeClient(
   };
 }
 
-export function attachDatabase(client: Client, path: string | undefined, log: Log) {
+export type Services = { store?: Pick<Repository, "setUserLanguage" | "setGuildLanguage"> };
+export function attachDatabase(
+  client: Client,
+  path: string | undefined,
+  log: Log,
+  services: Services = {},
+) {
   if (!path) return;
   const connection = connect(fileOptions(path, "app"), log);
-  const detach = synchronizeClient(client, repository(connection.db), log);
+  const store = repository(connection.db);
+  services.store = store;
+  const detach = synchronizeClient(client, store, log);
   return async () => {
+    delete services.store;
     await detach();
     await connection.close();
   };

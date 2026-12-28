@@ -4,6 +4,8 @@ import {
   ButtonStyle,
   ContainerBuilder,
   LabelBuilder,
+  MediaGalleryBuilder,
+  MediaGalleryItemBuilder,
   MessageFlags,
   ModalBuilder,
   SeparatorBuilder,
@@ -23,7 +25,7 @@ export const theme = {
   error: { accent: 0xff5c78, emoji: "fernn_error", fallback: "❌" },
 } as const;
 export type Tone = keyof typeof theme;
-export type Card = { tone: Tone; body: string; title?: string };
+export type Card = { tone: Tone; body: string; title?: string; image?: string };
 export type Icons = ReadonlyMap<string, string>;
 export type Choice = { label: string; value: string; description?: string };
 export type Field = {
@@ -71,6 +73,12 @@ export function card(
     .setAccentColor(style.accent)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(header))
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(body));
+  if (content.image)
+    container.addMediaGalleryComponents(
+      new MediaGalleryBuilder().addItems(
+        new MediaGalleryItemBuilder().setURL(content.image).setDescription(title),
+      ),
+    );
   if (footer)
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent("-# " + footer));
   if (rows.length) container.addSeparatorComponents(new SeparatorBuilder());

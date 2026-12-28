@@ -48,8 +48,9 @@ describe("ambiente e logs", () => {
 });
 
 describe("registro e resposta", () => {
-  it("serializa o único comando global com contexto de servidor", () => {
-    expect(JSON.parse(JSON.stringify(commands.payload)) as unknown).toMatchInlineSnapshot(`
+  it("serializa o ping global com contexto de servidor", () => {
+    expect(JSON.parse(JSON.stringify(commands.payload.slice(0, 1))) as unknown)
+      .toMatchInlineSnapshot(`
       [
         {
           "contexts": [
@@ -67,7 +68,20 @@ describe("registro e resposta", () => {
         },
       ]
     `);
-    expect([...commands.handlers.keys()]).toEqual(["ping"]);
+    expect([...commands.handlers.keys()]).toEqual([
+      "ping",
+      "language",
+      "avatar",
+      "banner",
+      "userinfo",
+      "serverinfo",
+      "botinfo",
+      "uptime",
+      "roleinfo",
+      "channelinfo",
+      "help",
+      "settings",
+    ]);
   });
   it("recusa nomes duplicados e comandos incompletos", () => {
     const definition = { data: ping, execute: vi.fn() };

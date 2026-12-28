@@ -22,10 +22,15 @@ it("exige ativação explícita e servidor configurado", () => {
   ).toBeUndefined();
 });
 it("publica a prévia apenas no servidor indicado e preserva o ping global", async () => {
-  const current = { id: "1", name: "ping", type: 1, raw: { ...commands.payload[0] } };
+  const current = commands.payload.map((command, i) => ({
+    name: command.name,
+    type: 1,
+    id: String(i + 10),
+    raw: { ...command },
+  }));
   const data = preview.toJSON();
   const inventory = [
-    { guild: null, commands: [current] },
+    { guild: null, commands: current },
     { guild: guildId, commands: [] },
     { guild: "other", commands: [] },
   ];
@@ -42,7 +47,7 @@ it("publica a prévia apenas no servidor indicado e preserva o ping global", asy
   const scopes = [...inventory.slice(0, 1), { guild: guildId, commands: [panel] }];
   expect(plan(scopes, "diff", undefined, guildId)).toEqual([]);
   expect(plan(scopes, "sync")).toEqual([{ kind: "delete", guild: guildId, command: panel }]);
-  expect(plan(scopes, "clear", undefined, guildId)).toHaveLength(2);
+  expect(plan(scopes, "clear", undefined, guildId)).toHaveLength(commands.payload.length + 1);
   panel.raw.description = "old";
   expect(plan(scopes, "sync", undefined, guildId)).toEqual(actions);
 });

@@ -44,7 +44,9 @@ it("distingue barra, usuário e mensagem com o mesmo nome na execução e na pub
   expect(plan([scope], "diff", registered.payload)).toEqual([
     { kind: "publish", guild: null, command: registered.payload[2] },
   ]);
-  expect(plan([scope], "diff")).toEqual([{ kind: "delete", guild: null, command: commands[1] }]);
+  expect(plan([scope], "diff", [ping.toJSON()])).toEqual([
+    { kind: "delete", guild: null, command: commands[1] },
+  ]);
 });
 
 function search() {

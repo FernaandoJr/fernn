@@ -1,3 +1,4 @@
+import type { Protection } from "../discord/filters.ts";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { guildSettings, reactionGrants } from "./schema.ts";
@@ -27,6 +28,7 @@ export type Grant = typeof reactionGrants.$inferInsert;
 export type Automation = Partial<
   Record<RoleGroup, string[]> &
     Record<GreetingKind, Greeting> & {
+      protection: Protection;
       voice: string;
       reactions: ReactionPost[];
       events: {
@@ -140,6 +142,14 @@ export function automationStore(db: PgDatabase<PgQueryResultHKT>) {
         .where(and(eq(reactionGrants.guildId, guildId), eq(reactionGrants.messageId, messageId)));
     },
   };
-  return { read, save, banner, grants };
+  return {
+    read,
+    save,
+    banner,
+    grants,
+    invalidate: (guildId: string) => {
+      cache.delete(guildId);
+    },
+  };
 }
 export type AutomationStore = ReturnType<typeof automationStore>;

@@ -1,3 +1,4 @@
+import { protectionPanel, modeName } from "./protection.ts";
 import { iconPanel } from "./icon-settings.ts";
 import type { Rotation } from "../database/icons.ts";
 import { eventSettings } from "./event-settings.ts";
@@ -66,6 +67,7 @@ function dashboard(
     selectable: i18n.t("selectableRoles", { lng }),
     voice: i18n.t("voiceRooms", { lng }),
     reactions: i18n.t("reactionRoles", { lng }),
+    protection: i18n.t("guardTitle", { lng }),
     icons: i18n.t("iconLibrary", { lng }),
     events: i18n.t("eventLogs", { lng }),
   };
@@ -77,6 +79,7 @@ function dashboard(
   function overview() {
     const status: Record<Section, string> = {
       home: safe(guild.name),
+      protection: modeName(saved.protection?.mode ?? "off", lng),
       icons:
         String(rotation?.state.items.length ?? 0) +
         " · " +
@@ -110,6 +113,8 @@ function dashboard(
     disable = false,
     pending?: BannerUpload,
   ): Panel {
+    if (key === "protection")
+      return protectionPanel(guild, lng, services, snapshot, () => section("home"));
     if (key === "icons")
       return iconPanel(guild, lng, services.icons, rotation, (fresh) =>
         dashboard(input, services, snapshot, fresh),

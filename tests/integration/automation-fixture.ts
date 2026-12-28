@@ -49,7 +49,7 @@ export function fixture(automation: Automation = {}) {
   const services = {
     audit,
     rooms,
-    automation: { read, save, banner, grants },
+    automation: { read, save, banner, grants, invalidate: vi.fn() },
     moderation: {
       setLogChannel,
       logChannel: vi.fn(),

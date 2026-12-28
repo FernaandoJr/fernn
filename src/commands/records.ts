@@ -110,6 +110,7 @@ export function logSettings(
         return { tone: "warning", body: i18n.t("logDenied", { lng }) };
       if (!(await services.moderation?.setLogChannel(input.guildId!, id)))
         return { tone: "error", body: i18n.t("dbRequired", { lng }) };
+      services.automation?.invalidate(input.guildId!);
       return {
         tone: "success",
         body: id ? i18n.t("logsEnabled", { lng, channel }) : i18n.t("logsDisabled", { lng }),

@@ -1,3 +1,4 @@
+import { defaults } from "../../src/discord/filters.ts";
 import { iconStore } from "../../src/database/icons.ts";
 import { auditStore } from "../../src/database/audit.ts";
 import { roomStore } from "../../src/database/rooms.ts";
@@ -112,6 +113,7 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
   await verifyIcons(db);
   await verifyAudit(db);
   await verifyModeration(db);
+  await verifyProtection(db);
   const [original] = await db.select().from(guilds).where(eq(guilds.id, a));
   expect(original?.leftAt).toBeNull();
   expect(await db.select().from(guildSettings)).toHaveLength(2);
@@ -371,4 +373,25 @@ async function verifyIcons(db: PgDatabase<PgQueryResultHKT>) {
   expect(await store.read(a)).toEqual(finished);
   await store.write(finished!, initial.state, null, { id: "a", bytes: null });
   expect(await store.file(a, "a")).toBeUndefined();
+}
+
+async function verifyProtection(db: PgDatabase<PgQueryResultHKT>) {
+  const config = automationStore(db);
+  const initial = (await config.read(a))!;
+  const protection = {
+    ...defaults(),
+    mode: "simulate" as const,
+    filters: ["flood" as const],
+    roles: [user],
+    words: ["example"],
+  };
+  const next = { ...initial.automation, protection };
+  expect(await config.save(a, initial.revision, next)).toBe(true);
+  const loaded = (await config.read(a))!;
+  expect((await automationStore(db).read(a))?.automation).toEqual(next);
+  expect((await config.read(b))?.automation.protection).toBeUndefined();
+  expect(await moderationStore(db).setLogChannel(a, user)).toBe(true);
+  config.invalidate(a);
+  expect((await config.read(a))?.logChannelId).toBe(user);
+  expect(await config.save(a, loaded.revision, next)).toBe(false);
 }

@@ -84,6 +84,7 @@ export function synchronizeClient(
 }
 
 export type Services = {
+  messageContent?: boolean;
   icons?: IconStore;
   audit?: ReturnType<typeof auditStore>;
   rooms?: ReturnType<typeof roomStore>;

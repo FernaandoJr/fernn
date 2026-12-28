@@ -1,3 +1,4 @@
+import { protect } from "./automod.ts";
 import { auditEvents } from "./audit-events.ts";
 import { destination, record } from "./audit.ts";
 import {
@@ -37,6 +38,7 @@ export function automationEvents(
   log: Log,
 ) {
   auditEvents(events, services);
+  protect(events, services, log);
   async function automatic(member: GuildMember) {
     const { guild } = member;
     if (member.pending || member.id === guild.client.user.id) return;

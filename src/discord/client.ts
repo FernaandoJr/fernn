@@ -15,6 +15,7 @@ export function createClient(
 ) {
   const client = new Client({
     intents: [
+      ...(services.messageContent ? [GatewayIntentBits.MessageContent] : []),
       GatewayIntentBits.Guilds,
       GatewayIntentBits.GuildModeration,
       GatewayIntentBits.GuildMembers,
@@ -59,7 +60,12 @@ export function createClient(
   events.listen(Events.ShardResume, (shard) => log("gateway.resumed", { shard }));
   events.listen(
     Events.ClientReady,
-    (ready) => log("client.ready", { application: ready.user.id, guilds: ready.guilds.cache.size }),
+    (ready) =>
+      log("client.ready", {
+        application: ready.user.id,
+        guilds: ready.guilds.cache.size,
+        messageContent: ready.options.intents.has(GatewayIntentBits.MessageContent),
+      }),
     true,
   );
   return client;

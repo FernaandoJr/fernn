@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, lte } from "drizzle-orm";
+import { and, desc, eq, isNull, lte, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { cases, guildSettings } from "./schema.ts";
 
@@ -104,7 +104,7 @@ export function moderationStore(db: PgDatabase<PgQueryResultHKT>) {
   async function setLogChannel(guildId: string, logChannelId: string | null) {
     const rows = await db
       .update(guildSettings)
-      .set({ logChannelId, updatedAt: new Date() })
+      .set({ logChannelId, revision: sql`${guildSettings.revision}+1`, updatedAt: new Date() })
       .where(eq(guildSettings.guildId, guildId))
       .returning({ id: guildSettings.guildId });
     return rows.length === 1;

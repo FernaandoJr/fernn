@@ -59,6 +59,28 @@ Abra `/configuracoes` sem argumentos e use o seletor abaixo de **Geral**. Cada s
 
 Para configurar cargos, é preciso também **Gerenciar cargos**. Escolha cargos abaixo do seu e do cargo da Fernn. Cargos de integrações ou com permissões administrativas e de moderação são recusados. Confira quais canais privados cada cargo libera antes de disponibilizá-lo a todos.
 
+### AutoMod
+
+Abra **/configuracoes → AutoMod** com **Gerenciar servidor**. A proteção da Fernn começa desativada. Ela atua nas mensagens que chegam ao bot e não cria, altera ou remove regras do [AutoMod do Discord](https://docs.discord.com/developers/resources/auto-moderation).
+
+1. Escolha os filtros, ajuste **Limites** e preencha **Palavras e domínios** se necessário. Cada lista aceita até 50 entradas de 80 caracteres, uma por linha e até 1.000 caracteres no total. Use domínios sem protocolo nem caminho. O filtro inclui subdomínios. Palavras e frases são comparadas por termos inteiros, ignorando acentos e diferenças entre maiúsculas e minúsculas.
+2. Em **Exceções**, escolha até dez membros, dez cargos e dez canais ou categorias. A Fernn ignora bots, webhooks, o dono, quem gerencia o servidor ou mensagens no canal, o canal de moderação, mensagens fixadas e eventos sem dados suficientes.
+3. Use **Testar exemplos** para simular uma sequência privada de até 20 mensagens, uma por linha. Os testes usam as regras do rascunho e não enviam alertas. Para testar menções, use o formato do Discord com o ID, como `<@123456789123456789>`.
+4. Para observar tráfego real, configure um canal privado em **Moderação**. Selecione **Simular e registrar** no AutoMod e confirme. A Fernn mantém as mensagens e envia até um aviso por membro a cada dez segundos. Com destino válido, consulte todas as detecções em **/auditoria** filtrando por **AutoMod**. Os registros incluem identificadores, filtros e resultado, sem o texto da mensagem.
+5. Se quiser remover mensagens, selecione **Excluir mensagens** e confirme. Você precisa de **Gerenciar mensagens** para habilitar esse modo. A Fernn precisa dessa permissão nos canais onde vai agir. A exclusão ocorre após o envio, é irreversível e funciona mesmo sem canal de alertas. Para interromper, selecione **Desativado** e confirme.
+
+| Filtro     | Padrão quando selecionado                                                    |
+| ---------- | ---------------------------------------------------------------------------- |
+| Flood      | A partir da 6ª mensagem em 10 segundos                                       |
+| Repetição  | A partir da 3ª mensagem igual em 30 segundos                                 |
+| Menções    | Mais de 5 usuários ou cargos distintos                                       |
+| Maiúsculas | Pelo menos 75% em textos com 12 ou mais letras                               |
+| Emojis     | Mais de 10, incluindo emojis personalizados                                  |
+| Links      | Todos os links, convites do Discord ou domínios da lista, conforme a seleção |
+| Palavras   | Termos ou frases da lista                                                    |
+
+A Fernn avalia novas mensagens e edições recentes. Editar não aumenta o contador de flood. O contador é temporário, separado por servidor e membro, e considera até 64 mensagens recentes. A detecção de repetição compara assinaturas em memória. As configurações ficam no PostgreSQL. Os contadores reiniciam quando a Fernn reinicia ou a revisão das configurações muda.
+
 ### Ícones do servidor
 
 Abra **/configuracoes → Ícones do servidor** com **Gerenciar servidor**. A Fernn também precisa dessa permissão para trocar o ícone. A rotação começa desligada.
@@ -184,10 +206,11 @@ Os testes funcionam sem token. Para conectar o bot, crie um arquivo local `.env`
 | `DISCORD_TOKEN`         | Token do bot no Developer Portal, sem o prefixo Bot                                                                   |
 | `DISCORD_CLIENT_ID`     | ID da aplicação correspondente                                                                                        |
 | `DISCORD_DEVELOPER_IDS` | Opcional. IDs de usuários separados por vírgula. Se ficar vazio, ninguém pode usar ações exclusivas de desenvolvedor. |
+| `FERNN_MESSAGE_CONTENT` | Opcional. Defina como `true` somente com **Message Content Intent** autorizado em **Bot** no Developer Portal.        |
 | `FERNN_PREVIEW`         | Opcional. Ativa o painel privado no servidor de teste quando definido como `true`.                                    |
 | `DISCORD_GUILD_ID`      | Opcional. O inventário falha se o bot estiver fora deste servidor. Esse valor não limita o alcance da sincronização.  |
 
-Use o [Developer Portal](https://discord.com/developers/applications) para instalar o bot com os escopos `bot` e `applications.commands`. Habilite **Server Members Intent** em **Bot** para receber entradas, saídas e mudanças de membros. A Fernn solicita `Guilds`, `GuildMembers`, `GuildModeration`, `GuildMessages`, `GuildMessageReactions`, `GuildExpressions` e `GuildVoiceStates`. Ela dispensa `MessageContent` e `GuildPresences`. Mantenha o token fora do repositório e dos logs.
+Use o [Developer Portal](https://discord.com/developers/applications) para instalar o bot com os escopos `bot` e `applications.commands`. Habilite **Server Members Intent** em **Bot** para receber entradas, saídas e mudanças de membros. A Fernn solicita `Guilds`, `GuildMembers`, `GuildModeration`, `GuildMessages`, `GuildMessageReactions`, `GuildExpressions` e `GuildVoiceStates`. A Fernn dispensa `GuildPresences`. Para flood e menções, pode operar sem `MessageContent`. Para os demais filtros ao vivo, ative a opção acima e reinicie. O [acesso ao conteúdo](https://docs.discord.com/developers/events/gateway#message-content-intent) vale para a conexão inteira. Cada servidor escolhe quais filtros executar. Mantenha o token fora do repositório e dos logs.
 
 ## PostgreSQL
 

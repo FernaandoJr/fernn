@@ -8,7 +8,7 @@ import { failure, log } from "./log.ts";
 try {
   const config = readConfig(process.env);
   const api = createApi(config.token);
-  const services = {};
+  const services = { messageContent: process.env.FERNN_MESSAGE_CONTENT === "true" };
   const client = createClient(
     log,
     config.developerIds,

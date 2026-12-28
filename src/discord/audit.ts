@@ -18,6 +18,7 @@ import type { Services } from "../database/session.ts";
 
 export function auditLabels(lng: Language) {
   return {
+    automod: i18n.t("guardTitle", { lng }),
     ban: i18n.t("memberBanned", { lng }),
     unban: i18n.t("auditEventUnban", { lng }),
     kick: i18n.t("memberKicked", { lng }),
@@ -71,6 +72,7 @@ type Detail = {
   actor?: string | null | undefined;
   target?: string | null | undefined;
   time?: number;
+  quiet?: boolean;
   source?: string;
   avatar?: string | undefined;
   body?: string;
@@ -173,7 +175,7 @@ export async function record(
     body: (event.body || "<@" + event.target + ">").slice(0, 1800),
   };
   if (services.audit && !(await services.audit.insert(row))) return;
-  if (!privateChannel(guild, dest.id)) return;
+  if (event.quiet || !privateChannel(guild, dest.id)) return;
   if (related && group === "moderation") matches(guild, key, true);
   const avatar =
     event.avatar ??

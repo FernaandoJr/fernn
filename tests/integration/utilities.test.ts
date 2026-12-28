@@ -32,6 +32,7 @@ const person = {
 function fixture(services: Services = {}) {
   const log = vi.fn();
   services.automation ??= {
+    invalidate: vi.fn(),
     read: vi.fn().mockResolvedValue({ automation: {}, revision: 0, logChannelId: null }),
     save: vi.fn(),
     banner: vi.fn(),

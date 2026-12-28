@@ -43,7 +43,7 @@ Nos painéis de idioma, escolha uma opção e clique em **Confirmar**. A altera�
 
 ## Moderação
 
-A ajuda mostra os comandos de moderação conforme as permissões de quem a abriu. Para executar uma ação, informe o motivo, confira o alvo e confirme em até 60 segundos. O motivo fica no histórico e pode chegar ao membro por mensagem privada. Não inclua dados sigilosos.
+Abra um novo `/ajuda` e clique em **Moderação**. O botão abre diretamente a lista de comandos permitidos no canal ou explica por que nenhum está disponível. Quando a Fernn consegue consultar os IDs dos comandos no Discord, os nomes na ajuda são atalhos clicáveis. Para executar uma ação, informe o motivo, confira o alvo e confirme em até 60 segundos. O motivo fica no histórico e pode chegar ao membro por mensagem privada. Não inclua dados sigilosos.
 
 | Comandos em português     | Em inglês            | Permissão do moderador    | Como usar                                                                                                                                                |
 | ------------------------- | -------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |

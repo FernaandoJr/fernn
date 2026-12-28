@@ -131,7 +131,7 @@ export function createRegistry(
       cooldownMs: 2000,
       execute: (interaction) => runPing(interaction, interaction.client.ws.ping),
     },
-    ...utilities(ui.open, icons, services),
+    ...utilities(ui.open, icons, services, logger),
     ...moderationCommands(ui.open, icons, services, logger),
     ...(previewGuild ? [previewCommand(previewGuild, ui.open)] : []),
   ]);

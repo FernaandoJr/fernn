@@ -237,6 +237,7 @@ declare module "i18next" {
         durationSeconds: string;
         reasonLabel: string;
         actionNotStarted: string;
+        moderationUnavailable: string;
       };
     };
   }

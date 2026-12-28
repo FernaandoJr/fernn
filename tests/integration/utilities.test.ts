@@ -1,5 +1,7 @@
 import {
   ChannelType,
+  Collection,
+  ApplicationCommandType,
   ComponentType,
   InteractionContextType,
   Locale,
@@ -309,3 +311,36 @@ it("lista na ajuda somente as ações da equipe permitidas ao moderador", async 
   expect(page).not.toContain("/banir");
   expect(page).not.toContain("/historico");
 });
+
+it.each([true, false])(
+  "abre Moderação diretamente e respeita as permissões (%s)",
+  async (allowed) => {
+    const { run, dispatch, log } = fixture();
+    const id = "111111111111111111";
+    const cache = new Collection([
+      [id, { name: "ban", type: ApplicationCommandType.ChatInput, id }],
+    ]);
+    const { reply, text } = await run("help", {
+      client: { application: { commands: { cache } } },
+      memberPermissions: new PermissionsBitField(allowed ? P.Administrator : 0n),
+    });
+    expect(text).toContain("Moderação");
+    expect(log).toHaveBeenCalledWith("help.visibility", {
+      moderation: allowed ? 14 : 0,
+      owner: false,
+    });
+    const shortcut = click(control(reply, "jump"));
+    await dispatch(shortcut.input);
+    const result = JSON.stringify(shortcut.update.mock.calls);
+    expect(result).toContain("Página 4 de 4");
+    expect(result).not.toContain(":jump");
+    if (allowed) {
+      expect(result).toContain("</ban:" + id + ">");
+      expect(result).toContain("/historico");
+    } else {
+      expect(result).toContain("permissões de moderação");
+      expect(result).not.toContain("</ban:");
+      expect(result).not.toContain("/historico");
+    }
+  },
+);

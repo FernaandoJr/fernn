@@ -51,7 +51,7 @@ it("abre o painel pelo cliente, usa os emojis da aplicação e restringe o coman
     emitter.emit(Events.ClientReady, {
       user: { id: "bot" },
       guilds: { cache: new Map() },
-      application: { emojis: { fetch } },
+      application: { commands: { fetch: async () => new Map() }, emojis: { fetch } },
     });
     await vi.waitFor(() => expect(log).toHaveBeenCalledWith("emojis.loaded", { count: 1 }));
     const wrong = request({ commandName: "panel", guildId: "other" });

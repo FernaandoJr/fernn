@@ -227,5 +227,6 @@
   "actionNotice": "Moderation notice from {{guild}}",
   "durationSeconds": "Duration in seconds",
   "reasonLabel": "Reason",
-  "actionNotStarted": "Couldn’t verify the action or create the record. Nothing was applied."
+  "actionNotStarted": "Couldn’t verify the action or create the record. Nothing was applied.",
+  "moderationUnavailable": "Discord reported no moderation permissions for your account in this channel. Check your roles and the channel permissions."
 }

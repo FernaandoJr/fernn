@@ -31,6 +31,7 @@ type Page = Card & { label: string };
 export type Panel = {
   pages: readonly Page[];
   picker?: string;
+  shortcut?: number;
   form?: Form & { preview: (fields: ReadonlyMap<string, string>) => string };
   initial?: number;
   saveError?: string;
@@ -73,6 +74,14 @@ export function panels(log: Log, icons: Icons = new Map()) {
       spec.confirm || spec.save
         ? confirmation(lng, prefix)
         : buttons(button(prefix + "cancel", i18n.t("closePanel", { lng })));
+    if (spec.shortcut !== undefined && page !== spec.shortcut) {
+      const jump = spec.pages[spec.shortcut];
+      if (!jump) throw new RangeError(i18n.t("invalidInterface"));
+      actions.setComponents(
+        button(prefix + "jump", jump.label, ButtonStyle.Primary),
+        ...actions.components,
+      );
+    }
     if (spec.form)
       actions.setComponents(
         button(prefix + "edit", spec.form.button, ButtonStyle.Primary),
@@ -232,7 +241,8 @@ export function panels(log: Log, icons: Icons = new Map()) {
           remove(id, s);
           return;
         }
-        if (action === "prev") page--;
+        if (action === "jump" && spec.shortcut !== undefined) page = spec.shortcut;
+        else if (action === "prev") page--;
         else if (action === "next") page++;
         else return await invalid();
       } else return await invalid();

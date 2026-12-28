@@ -2,12 +2,15 @@ import { definitions, names, labels } from "./moderation-data.ts";
 import { logSettings } from "./records.ts";
 import {
   ChannelType,
+  chatInputApplicationCommandMention,
+  ApplicationCommandType,
   InteractionContextType,
   MessageFlags,
   PermissionFlagsBits,
   type ChatInputCommandInteraction,
   type SlashCommandBuilder,
 } from "discord.js";
+import type { Log } from "../log.ts";
 import type { Services } from "../database/session.ts";
 import { i18n, interactionLanguage, type Language } from "../i18n/index.ts";
 import { localize, localizedCommand } from "../i18n/discord.ts";
@@ -93,7 +96,7 @@ const languageData = localizedCommand((lng) => ({
 type Input = ChatInputCommandInteraction;
 type Data = Pick<SlashCommandBuilder, "toJSON">;
 
-function help(input: Input): Panel {
+function help(input: Input, log: Log): Panel {
   const lng = interactionLanguage(input);
   function group(label: string, commands: Data[]) {
     const lines = commands.map((builder) => {
@@ -101,7 +104,14 @@ function help(input: Input): Panel {
       // O nome precisa corresponder ao seletor do Discord, mesmo com preferência pessoal.
       const name = data.name_localizations?.[input.locale] ?? data.name;
       const description = data.description_localizations?.[lng] ?? data.description;
-      return `**/${name}**  ${description}`;
+      const registered = input.client.application?.commands.cache.find(
+        (command) =>
+          command.type === ApplicationCommandType.ChatInput && command.name === data.name,
+      );
+      const link = registered
+        ? chatInputApplicationCommandMention(data.name, registered.id)
+        : `**/${name}**`;
+      return `${link}  ${description}`;
     });
     return { tone: "info" as const, title: label, label, body: lines.join("\n\n") };
   }
@@ -109,10 +119,16 @@ function help(input: Input): Panel {
     .map((name) => definitions[name])
     .filter((def) => input.memberPermissions?.has(def.access.memberPermissions))
     .map((def) => def.data);
+  log("help.visibility", {
+    moderation: moderation.length,
+    owner: input.guild?.ownerId === input.user.id,
+  });
+  const modLabel = i18n.t("moderation", { lng });
   const guild = [serverinfoData, channelinfoData, roleinfoData];
   if (input.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) guild.push(settingsData);
   return {
     picker: i18n.t("helpCategory", { lng }),
+    shortcut: 3,
     pages: [
       group(i18n.t("profileCategory", { lng }), [
         languageData,
@@ -122,7 +138,14 @@ function help(input: Input): Panel {
       ]),
       group(i18n.t("serverCategory", { lng }), guild),
       group(i18n.t("botCategory", { lng }), [helpData, ping, botinfoData, uptimeData]),
-      ...(moderation.length ? [group(i18n.t("moderation", { lng }), moderation)] : []),
+      moderation.length
+        ? group(modLabel, moderation)
+        : {
+            label: modLabel,
+            title: modLabel,
+            tone: "info",
+            body: i18n.t("moderationUnavailable", { lng }),
+          },
     ],
   };
 }
@@ -131,6 +154,7 @@ export function utilities(
   open: (input: Input, spec: Panel) => Promise<void>,
   icons: Icons,
   services: Services,
+  log: Log,
 ): CommandDefinition[] {
   async function reply(input: Input, content: Card) {
     await input.reply({
@@ -157,7 +181,7 @@ export function utilities(
     command(uptimeData, (input) => reply(input, uptime(input))),
     command(roleinfoData, (input) => reply(input, role(input))),
     command(channelinfoData, (input) => reply(input, channel(input))),
-    command(helpData, (input) => open(input, help(input))),
+    command(helpData, (input) => open(input, help(input, log))),
     {
       data: settingsData,
       access: { guildOnly: true, memberPermissions: PermissionFlagsBits.ManageGuild },

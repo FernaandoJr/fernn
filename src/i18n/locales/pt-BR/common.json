@@ -227,5 +227,6 @@
   "actionNotice": "Aviso de moderação de {{guild}}",
   "durationSeconds": "Duração em segundos",
   "reasonLabel": "Motivo",
-  "actionNotStarted": "Não consegui validar a ação ou criar o registro. Nenhuma alteração foi aplicada."
+  "actionNotStarted": "Não consegui validar a ação ou criar o registro. Nenhuma alteração foi aplicada.",
+  "moderationUnavailable": "O Discord não informou permissões de moderação para sua conta neste canal. Confira seus cargos e as permissões do canal."
 }

@@ -30,6 +30,14 @@ export function createClient(
     },
     true,
   );
+  events.listen(
+    Events.ClientReady,
+    async (ready) => {
+      const commands = await ready.application.commands.fetch();
+      log("commands.loaded", { count: commands.size });
+    },
+    true,
+  );
   events.listen(Events.Error, (error) => log("client.error", failure(error)));
   events.listen(Events.ShardError, (error, shard) =>
     log("gateway.error", { shard, ...failure(error) }),

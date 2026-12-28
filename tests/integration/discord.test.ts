@@ -93,7 +93,10 @@ it("entrega /ping ao listener real do cliente sem abrir uma conexão", async () 
     });
     expect(interaction.reply).toHaveBeenCalledOnce();
     emitter.emit(Events.ClientReady, {
-      application: { emojis: { fetch: async () => new Map() } },
+      application: {
+        commands: { fetch: async () => new Map() },
+        emojis: { fetch: async () => new Map() },
+      },
       user: { id: appId },
       guilds: { cache: new Map() },
     });
@@ -292,7 +295,10 @@ it("o listener do Discord continua respondendo quando o PostgreSQL fecha a conex
   const detach = synchronizeClient(client, repository(db), log);
   try {
     emitter.emit(Events.ClientReady, {
-      application: { emojis: { fetch: async () => new Map() } },
+      application: {
+        commands: { fetch: async () => new Map() },
+        emojis: { fetch: async () => new Map() },
+      },
       user: { id: appId },
       guilds: { cache: new Map() },
     });

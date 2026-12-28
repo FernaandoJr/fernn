@@ -8,13 +8,17 @@ O Fernn usa o idioma da pessoa que enviou a interação. A tradução segue a va
 
 | Idioma do Discord                        | Descrição no seletor de comandos | Antes da primeira medição          |
 | ---------------------------------------- | -------------------------------- | ---------------------------------- |
-| Português brasileiro                     | Mostra a latência do Fernn.      | Aguardando medição.                |
+| Português brasileiro                     | Mostra a latência do Fernn.      | Aguardando a primeira medição.     |
 | Inglês americano ou britânico            | Shows Fernn’s latency.           | Waiting for the first measurement. |
 | Espanhol da Espanha ou da América Latina | Muestra la latencia de Fernn.    | Esperando la primera medición.     |
 
-Os catálogos ficam em [src/i18n/locales](src/i18n/locales). Para adicionar uma língua, crie o catálogo a partir de `en-US.ts` e registre a variante em [src/i18n/index.ts](src/i18n/index.ts). Mantenha os parâmetros entre chaves, como `{ms}`. Use `localizedCommand` ao definir comandos e `translator(interaction.locale)` para respostas individuais. Em eventos automáticos, passe `guild.preferredLocale` ao tradutor. A função `plural` escolhe a forma de acordo com o idioma.
+Cada idioma tem um arquivo [common.json](src/i18n/locales/pt-BR/common.json) com chaves simples em camelCase. O namespace padrão do i18next é `common`. Por exemplo, `i18n.t("latencyInMilliseconds", { lng, ms: 42 })` usa a mensagem `{{ms, number}} ms`. O código passa o idioma em cada chamada para manter as respostas independentes. As mensagens de erro do terminal seguem o idioma do sistema.
 
-Execute `bun run check` para conferir traduções, variáveis, limites de texto, colisões de nomes e respostas simultâneas. Alterações em nomes ou descrições exigem atualizar o registro no Discord. Alterações nas mensagens exigem reiniciar o processo com a nova compilação.
+Para adicionar um idioma, crie `src/i18n/locales/<idioma>/common.json` a partir do [inglês](src/i18n/locales/en-US/common.json) e registre o catálogo em [src/i18n/index.ts](src/i18n/index.ts). Preserve as variáveis e seus formatos nas traduções.
+
+- Execute `bun run i18n:generate` ao adicionar ou remover chaves ou alterar parâmetros. Inclua o arquivo de tipos gerado no commit.
+- Execute `bun run i18n:check` para validar os catálogos, os usos das chaves e os tipos. O CI também roda essa verificação.
+- Use `bun run check` para validar o projeto inteiro. Mudanças em nomes ou descrições exigem atualizar o registro no Discord. Mudanças nas respostas exigem reiniciar o processo com a nova compilação.
 
 ## Preparação
 

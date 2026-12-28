@@ -1,22 +1,20 @@
 import { InteractionContextType, MessageFlags, type ChatInputCommandInteraction } from "discord.js";
-import { translator } from "../i18n/index.ts";
+import { i18n, resolveLanguage } from "../i18n/index.ts";
 import { localizedCommand } from "../i18n/discord.ts";
 
-export const ping = localizedCommand("ping").setContexts(InteractionContextType.Guild);
-
-export function pingText(gateway: number, locale: string) {
-  const { t } = translator(locale);
-  return !Number.isFinite(gateway) || gateway < 0
-    ? t("ping.waiting")
-    : t("ping.result", { ms: Math.round(gateway) });
-}
+export const ping = localizedCommand((lng) => ({
+  name: i18n.t("pingCommand", { lng }),
+  description: i18n.t("showLatency", { lng }),
+})).setContexts(InteractionContextType.Guild);
 
 export async function runPing(
   interaction: Pick<ChatInputCommandInteraction, "reply" | "locale">,
   gateway: number,
 ) {
-  await interaction.reply({
-    content: pingText(gateway, interaction.locale),
-    flags: MessageFlags.Ephemeral,
-  });
+  const lng = resolveLanguage(interaction.locale);
+  const content =
+    !Number.isFinite(gateway) || gateway < 0
+      ? i18n.t("waitingForLatency", { lng })
+      : i18n.t("latencyInMilliseconds", { lng, ms: Math.round(gateway) });
+  await interaction.reply({ content, flags: MessageFlags.Ephemeral });
 }

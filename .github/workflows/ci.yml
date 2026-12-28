@@ -29,6 +29,8 @@ jobs:
           bun-version: 1.3.14
       - name: Instalar versões do lockfile
         run: bun ci
+      - name: Validar catálogos e tipos de tradução
+        run: bun run i18n:check
       - name: Conferir formatação
         run: bun run format:check
       - name: Analisar código

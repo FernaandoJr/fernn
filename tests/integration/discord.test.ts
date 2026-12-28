@@ -1,3 +1,4 @@
+import { i18n } from "../../src/i18n/index.ts";
 import { Events, MessageFlags, Routes } from "discord.js";
 import { expect, it, vi } from "vitest";
 import { commands } from "../../src/commands/registry.ts";
@@ -63,7 +64,7 @@ it("entrega /ping ao listener real do cliente sem abrir uma conexão", async () 
     emitter.emit(Events.InteractionCreate, interaction);
     await vi.waitFor(() => expect(log).toHaveBeenCalledWith("command.ok", { command: "ping" }));
     expect(interaction.reply).toHaveBeenCalledWith({
-      content: "Aguardando medição.",
+      content: "Aguardando a primeira medição.",
       flags: MessageFlags.Ephemeral,
     });
     expect(interaction.reply).toHaveBeenCalledOnce();
@@ -148,14 +149,14 @@ it.each([
 it("bloqueia credenciais de outra aplicação", async () => {
   const { api, run } = discord();
   api.get.mockResolvedValueOnce({ id: "other" });
-  await expect(run("clear", ...confirm)).rejects.toThrow(/diverge/);
+  await expect(run("clear", ...confirm)).rejects.toThrow(i18n.t("applicationMismatch"));
   expect(api.delete).not.toHaveBeenCalled();
 });
 
 it("bloqueia se o servidor esperado está ausente", async () => {
   const { api, run } = discord();
   api.get.mockResolvedValueOnce({ id: appId }).mockResolvedValueOnce([]);
-  await expect(run("sync", ...confirm)).rejects.toThrow(/inacessível/);
+  await expect(run("sync", ...confirm)).rejects.toThrow(i18n.t("testServerUnavailable"));
   expect(api.delete).not.toHaveBeenCalled();
 });
 
@@ -173,12 +174,12 @@ it("aborta antes de escrever se falta acesso a um servidor", async () => {
 it("bloqueia resposta de outro escopo ou coleção inválida", async () => {
   const { api, run, local } = discord();
   local.push({ id: "3", name: "other", type: 1, application_id: appId });
-  await expect(run("clear", ...confirm)).rejects.toThrow(/escopo/);
+  await expect(run("clear", ...confirm)).rejects.toThrow(i18n.t("unexpectedCommand"));
   api.get
     .mockResolvedValueOnce({ id: appId })
     .mockResolvedValueOnce([{ id: guildId }])
     .mockResolvedValueOnce(null);
-  await expect(run("clear", ...confirm)).rejects.toThrow(/inválida/);
+  await expect(run("clear", ...confirm)).rejects.toThrow(i18n.t("invalidCommandList"));
   expect(api.delete).not.toHaveBeenCalled();
 });
 
@@ -192,7 +193,7 @@ it("não prossegue quando o backup falha", async () => {
 it("detecta divergência na verificação final", async () => {
   const { api, run } = discord();
   api.delete.mockResolvedValue(undefined);
-  await expect(run("clear", ...confirm)).rejects.toThrow(/divergente/);
+  await expect(run("clear", ...confirm)).rejects.toThrow(i18n.t("commandVerificationFailed"));
 });
 
 it("pagina pelos servidores e bloqueia ciclos e respostas inválidas", async () => {
@@ -202,9 +203,9 @@ it("pagina pelos servidores e bloqueia ciclos e respostas inválidas", async () 
   expect(await guildIds(api)).toHaveLength(201);
   expect(api.get.mock.calls[1]?.[1]?.query?.get("after")).toBe("200");
   api.get.mockResolvedValueOnce(page).mockResolvedValueOnce(page);
-  await expect(guildIds(api)).rejects.toThrow(/Paginação/);
+  await expect(guildIds(api)).rejects.toThrow(i18n.t("invalidServerPage"));
   api.get.mockResolvedValueOnce(null);
-  await expect(guildIds(api)).rejects.toThrow(/inválida/);
+  await expect(guildIds(api)).rejects.toThrow(i18n.t("invalidServerList"));
 });
 
 it("trata opções omitidas como vazias e remove permissões antigas de ping", async () => {

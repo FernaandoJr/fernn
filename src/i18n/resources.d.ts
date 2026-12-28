@@ -1,0 +1,31 @@
+// Gerado por bun run i18n:generate.
+import "i18next";
+declare module "i18next" {
+  interface CustomTypeOptions {
+    defaultNS: "common";
+    strictKeyChecks: true;
+    strictInterpolationChecks: true;
+    keySeparator: false;
+    resources: {
+      common: {
+        pingCommand: string;
+        showLatency: string;
+        waitingForLatency: string;
+        latencyInMilliseconds: "{{ms, number}}";
+        invalidSetting: "{{setting}}";
+        invalidDiscordResponse: string;
+        applicationMismatch: string;
+        invalidServerList: string;
+        invalidServerPage: string;
+        testServerUnavailable: string;
+        invalidCommandList: string;
+        unexpectedCommand: string;
+        unknownOperation: string;
+        invalidConfirmation: string;
+        commandVerificationFailed: string;
+        duplicateCommand: string;
+        duplicateLocalizedCommand: "{{locale}} {{name}}";
+      };
+    };
+  }
+}

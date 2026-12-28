@@ -1,3 +1,4 @@
+import { i18n } from "../i18n/index.ts";
 import { SetupError } from "../log.ts";
 import type { Config } from "../config.ts";
 import type { Api } from "../discord/api.ts";
@@ -13,7 +14,7 @@ function modeFrom(value: string | undefined): Mode {
     value === "deploy"
   )
     return value;
-  throw new SetupError("Operação desconhecida.");
+  throw new SetupError(i18n.t("unknownOperation"));
 }
 
 export async function manage(
@@ -26,7 +27,7 @@ export async function manage(
   const mode = modeFrom(args[0]);
   const confirmed = args.length === 3 && args[1] === "--apply" && args[2] === config.appId;
   if (args.length !== 1 && (!confirmed || mode === "list" || mode === "diff"))
-    throw new SetupError("Confirmação inválida.");
+    throw new SetupError(i18n.t("invalidConfirmation"));
   const scopes = await inventory(api, config);
   const actions = plan(scopes, mode);
   log("commands.inventory", {
@@ -56,6 +57,6 @@ export async function manage(
   await backup(scopes);
   await apply(api, config.appId, actions);
   const remaining = plan(await inventory(api, config), mode);
-  if (remaining.length) throw new SetupError("Verificação final divergente.");
+  if (remaining.length) throw new SetupError(i18n.t("commandVerificationFailed"));
   log("commands.verified", { changes: actions.length });
 }

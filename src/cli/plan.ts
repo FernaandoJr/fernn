@@ -1,3 +1,4 @@
+import { i18n } from "../i18n/index.ts";
 import { isDeepStrictEqual } from "node:util";
 import { SetupError } from "../log.ts";
 import { ApplicationCommandType, Routes } from "discord.js";
@@ -18,7 +19,7 @@ export async function inventory(api: Api, config: Config): Promise<Inventory> {
   await verifyIdentity(api, config.appId);
   const guilds = await guildIds(api);
   if (config.guildId && !guilds.includes(config.guildId))
-    throw new SetupError("Servidor de teste inacessível.");
+    throw new SetupError(i18n.t("testServerUnavailable"));
   const scopes: Inventory = [];
   for (const guild of [null, ...guilds]) {
     const route =
@@ -28,7 +29,7 @@ export async function inventory(api: Api, config: Config): Promise<Inventory> {
     const response: unknown = await api.get(route, {
       query: new URLSearchParams({ with_localizations: "true" }),
     });
-    if (!Array.isArray(response)) throw new SetupError("Lista de comandos inválida.");
+    if (!Array.isArray(response)) throw new SetupError(i18n.t("invalidCommandList"));
     const items = response.map((item: unknown) => {
       const raw = object(item);
       const { id, name, type } = raw;
@@ -40,7 +41,7 @@ export async function inventory(api: Api, config: Config): Promise<Inventory> {
         typeof name !== "string" ||
         typeof type !== "number"
       )
-        throw new SetupError("Comando fora do escopo esperado.");
+        throw new SetupError(i18n.t("unexpectedCommand"));
       return { id, name, type, raw };
     });
     scopes.push({ guild, commands: items });

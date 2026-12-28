@@ -2,6 +2,7 @@
   "compilerOptions": {
     "target": "ES2024",
     "module": "NodeNext",
+    "resolveJsonModule": true,
     "verbatimModuleSyntax": true,
     "types": ["node"],
     "strict": true,
@@ -17,5 +18,5 @@
     "rewriteRelativeImportExtensions": true,
     "noEmit": true
   },
-  "include": ["src", "tests", "vitest.config.ts"]
+  "include": ["scripts", "src", "tests", "vitest.config.ts"]
 }

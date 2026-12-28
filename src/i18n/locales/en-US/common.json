@@ -1,0 +1,19 @@
+{
+  "pingCommand": "ping",
+  "showLatency": "Shows Fernn’s latency.",
+  "waitingForLatency": "Waiting for the first measurement.",
+  "latencyInMilliseconds": "{{ms, number}} ms",
+  "invalidSetting": "{{setting}} is missing or invalid.",
+  "invalidDiscordResponse": "Discord returned an invalid response.",
+  "applicationMismatch": "The bot token does not match DISCORD_CLIENT_ID.",
+  "invalidServerList": "Discord returned an invalid server list.",
+  "invalidServerPage": "Discord returned a duplicate or invalid server ID during pagination.",
+  "testServerUnavailable": "The bot cannot access the test server.",
+  "invalidCommandList": "Discord returned an invalid command list.",
+  "unexpectedCommand": "A command is invalid or outside the expected scope.",
+  "unknownOperation": "Unknown operation.",
+  "invalidConfirmation": "Invalid confirmation. Check the operation and application ID.",
+  "commandVerificationFailed": "The registered commands differ from the expected result.",
+  "duplicateCommand": "Duplicate command name.",
+  "duplicateLocalizedCommand": "Duplicate command name in {{locale}} ({{name}})."
+}

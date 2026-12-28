@@ -1,3 +1,4 @@
+import { i18n } from "../i18n/index.ts";
 import { checkLocalizedNames } from "../i18n/discord.ts";
 import { type SlashCommandBuilder } from "discord.js";
 import { ping, runPing } from "./ping.ts";
@@ -8,7 +9,7 @@ export function registry(
   const handlers = new Map<string, typeof runPing>();
   const payload = definitions.map(({ data, execute }) => {
     const command = data.toJSON();
-    if (handlers.has(command.name)) throw new Error("Nome de comando duplicado.");
+    if (handlers.has(command.name)) throw new Error(i18n.t("duplicateCommand"));
     handlers.set(command.name, execute);
     return command;
   });

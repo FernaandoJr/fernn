@@ -1,26 +1,19 @@
 import { Locale } from "discord.js";
-import en from "./locales/en-US.ts";
-import es from "./locales/es-ES.ts";
-import pt from "./locales/pt-BR.ts";
-
-type MessageKey = keyof typeof en.messages;
-export type CommandKey = keyof typeof en.commands;
-type Catalog = {
-  commands: Record<CommandKey, { name: string; description: string }>;
-  messages: Record<MessageKey, string>;
-};
+import { createInstance } from "i18next";
+import en from "./locales/en-US/common.json" with { type: "json" };
+import es from "./locales/es-ES/common.json" with { type: "json" };
+import pt from "./locales/pt-BR/common.json" with { type: "json" };
 
 export const catalogs = {
-  [Locale.EnglishUS]: en,
-  [Locale.PortugueseBR]: pt,
-  [Locale.SpanishES]: es,
-} satisfies Partial<Record<Locale, Catalog>>;
+  [Locale.EnglishUS]: { common: en },
+  [Locale.PortugueseBR]: { common: pt },
+  [Locale.SpanishES]: { common: es },
+} satisfies Partial<Record<Locale, { common: typeof en }>>;
 
 export type Language = keyof typeof catalogs;
 export const languages = Object.keys(catalogs) as Language[];
 export const defaultLanguage = Locale.EnglishUS;
 
-// Primeiro a variante exata, depois a primeira tradução da mesma língua.
 export function resolveLanguage(locale?: string | null): Language {
   const tag = locale?.toLowerCase();
   const language = tag?.split("-")[0];
@@ -31,28 +24,29 @@ export function resolveLanguage(locale?: string | null): Language {
   );
 }
 
-type Fields<S extends string> = S extends `${string}{${infer Key}}${infer Tail}`
-  ? Key | Fields<Tail>
-  : never;
-type Args<K extends MessageKey> =
-  Fields<(typeof en.messages)[K]> extends never
-    ? []
-    : [values: Record<Fields<(typeof en.messages)[K]>, string | number>];
-
-export function translator(locale?: string | null) {
-  const language = resolveLanguage(locale);
-  const messages = catalogs[language].messages;
-  function t<K extends MessageKey>(key: K, ...args: Args<K>) {
-    const values: Record<string, string | number> | undefined = args[0];
-    return messages[key].replace(/\{(\w+)\}/g, (_, field: string) => String(values?.[field]));
+export const i18n = createInstance();
+const development = process.env.NODE_ENV !== "production";
+// Um idioma incompleto pode usar o inglês antes de disparar missingKeyHandler.
+if (development) {
+  for (const lng of languages) {
+    for (const key of Object.keys(en) as (keyof typeof en)[]) {
+      if (!catalogs[lng].common[key]?.trim()) console.warn(`[i18n] ${lng} missing common.${key}`);
+    }
   }
-
-  function plural(
-    count: number,
-    forms: Partial<Record<Intl.LDMLPluralRule, string>> & { other: string },
-  ) {
-    const category = new Intl.PluralRules(language).select(count);
-    return forms[category] ?? forms.other;
-  }
-  return { language, t, plural };
 }
+
+await i18n.init({
+  resources: catalogs,
+  ns: ["common"],
+  defaultNS: "common",
+  keySeparator: false,
+  lng: resolveLanguage(Intl.DateTimeFormat().resolvedOptions().locale),
+  fallbackLng: defaultLanguage,
+  supportedLngs: languages,
+  load: "currentOnly",
+  returnEmptyString: false,
+  interpolation: { escapeValue: false },
+  saveMissing: development,
+  saveMissingTo: "current",
+  missingKeyHandler: ([lng], ns, key) => console.warn(`[i18n] ${lng} missing ${ns}.${key}`),
+});

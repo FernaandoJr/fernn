@@ -1,7 +1,8 @@
+import { i18n } from "../../src/i18n/index.ts";
 import { describe, expect, it, vi } from "vitest";
 import { GatewayIntentBits, Locale, MessageFlags, SlashCommandBuilder } from "discord.js";
 import { commands, registry } from "../../src/commands/registry.ts";
-import { ping, pingText, runPing } from "../../src/commands/ping.ts";
+import { ping, runPing } from "../../src/commands/ping.ts";
 import { readConfig } from "../../src/config.ts";
 import { failure, log, SetupError } from "../../src/log.ts";
 import { createApi, object } from "../../src/discord/api.ts";
@@ -68,13 +69,18 @@ describe("registro e resposta", () => {
   });
   it("recusa nomes duplicados e comandos incompletos", () => {
     const definition = { data: ping, execute: runPing };
-    expect(() => registry([definition, definition])).toThrow(/duplicado/);
+    expect(() => registry([definition, definition])).toThrow(i18n.t("duplicateCommand"));
     expect(() => registry([{ ...definition, data: new SlashCommandBuilder() }])).toThrow();
   });
-  it("mostra apenas a latência em milissegundos", () => {
-    expect(pingText(42.2, Locale.PortugueseBR)).toBe("42 ms");
-    expect(pingText(0, Locale.PortugueseBR)).toBe("0 ms");
-    expect(pingText(-1, Locale.PortugueseBR)).toBe("Aguardando medição.");
+  it.each([
+    [42.2, "42 ms"],
+    [0, "0 ms"],
+    [-1, "Aguardando a primeira medição."],
+    [NaN, "Aguardando a primeira medição."],
+  ] as const)("mostra apenas a latência para %s", async (value, content) => {
+    const reply = vi.fn();
+    await runPing({ reply, locale: Locale.PortugueseBR }, value);
+    expect(reply).toHaveBeenCalledWith({ content, flags: MessageFlags.Ephemeral });
   });
   it("responde em privado", async () => {
     const reply = vi.fn();

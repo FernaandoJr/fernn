@@ -16,11 +16,13 @@
     "test:integration": "vitest run tests/integration",
     "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
+    "i18n:generate": "node scripts/i18n.ts --write",
+    "i18n:check": "node scripts/i18n.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --type-aware --deny-warnings src tests vitest.config.ts",
+    "lint": "oxlint --type-aware --deny-warnings scripts src tests vitest.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "bun run format:check && bun run lint && bun run typecheck && bun run test:coverage && bun run build && bun audit --audit-level=high",
+    "check": "bun run i18n:check && bun run format:check && bun run lint && bun run typecheck && bun run test:coverage && bun run build && bun audit --audit-level=high",
     "commands:list": "node --env-file-if-exists=.env src/cli/commands.ts list",
     "commands:diff": "node --env-file-if-exists=.env src/cli/commands.ts diff",
     "commands:clear": "node --env-file-if-exists=.env src/cli/commands.ts clear",
@@ -28,12 +30,14 @@
     "commands:sync": "node --env-file-if-exists=.env src/cli/commands.ts sync"
   },
   "dependencies": {
-    "discord.js": "14.29.0"
+    "discord.js": "14.29.0",
+    "i18next": "27.2.17"
   },
   "devDependencies": {
     "@types/node": "24",
     "@vitest/coverage-v8": "5.1.2",
     "@vitest/ui": "5.1.2",
+    "oxc-parser": "0.165.1",
     "oxlint": "1.100.0",
     "oxlint-tsgolint": "7.1.2000",
     "prettier": "3.10.3",

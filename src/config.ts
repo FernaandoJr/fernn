@@ -1,3 +1,4 @@
+import { i18n } from "./i18n/index.ts";
 import { SetupError } from "./log.ts";
 export interface Config {
   token: string;
@@ -7,12 +8,14 @@ export interface Config {
 
 export function readConfig(env: Readonly<Record<string, string | undefined>>): Config {
   const token = env.DISCORD_TOKEN?.trim();
-  if (!token || /\s/.test(token)) throw new SetupError("DISCORD_TOKEN ausente ou inválido.");
+  if (!token || /\s/.test(token))
+    throw new SetupError(i18n.t("invalidSetting", { setting: "DISCORD_TOKEN" }));
   const appId = env.DISCORD_CLIENT_ID?.trim();
   const guildId = env.DISCORD_GUILD_ID?.trim();
   const snowflake = /^[1-9]\d{16,19}$/;
   if (!appId || !snowflake.test(appId))
-    throw new SetupError("DISCORD_CLIENT_ID ausente ou inválido.");
-  if (guildId && !snowflake.test(guildId)) throw new SetupError("DISCORD_GUILD_ID inválido.");
+    throw new SetupError(i18n.t("invalidSetting", { setting: "DISCORD_CLIENT_ID" }));
+  if (guildId && !snowflake.test(guildId))
+    throw new SetupError(i18n.t("invalidSetting", { setting: "DISCORD_GUILD_ID" }));
   return { token, appId, ...(guildId ? { guildId } : {}) };
 }

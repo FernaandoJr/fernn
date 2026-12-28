@@ -98,7 +98,7 @@ function fixture(services: Services = {}) {
 afterEach(() => loadPreferences({ users: new Map(), guilds: new Map() }));
 
 it("limita os comandos globais aos servidores e traduz opções e descrições", () => {
-  expect(commands.payload).toHaveLength(28);
+  expect(commands.payload).toHaveLength(29);
   for (const data of commands.payload) {
     expect(data.contexts).toEqual([InteractionContextType.Guild]);
     if (!("description" in data)) throw Error();
@@ -347,7 +347,7 @@ it.each([true, false])(
     });
     expect(text).toContain("Moderação");
     expect(log).toHaveBeenCalledWith("help.visibility", {
-      moderation: allowed ? 14 : 0,
+      moderation: allowed ? 15 : 0,
       owner: false,
     });
     const shortcut = click(control(reply, "jump"));

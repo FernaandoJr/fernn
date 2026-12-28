@@ -36,35 +36,33 @@ export function departureFilter(log: Log) {
 
   return async (
     member: GuildMember | PartialGuildMember,
-    reasons: readonly DepartureReason[],
     at: number,
-  ) => {
-    if (!needsAudit(reasons)) return true;
+  ): Promise<DepartureReason | undefined> => {
     const { guild } = member;
     if (!guild.members.me?.permissions.has(P.ViewAuditLog)) {
       log("farewell.audit_denied");
-      return false;
+      return;
     }
     const batch = batches.get(guild) ?? audit(guild, at);
     batches.set(guild, batch);
     const result = await batch;
-    if (!result || guild.members.cache.has(member.id)) return false;
+    if (!result || guild.members.cache.has(member.id)) return;
     // Uma página cheia pode ter omitido o registro relevante. Uma limpeza em massa não indica os IDs.
-    if (result.entries.size >= limit) return false;
+    if (result.entries.size >= limit) return;
     const from = Math.max(at - windowMs, member.joinedTimestamp ?? 0);
     let reason: DepartureReason = "leave";
     for (const entry of result.entries.values()) {
       if (entry.createdTimestamp < from || entry.createdTimestamp > at + windowMs) continue;
-      if (entry.action === AuditLogEvent.MemberPrune) return false;
+      if (entry.action === AuditLogEvent.MemberPrune) return;
       if (entry.targetId !== member.id) continue;
       if (
         entry.action === AuditLogEvent.MemberBanAdd ||
         entry.action === AuditLogEvent.MemberKick
       ) {
-        if (reason !== "leave") return false;
+        if (reason !== "leave") return;
         reason = entry.action === AuditLogEvent.MemberBanAdd ? "ban" : "kick";
       }
     }
-    return reasons.includes(reason);
+    return reason;
   };
 }

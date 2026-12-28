@@ -56,11 +56,12 @@ function fixture(enabled = true) {
     ["b", { id: "b", pinned: true, bulkDeletable: true }],
     ["c", { id: "c", pinned: false, bulkDeletable: false }],
   ]);
+  const everyone = { id: guildId };
   const channel = {
     id: channelId,
     type: ChannelType.GuildText,
     send: vi.fn(),
-    permissionsFor: vi.fn().mockReturnValue(admin),
+    permissionsFor: vi.fn((target: unknown) => (target === everyone ? empty : admin)),
     permissionOverwrites: { cache: new Map([[guildId, permissions]]), edit: vi.fn() },
     messages: { fetch: vi.fn().mockResolvedValue(messages), delete: vi.fn() },
     bulkDelete: vi.fn(),
@@ -68,6 +69,7 @@ function fixture(enabled = true) {
   };
   const guild = {
     id: guildId,
+    roles: { everyone },
     name: "Fernn",
     ownerId: "777777777777777777",
     bans: { remove: vi.fn() },

@@ -1,5 +1,5 @@
+import { privateChannel, record } from "../discord/audit.ts";
 import {
-  ChannelType,
   MessageFlags,
   PermissionFlagsBits as P,
   type ButtonInteraction,
@@ -67,12 +67,7 @@ export function describe(lng: Language, row: Case) {
 }
 
 function destination(input: ButtonInteraction, id: string) {
-  const channel = input.guild?.channels.cache.get(id);
-  const me = input.guild?.members.me;
-  const required = P.ViewChannel | P.SendMessages;
-  if (channel?.type !== ChannelType.GuildText || !me || !channel.permissionsFor(me)?.has(required))
-    return;
-  return channel;
+  if (input.guild) return privateChannel(input.guild, id);
 }
 
 export function logSettings(
@@ -100,6 +95,14 @@ export function logSettings(
         return { tone: "error", body: i18n.t("missingMemberPermissions", { lng }) };
       if (
         id &&
+        button.guild?.channels.cache
+          .get(id)
+          ?.permissionsFor(button.guild.roles.everyone)
+          ?.has(P.ViewChannel)
+      )
+        return { tone: "warning", body: i18n.t("privateLogOnly", { lng }) };
+      if (
+        id &&
         !destination(button, id)
           ?.permissionsFor(button.user.id)
           ?.has(P.ViewChannel | P.SendMessages)
@@ -115,7 +118,12 @@ export function logSettings(
   };
 }
 
-export async function notify(input: ButtonInteraction, row: Case, store: ModerationStore) {
+export async function notify(
+  input: ButtonInteraction,
+  row: Case,
+  store: ModerationStore,
+  services: Services,
+) {
   const { guildId, targetId, action } = row;
   const lng = interactionLanguage(input);
   const language = serverLanguage(guildId);
@@ -125,7 +133,21 @@ export async function notify(input: ButtonInteraction, row: Case, store: Moderat
     const id = await store.logChannel(guildId);
     if (id) {
       const target = destination(input, id);
-      if (target) await target.send({ ...options, content: describe(language, row) });
+      if (target && input.guild)
+        await record(
+          services,
+          input.guild,
+          "moderation",
+          {
+            id: "case:" + row.id,
+            action: row.action,
+            actor: row.moderatorId,
+            target: row.targetId,
+            time: row.createdAt.getTime(),
+            body: summary(language, row),
+          },
+          target,
+        );
       else warnings.push(i18n.t("logFailed", { lng }));
     }
   } catch {

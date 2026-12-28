@@ -1,3 +1,4 @@
+import { auditData, auditPermission, auditCommand } from "./audit.ts";
 import { roomData, openRoom } from "./voice.ts";
 import { rolesData, openRoles } from "./roles.ts";
 import { openSettings } from "./settings.ts";
@@ -118,10 +119,11 @@ function help(input: Input, log: Log): Panel {
     });
     return { tone: "info" as const, title: label, label, body: lines.join("\n\n") };
   }
-  const moderation = names
+  const moderation: Data[] = names
     .map((name) => definitions[name])
     .filter((def) => input.memberPermissions?.has(def.access.memberPermissions))
     .map((def) => def.data);
+  if (input.memberPermissions?.has(auditPermission)) moderation.push(auditData);
   log("help.visibility", {
     moderation: moderation.length,
     owner: input.guild?.ownerId === input.user.id,
@@ -184,6 +186,7 @@ export function utilities(
     command(uptimeData, (input) => reply(input, uptime(input))),
     command(roleinfoData, (input) => reply(input, role(input))),
     command(channelinfoData, (input) => reply(input, channel(input))),
+    auditCommand(services),
     command(roomData, (input) => openRoom(input, open, services)),
     command(rolesData, (input) => openRoles(input, open, services, icons)),
     command(helpData, (input) => open(input, help(input, log))),

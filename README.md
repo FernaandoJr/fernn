@@ -1,6 +1,6 @@
 # Fernn
 
-Bot de Discord em TypeScript para Node.js 24. Os 28 comandos globais estão disponíveis nos servidores e respondem em privado. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
+Bot de Discord em TypeScript para Node.js 24. Os 29 comandos globais estão disponíveis nos servidores e respondem em privado. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
 
 ## Idiomas
 
@@ -55,11 +55,19 @@ Abra `/configuracoes` sem argumentos e use o seletor abaixo de **Geral**. Cada s
 - **Cargos selecionáveis** oferece até dez cargos pelo comando privado `/cargos`. O membro escolhe pelo menu ou pelos botões e confirma em **Adicionar cargo** ou **Remover cargo**. Desativar a lista preserva os cargos já atribuídos.
 - **Cargos por reação** permite configurar até 20 mensagens com até 10 cargos por mensagem. **Criar mensagem** publica a lista da Fernn no canal de texto escolhido. **Usar mensagem existente** recebe o link de um post do mesmo servidor e mantém o texto original. Escolha os cargos, clique em **Configurar mensagem e emojis** e digite um emoji por cargo, separados por espaços (por exemplo, 🎮 🎵 :jogos:). Confira a ordem na prévia e confirme. A Fernn precisa ver o canal, ler o histórico, adicionar reações e gerenciar os cargos. Para publicar, também precisa enviar mensagens.
 - As novas reações dão cargos e desfazê-las retira apenas o que a Fernn concedeu por aquela mensagem. Não há varredura de reações anteriores. Para mudar os vínculos, use **Ver ou desativar uma mensagem**, desative e configure de novo. Desativar preserva os cargos recebidos. A Fernn apaga o post que criou ou retira suas próprias reações de um post existente.
-- **Registros de eventos** exige um canal de texto oculto para `@everyone`. Revise quais cargos podem vê-lo. Selecione os grupos de eventos de interesse, como mensagens, entrada e saída, apelidos e cargos dos membros, alterações em canais e cargos ou movimentação em voz. O canal de moderação é configurado separadamente.
+- Em **Registros de eventos**, selecione uma ou mais categorias e um canal de texto privado. Confira a prévia e confirme. Repita para atribuir outros canais. **Desativar** afeta só as categorias selecionadas. Quem já usava um único destino mantém a configuração. Escolha **Moderação** na central para definir o canal da equipe. Todos os destinos precisam estar ocultos para @everyone. Revise também os cargos com acesso.
 
 Para configurar cargos, é preciso também **Gerenciar cargos**. Escolha cargos abaixo do seu e do cargo da Fernn. Cargos de integrações ou com permissões administrativas e de moderação são recusados. Confira quais canais privados cada cargo libera antes de disponibilizá-lo a todos.
 
-Os registros de edição e exclusão incluem o canal, o ID da mensagem e o autor quando disponível. Exclusões em lote registram a quantidade. O conteúdo das mensagens não é copiado. Quando o estado anterior de um membro não está disponível, a Fernn sinaliza a atualização sem inventar valores anteriores. Os eventos são enviados ao canal configurado, sem manter uma cópia no banco. O histórico de ações de moderação continua no PostgreSQL.
+### Auditoria
+
+A Fernn registra entradas e saídas de membros, mudanças de perfil, cargos e boosts, mensagens editadas ou excluídas, alterações no servidor, canais, permissões, emojis e figurinhas. Em voz, registra movimentações, silêncio e áudio desativado pelo servidor, criação, exclusão e transferência de salas temporárias. Para mensagens, grava apenas o canal, o ID e o autor disponível ou a quantidade excluída em lote. O texto das mensagens fica de fora.
+
+Para receber ações externas no canal de moderação, conceda **Ver registro de auditoria** à Fernn. Ela registra expulsões, banimentos e reversões, silenciamentos temporários e reversões, mudanças de apelido e exclusões em lote com responsável e motivo quando disponíveis. A identificação depende dos eventos e dos dados que o Discord entrega. Eventos atrasados ou agrupados podem limitar a atribuição.
+
+Use **/auditoria** com os filtros opcionais de usuário (alvo ou responsável), ação, dias e página. A consulta privada exige **Gerenciar servidor** e **Ver registro de auditoria**. Ela mostra quatro resultados por página e abrange as categorias com destino válido no momento do evento. O PostgreSQL guarda os dados antes do envio, mesmo que a publicação falhe. A Fernn não importa o histórico anterior do Discord.
+
+Em **Registros de eventos → Retenção do histórico**, escolha 7, 30 (padrão), 90, 180 ou 365 dias. Reduzir o prazo exclui registros antigos de todas as categorias da auditoria. Os vencidos ficam ocultos e a limpeza roda ao iniciar, a cada hora e ao reduzir o prazo. A retenção preserva as mensagens publicadas no Discord e as ocorrências de **/historico**.
 
 ### Salas de voz temporárias
 
@@ -76,18 +84,19 @@ Ao entrar, a pessoa ganha uma sala na mesma categoria com as permissões do cana
 
 Abra um novo `/ajuda` e clique em **Moderação**. O botão abre diretamente a lista de comandos permitidos no canal ou explica por que nenhum está disponível. Quando a Fernn consegue consultar os IDs dos comandos no Discord, os nomes na ajuda são atalhos clicáveis. Para executar uma ação, informe o motivo, confira o alvo e confirme em até 60 segundos. O motivo fica no histórico e pode chegar ao membro por mensagem privada. Não inclua dados sigilosos.
 
-| Comandos em português     | Em inglês            | Permissão do moderador    | Como usar                                                                                                                                                |
-| ------------------------- | -------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| /banir, /desbanir         | /ban, /unban         | Banir membros             | Selecione o membro para banir. Para desfazer, informe o ID do usuário.                                                                                   |
-| /expulsar                 | /kick                | Expulsar membros          | Remove o membro do servidor.                                                                                                                             |
-| /silenciar, /dessilenciar | /timeout, /untimeout | Moderar membros           | Selecione o membro e, ao silenciar, informe a duração em minutos, de 1 a 40320.                                                                          |
-| /apelido                  | /nickname            | Gerenciar apelidos        | Omita o nome para restaurar o apelido.                                                                                                                   |
-| /advertir, /advertencias  | /warn, /warnings     | Moderar membros           | Registre ou consulte as advertências ativas de um membro.                                                                                                |
-| /limpar-advertencias      | /clearwarnings       | Moderar membros           | Informe o ID da ocorrência ou omita para revogar todas as advertências anteriores à solicitação. A revogação conserva o histórico.                       |
-| /limpar                   | /clear               | Gerenciar mensagens       | Verifica de 1 a 100 mensagens anteriores ao comando. Pula as fixadas, as de 14 dias ou mais e as que a Fernn não pode apagar. A exclusão é definitiva.   |
-| /bloquear, /desbloquear   | /lock, /unlock       | Gerenciar cargos          | Nega o envio de mensagens para @everyone e restaura a permissão anterior. Permissões específicas de cargos e membros podem continuar permitindo o envio. |
-| /modo-lento               | /slowmode            | Gerenciar canais          | Informe de 0 a 21600 segundos. Zero desativa.                                                                                                            |
-| /historico                | /history             | Ver registro de auditoria | Mostra quatro ocorrências por página. O filtro por usuário é opcional.                                                                                   |
+| Comandos em português     | Em inglês            | Permissão do moderador                         | Como usar                                                                                                                                                |
+| ------------------------- | -------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| /banir, /desbanir         | /ban, /unban         | Banir membros                                  | Selecione o membro para banir. Para desfazer, informe o ID do usuário.                                                                                   |
+| /expulsar                 | /kick                | Expulsar membros                               | Remove o membro do servidor.                                                                                                                             |
+| /silenciar, /dessilenciar | /timeout, /untimeout | Moderar membros                                | Selecione o membro e, ao silenciar, informe a duração em minutos, de 1 a 40320.                                                                          |
+| /apelido                  | /nickname            | Gerenciar apelidos                             | Omita o nome para restaurar o apelido.                                                                                                                   |
+| /advertir, /advertencias  | /warn, /warnings     | Moderar membros                                | Registre ou consulte as advertências ativas de um membro.                                                                                                |
+| /limpar-advertencias      | /clearwarnings       | Moderar membros                                | Informe o ID da ocorrência ou omita para revogar todas as advertências anteriores à solicitação. A revogação conserva o histórico.                       |
+| /limpar                   | /clear               | Gerenciar mensagens                            | Verifica de 1 a 100 mensagens anteriores ao comando. Pula as fixadas, as de 14 dias ou mais e as que a Fernn não pode apagar. A exclusão é definitiva.   |
+| /bloquear, /desbloquear   | /lock, /unlock       | Gerenciar cargos                               | Nega o envio de mensagens para @everyone e restaura a permissão anterior. Permissões específicas de cargos e membros podem continuar permitindo o envio. |
+| /modo-lento               | /slowmode            | Gerenciar canais                               | Informe de 0 a 21600 segundos. Zero desativa.                                                                                                            |
+| /historico                | /history             | Ver registro de auditoria                      | Mostra quatro ocorrências por página. O filtro por usuário é opcional.                                                                                   |
+| /auditoria                | /audit               | Gerenciar servidor e ver registro de auditoria | Filtre os eventos por membro, ação, período e página.                                                                                                    |
 
 Use os comandos de canal no próprio canal de texto ou anúncios. A confirmação verifica novamente as permissões. Ações contra membros verificam também a hierarquia. A Fernn só desfaz um bloqueio que registrou e que ainda nega o envio para @everyone.
 
@@ -165,7 +174,7 @@ Os testes funcionam sem token. Para conectar o bot, crie um arquivo local `.env`
 | `FERNN_PREVIEW`         | Opcional. Ativa o painel privado no servidor de teste quando definido como `true`.                                    |
 | `DISCORD_GUILD_ID`      | Opcional. O inventário falha se o bot estiver fora deste servidor. Esse valor não limita o alcance da sincronização.  |
 
-Use o [Developer Portal](https://discord.com/developers/applications) para instalar o bot com os escopos `bot` e `applications.commands`. Habilite **Server Members Intent** em **Bot** para receber entradas, saídas e mudanças de membros. A Fernn solicita `Guilds`, `GuildMembers`, `GuildMessages`, `GuildMessageReactions`, `GuildExpressions` e `GuildVoiceStates`. Ela dispensa `MessageContent` e `GuildPresences`. Mantenha o token fora do repositório e dos logs.
+Use o [Developer Portal](https://discord.com/developers/applications) para instalar o bot com os escopos `bot` e `applications.commands`. Habilite **Server Members Intent** em **Bot** para receber entradas, saídas e mudanças de membros. A Fernn solicita `Guilds`, `GuildMembers`, `GuildModeration`, `GuildMessages`, `GuildMessageReactions`, `GuildExpressions` e `GuildVoiceStates`. Ela dispensa `MessageContent` e `GuildPresences`. Mantenha o token fora do repositório e dos logs.
 
 ## PostgreSQL
 

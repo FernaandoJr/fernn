@@ -79,6 +79,7 @@ describe("registro e resposta", () => {
       "uptime",
       "roleinfo",
       "channelinfo",
+      "audit",
       "room",
       "roles",
       "help",
@@ -152,6 +153,7 @@ describe("ciclo de vida", () => {
     const client = createClient(vi.fn());
     expect(client.options.intents.bitfield).toBe(
       GatewayIntentBits.Guilds |
+        GatewayIntentBits.GuildModeration |
         GatewayIntentBits.GuildMembers |
         GatewayIntentBits.GuildMessages |
         GatewayIntentBits.GuildMessageReactions |

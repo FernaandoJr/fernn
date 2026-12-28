@@ -179,7 +179,7 @@ export function moderationCommands(
       }
       const row = await store.finish(entry, status, cutoff);
       if (status !== "done") return { tone: "error", body: describe(lng, row) };
-      const warnings = await notify(input, row, store);
+      const warnings = await notify(input, row, store, services);
       return {
         tone: warnings.length ? "warning" : "success",
         title: i18n.t("actionDone", { lng }),

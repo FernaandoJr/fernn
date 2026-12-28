@@ -29,9 +29,23 @@ export type Automation = Partial<
     Record<GreetingKind, Greeting> & {
       voice: string;
       reactions: ReactionPost[];
-      events: { channel: string; groups: EventGroup[] };
+      events: {
+        channel: string;
+        groups: EventGroup[];
+        destinations?: Partial<Record<EventGroup, string>>;
+        retentionDays?: number;
+      };
     }
 >;
+export function eventDestinations(config: Automation["events"]) {
+  const dest: Partial<Record<EventGroup, string>> = {};
+  if (config)
+    for (const group of config.groups) {
+      const id = config.destinations?.[group] ?? config.channel;
+      if (id) dest[group] = id;
+    }
+  return dest;
+}
 export type Snapshot = { automation: Automation; revision: number; logChannelId: string | null };
 
 export function automationStore(db: PgDatabase<PgQueryResultHKT>) {

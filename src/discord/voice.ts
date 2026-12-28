@@ -1,3 +1,4 @@
+import { roomLog } from "./audit.ts";
 import {
   ChannelType,
   Events,
@@ -110,6 +111,7 @@ export function voiceEvents(events: ReturnType<typeof eventManager>, services: S
       !guild.voiceStates.cache.some((state) => state.channelId === channel.id)
     ) {
       await channel.delete();
+      roomLog(services, guild, "roomDelete", channel.id, room.ownerId);
       await services.rooms?.remove(guild.id, channel.id);
       return;
     }
@@ -128,8 +130,9 @@ export function voiceEvents(events: ReturnType<typeof eventManager>, services: S
     const hub = guild.channels.cache.get(room.hubId);
     if (room.access.locked && hub?.type === ChannelType.GuildVoice && canUseHub(hub, next)) {
       if (!(await changeAccess(channel, hub, room, changed, services)))
-        log("voice.permissions_changed");
-    } else await services.rooms?.update(changed);
+        return log("voice.permissions_changed");
+    } else if (!(await services.rooms?.update(changed))) return;
+    roomLog(services, guild, "roomTransfer", channel.id, next.id, room.ownerId);
   }
 
   async function create(state: VoiceState, hub: VoiceChannel) {
@@ -170,6 +173,7 @@ export function voiceEvents(events: ReturnType<typeof eventManager>, services: S
         return;
       }
       await member.voice.setChannel(channel);
+      roomLog(services, guild, "roomCreate", channel.id, member.id);
     } catch (error) {
       if (
         !channel.members.size &&
@@ -203,8 +207,11 @@ export function voiceEvents(events: ReturnType<typeof eventManager>, services: S
     });
   });
   events.listen(Events.ChannelDelete, async (channel) => {
-    if (channel.type === ChannelType.GuildVoice)
-      await services.rooms?.remove(channel.guild.id, channel.id);
+    if (channel.type === ChannelType.GuildVoice && services.rooms) {
+      const room = await services.rooms.get(channel.guild.id, channel.id);
+      if (room) roomLog(services, channel.guild, "roomDelete", channel.id, room.ownerId);
+      await services.rooms.remove(channel.guild.id, channel.id);
+    }
   });
   function restore(guild: Guild) {
     return inGuild(guild, async () => {

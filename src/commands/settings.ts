@@ -1,3 +1,4 @@
+import { eventSettings } from "./event-settings.ts";
 import { voiceSettings } from "./voice.ts";
 import {
   ActionRowBuilder,
@@ -16,9 +17,8 @@ import {
   defaultDepartures,
   departureReasons,
   type DepartureReason,
-  eventGroups,
+  eventDestinations,
   type Automation,
-  type EventGroup,
   type Snapshot,
 } from "../database/automation.ts";
 import { needsAudit } from "../discord/departures.ts";
@@ -44,8 +44,6 @@ type Section = "home" | "language" | "moderation" | keyof Automation;
 const idPattern = /^[1-9]\d{16,19}$/;
 const isDeparture = (value: string): value is DepartureReason =>
   departureReasons.some((reason) => reason === value);
-const isGroup = (value: string): value is EventGroup =>
-  eventGroups.some((group) => value === group);
 
 function dashboard(input: ChatInputCommandInteraction, services: Services, snapshot: Snapshot) {
   const lng = interactionLanguage(input);
@@ -63,13 +61,7 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
     reactions: i18n.t("reactionRoles", { lng }),
     events: i18n.t("eventLogs", { lng }),
   };
-  const groups: Record<EventGroup, string> = {
-    messages: i18n.t("messageEvents", { lng }),
-    membership: i18n.t("membershipEvents", { lng }),
-    identity: i18n.t("identityEvents", { lng }),
-    structure: i18n.t("structureEvents", { lng }),
-    voice: i18n.t("voiceEvents", { lng }),
-  };
+
   const disabled = i18n.t("off", { lng });
   const destination = (value?: string | null) => (value ? `<#${value}>` : disabled);
   const saved = snapshot.automation;
@@ -81,7 +73,9 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
       moderation: destination(snapshot.logChannelId),
       welcome: destination(saved.welcome?.channel),
       farewell: destination(saved.farewell?.channel),
-      events: destination(saved.events?.channel),
+      events:
+        [...new Set(Object.values(eventDestinations(saved.events)))].map(destination).join(" · ") ||
+        disabled,
       humans: String(saved.humans?.length ?? 0),
       bots: String(saved.bots?.length ?? 0),
       selectable: String(saved.selectable?.length ?? 0),
@@ -104,6 +98,8 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
     disable = false,
     pending?: BannerUpload,
   ): Panel {
+    if (key === "events")
+      return eventSettings(guild, lng, services, snapshot, () => section("home"));
     if (key === "voice")
       return voiceSettings(guild, lng, services, snapshot, () => section("home"));
     if (key === "reactions")
@@ -116,9 +112,7 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
     const reasons = message?.reasons ?? defaultDepartures;
     const filtered = key === "farewell" && needsAudit(reasons);
     const auditWarning = i18n.t("farewellAuditPermission", { lng });
-    const event = draft.events ?? { channel: "", groups: [...eventGroups] };
-    const channel =
-      key === "moderation" ? modChannel : key === "events" ? event.channel : message?.channel;
+    const channel = key === "moderation" ? modChannel : message?.channel;
     const off = disable ? i18n.t("reviewDisabled", { lng }) : "";
     const roleHint =
       key === "selectable"
@@ -169,20 +163,6 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
             );
           result.push(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(menu));
         }
-        if (key === "events") {
-          const types = new StringSelectMenuBuilder()
-            .setCustomId(prefix + "nav-types")
-            .setPlaceholder(i18n.t("chooseEvents", { lng }))
-            .setMaxValues(eventGroups.length)
-            .addOptions(
-              eventGroups.map((value) => ({
-                value,
-                label: groups[value],
-                default: event.groups.includes(value),
-              })),
-            );
-          result.push(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(types));
-        }
       }
       const actions = buttons(button(prefix + "nav-disable", i18n.t("disableFeature", { lng })));
       if (message?.image && !disable)
@@ -211,8 +191,6 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
         return section(key, { ...draft, [key]: [...values] });
       if (action === "nav-channel" && values.length === 1 && value && idPattern.test(value)) {
         if (key === "moderation") return section(key, draft, value);
-        if (key === "events")
-          return section(key, { ...draft, events: { ...event, channel: value } });
         if (message)
           return section(
             key,
@@ -222,14 +200,6 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
             pending,
           );
       }
-      if (
-        action === "nav-types" &&
-        key === "events" &&
-        values.length &&
-        values.every(isGroup) &&
-        new Set(values).size === values.length
-      )
-        return section(key, { ...draft, events: { ...event, groups: [...values] } });
       if (
         action === "nav-departures" &&
         key === "farewell" &&
@@ -288,9 +258,7 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
                   lng,
                   variables: "`{user}` · `{server}` · `{memberCount}`",
                 })
-              : key === "events"
-                ? i18n.t("eventGuide", { lng })
-                : i18n.t("chooseDestination", { lng }),
+              : i18n.t("chooseDestination", { lng }),
           ]
             .filter(Boolean)
             .join("\n\n"));
@@ -377,11 +345,6 @@ function dashboard(input: ChatInputCommandInteraction, services: Services, snaps
             ?.has(write | (message?.image && !attachment ? P.EmbedLinks : 0n))
         )
           return warning(i18n.t("logDenied", { lng }));
-        if (
-          key === "events" &&
-          target.permissionsFor(guild.roles.everyone)?.has(P.ViewChannel) !== false
-        )
-          return warning(i18n.t("privateLogOnly", { lng }));
       }
       const next = { ...draft };
       if (disable) delete next[key];

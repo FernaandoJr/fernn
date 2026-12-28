@@ -1,3 +1,4 @@
+import { auditStore } from "../../src/database/audit.ts";
 import { roomStore } from "../../src/database/rooms.ts";
 import { automationStore } from "../../src/database/automation.ts";
 import { moderationStore, type RecordAction } from "../../src/database/moderation.ts";
@@ -13,6 +14,7 @@ import { it, expect, vi } from "vitest";
 import { connect, connectionOptions } from "../../src/database/client.ts";
 import { repository } from "../../src/database/repository.ts";
 import {
+  auditEvents,
   voiceRooms,
   reactionGrants,
   cases,
@@ -106,6 +108,7 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
   await expect(
     db.transaction(async (tx) => roomStore(tx).add({ ...room, channelId: b })),
   ).rejects.toThrow();
+  await verifyAudit(db);
   await verifyModeration(db);
   const [original] = await db.select().from(guilds).where(eq(guilds.id, a));
   expect(original?.leftAt).toBeNull();
@@ -148,6 +151,10 @@ it("vincula as preferências ao servidor e restringe os IDs do Discord", () => {
   expect(getTableConfig(guilds).checks.map((item) => item.name)).toEqual(["guild_id_valid"]);
   expect(getTableConfig(userSettings).checks.map((item) => item.name)).toEqual(["user_id_valid"]);
   expect(getTableConfig(voiceRooms).foreignKeys[0]?.reference().foreignTable).toBe(guilds);
+  expect(getTableConfig(auditEvents).primaryKeys[0]?.columns.map((c) => c.name)).toEqual([
+    "guild_id",
+    "id",
+  ]);
   const grants = getTableConfig(reactionGrants);
   expect(grants.foreignKeys[0]?.reference().foreignTable).toBe(guilds);
   expect(grants.foreignKeys[0]?.onDelete).toBe("cascade");
@@ -277,4 +284,45 @@ async function verifyModeration(db: PgDatabase<PgQueryResultHKT>) {
   const recent = await audit.history(a, user, 1, false);
   expect(recent.find((item) => item.action === "ban")?.reversedBy).toBe("111111111111111111");
   expect(recent.find((item) => item.action === "timeout")?.reversedBy).toBe("111111111111111113");
+}
+
+async function verifyAudit(db: PgDatabase<PgQueryResultHKT>) {
+  const audit = auditStore(db);
+  const event = {
+    guildId: a,
+    id: "discord:1",
+    group: "moderation",
+    action: "ban",
+    actorId: user,
+    targetId: b,
+    body: "test",
+    createdAt: new Date(),
+  };
+  const filters = { days: 365, page: 1, action: null, user: null };
+  expect(await audit.insert(event)).toBe(true);
+  expect(await audit.insert(event)).toBe(false);
+  expect(await audit.insert({ ...event, guildId: b })).toBe(true);
+  expect(await auditStore(db).search(a, { ...filters, user })).toEqual([event]);
+  expect(await audit.search(a, { ...filters, user: b })).toEqual([event]);
+  expect(await audit.search(a, { ...filters, user: a })).toEqual([]);
+  expect(await audit.search(a, { ...filters, action: "kick" })).toEqual([]);
+  const old = new Date(Date.now() - 12 * 86400000);
+  for (let i = 2; i < 7; i++) await audit.insert({ ...event, id: "discord:" + i, createdAt: old });
+  expect(await audit.search(a, { ...filters, days: 1 })).toEqual([event]);
+  expect(await audit.search(a, { ...filters, page: 2 })).toHaveLength(2);
+  await db
+    .update(guildSettings)
+    .set({ automation: { events: { groups: [], channel: "", retentionDays: 7 } } })
+    .where(eq(guildSettings.guildId, a));
+  expect(await audit.search(a, filters)).toEqual([event]);
+  await audit.purge(a);
+  expect(await db.select().from(auditEvents)).toHaveLength(2);
+  await audit.insert({
+    ...event,
+    guildId: b,
+    id: "expired",
+    createdAt: new Date(Date.now() - 32 * 86400000),
+  });
+  await audit.purge();
+  expect(await db.select().from(auditEvents)).toHaveLength(2);
 }

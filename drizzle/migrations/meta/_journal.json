@@ -43,6 +43,13 @@
       "when": 1798494413348,
       "tag": "0005_voice_rooms",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798495834689,
+      "tag": "0006_audit_events",
+      "breakpoints": true
     }
   ]
 }

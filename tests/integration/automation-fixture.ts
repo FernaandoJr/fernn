@@ -1,3 +1,4 @@
+import type { LogEntry } from "../../src/database/audit.ts";
 import { voiceEvents } from "../../src/discord/voice.ts";
 import { EventEmitter } from "node:events";
 import {
@@ -40,7 +41,13 @@ export function fixture(automation: Automation = {}) {
     remove: vi.fn(),
     update: vi.fn().mockResolvedValue(true),
   };
+  const audit = {
+    insert: vi.fn<(row: LogEntry) => Promise<boolean>>().mockResolvedValue(true),
+    purge: vi.fn(),
+    search: vi.fn().mockResolvedValue([]),
+  };
   const services = {
+    audit,
     rooms,
     automation: { read, save, banner, grants },
     moderation: {
@@ -164,6 +171,9 @@ export function fixture(automation: Automation = {}) {
   }
   return {
     section,
+    services,
+    dispatch,
+    audit,
     rooms,
     open,
     act,

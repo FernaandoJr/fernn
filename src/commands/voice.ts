@@ -1,3 +1,4 @@
+import { roomLog } from "../discord/audit.ts";
 import {
   ActionRowBuilder,
   ButtonStyle,
@@ -197,6 +198,8 @@ function controls(channel: VoiceChannel, room: Room, services: Services, lng: La
       !(await changeAccess(live, hub, current, next, services))
     )
       return warning(failed);
+    if (change.action === "transfer")
+      roomLog(services, guild, "roomTransfer", channel.id, change.target, actor);
     if (change.action === "block") {
       const target = live.members.get(change.target);
       if (target?.voice.channelId === live.id) await target.voice.disconnect();

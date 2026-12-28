@@ -1,3 +1,4 @@
+import { auditStore } from "./audit.ts";
 import { roomStore } from "./rooms.ts";
 import { automationStore, type AutomationStore } from "./automation.ts";
 import { moderationStore, type ModerationStore } from "./moderation.ts";
@@ -81,6 +82,7 @@ export function synchronizeClient(
 }
 
 export type Services = {
+  audit?: ReturnType<typeof auditStore>;
   rooms?: ReturnType<typeof roomStore>;
   moderation?: ModerationStore;
   automation?: AutomationStore;
@@ -95,12 +97,22 @@ export function attachDatabase(
   if (!path) return;
   const connection = connect(fileOptions(path, "app"), log);
   const store = repository(connection.db);
+  const audit = auditStore(connection.db);
+  services.audit = audit;
+  const clean = () => {
+    void audit.purge().catch((e: unknown) => log("audit.cleanup_failed", failure(e)));
+  };
+  const timer = setInterval(clean, 3600000).unref();
+  client.once(Events.ClientReady, clean);
   services.store = store;
   services.rooms = roomStore(connection.db);
   services.automation = automationStore(connection.db);
   services.moderation = moderationStore(connection.db);
   const detach = synchronizeClient(client, store, log);
   return async () => {
+    clearInterval(timer);
+    client.off(Events.ClientReady, clean);
+    delete services.audit;
     delete services.store;
     delete services.rooms;
     delete services.automation;

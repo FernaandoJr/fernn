@@ -94,6 +94,7 @@ function setup() {
   }
   return {
     ...f,
+    logs: f.channel,
     channel,
     hub,
     channels,
@@ -454,4 +455,31 @@ it("recusa uma transferência se a pessoa voltar à triagem", async () => {
   f.target.pending = true;
   await f.act(review.update, "confirm");
   expect(f.rooms.update).not.toHaveBeenCalled();
+});
+
+it("registra criação, transferência e exclusão no canal de auditoria de voz", async () => {
+  const f = setup();
+  const logId = "777777777777777777";
+  f.guild.channels.cache.set(logId, { ...f.logs, id: logId });
+  f.read.mockResolvedValue({
+    automation: { voice: hubId, events: { channel: logId, groups: ["voice"] } },
+  });
+  f.join();
+  await flush();
+  f.members.set(other, f.target);
+  f.leave();
+  await flush();
+  f.rooms.get.mockResolvedValue({ ...room, ownerId: other });
+  f.emitter.emit(Events.ChannelDelete, f.channel);
+  await flush();
+  expect(
+    f.audit.insert.mock.calls
+      .map(([row]) => row)
+      .filter((row) => row.action.startsWith("room"))
+      .map((row) => [row.action, row.targetId]),
+  ).toEqual([
+    ["roomCreate", actorId],
+    ["roomTransfer", other],
+    ["roomDelete", other],
+  ]);
 });

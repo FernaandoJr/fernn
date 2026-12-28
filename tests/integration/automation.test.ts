@@ -403,8 +403,10 @@ it.each([true, false])("recebe membros e separa cargos de bots e pessoas (%s)", 
   expect(roles.add).toHaveBeenCalledExactlyOnceWith(bot ? other : roleId);
   expect(JSON.stringify(channel.send.mock.calls)).toContain("1.200 membros");
   expect(JSON.stringify(channel.send.mock.calls)).toContain("Entrada de membro");
+  vi.useFakeTimers();
   emitter.emit(Events.GuildMemberRemove, member);
-  await vi.waitFor(() => expect(channel.send).toHaveBeenCalledTimes(4));
+  await vi.advanceTimersByTimeAsync(4100);
+  expect(channel.send).toHaveBeenCalledTimes(4);
   expect(JSON.stringify(channel.send.mock.calls)).toContain("Despedida");
   expect(JSON.stringify(channel.send.mock.calls)).toContain("Saída de membro");
   for (const [payload] of channel.send.mock.calls)
@@ -441,7 +443,7 @@ it("registra mudanças de apelido, cargos e voz sem confundir mute com troca de 
   emitter.emit(Events.VoiceStateUpdate, left, state);
   emitter.emit(Events.VoiceStateUpdate, state, left);
   emitter.emit(Events.VoiceStateUpdate, state, { ...state, channelId });
-  await vi.waitFor(() => expect(channel.send).toHaveBeenCalledTimes(5));
+  await vi.waitFor(() => expect(channel.send).toHaveBeenCalledTimes(6));
   const text = JSON.stringify(channel.send.mock.calls);
   for (const fragment of [
     "Primeiro",
@@ -456,7 +458,12 @@ it("registra mudanças de apelido, cargos e voz sem confundir mute com troca de 
 });
 it("registra criação, edição e exclusão de canais e cargos", async () => {
   const { emitter, role, guild, channel } = fixture({ events: logConfig });
-  const old = { ...role, guild, isDMBased: () => false };
+  const old = {
+    ...role,
+    guild,
+    permissionOverwrites: { cache: new Map() },
+    isDMBased: () => false,
+  };
   const changed = { ...old, name: "Canal novo" };
   for (const event of [
     Events.ChannelCreate,

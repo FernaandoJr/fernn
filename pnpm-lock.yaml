@@ -211,10 +211,28 @@ settings:
 importers:
 
   .:
+    devDependencies:
+      '@types/node':
+        specifier: '26'
+        version: 26.6.12
+      oxlint:
+        specifier: 1.100.0
+        version: 1.100.0(oxlint-tsgolint@7.1.2000)
+      oxlint-tsgolint:
+        specifier: 7.1.2000
+        version: 7.1.2000
+      prettier:
+        specifier: 3.10.3
+        version: 3.10.3
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+
+  apps/bot:
     dependencies:
       '@fernn/contract':
         specifier: workspace:*
-        version: link:packages/contract
+        version: link:../../packages/contract
       '@squarecloud/blob':
         specifier: 4.4.0
         version: 4.4.0

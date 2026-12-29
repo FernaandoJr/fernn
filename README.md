@@ -18,9 +18,9 @@ As respostas usam a preferência pessoal salva, depois o idioma do Discord (incl
 | Inglês americano ou britânico            | Shows Fernn’s latency.           | Waiting for the first measurement. |
 | Espanhol da Espanha ou da América Latina | Muestra la latencia de Fernn.    | Esperando la primera medición.     |
 
-Cada idioma tem um arquivo [common.json](src/i18n/locales/pt-BR/common.json) com chaves simples em camelCase. O namespace padrão do i18next é `common`. Por exemplo, `i18n.t("latencyInMilliseconds", { lng, ms: 42 })` usa a mensagem `{{ms, number}} ms`. O código passa o idioma em cada chamada para manter as respostas independentes. As mensagens de erro do terminal seguem o idioma do sistema.
+Cada idioma tem um arquivo [common.json](apps/bot/src/i18n/locales/pt-BR/common.json) com chaves simples em camelCase. O namespace padrão do i18next é `common`. Por exemplo, `i18n.t("latencyInMilliseconds", { lng, ms: 42 })` usa a mensagem `{{ms, number}} ms`. O código passa o idioma em cada chamada para manter as respostas independentes. As mensagens de erro do terminal seguem o idioma do sistema.
 
-Para adicionar um idioma, crie `src/i18n/locales/<idioma>/common.json` a partir do [inglês](src/i18n/locales/en-US/common.json) e registre o catálogo em [src/i18n/index.ts](src/i18n/index.ts). Preserve as variáveis e seus formatos nas traduções. Inclua também o idioma no enum em `src/database/schema.ts` e gere uma migração.
+Para adicionar um idioma, crie `apps/bot/src/i18n/locales/<idioma>/common.json` a partir do [inglês](apps/bot/src/i18n/locales/en-US/common.json) e registre o catálogo em [src/i18n/index.ts](apps/bot/src/i18n/index.ts). Preserve as variáveis e seus formatos nas traduções. Inclua também o idioma no enum em `apps/bot/src/database/schema.ts` e gere uma migração.
 
 - Execute `pnpm run i18n:generate` ao adicionar ou remover chaves ou alterar parâmetros. Inclua o arquivo de tipos gerado no commit.
 - Execute `pnpm run i18n:check` para validar os catálogos, os usos das chaves e os tipos. O CI também roda essa verificação.
@@ -102,9 +102,9 @@ Abra **/personalizar** e use **Simular nível** para experimentar os níveis 1, 
 - Em **Cor e fundo**, escolha a cor de destaque no seletor do Discord ou deixe a seleção vazia para usar a cor do tema. Se quiser, anexe um PNG, JPG, WebP ou GIF de até 5 MB. O bot recorta a imagem pelo centro, usa o primeiro quadro e salva o fundo em WebP sem metadados. **Remover fundo** recupera a paisagem. **Restaurar padrão** também redefine a cor e o tema.
 - Com o XP ativo, use **Confirmar** para salvar o visual neste servidor. O cartão salvo pode aparecer publicamente quando alguém consultar seu **/rank**. Cada pessoa só pode editar o próprio cartão.
 
-![Exemplos de cartões com níveis e saldos fictícios](assets/rank/themes.png)
+![Exemplos de cartões com níveis e saldos fictícios](apps/bot/assets/rank/themes.png)
 
-O cartão usa a fonte [Outfit](assets/fonts/OFL.txt).
+O cartão usa a fonte [Outfit](apps/bot/assets/fonts/OFL.txt).
 
 ### AutoMod
 
@@ -223,15 +223,15 @@ O PostgreSQL guarda o ID da interação ou da mensagem do AutoMod como identific
 
 ## Comandos e interações
 
-O [registro](src/commands/registry.ts) reúne a definição enviada ao Discord e a função que executa cada ação. O cliente e a ferramenta de publicação usam o mesmo registro. O `/ping` tem um intervalo de dois segundos por pessoa em cada servidor. O intervalo fica em memória e reinicia com o processo.
+O [registro](apps/bot/src/commands/registry.ts) reúne a definição enviada ao Discord e a função que executa cada ação. O cliente e a ferramenta de publicação usam o mesmo registro. O `/ping` tem um intervalo de dois segundos por pessoa em cada servidor. O intervalo fica em memória e reinicia com o processo.
 
 - Para um comando de barra simples, informe `data` e `execute`. Para subcomandos, use `subcommands` com uma entrada por caminho, como `recent` ou `by title`. Cada opção com autocomplete precisa de uma função em `autocomplete` com o mesmo nome da opção.
 - Para menus de contexto, informe `kind` como `user` ou `message` e use um `ContextMenuCommandBuilder` do tipo correspondente. O registro verifica nomes e traduções por tipo.
-- Registre botões, seletores, itens de menu e modais em [components](src/interactions/routes.ts). Em `confirm:123`, a chave `confirm` seleciona a ação e `123` chega como segundo argumento. Valide os dados e a autorização em `validate` antes de executar a ação. Use `validateAutocomplete` para restringir as sugestões separadamente.
-- Cada ação pode definir `cooldownMs`. O [dispatcher](src/interactions/dispatcher.ts) aplica o intervalo após a validação, evita execução simultânea da mesma interação e trata erros no idioma da pessoa.
-- Para novos eventos do cliente, use `events.listen` em [client.ts](src/discord/client.ts). A função devolvida remove o listener. O terceiro argumento ativa a execução única.
+- Registre botões, seletores, itens de menu e modais em [components](apps/bot/src/interactions/routes.ts). Em `confirm:123`, a chave `confirm` seleciona a ação e `123` chega como segundo argumento. Valide os dados e a autorização em `validate` antes de executar a ação. Use `validateAutocomplete` para restringir as sugestões separadamente.
+- Cada ação pode definir `cooldownMs`. O [dispatcher](apps/bot/src/interactions/dispatcher.ts) aplica o intervalo após a validação, evita execução simultânea da mesma interação e trata erros no idioma da pessoa.
+- Para novos eventos do cliente, use `events.listen` em [client.ts](apps/bot/src/discord/client.ts). A função devolvida remove o listener. O terceiro argumento ativa a execução única.
 
-Os testes de [comandos](tests/unit/commands.test.ts) e [interações](tests/unit/interactions.test.ts) mostram exemplos que funcionam sem publicar comandos adicionais.
+Os testes de [comandos](apps/bot/tests/unit/commands.test.ts) e [interações](apps/bot/tests/unit/interactions.test.ts) mostram exemplos que funcionam sem publicar comandos adicionais.
 
 ## Painel de teste
 
@@ -239,10 +239,10 @@ Com `FERNN_PREVIEW=true` e `DISCORD_GUILD_ID` definidos, o registro inclui `/pai
 
 Cada painel aceita ações do autor na mesma mensagem, canal e servidor. O painel expira após cinco minutos. O bot tenta substituir os controles pelo aviso de expiração. As sessões ficam na memória do processo e as interações antigas são recusadas após reiniciar. O texto digitado segue para o Discord como parte da interação privada. Evite incluir dados sigilosos.
 
-- [Componentes](src/ui/components.ts) reúne cartões Components V2, cores, ícones, botões, paginação, seleção e modais com campos rotulados. O cartão usa `IsComponentsV2` e bloqueia menções. O `/ping` preserva o formato curto de texto.
-- [Painéis](src/ui/panels.ts) controla sessões, versões dos controles, validade dos formulários e cliques simultâneos. Reserve a chave `panel` para essas rotas.
-- [Prévia](src/commands/preview.ts) demonstra como compor uma interface com as mensagens dos três catálogos. O texto de exemplo é transitório.
-- [Ícones](assets/emojis) contém os três PNGs de 128 × 128 para sucesso, aviso e erro. Os demais cartões mostram apenas o título da tela, quando houver, e o conteúdo. Os emojis pertencem à aplicação. O painel usa símbolos Unicode se os ícones estiverem indisponíveis.
+- [Componentes](apps/bot/src/ui/components.ts) reúne cartões Components V2, cores, ícones, botões, paginação, seleção e modais com campos rotulados. O cartão usa `IsComponentsV2` e bloqueia menções. O `/ping` preserva o formato curto de texto.
+- [Painéis](apps/bot/src/ui/panels.ts) controla sessões, versões dos controles, validade dos formulários e cliques simultâneos. Reserve a chave `panel` para essas rotas.
+- [Prévia](apps/bot/src/commands/preview.ts) demonstra como compor uma interface com as mensagens dos três catálogos. O texto de exemplo é transitório.
+- [Ícones](apps/bot/assets/emojis) contém os três PNGs de 128 × 128 para sucesso, aviso e erro. Os demais cartões mostram apenas o título da tela, quando houver, e o conteúdo. Os emojis pertencem à aplicação. O painel usa símbolos Unicode se os ícones estiverem indisponíveis.
 
 Para verificar o que falta, rode `pnpm run emojis:sync` e `pnpm run commands:diff`. Depois de conferir a aplicação e o servidor, use os comandos abaixo. A sincronização dos emojis só cria os nomes ausentes e mantém os demais. Para desativar a prévia, remova `FERNN_PREVIEW`, reinicie o processo e revise `commands:diff` antes de aplicar `commands:sync`.
 
@@ -253,7 +253,7 @@ pnpm run commands:deploy --apply ID_DA_APLICACAO
 
 ## Permissões
 
-Declare `access` na ação que executa o comando, subcomando ou componente. O [controle de acesso](src/interactions/permissions.ts) verifica a interação antes da validação personalizada e do cooldown. O autocomplete da mesma ação passa pelas mesmas regras e devolve uma lista vazia se o acesso for recusado. Cada botão, seletor e modal precisa declarar suas próprias regras.
+Declare `access` na ação que executa o comando, subcomando ou componente. O [controle de acesso](apps/bot/src/interactions/permissions.ts) verifica a interação antes da validação personalizada e do cooldown. O autocomplete da mesma ação passa pelas mesmas regras e devolve uma lista vazia se o acesso for recusado. Cada botão, seletor e modal precisa declarar suas próprias regras.
 
 | Campo de `access`                     | Regra                                                                               |
 | ------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -267,18 +267,18 @@ Todas as condições declaradas precisam ser atendidas. Uma lista vazia bloqueia
 
 Para moderar um membro, declare `moderation` com `action` (`ban`, `kick`, `timeout` ou `nickname`), `targetId` e `execute`. A ação exige automaticamente a permissão correspondente do autor e do Fernn. O bot bloqueia ações contra o autor, o próprio Fernn e o dono do servidor. O maior cargo do autor e o do bot precisam superar o do alvo. O dono do servidor dispensa apenas a comparação do próprio cargo. Administradores são protegidos contra castigo.
 
-O bot inicia uma resposta privada antes de consultar o membro e o próprio bot no Discord. A função `moderation.execute` recebe o membro verificado como terceiro argumento e deve concluir a resposta com `editReply`. Consulte os [testes de acesso](tests/unit/permissions.test.ts) e os [testes de moderação](tests/unit/moderation.test.ts) para exemplos.
+O bot inicia uma resposta privada antes de consultar o membro e o próprio bot no Discord. A função `moderation.execute` recebe o membro verificado como terceiro argumento e deve concluir a resposta com `editReply`. Consulte os [testes de acesso](apps/bot/tests/unit/permissions.test.ts) e os [testes de moderação](apps/bot/tests/unit/moderation.test.ts) para exemplos.
 
 ## Preparação
 
-Instale Node.js conforme `.node-version` e pnpm 12.31.0. O Node executa o bot e o Vitest. O pnpm instala as dependências e inicia os scripts.
+Instale Node.js conforme `.node-version` e pnpm 12.31.0. Rode os comandos pela raiz. Ao atualizar um clone antigo, preserve o arquivo local de configuração do bot em `apps/bot/.env` e mantenha os caminhos dos perfis absolutos. O Node executa o bot e o Vitest. O pnpm instala as dependências e inicia os scripts.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm run check
 ```
 
-Os testes funcionam sem token. Para conectar o bot, crie um arquivo local `.env` a partir de `.env.example` e configure as variáveis abaixo.
+Os testes funcionam sem token. Para conectar o bot, crie um arquivo local `apps/bot/.env` a partir de `apps/bot/.env.example` e configure as variáveis abaixo.
 
 | Variável                | Conteúdo                                                                                                              |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -296,7 +296,7 @@ Use o [Developer Portal](https://discord.com/developers/applications) para insta
 
 Para atualizar uma instalação que já possui banners, ícones ou fundos, siga a [migração de mídia](docs/fernn-media.md) antes de aplicar todas as migrações. Configure `SQUARE_BLOB_KEY` somente no bot de desenvolvimento.
 
-A persistência é opcional. Defina `DATABASE_APP_FILE` no `.env` com o caminho absoluto do perfil de aplicação. Guarde os perfis e o certificado fora do repositório, com acesso restrito. Cada perfil tem três variáveis.
+A persistência é opcional. Defina `DATABASE_APP_FILE` no `apps/bot/.env` com o caminho absoluto do perfil de aplicação. Guarde os perfis e o certificado fora do repositório, com acesso restrito. Cada perfil tem três variáveis.
 
 | Variável            | Valor                                                                                                         |
 | ------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -308,7 +308,7 @@ Em desenvolvimento, o bot usa `fernn_dev_app` em `fernn_dev`. A migração usa o
 
 ### Migrações e preferências
 
-Gere o SQL quando alterar [o esquema](src/database/schema.ts), confira os arquivos em `drizzle/migrations` e inclua o SQL e os metadados no Git. O Drizzle Kit lê apenas o esquema local. Para aplicar o SQL, use o comando de migração com o caminho do perfil. Exemplo em PowerShell para os perfis locais da Square Cloud.
+Gere o SQL quando alterar [o esquema](apps/bot/src/database/schema.ts), confira os arquivos em `apps/bot/drizzle/migrations` e inclua o SQL e os metadados no Git. O Drizzle Kit lê apenas o esquema local. Para aplicar o SQL, use o comando de migração com o caminho do perfil. Exemplo em PowerShell para os perfis locais da Square Cloud.
 
 ```powershell
 pnpm run db:generate

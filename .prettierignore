@@ -3,7 +3,7 @@ coverage
 dist
 .fernn
 pnpm-lock.yaml
-apps/bot/drizzle/migrations/
+packages/database/drizzle/migrations/
 
 .next
 playwright-report

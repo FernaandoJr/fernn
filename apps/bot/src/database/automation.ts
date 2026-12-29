@@ -1,59 +1,22 @@
+import type { Automation, EventGroup, GreetingKind } from "@fernn/contract/settings";
 import { pin, requireMedia, type MediaStore, type Asset } from "../media/store.ts";
-import type { LevelConfig } from "../discord/levels.ts";
-import type { Progression } from "../discord/policy.ts";
-import type { Protection } from "../discord/filters.ts";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { guildSettings, reactionGrants } from "./schema.ts";
+import { guildSettings, reactionGrants } from "@fernn/database/schema";
 
-export const eventGroups = ["messages", "membership", "identity", "structure", "voice"] as const;
-export type EventGroup = (typeof eventGroups)[number];
-export type GreetingKind = "welcome" | "farewell";
+export { eventGroups, type EventGroup, type GreetingKind } from "@fernn/contract/settings";
 export type BannerWrite =
   { kind: GreetingKind; bytes: Buffer } | { kind: GreetingKind; asset: Asset };
-export const departureReasons = ["leave", "kick", "ban"] as const;
-export type DepartureReason = (typeof departureReasons)[number];
-export const defaultDepartures: readonly DepartureReason[] = ["leave"];
-export type Greeting = {
-  channel: string;
-  text: string;
-  image: string;
-  reasons?: DepartureReason[];
-};
-export type RoleGroup = "humans" | "bots" | "selectable";
-export type ReactionPost = {
-  channel: string;
-  message: string;
-  managed: boolean;
-  title: string;
-  pairs: { emoji: string; role: string; seeded?: boolean }[];
-};
+export {
+  departureReasons,
+  type DepartureReason,
+  defaultDepartures,
+  type Greeting,
+  type RoleGroup,
+  type ReactionPost,
+} from "@fernn/contract/settings";
 export type Grant = typeof reactionGrants.$inferInsert;
-export type RaidConfig = {
-  mode: "off" | "simulate" | "active";
-  joins: number;
-  seconds: number;
-  ageHours: number;
-  minutes: number;
-  channels: string[];
-};
-export type Automation = Partial<
-  Record<RoleGroup, string[]> &
-    Record<GreetingKind, Greeting> & {
-      levels: LevelConfig;
-      protection: Protection;
-      progression: Progression;
-      raid: RaidConfig;
-      voice: string;
-      reactions: ReactionPost[];
-      events: {
-        channel: string;
-        groups: EventGroup[];
-        destinations?: Partial<Record<EventGroup, string>>;
-        retentionDays?: number;
-      };
-    }
->;
+export { type RaidConfig, type Automation } from "@fernn/contract/settings";
 export function eventDestinations(config: Automation["events"]) {
   const dest: Partial<Record<EventGroup, string>> = {};
   if (config)

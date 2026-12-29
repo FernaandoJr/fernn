@@ -20,7 +20,7 @@ As respostas usam a preferência pessoal salva, depois o idioma do Discord (incl
 
 Cada idioma tem um arquivo [common.json](apps/bot/src/i18n/locales/pt-BR/common.json) com chaves simples em camelCase. O namespace padrão do i18next é `common`. Por exemplo, `i18n.t("latencyInMilliseconds", { lng, ms: 42 })` usa a mensagem `{{ms, number}} ms`. O código passa o idioma em cada chamada para manter as respostas independentes. As mensagens de erro do terminal seguem o idioma do sistema.
 
-Para adicionar um idioma, crie `apps/bot/src/i18n/locales/<idioma>/common.json` a partir do [inglês](apps/bot/src/i18n/locales/en-US/common.json) e registre o catálogo em [src/i18n/index.ts](apps/bot/src/i18n/index.ts). Preserve as variáveis e seus formatos nas traduções. Inclua também o idioma no enum em `apps/bot/src/database/schema.ts` e gere uma migração.
+Para adicionar um idioma, crie `apps/bot/src/i18n/locales/<idioma>/common.json` a partir do [inglês](apps/bot/src/i18n/locales/en-US/common.json) e registre o catálogo em [src/i18n/index.ts](apps/bot/src/i18n/index.ts). Preserve as variáveis e seus formatos nas traduções. Atualize também a lista `locales` em `packages/contract/index.ts`, que define o enum no banco, e gere uma migração.
 
 - Execute `pnpm run i18n:generate` ao adicionar ou remover chaves ou alterar parâmetros. Inclua o arquivo de tipos gerado no commit.
 - Execute `pnpm run i18n:check` para validar os catálogos, os usos das chaves e os tipos. O CI também roda essa verificação.
@@ -308,7 +308,7 @@ Em desenvolvimento, o bot usa `fernn_dev_app` em `fernn_dev`. A migração usa o
 
 ### Migrações e preferências
 
-Gere o SQL quando alterar [o esquema](apps/bot/src/database/schema.ts), confira os arquivos em `apps/bot/drizzle/migrations` e inclua o SQL e os metadados no Git. O Drizzle Kit lê apenas o esquema local. Para aplicar o SQL, use o comando de migração com o caminho do perfil. Exemplo em PowerShell para os perfis locais da Square Cloud.
+Gere o SQL quando alterar [o esquema](packages/database/schema.ts), confira os arquivos em `packages/database/drizzle/migrations` e inclua o SQL e os metadados no Git. O Drizzle Kit lê apenas o esquema local. Para aplicar o SQL, use o comando de migração com o caminho do perfil. Exemplo em PowerShell para os perfis locais da Square Cloud.
 
 ```powershell
 pnpm run db:generate

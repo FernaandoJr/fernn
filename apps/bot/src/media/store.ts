@@ -6,7 +6,7 @@ import {
   guildSettings,
   rankCards,
   iconFiles,
-} from "../database/schema.ts";
+} from "@fernn/database/schema";
 import { type BlobStore, mediaPrefix, stagingPrefix } from "./blob.ts";
 import { digest, imageCache } from "./cache.ts";
 import { inspect } from "./images.ts";

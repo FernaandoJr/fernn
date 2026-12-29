@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { voiceRooms } from "./schema.ts";
+import { voiceRooms } from "@fernn/database/schema";
 
 export type Room = typeof voiceRooms.$inferSelect;
 export function roomStore(db: PgDatabase<PgQueryResultHKT>) {

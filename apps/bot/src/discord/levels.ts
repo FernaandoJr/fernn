@@ -1,3 +1,4 @@
+import { type LevelConfig } from "@fernn/contract/settings";
 export const formats = [
   "Lv {level}",
   "Lvl. {level}",
@@ -6,19 +7,7 @@ export const formats = [
   "✦ {level}",
   "【Lv {level}】",
 ] as const;
-export type LevelConfig = {
-  enabled: boolean;
-  format: string;
-  colors: boolean;
-  max: number;
-  message: number;
-  voice: number;
-  cooldown: number;
-  daily: number;
-  announce?: string | null;
-  ignoredChannels?: string[];
-  ignoredRoles?: string[];
-};
+export { type LevelConfig } from "@fernn/contract/settings";
 export function levelDefaults(): LevelConfig {
   return {
     enabled: false,

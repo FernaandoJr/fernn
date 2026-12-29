@@ -18,7 +18,7 @@ import { eventManager } from "../discord/events.ts";
 import { currentPreferences, loadPreferences } from "../i18n/index.ts";
 import { failure, type Log } from "../log.ts";
 import { connect, fileOptions } from "./client.ts";
-import { repository, type Repository } from "./repository.ts";
+import { repository, type Repository } from "@fernn/database/repository";
 
 // A lista do cliente só é autoritativa depois de ClientReady. As consultas são
 // serializadas para uma saída não ser sobrescrita por uma leitura anterior.

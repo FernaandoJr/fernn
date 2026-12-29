@@ -2,7 +2,12 @@ import { and, count, desc, eq, gt, gte, inArray, lt, lte, sql } from "drizzle-or
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import type { Snapshot } from "./automation.ts";
 import { levelOf, type LevelConfig } from "../discord/levels.ts";
-import { guildSettings, xpDaily, xpMembers as members, xpRoles as roles } from "./schema.ts";
+import {
+  guildSettings,
+  xpDaily,
+  xpMembers as members,
+  xpRoles as roles,
+} from "@fernn/database/schema";
 
 export type DailyXp = typeof xpDaily.$inferSelect;
 export const pageSize = 10;

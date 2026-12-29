@@ -219,6 +219,9 @@ catalogs:
     '@vitest/coverage-v8':
       specifier: 5.1.2
       version: 5.1.2
+    drizzle-orm:
+      specifier: 0.45.4
+      version: 0.45.4
     jose:
       specifier: 6.3.1
       version: 6.3.1
@@ -269,6 +272,9 @@ importers:
       '@fernn/contract':
         specifier: workspace:*
         version: link:../../packages/contract
+      '@fernn/database':
+        specifier: workspace:*
+        version: link:../../packages/database
       '@squarecloud/blob':
         specifier: 4.4.0
         version: 4.4.0
@@ -276,7 +282,7 @@ importers:
         specifier: 14.29.0
         version: 14.29.0
       drizzle-orm:
-        specifier: 0.45.4
+        specifier: 'catalog:'
         version: 0.45.4(@electric-sql/pglite@0.6.4)(@types/pg@8.23.1)(kysely@0.29.10)(pg@8.23.1)
       i18next:
         specifier: 27.2.17
@@ -312,9 +318,6 @@ importers:
       '@vitest/ui':
         specifier: 5.1.2
         version: 5.1.2(vitest@5.1.2)
-      drizzle-kit:
-        specifier: 0.31.11
-        version: 0.31.11
       oxc-parser:
         specifier: 0.165.1
         version: 0.165.1
@@ -506,6 +509,34 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+
+  packages/database:
+    dependencies:
+      '@fernn/contract':
+        specifier: workspace:*
+        version: link:../contract
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 0.45.4(@electric-sql/pglite@0.6.4)(@types/pg@8.23.1)(kysely@0.29.10)(pg@8.23.1)
+      pg:
+        specifier: 'catalog:'
+        version: 8.23.1
+    devDependencies:
+      '@fernn/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      '@types/pg':
+        specifier: 'catalog:'
+        version: 8.23.1
+      drizzle-kit:
+        specifier: 0.31.11
+        version: 0.31.11
       typescript:
         specifier: 'catalog:'
         version: 7.1.2

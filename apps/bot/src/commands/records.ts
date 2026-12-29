@@ -128,7 +128,9 @@ export function logSettings(
 }
 
 export async function notify(
-  input: Pick<ButtonInteraction, "guild" | "guildId" | "client" | "user" | "locale">,
+  input: Pick<ButtonInteraction, "guild" | "guildId" | "client" | "user"> & {
+    locale: ButtonInteraction["locale"] | Language;
+  },
   row: Case,
   store: ModerationStore,
   services: Services,

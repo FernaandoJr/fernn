@@ -45,7 +45,7 @@ jobs:
         run: |
           pnpm run db:check
           pnpm run db:generate
-          test -z "$(git status --porcelain -- apps/bot/drizzle/migrations)"
+          test -z "$(git status --porcelain -- packages/database/drizzle/migrations)"
       - name: Validar catálogos e tipos de tradução
         run: pnpm run i18n:check
       - name: Conferir formatação

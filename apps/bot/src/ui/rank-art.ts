@@ -1,15 +1,7 @@
 import { i18n, type Language } from "../i18n/index.ts";
 import { levelOf, threshold } from "../discord/levels.ts";
-export const themes = [
-  "auto",
-  "moon",
-  "lagoon",
-  "azure",
-  "sakura",
-  "ember",
-  "gold",
-  "minimal",
-] as const;
+import { themes } from "@fernn/contract";
+export { themes };
 export type Theme = (typeof themes)[number];
 export type Style = { theme: Theme; accent: string | null; background: Buffer | null };
 export const defaultStyle: Style = { theme: "auto", accent: null, background: null };

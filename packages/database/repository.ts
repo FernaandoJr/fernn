@@ -1,8 +1,9 @@
 import { and, eq, isNull, isNotNull, notInArray, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import type { Language } from "../i18n/index.ts";
+import type { locales } from "@fernn/contract";
 import { guilds, guildSettings, userSettings } from "./schema.ts";
 
+type Language = (typeof locales)[number];
 export function repository(db: PgDatabase<PgQueryResultHKT>) {
   async function synchronize(ids: readonly string[]) {
     const current = [...new Set(ids)];

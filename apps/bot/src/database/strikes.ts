@@ -15,7 +15,7 @@ import {
 } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { expires } from "./audit.ts";
-import { auditEvents, cases, guildSettings, strikes } from "./schema.ts";
+import { auditEvents, cases, guildSettings, strikes } from "@fernn/database/schema";
 
 type Strike = typeof strikes.$inferInsert;
 const valid = (guildId: string, now: Date) =>

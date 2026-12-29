@@ -1,3 +1,4 @@
+import type { locales } from "@fernn/contract";
 import { Locale } from "discord.js";
 import { createInstance } from "i18next";
 import en from "./locales/en-US/common.json" with { type: "json" };
@@ -8,9 +9,9 @@ export const catalogs = {
   [Locale.EnglishUS]: { common: en },
   [Locale.PortugueseBR]: { common: pt },
   [Locale.SpanishES]: { common: es },
-} satisfies Partial<Record<Locale, { common: typeof en }>>;
+} satisfies Record<Language, { common: typeof en }>;
 
-export type Language = keyof typeof catalogs;
+export type Language = (typeof locales)[number];
 export const languages = Object.keys(catalogs) as Language[];
 export const defaultLanguage = Locale.EnglishUS;
 

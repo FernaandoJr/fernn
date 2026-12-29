@@ -1,10 +1,9 @@
+import { type Step, type Progression } from "@fernn/contract/settings";
 import { PermissionFlagsBits as P } from "discord.js";
 import { i18n, type Language } from "../i18n/index.ts";
 import { defaults, usesContent, type Protection, type Filter } from "./filters.ts";
 
-export const steps = ["log", "notice", "warn", 5, 10, 30, 60, 360, 1440, "kick", "ban"] as const;
-export type Step = (typeof steps)[number];
-export type Progression = { mode: "off" | "simulate" | "active"; days: number; steps: Step[] };
+export { steps, type Step, type Progression } from "@fernn/contract/settings";
 export const profiles = ["light", "medium", "strict"] as const;
 type Profile = (typeof profiles)[number];
 export function policy(): Progression {

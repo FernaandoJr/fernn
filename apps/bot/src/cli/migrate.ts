@@ -1,3 +1,4 @@
+import { migrationsFolder } from "@fernn/database/migrations";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { sql } from "drizzle-orm";
 import { connect, fileOptions } from "../database/client.ts";
@@ -14,7 +15,7 @@ try {
     const row = result.rows[0];
     if (row?.name !== "fernn_dev" || row.role !== "fernn_dev_migrate")
       throw new SetupError(i18n.t("invalidSetting", { setting: "DATABASE_URL" }));
-    await migrate(db, { migrationsFolder: "drizzle/migrations" });
+    await migrate(db, { migrationsFolder });
     log("database.migrated", { database: "fernn_dev" });
   } finally {
     await close();

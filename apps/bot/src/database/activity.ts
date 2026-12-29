@@ -3,7 +3,7 @@ import { lt, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { eventManager } from "../discord/events.ts";
 import { failure, type Log } from "../log.ts";
-import { guildActivity as table } from "./schema.ts";
+import { guildActivity as table } from "@fernn/database/schema";
 import { utcDay } from "./xp.ts";
 import type { DailyActivity } from "@fernn/contract";
 type Counts = DailyActivity & { guildId: string };

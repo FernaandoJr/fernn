@@ -2,7 +2,7 @@ import { automationStore } from "../../src/database/automation.ts";
 import { createServer } from "node:net";
 import { once } from "node:events";
 import { connect, connectionOptions } from "../../src/database/client.ts";
-import { repository } from "../../src/database/repository.ts";
+import { repository } from "@fernn/database/repository";
 import { synchronizeClient } from "../../src/database/session.ts";
 import { request } from "../request.ts";
 import { i18n } from "../../src/i18n/index.ts";

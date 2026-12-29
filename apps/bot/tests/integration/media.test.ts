@@ -1,3 +1,4 @@
+import { migrationsFolder } from "@fernn/database/migrations";
 import { randomBytes, randomUUID } from "node:crypto";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { PGlite } from "@electric-sql/pglite";
@@ -16,8 +17,8 @@ import { automationStore } from "../../src/database/automation.ts";
 import { rankStore } from "../../src/database/rank.ts";
 import { xpStore } from "../../src/database/xp.ts";
 import { iconStore } from "../../src/database/icons.ts";
-import { guildSettings, mediaAssets, mediaUploads } from "../../src/database/schema.ts";
-import { repository } from "../../src/database/repository.ts";
+import { guildSettings, mediaAssets, mediaUploads } from "@fernn/database/schema";
+import { repository } from "@fernn/database/repository";
 import { dashboard } from "../../src/database/dashboard.ts";
 import { mediaBridge, resolveUpload } from "../../src/media/bridge.ts";
 import { stagingPrefix, mediaPrefix } from "../../src/media/blob.ts";
@@ -25,7 +26,7 @@ import { transfer, verifyLinks } from "../../src/media/transfer.ts";
 import { webImage } from "../../src/media/images.ts";
 import { mediaStore } from "../../src/media/store.ts";
 
-const migrations = { migrationsFolder: "drizzle/migrations" };
+const migrations = { migrationsFolder };
 async function animated() {
   return sharp(randomBytes(64 * 128 * 3), {
     raw: { width: 64, height: 128, pageHeight: 64, channels: 3 },

@@ -1,37 +1,15 @@
+import { type Filter, type Protection } from "@fernn/contract/settings";
 import { createHash } from "node:crypto";
 import { domainToASCII } from "node:url";
 import { i18n, type Language } from "../i18n/index.ts";
 
-export const filters = [
-  "flood",
-  "repeat",
-  "mentions",
-  "invite",
-  "links",
-  "domains",
-  "words",
-  "caps",
-  "emoji",
-] as const;
-export type Filter = (typeof filters)[number];
-export const bounds = {
-  flood: [3, 20],
-  repeat: [2, 10],
-  mentions: [1, 50],
-  caps: [50, 100],
-  emoji: [1, 50],
-} as const;
-export type Limit = keyof typeof bounds;
-export type Protection = {
-  mode: "off" | "simulate" | "delete";
-  filters: Filter[];
-  limits: Record<Limit, number>;
-  words: string[];
-  domains: string[];
-  users: string[];
-  roles: string[];
-  channels: string[];
-};
+export {
+  filters,
+  type Filter,
+  bounds,
+  type Limit,
+  type Protection,
+} from "@fernn/contract/settings";
 export function defaults(): Protection {
   return {
     mode: "off",

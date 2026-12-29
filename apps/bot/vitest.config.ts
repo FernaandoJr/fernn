@@ -10,7 +10,12 @@ export default defineConfig({
     clearMocks: true,
     coverage: {
       provider: "v8",
-      include: ["src/**/*.ts"],
+      allowExternal: true,
+      include: [
+        "src/**/*.ts",
+        "../../packages/database/{client,schema,repository,migrations}.ts",
+        "../../packages/contract/settings.ts",
+      ],
       exclude: ["src/index.ts", "src/cli/commands.ts", "src/cli/migrate.ts", "src/cli/language.ts"],
       reporter: ["text", "html", "lcov"],
       thresholds: { lines: 90, functions: 90, statements: 90, branches: 85 },

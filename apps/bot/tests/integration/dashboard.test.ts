@@ -1,3 +1,4 @@
+import { migrationsFolder } from "@fernn/database/migrations";
 import { moderationStore } from "../../src/database/moderation.ts";
 import { trackActivity } from "../../src/database/activity.ts";
 import { DiscordAPIError, Events } from "discord.js";
@@ -13,7 +14,7 @@ import { webImage } from "../../src/media/images.ts";
 import { dashboard } from "../../src/database/dashboard.ts";
 import { automationStore } from "../../src/database/automation.ts";
 import { rankStore } from "../../src/database/rank.ts";
-import { repository } from "../../src/database/repository.ts";
+import { repository } from "@fernn/database/repository";
 import { xpStore } from "../../src/database/xp.ts";
 import {
   fixture,
@@ -68,8 +69,8 @@ it("revalidates membership on every request, restricts settings and detects conc
   const pg = new PGlite();
   try {
     const db = drizzle(pg);
-    await migrate(db, { migrationsFolder: "drizzle/migrations" });
-    await migrate(db, { migrationsFolder: "drizzle/migrations" });
+    await migrate(db, { migrationsFolder });
+    await migrate(db, { migrationsFolder });
     const store = repository(db);
     await store.synchronize([guildId, other]);
     const services = {

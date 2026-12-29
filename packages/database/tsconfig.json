@@ -1,0 +1,4 @@
+{
+  "extends": "@fernn/typescript-config/node.json",
+  "include": ["*.ts"]
+}

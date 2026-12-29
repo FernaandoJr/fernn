@@ -1,6 +1,6 @@
 import { and, eq, or, desc, gte, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { auditEvents as events, guildSettings } from "./schema.ts";
+import { auditEvents as events, guildSettings } from "@fernn/database/schema";
 
 export const retentionOptions = [7, 30, 90, 180, 365];
 export const defaultRetention = 30;

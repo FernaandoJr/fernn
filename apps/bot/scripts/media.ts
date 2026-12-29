@@ -1,3 +1,4 @@
+import { migrationsFolder } from "@fernn/database/migrations";
 import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -16,7 +17,7 @@ if (options.database !== "fernn_dev") throw Error("test environment only");
 const { db, close } = connect(options, log);
 try {
   if (mode === "expand") {
-    const root = "drizzle/migrations";
+    const root = migrationsFolder;
     const folder = mkdtempSync(join(tmpdir(), "fernn-expand-"));
     mkdirSync(join(folder, "meta"));
     const journal = z

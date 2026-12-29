@@ -1,5 +1,5 @@
 import { connect, fileOptions } from "../database/client.ts";
-import { repository } from "../database/repository.ts";
+import { repository } from "@fernn/database/repository";
 import { languages, i18n } from "../i18n/index.ts";
 import { SetupError, log, failure } from "../log.ts";
 

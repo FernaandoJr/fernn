@@ -33,12 +33,12 @@ import { voicePermissions, canUseHub } from "../discord/voice.ts";
 import { levelDefaults, levelOf, threshold } from "../discord/levels.ts";
 import { withLevelRoles } from "../discord/level-roles.ts";
 import { defaults, parseList, protectionIssue } from "../discord/filters.ts";
-import { currentPreferences, rememberLanguage, type Language } from "../i18n/index.ts";
+import { currentPreferences, rememberLanguage } from "../i18n/index.ts";
 import type { Services } from "./session.ts";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import type { BannerWrite, Snapshot as Config } from "./automation.ts";
 import { utcDay } from "./xp.ts";
-import { guildActivity, auditEvents, cases, guildSettings } from "./schema.ts";
+import { guildActivity, auditEvents, cases, guildSettings } from "@fernn/database/schema";
 type DB = PgDatabase<PgQueryResultHKT>;
 const denied = { ok: false, error: "denied" } as const;
 const invalid = { ok: false, error: "invalid" } as const;
@@ -318,7 +318,7 @@ async function change(
   }
   if (request.kind === "language") {
     if (!services.store) return invalid;
-    const language = request.locale as Language | null;
+    const language = request.locale;
     await services.store.setUserLanguage(uid, language);
     rememberLanguage("users", uid, language);
     return;

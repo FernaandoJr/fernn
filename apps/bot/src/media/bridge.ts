@@ -2,7 +2,7 @@ import { CompactEncrypt, importSPKI } from "jose";
 import { type Client } from "discord.js";
 import { and, eq, gt, sql } from "drizzle-orm";
 import { mediaEnvelope, snowflake, type MediaReply, type MediaPurpose } from "@fernn/contract";
-import { mediaUploads as uploads, guildSettings } from "../database/schema.ts";
+import { mediaUploads as uploads, guildSettings } from "@fernn/database/schema";
 import { canAccess } from "../database/access.ts";
 import type { Services } from "../database/session.ts";
 import { stagingPrefix } from "./blob.ts";

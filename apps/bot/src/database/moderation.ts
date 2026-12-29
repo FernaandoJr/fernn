@@ -1,6 +1,6 @@
 import { and, desc, eq, gt, or, isNull, lte, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { cases, guildSettings } from "./schema.ts";
+import { cases, guildSettings } from "@fernn/database/schema";
 
 export type Case = typeof cases.$inferSelect;
 type WebFields = "operationId" | "requestedMinutes" | "notificationFailed";

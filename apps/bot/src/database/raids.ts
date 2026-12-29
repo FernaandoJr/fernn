@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, isNull, lte, or, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { raidIncidents as incidents } from "./schema.ts";
+import { raidIncidents as incidents } from "@fernn/database/schema";
 
-export type RaidLock = { channel: string; previous: "allow" | "inherit" | "absent" };
+export { type RaidLock } from "@fernn/contract/settings";
 export type Incident = typeof incidents.$inferSelect;
 export type RaidStore = ReturnType<typeof raidStore>;
 export function raidStore(db: PgDatabase<PgQueryResultHKT>) {

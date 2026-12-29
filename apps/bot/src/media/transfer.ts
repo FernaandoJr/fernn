@@ -4,7 +4,7 @@ import {
   iconFiles as icons,
   iconRotations as rotations,
   rankCards as cards,
-} from "../database/schema.ts";
+} from "@fernn/database/schema";
 import { scopeOf, pin, type Database, type MediaStore, type Asset } from "./store.ts";
 import { digest } from "./cache.ts";
 import { inspect } from "./images.ts";

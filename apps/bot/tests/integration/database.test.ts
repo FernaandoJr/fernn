@@ -1,5 +1,6 @@
+import { migrationsFolder } from "@fernn/database/migrations";
 import { fakeMedia, fixtureImage } from "../media-fixture.ts";
-import { mediaAssets } from "../../src/database/schema.ts";
+import { mediaAssets } from "@fernn/database/schema";
 import { rankStore } from "../../src/database/rank.ts";
 import { defaultStyle } from "../../src/ui/rank-art.ts";
 import { xpStore } from "../../src/database/xp.ts";
@@ -23,7 +24,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { it, expect, vi } from "vitest";
 import { connect, connectionOptions } from "../../src/database/client.ts";
-import { repository } from "../../src/database/repository.ts";
+import { repository } from "@fernn/database/repository";
 import {
   strikes,
   auditEvents,
@@ -34,10 +35,10 @@ import {
   guildSettings,
   userSettings,
   language,
-} from "../../src/database/schema.ts";
+} from "@fernn/database/schema";
 import { languages } from "../../src/i18n/index.ts";
 
-const migrations = { migrationsFolder: "drizzle/migrations" };
+const migrations = { migrationsFolder };
 const a = "111111111111111111",
   b = "222222222222222222",
   user = "333333333333333333";

@@ -1,0 +1,29 @@
+{
+  "name": "@fernn/database",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./schema": "./schema.ts",
+    "./client": "./client.ts",
+    "./repository": "./repository.ts",
+    "./migrations": "./migrations.ts"
+  },
+  "scripts": {
+    "db:check": "drizzle-kit check",
+    "db:generate": "drizzle-kit generate",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --type-aware --deny-warnings ."
+  },
+  "dependencies": {
+    "@fernn/contract": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "pg": "catalog:"
+  },
+  "devDependencies": {
+    "@fernn/typescript-config": "workspace:*",
+    "@types/pg": "catalog:",
+    "@types/node": "catalog:",
+    "drizzle-kit": "0.31.11",
+    "typescript": "catalog:"
+  }
+}

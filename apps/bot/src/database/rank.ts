@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import type { Style } from "../ui/rank-art.ts";
-import { rankCards } from "./schema.ts";
+import { rankCards } from "@fernn/database/schema";
 import {
   type Asset,
   type MediaStore,

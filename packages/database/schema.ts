@@ -1,7 +1,3 @@
-import type { Theme } from "../ui/rank-art.ts";
-import type { RaidLock } from "./raids.ts";
-import type { IconState } from "./icons.ts";
-import { Locale } from "discord.js";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -18,14 +14,10 @@ import {
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
-import type { Automation } from "./automation.ts";
-import type { Language } from "../i18n/index.ts";
-
-export const language = pgEnum("language", [
-  Locale.PortugueseBR,
-  Locale.EnglishUS,
-  Locale.SpanishES,
-] as const satisfies readonly Language[]);
+import { locales, type themes } from "@fernn/contract";
+import type { RaidLock, Automation, IconState } from "@fernn/contract/settings";
+type Theme = (typeof themes)[number];
+export const language = pgEnum("language", locales);
 const instant = (name: string) => timestamp(name, { withTimezone: true });
 
 export const guilds = pgTable(

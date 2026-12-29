@@ -1,5 +1,5 @@
 {
   "extends": "@fernn/typescript-config/node.json",
   "compilerOptions": {},
-  "include": ["scripts", "src", "tests", "vitest.config.ts", "drizzle.config.ts"]
+  "include": ["scripts", "src", "tests", "vitest.config.ts"]
 }

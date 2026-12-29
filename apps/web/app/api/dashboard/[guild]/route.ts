@@ -22,7 +22,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ gui
     if (request.headers.get("origin") !== options.baseURL)
       return respond({ ok: false, error: "denied" });
     const user = await identity();
-    if (!user) return respond({ ok: false, error: "denied" });
+    if (!user)
+      return Response.json(
+        { ok: false, error: "denied" },
+        { status: 401, headers: { "Cache-Control": "no-store" } },
+      );
     const body = action.safeParse(await request.json().catch(() => null));
     if (!body.success) return respond({ ok: false, error: "invalid" });
     return respond(await dispatch(pool, user.actor, guild, body.data));

@@ -80,6 +80,15 @@ jobs:
           bun run web:catalog
           git diff --exit-code -- apps/web/lib/commands.json apps/web/lib/audit-labels.json
           bun run web:check
+      - name: Testar consultas, formulários e estado do site
+        run: bun run web:coverage
+      - name: Salvar cobertura do site
+        if: always() && hashFiles('apps/web/coverage/lcov.info') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: fernn-web-coverage
+          path: apps/web/coverage/
+          retention-days: 7
       - name: Compilar e empacotar site
         run: |
           bun run web:build

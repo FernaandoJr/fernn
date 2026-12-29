@@ -37,7 +37,7 @@ export function Editor({
 }: {
   initial: Edit;
   data: Snapshot;
-  save: (a: Action) => Promise<Reply>;
+  save: (a: Edit) => Promise<Reply>;
 }) {
   const t = useTranslations();
   const { admin } = data;
@@ -371,6 +371,8 @@ export function Editor({
     const parsed = action.safeParse(form);
     if (
       !parsed.success ||
+      parsed.data.kind === "read" ||
+      parsed.data.kind === "moderate" ||
       (kind === "reaction" &&
         (!value("role") ||
           !value("channel") ||

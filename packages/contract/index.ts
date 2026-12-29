@@ -60,18 +60,9 @@ const roles = z.array(snowflake).max(10);
 const unique = <T>(values: T[]) => new Set(values).size === values.length;
 const text = z.string().trim().max(4000);
 const greeting = { revision, channel, text: z.string().trim().max(1500), image };
-export const action = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("read") }),
-  z.strictObject({
-    kind: z.literal("moderate"),
-    target: snowflake,
-    operation: z.enum(["warn", "timeout", "untimeout"]),
-    reason: z.string().trim().min(1).max(300),
-    minutes: range(1, 40320),
-    confirmed: z.literal(true),
-  }),
-  z.strictObject({ kind: z.literal("language"), locale: z.enum(locales).nullable() }),
-  z.strictObject({
+export const settings = {
+  language: z.strictObject({ kind: z.literal("language"), locale: z.enum(locales).nullable() }),
+  card: z.strictObject({
     kind: z.literal("card"),
     revision,
     theme: z.enum(themes),
@@ -81,8 +72,8 @@ export const action = z.discriminatedUnion("kind", [
       .nullable(),
     image,
   }),
-  z.strictObject({ kind: z.literal("welcome"), ...greeting }),
-  z.strictObject({
+  welcome: z.strictObject({ kind: z.literal("welcome"), ...greeting }),
+  farewell: z.strictObject({
     kind: z.literal("farewell"),
     ...greeting,
     reasons: z
@@ -90,14 +81,14 @@ export const action = z.discriminatedUnion("kind", [
       .max(3)
       .refine(unique),
   }),
-  z.strictObject({
+  roles: z.strictObject({
     kind: z.literal("roles"),
     revision,
     humans: roles.refine(unique),
     bots: roles.refine(unique),
     selectable: roles.refine(unique),
   }),
-  z.strictObject({
+  reaction: z.strictObject({
     kind: z.literal("reaction"),
     revision,
     channel,
@@ -106,8 +97,8 @@ export const action = z.discriminatedUnion("kind", [
     emoji: z.string().trim().max(100),
     role: channel,
   }),
-  z.strictObject({ kind: z.literal("voice"), revision, channel }),
-  z.strictObject({
+  voice: z.strictObject({ kind: z.literal("voice"), revision, channel }),
+  levels: z.strictObject({
     kind: z.literal("levels"),
     revision,
     enabled: z.boolean(),
@@ -120,7 +111,7 @@ export const action = z.discriminatedUnion("kind", [
     daily: range(50, 10000),
     announce: channel,
   }),
-  z.strictObject({
+  protection: z.strictObject({
     kind: z.literal("protection"),
     revision,
     mode: z.enum(["off", "simulate", "delete"]),
@@ -128,7 +119,7 @@ export const action = z.discriminatedUnion("kind", [
     words: text,
     domains: text,
   }),
-  z.strictObject({
+  raid: z.strictObject({
     kind: z.literal("raid"),
     revision,
     mode: z.enum(["off", "simulate", "active"]),
@@ -138,52 +129,80 @@ export const action = z.discriminatedUnion("kind", [
     minutes: range(1, 60),
     channels: z.array(snowflake).max(10).refine(unique),
   }),
-  z.strictObject({
+  events: z.strictObject({
     kind: z.literal("events"),
     revision,
     channel,
     groups: z.array(z.enum(groups)).max(5).refine(unique),
   }),
-  z.strictObject({ kind: z.literal("logs"), revision, channel }),
+  logs: z.strictObject({ kind: z.literal("logs"), revision, channel }),
+};
+export const action = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("read") }),
+  z.strictObject({
+    kind: z.literal("moderate"),
+    target: snowflake,
+    operation: z.enum(["warn", "timeout", "untimeout"]),
+    reason: z.string().trim().min(1).max(300),
+    minutes: range(1, 40320),
+    confirmed: z.literal(true),
+  }),
+  ...Object.values(settings),
 ]);
 export type Action = z.infer<typeof action>;
-export type Option = { id: string; name: string };
-export type DailyActivity = {
-  day: number;
-  messages: number;
-  joins: number;
-  leaves: number;
-  voiceEntries: number;
-};
-export type History = { day: number; chat: number; voice: number };
-export type Settings = {
-  [K in Exclude<Action["kind"], "read" | "moderate">]: Extract<Action, { kind: K }>;
-};
-export type ActivityEntry = {
-  action: string;
-  actorId?: string | null;
-  targetId?: string | null;
-  createdAt: string;
-};
-export type Snapshot = {
-  media?: Partial<Record<MediaPurpose, boolean>>;
-  server: Option & { members: number };
-  player: Option & { total: number; level: number; place: number; base: number; next: number };
-  history: History[];
-  ranking: (Option & { total: number; place: number })[];
-  personal: Pick<Settings, "card" | "language">;
-  admin?: {
-    settings: Omit<Settings, "card" | "language">;
-    channels: Option[];
-    privateChannels: Option[];
-    hubs: Option[];
-    roles: Option[];
-    reactions: { channel: string; message: string; pairs: { emoji: string; role: string }[] }[];
-    activity: DailyActivity[];
-    cases: ActivityEntry[];
-    audit: ActivityEntry[];
-  };
-};
-export type Reply =
-  | { ok: true; data: Snapshot }
-  | { ok: false; error: "denied" | "invalid" | "conflict" | "unavailable" | "limited" };
+const count = z.int().nonnegative();
+const option = z.object({ id: snowflake, name: z.string() });
+const dailyActivity = z.object({
+  day: count,
+  messages: count,
+  joins: count,
+  leaves: count,
+  voiceEntries: count,
+});
+const history = z.object({ day: count, chat: count, voice: count });
+const entry = z.object({
+  action: z.string(),
+  actorId: snowflake.nullish(),
+  targetId: snowflake.nullish(),
+  createdAt: z.iso.datetime({ offset: true }),
+});
+const { language, card, ...adminSettings } = settings;
+export const snapshot = z.object({
+  media: z.partialRecord(mediaPurpose, z.boolean()).optional(),
+  server: option.extend({ members: count }),
+  player: option.extend({ total: count, level: count, place: count, base: count, next: count }),
+  history: z.array(history),
+  ranking: z.array(option.extend({ total: count, place: count })),
+  personal: z.object({ language, card }),
+  admin: z
+    .object({
+      settings: z.object(adminSettings),
+      channels: z.array(option),
+      privateChannels: z.array(option),
+      hubs: z.array(option),
+      roles: z.array(option),
+      reactions: z.array(
+        z.object({
+          channel: snowflake,
+          message: snowflake,
+          pairs: z.array(z.object({ emoji: z.string(), role: snowflake })),
+        }),
+      ),
+      activity: z.array(dailyActivity),
+      cases: z.array(entry),
+      audit: z.array(entry),
+    })
+    .optional(),
+});
+export const replyError = z.enum(["denied", "invalid", "conflict", "unavailable", "limited"]);
+export const reply = z.discriminatedUnion("ok", [
+  z.object({ ok: z.literal(true), data: snapshot }),
+  z.object({ ok: z.literal(false), error: replyError }),
+]);
+export type Option = z.infer<typeof option>;
+export type DailyActivity = z.infer<typeof dailyActivity>;
+export type History = z.infer<typeof history>;
+export type ActivityEntry = z.infer<typeof entry>;
+export type Settings = { [K in keyof typeof settings]: z.infer<(typeof settings)[K]> };
+export type Snapshot = z.infer<typeof snapshot>;
+export type Reply = z.infer<typeof reply>;

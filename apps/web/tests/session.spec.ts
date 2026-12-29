@@ -4,7 +4,7 @@ test("session boundary and Discord scopes", async ({ request, baseURL }) => {
   const origin = new URL(baseURL).origin;
   const api = "/api/dashboard/123456789012345678";
   expect((await request.post(api, { headers: { origin }, data: { kind: "read" } })).status()).toBe(
-    403,
+    401,
   );
   expect(
     (await request.post("/api/auth/get-access-token", { headers: { origin }, data: {} })).status(),
@@ -38,7 +38,7 @@ test("session boundary and Discord scopes", async ({ request, baseURL }) => {
   ).toBe(403);
   for (const body of [data, { ...data, objectId: "arbitrary" }]) {
     expect((await request.post(media, { headers: { origin }, data: body })).status()).toBe(
-      "objectId" in body ? 400 : 403,
+      "objectId" in body ? 400 : 401,
     );
   }
   expect((await request.get(media + "?purpose=card&revision=1")).status()).toBe(403);

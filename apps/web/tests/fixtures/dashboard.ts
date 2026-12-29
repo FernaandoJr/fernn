@@ -12,14 +12,22 @@ export function dashboardData(): Snapshot {
   const revision = 1;
   return {
     server: { id: "523456789012345678", name: "Installed", members: 1284 },
-    player: { id: "luna", name: "Luna", total: 4980, level: 12, base: 4500, next: 5200, place: 3 },
+    player: {
+      id: "234567890123456789",
+      name: "Luna",
+      total: 4980,
+      level: 12,
+      base: 4500,
+      next: 5200,
+      place: 3,
+    },
     history,
     personal: {
       language: { kind: "language", locale: null },
       card: { kind: "card", revision, theme: "moon", accent: null },
     },
     ranking: ["Yuki", "Theo", "Luna", "Kai", "Amélie", "Ravi"].map((name, i) => ({
-      id: name,
+      id: i === 2 ? "234567890123456789" : "32345678901234567" + i,
       name,
       place: i + 1,
       total: [7800, 6500, 4980, 4010, 3350, 2820][i]!,
@@ -36,7 +44,9 @@ export function dashboardData(): Snapshot {
         leaves: 3 + (i % 4),
         voiceEntries: d.voice,
       })),
-      cases: [{ action: "timeout", targetId: "Kai", createdAt: new Date().toISOString() }],
+      cases: [
+        { action: "timeout", targetId: "323456789012345673", createdAt: new Date().toISOString() },
+      ],
       audit: [{ action: "roleCreate", createdAt: new Date().toISOString() }],
       reactions: [],
       settings: {

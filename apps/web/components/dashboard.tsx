@@ -1,9 +1,13 @@
 "use client";
 import { useState } from "react";
-import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useDashboard, useDashboardMutation } from "@/features/dashboard/use-dashboard";
+import { DashboardStoreProvider } from "@/stores/dashboard";
+import { useSessionGuard } from "@/features/auth/use-auth";
+import { asFailure } from "@/lib/http/errors";
+import type { WriteAction } from "@/features/dashboard/api";
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
-import type { Action, Reply, Snapshot } from "@fernn/contract";
+import type { Reply, Snapshot } from "@fernn/contract";
 import { AppSidebar, canShow, type Section, type Account } from "./app-sidebar";
 import { SiteHeader, type Server } from "./site-header";
 import { SidebarInset, SidebarProvider } from "./ui/sidebar";
@@ -34,32 +38,19 @@ const ChartAreaInteractive = dynamic(
     ),
   },
 );
-async function call(id: string, body: Action): Promise<Reply> {
-  try {
-    const response = await fetch("/api/dashboard/" + id, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    return (await response.json()) as Reply;
-  } catch {
-    return { ok: false, error: "unavailable" };
-  }
-}
-
 type Props = { guilds: Server[]; account: Account; defaultOpen: boolean };
 export function Dashboard({ guilds, account, defaultOpen }: Props) {
-  const [client] = useState(() => new QueryClient());
+  useSessionGuard();
   const [id, choose] = useState(guilds[0]?.id ?? "");
   return (
-    <QueryClientProvider client={client}>
+    <DashboardStoreProvider key={account.id}>
       <SidebarProvider
         defaultOpen={defaultOpen}
         className="[--sidebar-width:18rem]! [--header-height:3.5rem]"
       >
         <Board key={id} id={id} account={account} guilds={guilds} choose={choose} />
       </SidebarProvider>
-    </QueryClientProvider>
+    </DashboardStoreProvider>
   );
 }
 function Board({
@@ -69,31 +60,12 @@ function Board({
   choose,
 }: Omit<Props, "defaultOpen"> & { id: string; choose: (id: string) => void }) {
   const server = guilds.find((g) => g.id === id);
-  const t = useTranslations(),
-    cache = useQueryClient();
+  const t = useTranslations();
   const [section, show] = useState<Section>("overview");
-  const [version, reset] = useState(0);
-  const key = ["dashboard", id];
-  const {
-    data: result,
-    isFetching,
-    refetch,
-  } = useQuery<Reply>({
-    queryKey: key,
-    enabled: !!server?.installed,
-    queryFn: () => call(id, { kind: "read" }),
-    retry: false,
-    staleTime: 30000,
-    refetchInterval: 60000,
-    gcTime: 0,
-  });
-  const data = result?.ok ? result.data : undefined;
+  const scope = { actorId: account.id, guildId: id };
+  const { data, error, busy, loading, refresh } = useDashboard(scope, !!server?.installed);
+  const { save } = useDashboardMutation(scope);
   const admin = !!data?.admin;
-  async function save(request: Action) {
-    const next = await call(id, request);
-    if (next.ok || next.error === "denied") cache.setQueryData(key, next);
-    return next;
-  }
   function select(next: Section) {
     show(next);
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -109,7 +81,7 @@ function Board({
           </Button>
         </Empty>
       );
-    if (!result)
+    if (!data && !error)
       return (
         <div role="status" className="grid gap-4 px-4 lg:px-6">
           <span className="sr-only">{t("loading")}</span>
@@ -121,16 +93,16 @@ function Board({
           <Skeleton className="h-[374px]" />
         </div>
       );
-    if (!result.ok || !canShow(section, admin))
+    if (!data || !canShow(section, admin))
       return (
         <Alert variant="destructive" className="mx-4 w-auto lg:mx-6">
           <AlertDescription>
-            {t(result.ok ? "denied" : result.error)}
-            {result.ok && <Button onClick={() => select("overview")}>{t("overview")}</Button>}
+            {t(data ? "denied" : asFailure(error))}
+            {data && <Button onClick={() => select("overview")}>{t("overview")}</Button>}
           </AlertDescription>
         </Alert>
       );
-    return <SectionContent section={section} version={version} data={result.data} save={save} />;
+    return <SectionContent section={section} data={data} save={save} />;
   }
   return (
     <>
@@ -148,14 +120,8 @@ function Board({
           id={id}
           choose={choose}
           title={data ? t(section) : t("panel")}
-          loading={isFetching}
-          refresh={
-            server?.installed
-              ? () => {
-                  void refetch().then(() => reset((v) => v + 1));
-                }
-              : undefined
-          }
+          loading={loading || busy}
+          refresh={server?.installed ? refresh : undefined}
         />
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="@container/main flex min-w-0 flex-1 flex-col gap-2">
@@ -169,13 +135,11 @@ function Board({
 function SectionContent({
   data,
   section,
-  version,
   save,
 }: {
   data: Snapshot;
   section: Section;
-  version: number;
-  save: (request: Action) => Promise<Reply>;
+  save: (request: WriteAction) => Promise<Reply>;
 }) {
   const t = useTranslations(),
     locale = useLocale();
@@ -252,7 +216,7 @@ function SectionContent({
             </ItemGroup>
           </Card>
         )}
-        {current && <Editor key={section + version} initial={current} data={data} save={save} />}
+        {current && <Editor key={section} initial={current} data={data} save={save} />}
       </div>
     </section>
   );

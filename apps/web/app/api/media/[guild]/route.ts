@@ -46,7 +46,7 @@ async function handle(request: Request, { params }: { params: Promise<{ guild: s
     );
     if (!parsed.success || get !== (parsed.data.operation === "preview")) return reject("invalid");
     const user = await identity();
-    if (!user) return reject("denied");
+    if (!user) return Response.json({ error: "denied" }, { status: 401, headers });
     const { publicKey, privateKey } = await generateKeyPair("ECDH-ES", { crv: "P-256" });
     const recipient = (await exportSPKI(publicKey))
       .replace(/-----[^-]+-----|\s/g, "")

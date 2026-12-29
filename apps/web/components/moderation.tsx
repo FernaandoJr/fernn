@@ -21,7 +21,11 @@ const schema = z.object({
   minutes: z.int().min(1).max(40320),
 });
 type Fields = z.infer<typeof schema>;
-export function Moderation({ save }: { save: (request: Action) => Promise<Reply> }) {
+export function Moderation({
+  save,
+}: {
+  save: (request: Extract<Action, { kind: "moderate" }>) => Promise<Reply>;
+}) {
   const t = useTranslations(),
     reduce = useReducedMotion();
   const [review, setReview] = useState<Fields | null>(null);

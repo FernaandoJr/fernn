@@ -25,7 +25,7 @@ export default async function Page({
     return (
       <Dashboard
         guilds={servers}
-        account={{ name: user.name, avatar: user.avatar }}
+        account={{ id: user.actor, name: user.name, avatar: user.avatar }}
         defaultOpen={(await cookies()).get("sidebar_state")?.value !== "false"}
       />
     );

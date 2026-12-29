@@ -22,7 +22,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 
-export type Account = { name: string; avatar: string | null };
+export type Account = { id: string; name: string; avatar: string | null };
 export function NavUser({ user }: { user: Account }) {
   const { isMobile } = useSidebar();
   const t = useTranslations(),

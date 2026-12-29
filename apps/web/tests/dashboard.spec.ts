@@ -359,9 +359,9 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await expect(page.locator("main a")).toHaveAttribute("href", /guild_id=323456789012345678/);
     await selector.click();
     await page.getByRole("option", { name: "Installed" }).click();
-    await respond(false);
     await expect(page.getByRole("table", { name: pt.ranking })).toBeVisible();
     await measure("return");
+    expect(requests.filter((kind) => kind === "read")).toHaveLength(2);
     await page.getByRole("button", { name: pt.accountMenu }).click();
     await page.getByRole("menuitem", { name: pt.logout }).click();
     await expect(page).toHaveURL(origin + "/pt-BR");
@@ -369,7 +369,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       headers: { origin },
       data: { kind: "read" },
     });
-    expect(after.status()).toBe(403);
+    expect(after.status()).toBe(401);
     expect((await pool.query("SELECT id FROM web.session")).rowCount).toBe(0);
   } finally {
     await pool.end();

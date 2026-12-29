@@ -1,53 +1,22 @@
 "use client";
 import { LogOut } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { useAuthAction } from "@/features/auth/use-auth";
 import { Discord } from "./discord";
 import { Alert, AlertDescription } from "./ui/alert";
 import { Button } from "./ui/button";
 import { DropdownMenuItem } from "./ui/dropdown-menu";
 export function Login({ logout = false, menu = false }: { logout?: boolean; menu?: boolean }) {
-  const t = useTranslations(),
-    locale = useLocale();
-  const [state, set] = useState("idle");
-  async function enter() {
-    set("busy");
-    try {
-      const response = await fetch(logout ? "/api/auth/sign-out" : "/api/auth/sign-in/social", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          logout
-            ? {}
-            : {
-                provider: "discord",
-                callbackURL: "/" + locale + "/dashboard",
-                errorCallbackURL: "/" + locale + "/dashboard?error=login",
-              },
-        ),
-      });
-      if (response.ok) {
-        if (logout) {
-          window.location.assign("/" + locale);
-          return;
-        }
-        const { url } = (await response.json()) as { url?: unknown };
-        if (typeof url === "string" && new URL(url).origin === "https://discord.com") {
-          window.location.assign(url);
-          return;
-        }
-      }
-    } catch {}
-    set("error");
-  }
+  const t = useTranslations();
+  const { mutate: enter, isPending, isError } = useAuthAction(logout);
   return (
     <>
       {menu ? (
         <DropdownMenuItem
-          disabled={state === "busy"}
+          disabled={isPending}
           onSelect={(e) => {
             e.preventDefault();
-            void enter();
+            enter();
           }}
         >
           <LogOut />
@@ -57,16 +26,16 @@ export function Login({ logout = false, menu = false }: { logout?: boolean; menu
         <Button
           size="lg"
           className="h-12 w-full text-base"
-          disabled={state === "busy"}
+          disabled={isPending}
           onClick={() => {
-            void enter();
+            enter();
           }}
         >
           {logout ? <LogOut /> : <Discord />}
           {logout ? t("logout") : t("discordLogin")}
         </Button>
       )}
-      {state === "error" && (
+      {isError && (
         <Alert variant="destructive">
           <AlertDescription>{t("network")}</AlertDescription>
         </Alert>

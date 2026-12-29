@@ -2,6 +2,10 @@
 
 Bot de Discord em TypeScript para Node.js 24. Os 33 comandos globais estão disponíveis nos servidores. Os comandos `/rank` e `/ranking` publicam o resultado no canal. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
 
+## Fernn Web
+
+Acesse o [site](https://fernn.squareweb.app/pt-BR), experimente o [painel de demonstração](https://fernn.squareweb.app/pt-BR/demo) ou consulte o [guia de instalação e operação](docs/fernn-web.md).
+
 ## Idiomas
 
 As respostas usam a preferência pessoal salva, depois o idioma do Discord (incluindo variantes da mesma língua), o idioma configurado para o servidor e, por fim, inglês americano. A descrição no seletor de comandos segue o idioma do Discord. O nome `/ping` e a resposta curta, como `42 ms`, são iguais nos três idiomas.

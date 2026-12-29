@@ -4,23 +4,27 @@ O bot permanece na raiz do workspace Bun. O app Next.js está em `apps/web` e im
 
 ## Revisão do plano
 
-| Etapa            | Entrega verificável                                                                    | Critério que ainda exige validação                          |
-| ---------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| 1. Estrutura     | Workspaces, contratos compartilhados, build do bot preservado                          | Executar a instalação limpa no CI                           |
-| 2. Interface     | Tailwind, Outfit local, 12 componentes shadcn/ui New York, Lucide e animações CSS      | Testar teclado no menu e no seletor de idioma               |
-| 3. Site público  | Início, recursos, convite, guias, novidades, privacidade e status em três idiomas      | Revisar o convite em servidor de teste                      |
-| 4. Identidade    | Better Auth, Discord, sessões no schema web e escopos identify e guilds                | Completar consentimento com conta real                      |
-| 5. Servidores    | Lista do Discord, instalação, verificação de membro a cada operação                    | Verificar a lista da conta no fluxo real                    |
-| 6. Painel        | Visão geral, navegação, formulários, modo de demonstração isolado                      | Revisão de telas em sessão real                             |
-| 7. Integração    | Solicitações via PostgreSQL e LISTEN, revisão otimista, invalidação de cache           | Verificar ida e volta com o bot em execução                 |
-| 8. Administração | Saudações, saídas, cargos, reações, voz, filtros, raids, registros, histórico e níveis | Testar advertências e silenciamentos em ambiente controlado |
-| 9. Estatísticas  | Mensagens, entradas, saídas e conexões de voz, separadas do XP                         | Verificar os primeiros eventos de teste após migração       |
-| 10. Membros      | Perfil, nível, histórico, ranking, tema, cor, imagem e idioma                          | Conferir um cartão gerado no Discord                        |
-| 11. Comandos     | Catálogo gerado dos 33 comandos, guias e busca sem acentos                             | Conferir divergências no CI                                 |
-| 12. Qualidade    | Vitest, PGlite, Playwright, axe, orçamento de transferência, lint e tipos              | Validar o pacote Linux no CI                                |
-| 13. Operação     | Empacotamento, configuração Square Cloud e /api/health                                 | Publicar, confirmar endereço e monitorar o serviço          |
+| Etapa            | Evidências                                                                                                          | O que ainda depende do ambiente                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 1. Estrutura     | Bun workspaces, contratos e builds separados no [CI](https://github.com/FernaandoJr/fernn/actions/runs/52430808093) | O bot segue na raiz e só inicia a ponte por opção                                          |
+| 2. Interface     | 12 componentes shadcn/ui, Tailwind, Outfit local, Lucide, navegação por teclado e teste em 375 px                   | A verificação automática de acessibilidade não substitui testes com leitores de tela       |
+| 3. Site público  | [Início](https://fernn.squareweb.app/pt-BR), guias, novidades, status e privacidade em três idiomas                 | O convite abre o Discord. O teste não instala o bot em outro servidor                      |
+| 4. Identidade    | Better Auth, escopos identify e guilds, credenciais OAuth validadas e ciclo de sessão com provedor simulado         | Uma conta real exige o cadastro do retorno e o consentimento no Discord                    |
+| 5. Servidores    | A lista vem do Discord e o bot busca o membro de novo em cada operação                                              | Conferir a seleção com a conta real                                                        |
+| 6. Painel        | [Demonstração](https://fernn.squareweb.app/pt-BR/demo) com 18 seções e estado isolado                               | As telas com dados reais exigem sessão                                                     |
+| 7. Integração    | LISTEN, revisões, cache, sinal de atividade e recusa de servidor desconhecido testada no ambiente remoto            | A gravação concorrente foi testada em banco isolado                                        |
+| 8. Administração | Saudações, saídas, cargos, reações, voz, filtros, raids, registros, advertências, silenciamentos e níveis           | As demais ações de moderação continuam nos comandos                                        |
+| 9. Estatísticas  | Totais diários de mensagens, entradas, saídas e conexões de voz separados do XP                                     | A coleta inicia na ativação. Uma queda inesperada pode perder o último intervalo de coleta |
+| 10. Membros      | Perfil, XP, evolução, ranking, tema, cor, imagem e idioma                                                           | A prévia web é aproximada. A renderização final é feita pelo bot                           |
+| 11. Comandos     | [Catálogo](https://fernn.squareweb.app/pt-BR/commands) com busca, gerado do registro dos 33 comandos                | O CI verifica diferenças com o código                                                      |
+| 12. Qualidade    | Vitest, PostgreSQL, PGlite, Playwright, axe, auditoria de dependências, lint e tipos                                | O orçamento mede bytes transferidos na sessão do teste                                     |
+| 13. Operação     | Site na Square Cloud com [saúde](https://fernn.squareweb.app/api/health) e reinício automático                      | A comunicação com o Discord depende do bot local                                           |
 
 A interface usa TanStack Query para o estado remoto e Zod no cliente, servidor e bot. O formulário de moderação usa React Hook Form e uma etapa de revisão com Motion. A animação respeita a preferência por movimento reduzido.
+
+## Versão publicada para testes
+
+O [CI da versão 7ea0c6c](https://github.com/FernaandoJr/fernn/actions/runs/52430808093) executou 714 testes do bot com PostgreSQL e 9 testes da web. Sete testes de navegação, acessibilidade e interface foram repetidos via HTTPS após a implantação. O início do login pela página pública foi conferido até o redirecionamento ao Discord. O teste com provedor simulado cobre o retorno, a associação com a conta, a sessão, a criptografia do token OAuth e a saída.
 
 ## Execução local
 
@@ -36,3 +40,12 @@ A interface usa TanStack Query para o estado remoto e Zod no cliente, servidor e
 O servidor resolve a conta Discord pela sessão. A ponte envia somente a identificação da conta, o servidor e a ação validada. O bot busca o membro novamente e exige Administrador para ações de configuração. Membros comuns podem alterar o próprio perfil. O bot remove as solicitações temporárias antigas e mantém um sinal de atividade. Quando uma revisão fica desatualizada, recarregue a configuração antes de editar. Se uma operação perder a resposta, confira o resultado no Discord antes de repetir.
 
 O CI prepara `fernn-web.zip` no Linux. Publique o pacote verificado com a CLI da Square Cloud e defina as variáveis com `squarecloud app env set --app ID --from-file ARQUIVO` usando um arquivo protegido fora do Git. O serviço escuta na porta 80. O endpoint `/api/health` retorna 503 se a consulta falhar ou o último sinal do bot tiver mais de um minuto. O endpoint não informa nomes, IDs ou credenciais. Para reverter, restaure o pacote anterior. Desabilitar FERNN_WEB e reiniciar o bot interrompe a ponte e preserva os comandos do Discord.
+
+### Diagnóstico
+
+O processo da Square Cloud consulta a saúde a cada minuto e escreve um evento `web.health` no início e nas mudanças de estado. Esse monitor observa o serviço enquanto o processo estiver rodando. Confira a disponibilidade externa pelo endereço HTTPS e o estado do processo no painel da Square Cloud.
+
+- Se o banco estiver indisponível, confira a configuração TLS e os privilégios do papel web.
+- Se só o bot estiver indisponível, confira o processo do bot, o sinal em `bridge.heartbeat` e a opção `FERNN_WEB=true` no ambiente de inicialização. Evite iniciar duas cópias do bot para o mesmo token.
+- Se o Discord recusar o retorno, confira a URL completa em Redirects. Para o site publicado, registre `https://fernn.squareweb.app/api/auth/callback/discord`. Uma instalação local e uma pública precisam de dois endereços cadastrados.
+- Para validar o site publicado sem editar dados reais, defina `TEST_WEB_URL=https://fernn.squareweb.app` no ambiente e execute `bun run web:test navigation.spec.ts mobile.spec.ts`.

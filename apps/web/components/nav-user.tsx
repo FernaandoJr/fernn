@@ -12,7 +12,8 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Login } from "./login";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage, avatarSquircle } from "./ui/avatar";
+import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import {
   DropdownMenu,
@@ -33,7 +34,10 @@ import type { Section } from "@/features/dashboard/sections";
 export type Account = { id: string; name: string; avatar: string | null };
 function Picture({ user, large = false }: { user: Account; large?: boolean }) {
   return (
-    <Avatar aria-hidden className={large ? "size-9" : "size-8 ring-1 ring-inset ring-border"}>
+    <Avatar
+      aria-hidden
+      className={cn(avatarSquircle, large ? "size-9" : "ring-1 ring-inset ring-border")}
+    >
       <AvatarImage src={user.avatar ?? undefined} alt="" />
       <AvatarFallback>{user.name.trim().slice(0, 2).toUpperCase() || <UserRound />}</AvatarFallback>
     </Avatar>
@@ -67,7 +71,7 @@ export function NavUser({
         <Button
           variant="ghost"
           size="icon-sm"
-          className="rounded-full"
+          className={avatarSquircle}
           aria-label={t("accountMenu")}
         >
           <Picture user={user} />

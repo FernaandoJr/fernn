@@ -11,7 +11,7 @@ O limite de 2 px vale para medidas fixas. A comparação por pixel usa pixelmatc
 | Região    | Comparação                                                                                     | Adaptação                                                                                                                                                                                    |
 | --------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cabeçalho | Tamanho, posição, botão da sidebar, sino, tema, divisor e caixa do avatar                      | A Fernn usa o espaço da paleta para o idioma. Em 320 px o avatar da demonstração começa fora da tela. Os controles da Fernn ficam dentro da tela e mantêm seu tamanho e altura.              |
-| Navegação | Barra de 256 px, faixa compacta, marca, busca, ícone, rótulo de grupo e primeira linha         | O menu apresenta as seções da Fernn. A largura do texto de um tooltip depende do nome. A seta e os segmentos da borda do card acima e abaixo do tooltip são comparados separadamente.        |
+| Navegação | Barra de 256 px, faixa compacta, servidor, busca, ícone, rótulo de grupo e primeira linha      | O menu apresenta as seções da Fernn. A largura do texto de um tooltip depende do nome. A seta e os segmentos da borda do card acima e abaixo do tooltip são comparados separadamente.        |
 | Menus     | Posição e largura do perfil, seletor, avisos e submenu. Geometria da busca e da gaveta         | A altura acompanha a lista de contas, servidores e alertas. Os testes cobrem estados abertos, foco, Escape e restauração da preferência.                                                     |
 | Conteúdo  | Posição e altura do título e das abas, medidas e contornos do primeiro card, margens do painel | O texto traduzido determina a largura dos títulos e das abas. O conteúdo real determina a altura do documento. Dados, ações e gráficos específicos da Fernn aparecem na comparação completa. |
 
@@ -35,11 +35,21 @@ O artefato inclui as larguras de entrada em `direct.json`, visitas a cada seçã
 
 A comparação com a referência cobre os estados inicial e final. Em uma verificação separada, `apps/web/tests/sidebar-motion.ts` abre Painel e Recepção e controla o tempo das transições CSS do Chromium. A coleta registra a posição inicial e 16 amostras de cada sentido em passos de 1/60 s. Os seis arquivos `motion-*.json` cobrem três idiomas e dois temas. As medidas são de geometria em tempos determinados, sem estimar os quadros por segundo do dispositivo.
 
-A borda do painel percorre de 256 a 72 px. Os ícones acompanham a mudança de altura dos grupos. A suíte verifica direção, deslocamento por amostra, tamanho da marca, limites da busca e do convite, bloqueio de hover, foco, preservação dos grupos e inversão aos 100 ms. Com redução de movimento, a barra deve trocar de estado sem transição de largura. O teste também confere o retorno ao modo normal de interação.
+A borda do painel percorre de 256 a 72 px. Os ícones acompanham a mudança de altura dos grupos. A suíte verifica direção, deslocamento por amostra, tamanho do ícone do servidor, limites da busca e do convite, bloqueio de hover, foco, preservação dos grupos e inversão aos 100 ms. Com redução de movimento, a barra deve trocar de estado sem transição de largura. O teste também confere o retorno ao modo normal de interação.
+
+## Seletor de servidor
+
+O seletor ocupa a primeira linha da barra lateral. A conta conserva o link de volta ao site. A captura integral do Shadcn UI Kit continua mostrando o seletor na posição original para comparação. A chave histórica `brand` identifica a área superior da barra. Em `light-stores` e `dark-stores`, o menu de 256 px abre alinhado ao início do botão, 4 px abaixo da linha de 40 px. Na janela de 1440 px isso corresponde a x=16 e y=60.
+
+O botão do seletor e os avatares de servidores e da conta usam a curva squircle. Imagens e iniciais compartilham o mesmo recorte. A auditoria verifica a curva no cabeçalho, no seletor e nos dois menus. Navegadores sem suporte a essa curva usam cantos arredondados de 12 px no botão e de 30% nos avatares.
+
+A partir de 768 px de largura, a moldura do painel usa a curva squircle com raio de 24 px nos navegadores compatíveis. O cabeçalho fixo herda o contorno superior da moldura. A auditoria confere o canto acima da foto da conta nos dois temas e verifica o raio zero em telas menores.
+
+O servidor ativo usa nome de 16 px e avatar de 32 px. O teste de movimento confere que o avatar mantém os 32 px durante o recolhimento. Na lista, os avatares têm 24 px. Com a barra compacta o botão tem 32 px e a lista abre à direita. Na gaveta móvel, Esc fecha a lista e devolve o foco ao seletor. Escolher um servidor fecha a gaveta. O cenário com oito servidores verifica o campo de pesquisa, o recorte dos cantos, os dois divisores e a rolagem. O cenário com dois servidores cobre a opção de convite e o servidor instalado.
 
 ## Alinhamento da busca na barra
 
-A busca acompanha as bordas dos itens de navegação. Na barra aberta, a largura passa de 208 para 224 px. Na gaveta móvel, a busca também ganha 8 px de cada lado. Na barra compacta, o controle mantém 32 × 32 px. A auditoria usa a posição e a largura do item de navegação da referência como alvo. Para conferir as duas pontas da borda e a lupa, os recortes acompanham o deslocamento horizontal de cada extremidade. A imagem completa preserva a posição anterior para comparação.
+A busca acompanha as bordas dos itens de navegação. Na barra aberta, a largura passa de 208 para 224 px. Na gaveta móvel, a busca também ganha 8 px de cada lado. Na barra compacta, o controle mantém 32 × 32 px. Como o menu de servidores cobre a busca, os recortes dela e da borda lateral nesses dois estados usam as capturas adicionais `light-stores-closed.png` e `dark-stores-closed.png`, feitas após Esc. A comparação integral usa o menu aberto. A auditoria usa a posição e a largura do item de navegação da referência como alvo. Para conferir as duas pontas da borda e a lupa, os recortes acompanham o deslocamento horizontal de cada extremidade. A imagem completa preserva a posição anterior para comparação.
 
 ## Busca por teclado
 

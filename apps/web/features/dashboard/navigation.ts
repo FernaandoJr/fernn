@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { isSection, type Section } from "./sections";
-import type { Server } from "@/components/site-header";
+import type { Server } from "@/components/server-picker";
 import { useHasUnsavedChanges } from "@/stores/dashboard";
 
 export function dashboardPath(locale: string, id: string, section: Section) {

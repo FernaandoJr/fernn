@@ -152,15 +152,17 @@ export async function auditFlows(page: Page, db: Pool, id: string) {
 
 async function auditWorkspace(page: Page, db: Pool, id: string) {
   const header = page.locator("header");
-  const selector = header.getByRole("combobox", { name: en.server });
+  const selector = page.locator('[data-slot="sidebar-header"]').getByRole("combobox");
   const root = "/en-US/dashboard";
   const preference = async () =>
     (await page.context().cookies()).find((c) => c.name === "fernn_server")?.value;
   await db.query("UPDATE bridge.heartbeat SET seen=now()");
-  await expect(header.locator("button")).toHaveCount(6);
+  await expect(header.getByRole("combobox")).toHaveCount(0);
+  await expect(selector).toHaveAccessibleName(en.server + " · Installed");
+  await expect(selector.locator(".lucide-chevrons-up-down")).toBeVisible();
+  await expect(header.locator("button")).toHaveCount(5);
   for (const [i, icon] of [
     ".lucide-panel-left-close",
-    ".lucide-chevrons-up-down",
     ".lucide-bell",
     ".lucide-sun",
     "svg",
@@ -168,7 +170,7 @@ async function auditWorkspace(page: Page, db: Pool, id: string) {
   ].entries()) {
     await expect(header.locator("button").nth(i).locator(icon).first()).toBeVisible();
   }
-  await expect(header.locator("button").nth(4)).toHaveAccessibleName("EN · " + en.language);
+  await expect(header.locator("button").nth(3)).toHaveAccessibleName("EN · " + en.language);
   await selector.click();
   await page.getByRole("option", { name: "Invite only" }).click();
   const invite = "323456789012345678";

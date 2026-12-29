@@ -1,10 +1,19 @@
 import { auditFlows } from "./visual-flows";
 import { audit } from "./visual-compare";
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 import { Pool } from "pg";
 import { dashboardData } from "./fixtures/dashboard";
 import en from "../messages/en-US/common.json" with { type: "json" };
 import { mkdirSync, writeFileSync } from "node:fs";
+
+const squircle = /^(squircle|superellipse\(2\))$/;
+
+async function expectSquircle(element: Locator, radius = "50%") {
+  await expect(element).toHaveCSS("corner-top-left-shape", squircle);
+  await expect(element).toHaveCSS("border-top-left-radius", radius);
+  await expect(element).toHaveCSS("overflow", "hidden");
+}
+
 test("authenticated visual contract", async ({ page, baseURL }) => {
   test.skip(process.env.CI !== "true" || !!process.env.TEST_WEB_URL, "Disposable CI server only");
   test.setTimeout(270000);
@@ -135,6 +144,10 @@ test("authenticated visual contract", async ({ page, baseURL }) => {
         await page.setViewportSize({ width, height: 900 });
         await ensureLoaded();
         await save(theme + width);
+        for (const element of [page.locator(selectors.main), page.locator(selectors.header)]) {
+          if (width >= 768) await expect(element).toHaveCSS("corner-top-right-shape", squircle);
+          await expect(element).toHaveCSS("border-top-right-radius", width >= 768 ? "24px" : "0px");
+        }
         if (width >= 768)
           await expect(trigger).toHaveAttribute("aria-expanded", String(width >= 992));
         if (width === 1440) {
@@ -142,13 +155,15 @@ test("authenticated visual contract", async ({ page, baseURL }) => {
           await save(theme + "-repeat2");
           for (const [name, selector] of Object.entries({
             profile: "header button:has([data-slot=avatar]):not([role=combobox])",
-            stores: "header [role=combobox]",
+            stores: '[data-slot="sidebar-header"] [role=combobox]',
             alerts: selectors.bell,
             commands: selectors.search,
           })) {
             await page.locator(selector).first().click();
             await save(theme + "-" + name);
             if (name === "profile") {
+              await expectSquircle(page.locator(selectors.avatar));
+              await expectSquircle(page.getByRole("menu").locator("[data-slot=avatar]"));
               const sub = page.getByRole("menuitem", { name: en.openAccount });
               await sub.hover();
               await expect(
@@ -164,17 +179,33 @@ test("authenticated visual contract", async ({ page, baseURL }) => {
               expect(submenu).toBeLessThan(Math.max(...menus));
               await page.keyboard.press("Escape");
             }
-            if (name === "stores")
-              await expect(page.getByRole("option", { name: "Installed" })).toHaveAttribute(
-                "aria-current",
-                "true",
-              );
+            if (name === "stores") {
+              const installed = page.getByRole("option", { name: "Installed" });
+              await expect(installed).toHaveAttribute("aria-current", "true");
+              await expectSquircle(page.locator(selector), "20px");
+              await expectSquircle(page.locator(selector).locator("[data-slot=avatar]"));
+              await expectSquircle(installed.locator("[data-slot=avatar]"));
+            }
             await page.keyboard.press("Escape");
             await page.waitForTimeout(240);
+            if (name === "stores") {
+              await expect(page.getByRole("dialog")).toBeHidden();
+              await expect(page.locator(selector)).toBeFocused();
+              await page.screenshot({
+                path: folder + theme + "-stores-closed.png",
+                animations: "disabled",
+              });
+            }
           }
           await page.keyboard.press("Control+b");
           await expect(trigger).toHaveAttribute("aria-expanded", "false");
           await save(theme + "-rail");
+          const compact = page.locator("[data-slot=sidebar-header] [role=combobox]");
+          await expect(compact).toHaveCSS("width", "32px");
+          await compact.click();
+          await expect(page.getByRole("dialog")).toHaveAttribute("data-side", "right");
+          await page.keyboard.press("Escape");
+          await expect(compact).toBeFocused();
           await page.reload();
           await ensureLoaded();
           await expect(trigger).toHaveAttribute("aria-expanded", "false");

@@ -91,16 +91,25 @@ test("Discord callback, server filtering, permission loss and logout in the pack
 
     await page.goto("/pt-BR/dashboard");
     await page.locator("main").getByRole("button", { name: pt.discordLogin }).click();
-    const selector = page.getByRole("combobox", { name: pt.server });
-    await expect(selector).toHaveAttribute("title", "Installed");
+    const selector = page.locator('[data-slot="sidebar-header"]').getByRole("combobox");
+    const toggle = page.getByRole("button", { name: pt.toggleSidebar });
+    const menu = page.getByRole("dialog", { name: pt.menu });
     await respond(true);
+    await toggle.click();
+    await expect(selector).toHaveAccessibleName(pt.server + " · Installed");
+    await expect(selector).toHaveAttribute("title", "Installed");
+    await expect(selector.getByText("Installed")).toHaveCSS("font-size", "16px");
+    await expect(selector.locator('[data-slot="avatar"]')).toHaveCSS("width", "32px");
     await selector.click();
     await expect(page.getByRole("option")).toHaveCount(2);
     for (const name of ["Installed", "Invite only"])
       await expect(page.getByRole("option", { name, exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
-    const toggle = page.getByRole("button", { name: pt.toggleSidebar });
-    const menu = page.getByRole("dialog", { name: pt.menu });
+    await expect(selector).toBeFocused();
+    await expect(menu).toBeVisible();
+    await selector.click();
+    await page.getByRole("option", { name: "Installed" }).click();
+    await expect(menu).toHaveCount(0);
     await expect(page.getByRole("contentinfo")).toHaveCount(0);
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     async function openSection(name: string) {
@@ -637,6 +646,31 @@ test("Discord callback, server filtering, permission loss and logout in the pack
           .toEqual([{ actor: other.player.id, action: { kind: "read" } }]);
       }
       await answer();
+      await test.step("Server search follows the menu border while the list scrolls", async () => {
+        await selector.click();
+        const search = page.getByPlaceholder(pt.searchServers);
+        const picker = page.getByRole("dialog").filter({ has: search });
+        await expect(search).toBeFocused();
+        await expect(picker).toHaveCSS("overflow", "hidden");
+        const border = await picker.evaluate((el) => getComputedStyle(el).borderTopColor);
+        await expect(picker.locator('[data-slot="command-input-wrapper"]')).toHaveCSS(
+          "border-bottom-color",
+          border,
+        );
+        await expect(picker.locator('[data-slot="command-separator"]')).toHaveCSS(
+          "background-color",
+          border,
+        );
+        const list = picker.getByRole("listbox");
+        await expect(picker.getByRole("option")).toHaveCount(8);
+        expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+        await search.fill("Community 6");
+        await expect(picker.getByRole("option")).toHaveCount(1);
+        await expect(picker.getByRole("link", { name: pt.addServer })).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(picker).toBeHidden();
+        await expect(selector).toBeFocused();
+      });
       await page
         .getByRole("navigation", { name: pt.menu })
         .getByRole("button", { name: pt.openAccount })

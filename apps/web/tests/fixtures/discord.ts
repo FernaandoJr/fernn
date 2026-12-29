@@ -55,6 +55,14 @@ globalThis.fetch = async (input, init) => {
       { id: "323456789012345678", name: "Invite only", permissions: "32", owner: false },
       { id: "423456789012345678", name: "No access", permissions: "0", owner: false },
       { id: "523456789012345678", name: "Installed", permissions: "0", owner: false },
+      ...(second
+        ? Array.from({ length: 6 }, (_, index) => ({
+            id: `82345678901234567${index}`,
+            name: `Community ${index + 1}`,
+            permissions: "32",
+            owner: false,
+          }))
+        : []),
     ]);
   throw Error("Unexpected Discord request");
 };

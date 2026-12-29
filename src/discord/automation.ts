@@ -45,6 +45,8 @@ export function automationEvents(
     const { guild } = member;
     if (member.pending || member.id === guild.client.user.id) return;
     const snapshot = await services.automation?.read(guild.id);
+    if (snapshot?.automation.levels?.enabled && !member.user.bot)
+      await services.xp?.queue(guild.id, member.id);
     const ids = snapshot?.automation[member.user.bot ? "bots" : "humans"] ?? [];
     for (const id of ids) {
       if (member.roles.cache.has(id) || !assignable(guild, id)) continue;

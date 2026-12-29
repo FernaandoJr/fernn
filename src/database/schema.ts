@@ -3,6 +3,7 @@ import type { IconState } from "./icons.ts";
 import { Locale } from "discord.js";
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   index,
   customType,
@@ -218,4 +219,40 @@ export const strikes = pgTable(
     index("strike_target").on(t.guildId, t.targetId, t.simulated, t.createdAt),
     index("strike_expiry").on(t.expiresAt),
   ],
+);
+
+export const xpMembers = pgTable(
+  "xp_members",
+  {
+    guildId: text("guild_id")
+      .notNull()
+      .references(() => guilds.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull(),
+    total: bigint("total", { mode: "number" }).notNull().default(0),
+    day: integer("day").notNull().default(0),
+    earned: integer("earned").notNull().default(0),
+    lastChat: instant("last_chat"),
+    lastVoice: instant("last_voice"),
+    grants: jsonb("grants").$type<string[]>().notNull().default([]),
+    syncAt: instant("sync_at"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.guildId, t.userId] }),
+    index("xp_rank").on(t.guildId, t.total),
+    index("xp_sync").on(t.syncAt),
+    check("xp_nonnegative", sql`${t.total} >= 0 and ${t.earned} >= 0`),
+  ],
+);
+export const xpRoles = pgTable(
+  "xp_roles",
+  {
+    guildId: text("guild_id")
+      .notNull()
+      .references(() => guilds.id, { onDelete: "cascade" }),
+    level: integer("level").notNull(),
+    roleId: text("role_id").notNull().unique(),
+    name: text("name").notNull(),
+    color: integer("color").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.guildId, t.level] })],
 );

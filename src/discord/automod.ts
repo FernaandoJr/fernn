@@ -1,3 +1,4 @@
+import { messageXp } from "./experience.ts";
 import { progress } from "./progression.ts";
 import { Events, PermissionFlagsBits as P, type Message, type PartialMessage } from "discord.js";
 import type { Services } from "../database/session.ts";
@@ -9,6 +10,7 @@ import { failure, type Log } from "../log.ts";
 
 export function protect(events: ReturnType<typeof eventManager>, services: Services, log: Log) {
   const count = traffic();
+  const reward = messageXp(services);
   const notified = new Map<string, number>();
   async function check(message: Message | PartialMessage, edit: boolean) {
     const { guild, author, member, channelId, id } = message;
@@ -20,7 +22,6 @@ export function protect(events: ReturnType<typeof eventManager>, services: Servi
       author.bot ||
       message.webhookId ||
       message.system ||
-      author.id === guild.ownerId ||
       message.pinned
     )
       return;
@@ -28,7 +29,10 @@ export function protect(events: ReturnType<typeof eventManager>, services: Servi
     if (!timestamp || Date.now() - timestamp > 60000) return;
     const snapshot = await services.automation?.read(guild.id);
     const config = snapshot?.automation.protection;
-    if (!snapshot || !config || config.mode === "off" || !config.filters.length) return;
+    if (!snapshot) return;
+    const credit = () => (edit ? undefined : reward(message, snapshot));
+    if (author.id === guild.ownerId || !config || config.mode === "off" || !config.filters.length)
+      return credit();
     const channel = message.channel;
     if (
       !channel ||
@@ -42,9 +46,10 @@ export function protect(events: ReturnType<typeof eventManager>, services: Servi
       config.users.includes(author.id) ||
       config.roles.some((role) => member.roles.cache.has(role))
     )
-      return;
+      return credit();
     const permissions = channel.permissionsFor(member);
-    if (!permissions || permissions.has(P.ManageGuild) || permissions.has(P.ManageMessages)) return;
+    if (!permissions) return;
+    if (permissions.has(P.ManageGuild) || permissions.has(P.ManageMessages)) return credit();
     const key = guild.id + ":" + author.id;
     const text = services.messageContent ? message.content : "";
     const hits = count(key, snapshot.revision, config, id, text, edit, timestamp);
@@ -57,10 +62,11 @@ export function protect(events: ReturnType<typeof eventManager>, services: Servi
       if (mentioned.size > config.limits.mentions) hits.push("mentions");
     }
     if (text) hits.push(...inspectText(config, text));
-    if (!hits.length) return;
+    if (!hits.length) return credit();
     const latest = channel.messages.cache.get(id);
     if (latest && latest.editedTimestamp !== message.editedTimestamp) return;
     const lng = serverLanguage(guild.id);
+    if (config.mode === "simulate") await credit();
     let removed = false;
     let outcome = i18n.t("guardSimulated", { lng });
     if (config.mode === "delete") {

@@ -1,3 +1,4 @@
+import { showRank } from "./level-settings.ts";
 import { auditData, auditPermission, auditCommand } from "./audit.ts";
 import { roomData, openRoom } from "./voice.ts";
 import { rolesData, openRoles } from "./roles.ts";
@@ -38,6 +39,12 @@ const userLabels = (lng: Language) => ({
   name: i18n.t("userOption", { lng }),
   description: i18n.t("userDescription", { lng }),
 });
+const rankData = localizedCommand((lng) => ({
+  name: i18n.t("rankCommand", { lng }),
+  description: i18n.t("rankDescription", { lng }),
+}))
+  .setContexts(InteractionContextType.Guild)
+  .addUserOption((option) => localize(option, userLabels));
 const settingsData = localizedCommand((lng) => ({
   name: i18n.t("settingsCommand", { lng }),
   description: i18n.t("settingsDescription", { lng }),
@@ -140,6 +147,7 @@ function help(input: Input, log: Log): Panel {
         avatarData,
         bannerData,
         userinfoData,
+        rankData,
       ]),
       group(i18n.t("serverCategory", { lng }), guild),
       group(i18n.t("botCategory", { lng }), [helpData, ping, botinfoData, uptimeData]),
@@ -171,6 +179,7 @@ export function utilities(
     return { data, access: { guildOnly: true }, cooldownMs: 2000, execute };
   }
   return [
+    command(rankData, (input) => showRank(input, services)),
     command(languageData, (input) => open(input, languagePanel(input, "users", services))),
     command(avatarData, (input) => {
       const spec = avatars(input);

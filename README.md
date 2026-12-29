@@ -1,6 +1,6 @@
 # Fernn
 
-Bot de Discord em TypeScript para Node.js 24. Os 29 comandos globais estão disponíveis nos servidores e respondem em privado. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
+Bot de Discord em TypeScript para Node.js 24. Os 30 comandos globais estão disponíveis nos servidores e respondem em privado. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
 
 ## Idiomas
 
@@ -37,6 +37,7 @@ Para adicionar um idioma, crie `src/i18n/locales/<idioma>/common.json` a partir 
 | `/canal`         | `/channelinfo` | Consulte o canal atual ou outro canal visível para você e para a Fernn.        |
 | `/bot`           | `/botinfo`     | Consulte versões, número de servidores e latência.                             |
 | `/atividade`     | `/uptime`      | Veja o tempo da sessão atual em horas, minutos e segundos.                     |
+| `/rank`          | `/rank`        | Consulte o nível, a posição e o XP de um membro.                               |
 | `/ping`          | `/ping`        | Consulte a latência.                                                           |
 
 Nos comandos de perfil, omitir o usuário mostra seu próprio perfil. Na ajuda, os nomes seguem o idioma do seletor do Discord e as descrições seguem sua preferência de resposta.
@@ -58,6 +59,21 @@ Abra `/configuracoes` sem argumentos e use o seletor abaixo de **Geral**. Cada s
 - Em **Registros de eventos**, selecione uma ou mais categorias e um canal de texto privado. Confira a prévia e confirme. Repita para atribuir outros canais. **Desativar** afeta só as categorias selecionadas. Quem já usava um único destino mantém a configuração. Escolha **Moderação** na central para definir o canal da equipe. Todos os destinos precisam estar ocultos para @everyone. Revise também os cargos com acesso.
 
 Para configurar cargos, é preciso também **Gerenciar cargos**. Escolha cargos abaixo do seu e do cargo da Fernn. Cargos de integrações ou com permissões administrativas e de moderação são recusados. Confira quais canais privados cada cargo libera antes de disponibilizá-lo a todos.
+
+### Níveis e XP
+
+Abra **/configuracoes → Níveis e XP**, escolha o formato e confira a prévia. Você precisa de **Gerenciar servidor** e **Gerenciar cargos**. A Fernn precisa de **Gerenciar cargos** e de uma função acima dos cargos de nível. Clique em **Ativar XP e cargos** e confirme. O recurso começa desligado por servidor. Desativar pausa os ganhos e preserva os saldos e os cargos.
+
+- O XP começa em zero. O nível N exige `25 × N × (N + 3)` XP acumulados. Os níveis 1, 2 e 3 exigem 100, 250 e 450 XP, respectivamente. **/rank** mostra o nível real, o progresso e a posição entre os saldos salvos no servidor, inclusive os de membros que saíram.
+- Em **Limites**, configure o XP por mensagem (0 a 100), por minuto em voz (0 a 30), intervalo do chat (15 a 600 segundos), teto diário conjunto (50 a 10.000 XP, UTC) e último cargo (1 a 240). Zero desativa a respectiva fonte.
+- Por padrão, o chat concede 10 XP a cada 60 segundos. Edições, bots, webhooks e detecções do AutoMod em modo de exclusão ficam de fora. Com acesso ao conteúdo, a Fernn compara uma assinatura temporária da última mensagem pontuada por até cinco minutos. O texto não entra nas tabelas de XP.
+- Cada minuto completo em canal de voz comum com ao menos duas pessoas elegíveis rende 2 XP. O canal AFK, bots e pessoas com a saída de áudio desativada ficam de fora. Apenas silenciar o microfone não impede o ganho. Reconexões reiniciam a contagem do minuto. O teto diário inicial é de 500 XP.
+
+A Fernn cria cargos compartilhados sob demanda, sem permissões. Por padrão, usa `Lv 1`, `Lv 2` e assim por diante até `Lv 100+`. O XP continua crescendo acima desse limite. Há seis formatos e cores opcionais. O sistema reserva cinco vagas do [limite de cargos do Discord](https://docs.discord.com/developers/topics/opcodes-and-status-codes#json-json-error-codes).
+
+**Como testar uma troca** — Reabra o painel, selecione o membro em **Ajustar XP de um membro**, defina 100 XP, revise e confirme. Aguarde o cargo e repita com 250 XP. Isso altera o saldo real do membro. Use o valor anterior para restaurá-lo ou confirme o mesmo valor para ressincronizar. Se houver canal de moderação configurado, consulte os ajustes em **/auditoria**.
+
+A fila processa até 15 membros por rodada de 15 segundos. A Fernn atribui o novo cargo antes de retirar o anterior e registra as concessões por ID. Um cargo externo com o mesmo nome impede a criação. Cargos alterados manualmente, acima da Fernn, com permissões específicas ou usados por outras automações exigem revisão. Uma falha na troca preserva o XP e agenda outra tentativa após cinco minutos. Para excluir cargos vazios, use **Revisar cargos vazios**, confira a lista de até dez e confirme. A Fernn consulta novamente a ocupação antes de excluir.
 
 ### AutoMod
 

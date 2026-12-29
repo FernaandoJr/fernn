@@ -1,3 +1,5 @@
+import { xpStore } from "./xp.ts";
+import { startExperience } from "../discord/experience.ts";
 import { strikeStore } from "./strikes.ts";
 import { recoverEmergencies } from "../discord/emergency.ts";
 import { raidStore, type RaidStore } from "./raids.ts";
@@ -88,6 +90,7 @@ export function synchronizeClient(
 
 export type Services = {
   messageContent?: boolean;
+  xp?: ReturnType<typeof xpStore>;
   strikes?: ReturnType<typeof strikeStore>;
   raids?: RaidStore;
   icons?: IconStore;
@@ -123,12 +126,15 @@ export function attachDatabase(
   services.automation = automationStore(connection.db);
   services.moderation = moderationStore(connection.db);
   services.raids = raidStore(connection.db);
+  services.xp = xpStore(connection.db);
+  const stopExperience = startExperience(client, services, log);
   const stopRecovery = recoverEmergencies(client, services, log);
   const detach = synchronizeClient(client, store, log);
   return async () => {
     clearInterval(timer);
     client.off(Events.ClientReady, clean);
-    await Promise.all([stopRotations(), stopRecovery()]);
+    await Promise.all([stopRotations(), stopRecovery(), stopExperience()]);
+    delete services.xp;
     delete services.strikes;
     delete services.raids;
     delete services.icons;

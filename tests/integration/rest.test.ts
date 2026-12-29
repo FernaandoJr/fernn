@@ -80,7 +80,7 @@ it("exercita o REST do discord.js em um servidor HTTP local, inclusive rate limi
       "DELETE " + guildPath + "/100",
       ...published.map(() => "POST " + globalPath),
     ]);
-    expect(published).toHaveLength(29);
+    expect(published).toHaveLength(30);
     expect(published[0]).toMatchObject({ name: "ping", contexts: [0] });
   } finally {
     rest.clearHashSweeper();

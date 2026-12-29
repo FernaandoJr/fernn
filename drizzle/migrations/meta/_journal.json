@@ -71,6 +71,13 @@
       "when": 1798500169086,
       "tag": "0009_automod_strikes",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798501882006,
+      "tag": "0010_level_roles",
+      "breakpoints": true
     }
   ]
 }

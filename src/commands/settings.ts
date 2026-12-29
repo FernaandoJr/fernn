@@ -1,3 +1,4 @@
+import { levelPanel } from "./level-settings.ts";
 import { centerPanel } from "./protection-center.ts";
 import type { Incident } from "../database/raids.ts";
 import { raidPanel, raidMode } from "./raid-settings.ts";
@@ -71,6 +72,7 @@ function dashboard(
     selectable: i18n.t("selectableRoles", { lng }),
     voice: i18n.t("voiceRooms", { lng }),
     reactions: i18n.t("reactionRoles", { lng }),
+    levels: i18n.t("levelTitle", { lng }),
     progression: i18n.t("centerTitle", { lng }),
     raid: i18n.t("raidTitle", { lng }),
     protection: i18n.t("guardTitle", { lng }),
@@ -85,6 +87,7 @@ function dashboard(
   function overview() {
     const status: Record<Section, string> = {
       home: safe(guild.name),
+      levels: saved.levels?.enabled ? i18n.t("auditEnabled", { lng }) : disabled,
       progression: raidMode(saved.progression?.mode ?? "off", lng),
       raid: raidMode(saved.raid?.mode ?? "off", lng),
       protection: modeName(saved.protection?.mode ?? "off", lng),
@@ -121,6 +124,7 @@ function dashboard(
     disable = false,
     pending?: BannerUpload,
   ): Panel {
+    if (key === "levels") return levelPanel(input, services, snapshot, () => section("home"));
     if (key === "progression")
       return centerPanel(guild, lng, services, snapshot, (page) => section(page));
     if (key === "raid")

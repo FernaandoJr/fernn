@@ -1,3 +1,4 @@
+import type { LevelConfig } from "../discord/levels.ts";
 import type { Progression } from "../discord/policy.ts";
 import type { Protection } from "../discord/filters.ts";
 import { and, eq, inArray, sql } from "drizzle-orm";
@@ -37,6 +38,7 @@ export type RaidConfig = {
 export type Automation = Partial<
   Record<RoleGroup, string[]> &
     Record<GreetingKind, Greeting> & {
+      levels: LevelConfig;
       protection: Protection;
       progression: Progression;
       raid: RaidConfig;

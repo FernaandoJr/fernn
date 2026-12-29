@@ -22,6 +22,7 @@ import * as csv from "@/features/dashboard/csv";
 import { ApiError } from "@/lib/http/errors";
 import { AuditTable } from "@/features/moderation/history";
 import { Notifications } from "@/features/dashboard/notifications";
+import { SidebarProvider } from "@/components/ui/sidebar";
 import { ServerPicker } from "@/components/server-picker";
 import { Setup } from "@/features/dashboard/setup";
 import { Summary } from "@/features/dashboard/summary";
@@ -173,17 +174,31 @@ it("filters a large server list by accent, handles long names and never invites 
     installed: i !== 30,
     name: i === 30 ? name : "Server " + i,
   }));
-  const { rerender } = render(<ServerPicker guilds={list} id="1000" choose={choose} />, {
-    wrapper,
-  });
-  fireEvent.click(screen.getByLabelText(pt.server));
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+  const { rerender } = render(
+    <SidebarProvider>
+      <ServerPicker guilds={list} id="1000" choose={choose} />
+    </SidebarProvider>,
+    {
+      wrapper,
+    },
+  );
+  fireEvent.click(screen.getByRole("combobox", { name: pt.server + " · Server 0" }));
   const search = await screen.findByPlaceholderText(pt.searchServers);
   fireEvent.change(search, { target: { value: "arvore" } });
   await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(1));
   fireEvent.keyDown(search, { key: "ArrowDown" });
   fireEvent.keyDown(search, { key: "Enter" });
   await waitFor(() => expect(choose).toHaveBeenCalledWith("1030"));
-  rerender(<ServerPicker guilds={[]} id="" choose={choose} />);
+  rerender(
+    <SidebarProvider>
+      <ServerPicker guilds={[]} id="" choose={choose} />
+    </SidebarProvider>,
+  );
   fireEvent.click(screen.getByLabelText(pt.server));
   expect(await screen.findByText(pt.empty)).toBeDefined();
   expect(choose).toHaveBeenCalledOnce();

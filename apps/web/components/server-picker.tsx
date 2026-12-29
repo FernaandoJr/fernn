@@ -1,11 +1,12 @@
 "use client";
-import { Check, ChevronsUpDown, Plus } from "lucide-react";
+import { Check, ChevronsUpDown, Plus, ServerIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { invite } from "@/lib/invite";
 import { normalizeSearch } from "@/features/dashboard/sections";
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 import { Button } from "./ui/button";
+import { SidebarMenuButton, sidebarLabel, useSidebar } from "./ui/sidebar";
 import { Popover, PopoverTrigger, PopoverContent } from "./ui/popover";
 import {
   Command,
@@ -18,9 +19,9 @@ import {
 } from "./ui/command";
 
 export type Server = { name: string; id: string; installed: boolean; icon?: string | null };
-function Picture({ server, small = false }: { server: Server; small?: boolean }) {
+function Picture({ server }: { server: Server }) {
   return (
-    <Avatar aria-hidden className={small ? "size-4 text-[9px]" : "size-6 text-xs"}>
+    <Avatar aria-hidden className="size-6 text-xs">
       <AvatarImage src={server.icon ?? undefined} alt="" />
       <AvatarFallback className="bg-primary text-primary-foreground">
         {server.name.trim().slice(0, 2).toUpperCase()}
@@ -38,26 +39,29 @@ export function ServerPicker({
   choose: (id: string) => void;
 }) {
   const t = useTranslations();
+  const { state, isMobile, setOpenMobile } = useSidebar();
+  const compact = !isMobile && state === "collapsed";
   const [open, setOpen] = useState(false);
   const current = guilds.find((g) => g.id === id);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button
+        <SidebarMenuButton
           role="combobox"
           aria-expanded={open}
-          aria-label={t("server")}
+          aria-label={current ? t("server") + " · " + current.name : t("server")}
           title={current?.name}
-          variant="ghost"
-          size="sm"
-          className="min-w-0 max-w-60 gap-1 px-2 text-[13px] h-7"
+          className="h-10 gap-3 data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:p-1!"
         >
-          {current && <Picture server={current} small />}
-          <span className="truncate max-sm:sr-only">{current?.name ?? t("server")}</span>
-          <ChevronsUpDown className="size-3.5! text-muted-foreground" />
-        </Button>
+          {current ? <Picture server={current} /> : <ServerIcon className="size-6!" />}
+          <span className={`flex min-w-0 flex-1 items-center gap-2 ${sidebarLabel}`}>
+            <span className="truncate font-semibold">{current?.name ?? t("server")}</span>
+            <ChevronsUpDown aria-hidden className="ml-auto size-4 shrink-0 text-muted-foreground" />
+          </span>
+        </SidebarMenuButton>
       </PopoverTrigger>
       <PopoverContent
+        side={compact ? "right" : "bottom"}
         align="start"
         className="w-64 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border-border p-0"
       >
@@ -90,6 +94,7 @@ export function ServerPicker({
                         aria-current={g.id === id}
                         onSelect={() => {
                           setOpen(false);
+                          if (isMobile) setOpenMobile(false);
                           choose(g.id);
                         }}
                         className="gap-3 py-2"

@@ -142,7 +142,7 @@ test("authenticated visual contract", async ({ page, baseURL }) => {
           await save(theme + "-repeat2");
           for (const [name, selector] of Object.entries({
             profile: "header button:has([data-slot=avatar]):not([role=combobox])",
-            stores: "header [role=combobox]",
+            stores: '[data-slot="sidebar-header"] [role=combobox]',
             alerts: selectors.bell,
             commands: selectors.search,
           })) {
@@ -175,6 +175,12 @@ test("authenticated visual contract", async ({ page, baseURL }) => {
           await page.keyboard.press("Control+b");
           await expect(trigger).toHaveAttribute("aria-expanded", "false");
           await save(theme + "-rail");
+          const compact = page.locator("[data-slot=sidebar-header] [role=combobox]");
+          await expect(compact).toHaveCSS("width", "32px");
+          await compact.click();
+          await expect(page.getByRole("dialog")).toHaveAttribute("data-side", "right");
+          await page.keyboard.press("Escape");
+          await expect(compact).toBeFocused();
           await page.reload();
           await ensureLoaded();
           await expect(trigger).toHaveAttribute("aria-expanded", "false");

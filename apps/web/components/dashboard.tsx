@@ -20,7 +20,8 @@ import dynamic from "next/dynamic";
 import { RefreshCw } from "lucide-react";
 import { usePalette } from "@/features/dashboard/use-palette";
 const Palette = dynamic(() => import("@/features/dashboard/palette"));
-import { SiteHeader, type Server } from "./site-header";
+import { SiteHeader } from "./site-header";
+import type { Server } from "./server-picker";
 import { SidebarInset, SidebarProvider } from "./ui/sidebar";
 import { Button } from "./ui/button";
 import { Empty } from "./ui/empty";
@@ -131,6 +132,8 @@ function Board({
     <>
       <AppSidebar
         guildId={id}
+        guilds={guilds}
+        choose={choose}
         onSearch={() => setSearch(true)}
         section={section}
         admin={admin}
@@ -171,9 +174,6 @@ function Board({
               />
             )
           }
-          guilds={guilds}
-          id={id}
-          choose={choose}
           user={account}
           onSelect={select}
           available={available}

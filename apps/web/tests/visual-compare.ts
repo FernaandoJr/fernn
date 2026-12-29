@@ -85,6 +85,10 @@ export function audit(browser: string) {
         weight: "400",
       };
     }
+    // The server menu now opens below the first sidebar row (8px inset, 40px row, 4px offset).
+    if (name.endsWith("-stores") && boxes.menu && boxes.brand) {
+      boxes.menu = { ...boxes.menu, x: boxes.brand.x + 8, y: boxes.brand.y + 8 + 40 + 4 };
+    }
     // The search button shares the horizontal bounds of the navigation rows.
     if (boxes.search && boxes.item) {
       boxes.search = { ...boxes.search, x: boxes.item.x, width: boxes.item.width };

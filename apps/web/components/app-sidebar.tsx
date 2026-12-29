@@ -1,8 +1,7 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
 import { BookOpen, Terminal, Plus, Search } from "lucide-react";
-import { BrandIcon } from "./brand";
+import { ServerPicker, type Server } from "./server-picker";
 import { NavMain } from "./nav-main";
 import { NavSecondary } from "./nav-secondary";
 import { invite } from "@/lib/invite";
@@ -18,7 +17,6 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuButton,
   SidebarMenuItem,
   sidebarLabel,
   sidebarMotion,
@@ -27,6 +25,8 @@ import {
 
 export function AppSidebar({
   guildId,
+  guilds,
+  choose,
   section,
   admin,
   available,
@@ -34,6 +34,8 @@ export function AppSidebar({
   onSearch,
 }: {
   guildId: string;
+  guilds: Server[];
+  choose: (id: string) => void;
   section: Section;
   admin: boolean;
   available: boolean;
@@ -53,13 +55,8 @@ export function AppSidebar({
     <Sidebar variant="inset" mobileTitle={t("menu")} closeLabel={t("close")} collapsible="icon">
       <SidebarHeader className="gap-2 pb-2">
         <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild className="h-10 gap-3 group-data-[collapsible=icon]:p-1!">
-              <Link href={"/" + locale} aria-label={t("branding") + " · " + t("backSite")}>
-                <BrandIcon className="size-6 shrink-0 rounded-md" />
-                <span className={`font-semibold ${sidebarLabel}`}>{t("branding")}</span>
-              </Link>
-            </SidebarMenuButton>
+          <SidebarMenuItem className="max-md:mr-9">
+            <ServerPicker guilds={guilds} id={guildId} choose={choose} />
           </SidebarMenuItem>
         </SidebarMenu>
         <Button

@@ -91,16 +91,23 @@ test("Discord callback, server filtering, permission loss and logout in the pack
 
     await page.goto("/pt-BR/dashboard");
     await page.locator("main").getByRole("button", { name: pt.discordLogin }).click();
-    const selector = page.getByRole("combobox", { name: pt.server, exact: true });
-    await expect(selector).toHaveAttribute("title", "Installed");
+    const selector = page.locator('[data-slot="sidebar-header"]').getByRole("combobox");
+    const toggle = page.getByRole("button", { name: pt.toggleSidebar });
+    const menu = page.getByRole("dialog", { name: pt.menu });
     await respond(true);
+    await toggle.click();
+    await expect(selector).toHaveAccessibleName(pt.server + " · Installed");
+    await expect(selector).toHaveAttribute("title", "Installed");
     await selector.click();
     await expect(page.getByRole("option")).toHaveCount(2);
     for (const name of ["Installed", "Invite only"])
       await expect(page.getByRole("option", { name, exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
-    const toggle = page.getByRole("button", { name: pt.toggleSidebar });
-    const menu = page.getByRole("dialog", { name: pt.menu });
+    await expect(selector).toBeFocused();
+    await expect(menu).toBeVisible();
+    await selector.click();
+    await page.getByRole("option", { name: "Installed" }).click();
+    await expect(menu).toHaveCount(0);
     await expect(page.getByRole("contentinfo")).toHaveCount(0);
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     async function openSection(name: string) {

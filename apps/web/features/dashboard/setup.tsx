@@ -67,7 +67,7 @@ export function ActionRequired({
       <span className="min-w-0 text-sm wrap-anywhere">
         <span className="font-semibold">{t(issue.section)}</span> · {t(issue.code)}
       </span>
-      <ChevronRight className="ml-auto max-md:size-12" aria-hidden />
+      <ChevronRight className="ml-auto" aria-hidden />
     </Button>
   );
 }
@@ -105,7 +105,7 @@ export function Setup({
             </h2>
             <Button
               variant="ghost"
-              className="ml-auto"
+              className="ml-auto max-md:size-12"
               size="icon-sm"
               aria-label={t("hideGuide")}
               onClick={() => store.getState().showGuide(guild, false)}

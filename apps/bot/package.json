@@ -25,7 +25,8 @@
     "db:media": "node --env-file-if-exists=.env scripts/media.ts",
     "db:migrate": "node src/cli/migrate.ts",
     "db:language": "node --env-file-if-exists=.env src/cli/language.ts",
-    "web:catalog": "node scripts/catalog.ts"
+    "web:catalog": "node scripts/catalog.ts",
+    "catalog:check": "node scripts/catalog.ts --check"
   },
   "dependencies": {
     "@fernn/contract": "workspace:*",

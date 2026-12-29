@@ -352,14 +352,16 @@ A ferramenta valida a identidade da aplicação e lê todos os escopos antes da 
 
 ## Execução
 
+Use `pnpm dev` para iniciar os dois aplicativos. Para apenas um, use `pnpm bot:dev` ou `pnpm web:dev`. `pnpm build` compila ambos. O site exige o catálogo atualizado. Após editar os comandos, rode `pnpm web:catalog` e revise os dois JSONs gerados.
+
 ```sh
-pnpm run dev
+pnpm run bot:dev
 ```
 
 Em produção, compile e inicie o processo com os comandos abaixo. O evento `client.ready` confirma a conexão. A inicialização nunca modifica o registro de comandos.
 
 ```sh
-pnpm run build
+pnpm run bot:build
 pnpm run start
 ```
 

@@ -13,4 +13,4 @@
 - Nunca grave credenciais, arquivos, conteúdo de moderação ou rascunhos em armazenamento persistente ou logs. Remova estado privado ao perder acesso ou encerrar sessão.
 - Confira a lista de seções antes de adicionar rotas. Adicione chaves aos três JSONs e teste a navegação por teclado. Use um único anúncio de progresso por operação. Valide alterações de contratos nos dois sentidos durante a transição de versão.
 - Atualize o diário e os guias de operação quando mudar a política de cache, sessão, revisão ou upload. Use apenas provedores simulados para testes que escrevem na ponte.
-- Cubra novos contratos e hooks com `bun run web:unit` e fluxos críticos com Playwright. Registre evidências no [plano de implementação](../../docs/fernn-web-plano.md).
+- Cubra novos contratos e hooks com `pnpm run web:unit` e fluxos críticos com Playwright. Registre evidências no [plano de implementação](../../docs/fernn-web-plano.md).

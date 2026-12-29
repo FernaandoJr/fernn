@@ -19,7 +19,7 @@
     "i18n:generate": "node scripts/i18n.ts --write",
     "i18n:check": "node scripts/i18n.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --type-aware --deny-warnings scripts src tests vitest.config.ts drizzle.config.ts",
+    "lint": "oxlint --type-aware --deny-warnings scripts src tests vitest.config.ts drizzle.config.ts packages/contract",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "bun run db:check && bun run i18n:check && bun run format:check && bun run lint && bun run typecheck && bun run test:coverage && bun run build && bun audit --audit-level=high",
@@ -32,14 +32,20 @@
     "db:generate": "drizzle-kit generate",
     "db:check": "drizzle-kit check",
     "db:migrate": "node src/cli/migrate.ts",
-    "db:language": "node --env-file-if-exists=.env src/cli/language.ts"
+    "db:language": "node --env-file-if-exists=.env src/cli/language.ts",
+    "web:dev": "bun run --cwd apps/web dev",
+    "web:build": "bun run --cwd apps/web build",
+    "web:test": "bun run --cwd apps/web test:e2e",
+    "web:check": "bun run --cwd apps/web check",
+    "web:catalog": "node scripts/catalog.ts"
   },
   "dependencies": {
     "discord.js": "14.29.0",
     "drizzle-orm": "0.45.4",
     "i18next": "27.2.17",
     "pg": "8.23.1",
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "@fernn/contract": "workspace:*"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",
@@ -54,5 +60,9 @@
     "prettier": "3.10.3",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
-  }
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
 }

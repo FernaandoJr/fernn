@@ -291,3 +291,18 @@ export const rankCards = pgTable(
     check("rank_accent_valid", sql`${t.accent} ~ '^#[A-Fa-f0-9]{6}$'`),
   ],
 );
+
+export const guildActivity = pgTable(
+  "guild_activity",
+  {
+    guildId: text("guild_id")
+      .notNull()
+      .references(() => guilds.id, { onDelete: "cascade" }),
+    day: integer("day").notNull(),
+    messages: integer("messages").notNull().default(0),
+    joins: integer("joins").notNull().default(0),
+    leaves: integer("leaves").notNull().default(0),
+    voiceEntries: integer("voice_entries").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.guildId, t.day] })],
+);

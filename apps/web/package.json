@@ -1,0 +1,42 @@
+{
+  "name": "@fernn/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "check": "tsc --noEmit && oxlint --type-aware --deny-warnings app components lib tests scripts playwright.config.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fernn/contract": "workspace:*",
+    "@hookform/resolvers": "7.0.37",
+    "@tanstack/react-query": "5.109.0",
+    "better-auth": "1.7.32",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.96.0",
+    "motion": "15.0.3",
+    "next": "16.5.3",
+    "next-intl": "4.17.5",
+    "pg": "8.23.1",
+    "radix-ui": "1.10.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.94.0",
+    "recharts": "3.11.3",
+    "tailwind-merge": "3.7.3",
+    "tw-animate-css": "1.5.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5"
+  }
+}

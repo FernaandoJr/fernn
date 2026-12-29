@@ -1,0 +1,185 @@
+import { moderationStore } from "../../src/database/moderation.ts";
+import { trackActivity } from "../../src/database/activity.ts";
+import { Events } from "discord.js";
+import { expect, it } from "vitest";
+import { PGlite } from "@electric-sql/pglite";
+import { drizzle } from "drizzle-orm/pglite";
+import { migrate } from "drizzle-orm/pglite/migrator";
+import { Collection, type Client } from "discord.js";
+import sharp from "sharp";
+import { action } from "@fernn/contract";
+import { dashboard, normalizeImage } from "../../src/database/dashboard.ts";
+import { automationStore } from "../../src/database/automation.ts";
+import { rankStore } from "../../src/database/rank.ts";
+import { repository } from "../../src/database/repository.ts";
+import { xpStore } from "../../src/database/xp.ts";
+import {
+  fixture,
+  actorId,
+  guildId,
+  channelId,
+  roleId,
+  admin,
+  none,
+  other,
+} from "./automation-fixture.ts";
+
+it("rejects input outside the shared contract", () => {
+  for (const input of [
+    { kind: "read", actor: other },
+    { kind: "roles", revision: 1, humans: [roleId, roleId], bots: [], selectable: [] },
+    { kind: "voice", revision: 0, channel: "bad" },
+    { kind: "language", locale: "fr" },
+    { kind: "card", revision: 0, theme: "gold", accent: "#xyz" },
+  ]) {
+    expect(action.safeParse(input).success).toBe(false);
+  }
+});
+it("limits images before decoding and emits webp", async () => {
+  expect(await normalizeImage("bm90LWEtcGljdHVyZQ==")).toBeUndefined();
+  expect(await normalizeImage(Buffer.alloc(1048577).toString("base64"))).toBeUndefined();
+  expect(await normalizeImage("iVBORw0KGgo=")).toBeUndefined();
+  const png = await sharp({ create: { width: 4, height: 4, channels: 3, background: "#8844ee" } })
+    .png()
+    .toBuffer();
+  const result = await normalizeImage(png.toString("base64"), true);
+  expect(await sharp(result).metadata()).toMatchObject({
+    format: "webp",
+    width: 1200,
+    height: 480,
+  });
+});
+it("revalidates membership on every request, restricts settings and detects concurrent bot edits", async () => {
+  const pg = new PGlite();
+  try {
+    const db = drizzle(pg);
+    await migrate(db, { migrationsFolder: "drizzle/migrations" });
+    const store = repository(db);
+    await store.synchronize([guildId, other]);
+    const services = {
+      store,
+      moderation: moderationStore(db),
+      xp: xpStore(db),
+      cards: rankStore(db),
+      automation: automationStore(db),
+      messageContent: true,
+    };
+    const { guild, member, emitter, log } = fixture();
+    const stop = trackActivity(emitter as Client, db, log);
+    emitter.emit(Events.MessageCreate, { guildId, author: { bot: false } });
+    emitter.emit(Events.MessageCreate, { guildId, author: { bot: true } });
+    emitter.emit(Events.GuildMemberAdd, member);
+    emitter.emit(Events.GuildMemberRemove, member);
+    emitter.emit(Events.VoiceStateUpdate, { channelId: null }, { guild, channelId, member });
+    await stop();
+    Object.assign(guild, { available: true });
+    guild.roles.cache = new Collection(guild.roles.cache);
+    Object.assign(member, { displayName: "Luna" });
+    const client = { guilds: { cache: new Map([[guildId, guild]]) } } as unknown as Client;
+    const call = (input: unknown, id = guildId) =>
+      dashboard(client, db, services, actorId, id, input);
+    const read = { kind: "read" };
+    expect(await call(read)).toMatchObject({
+      ok: true,
+      data: { admin: { activity: [{ messages: 1, voiceEntries: 1, joins: 1, leaves: 1 }] } },
+    });
+    const welcome = { kind: "welcome", revision: 0, channel: channelId, text: "Hi {user}" };
+    expect(await call(read, other)).toEqual({ ok: false, error: "denied" });
+    expect(await call({ ...read, guild: other })).toMatchObject({ error: "invalid" });
+    expect(await call(read)).toMatchObject({
+      ok: true,
+      data: { admin: { settings: { roles: { revision: 0 } } } },
+    });
+    expect(await call({ ...welcome, text: "{unsafe}" })).toMatchObject({ error: "invalid" });
+    expect(await call({ ...welcome, channel: other })).toMatchObject({ error: "invalid" });
+    expect(await call(welcome)).toMatchObject({
+      ok: true,
+      data: { admin: { settings: { welcome: { revision: 1, text: welcome.text } } } },
+    });
+    expect(await call(welcome)).toMatchObject({ error: "conflict" });
+    expect(
+      await call({ kind: "roles", revision: 1, humans: [roleId], bots: [], selectable: [] }),
+    ).toMatchObject({ ok: true });
+    expect(await call({ kind: "logs", revision: 2, channel: channelId })).toMatchObject({
+      ok: true,
+    });
+    expect(
+      await call({ kind: "events", revision: 3, channel: channelId, groups: ["messages"] }),
+    ).toMatchObject({ ok: true });
+    expect(
+      await call({
+        kind: "protection",
+        revision: 4,
+        mode: "simulate",
+        words: "test",
+        domains: "",
+        filters: ["words"],
+      }),
+    ).toMatchObject({ ok: true });
+    expect(
+      await call({
+        kind: "raid",
+        revision: 5,
+        mode: "simulate",
+        joins: 8,
+        ageHours: 0,
+        seconds: 10,
+        minutes: 5,
+        channels: [],
+      }),
+    ).toMatchObject({ ok: true });
+    expect(await call({ kind: "voice", revision: 6, channel: channelId })).toMatchObject({
+      error: "invalid",
+    });
+    expect(
+      await call({
+        kind: "levels",
+        revision: 6,
+        enabled: true,
+        colors: true,
+        format: "Lv {level}",
+        max: 100,
+        message: 10,
+        voice: 2,
+        cooldown: 60,
+        daily: 500,
+        announce: null,
+      }),
+    ).toMatchObject({ ok: true });
+    const warning = {
+      kind: "moderate",
+      target: actorId,
+      operation: "warn",
+      minutes: 5,
+      confirmed: true,
+      reason: "Test",
+    };
+    expect(await call(warning)).toMatchObject({ error: "denied" });
+    expect(await call({ ...warning, confirmed: false })).toMatchObject({ error: "invalid" });
+    member.permissions = none;
+    expect(await call({ ...warning, target: other })).toMatchObject({ error: "denied" });
+    expect(await call({ ...welcome, revision: 7 })).toEqual({ ok: false, error: "denied" });
+    const regular = await call(read);
+    expect(regular.ok && regular.data.admin).toBeUndefined();
+    const card = { kind: "card", revision: 0, theme: "azure", accent: null };
+    expect(await call(card)).toMatchObject({
+      ok: true,
+      data: { personal: { card: { theme: "azure" } } },
+    });
+    expect(await call(card)).toMatchObject({ error: "conflict" });
+    expect(await call({ kind: "language", locale: null })).toMatchObject({ ok: true });
+    member.permissions = admin;
+    member.pending = true;
+    expect(await call(read)).toMatchObject({ error: "denied" });
+    member.pending = false;
+    guild.members.fetch.mockRejectedValueOnce(new Error("departed"));
+    expect(await call(read)).toMatchObject({ error: "denied" });
+    expect(guild.members.fetch).toHaveBeenLastCalledWith({ user: actorId, force: true });
+    expect(await services.automation.read(other, true)).toMatchObject({
+      revision: 0,
+      automation: {},
+    });
+  } finally {
+    await pg.close();
+  }
+}, 30000);

@@ -6,7 +6,7 @@ import {
   type Interaction,
   type RepliableInteraction,
 } from "discord.js";
-import { i18n, interactionLanguage } from "../i18n/index.ts";
+import { i18n, interactionLanguage, type Language } from "../i18n/index.ts";
 
 export type Access = {
   developerOnly?: boolean;
@@ -82,6 +82,19 @@ export async function moderationTarget(
     return i18n.t("interactionDenied", { lng });
 
   if (!input.deferred) await input.deferReply({ flags: MessageFlags.Ephemeral });
+  return checkedTarget(actor, action, id, input.client.user.id, lng, guild);
+}
+export async function checkedTarget(
+  actor: GuildMember,
+  action: ModerationAction | "warn" | "clearwarnings",
+  id: string,
+  botId: string,
+  lng: Language,
+  guild = actor.guild,
+) {
+  if (actor.guild.id !== guild.id) return i18n.t("interactionDenied", { lng });
+  if (!guild.ownerId || [actor.id, botId, guild.ownerId].includes(id))
+    return i18n.t("targetUnavailable", { lng });
   let target: GuildMember, bot: GuildMember;
   try {
     [target, bot] = await Promise.all([
@@ -101,7 +114,7 @@ export async function moderationTarget(
     target.guild.id !== guild.id ||
     target.id !== id ||
     bot.guild.id !== guild.id ||
-    bot.id !== input.client.user.id
+    bot.id !== botId
   )
     return i18n.t("targetUnavailable", { lng });
   const highest = target.roles.highest;

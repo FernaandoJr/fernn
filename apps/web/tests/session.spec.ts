@@ -1,0 +1,29 @@
+import { test, expect } from "@playwright/test";
+test("session boundary and Discord scopes", async ({ request }) => {
+  const origin = "http://localhost:3000";
+  const api = "/api/dashboard/123456789012345678";
+  expect((await request.post(api, { headers: { origin }, data: { kind: "read" } })).status()).toBe(
+    403,
+  );
+  expect(
+    (await request.post("/api/auth/get-access-token", { headers: { origin }, data: {} })).status(),
+  ).toBe(404);
+  expect(
+    (
+      await request.post("/api/auth/sign-in/social", {
+        headers: { origin: "https://invalid.example" },
+        data: { provider: "discord" },
+      })
+    ).status(),
+  ).toBe(403);
+  const login = await request.post("/api/auth/sign-in/social", {
+    headers: { origin },
+    data: { provider: "discord", callbackURL: "/pt-BR/dashboard" },
+  });
+  expect(login.status()).toBe(200);
+  const redirect = new URL(((await login.json()) as { url: string }).url);
+  expect(redirect.origin).toBe("https://discord.com");
+  expect(redirect.searchParams.get("scope")?.split(" ").sort()).toEqual(["guilds", "identify"]);
+  expect(redirect.searchParams.get("redirect_uri")).toBe(origin + "/api/auth/callback/discord");
+  expect(redirect.searchParams.get("state")).toBeTruthy();
+});

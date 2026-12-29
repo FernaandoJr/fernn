@@ -1,3 +1,4 @@
+import { listenDashboard } from "./bridge.ts";
 import { rankStore } from "./rank.ts";
 import { xpStore } from "./xp.ts";
 import { startExperience } from "../discord/experience.ts";
@@ -109,7 +110,8 @@ export function attachDatabase(
   services: Services = {},
 ) {
   if (!path) return;
-  const connection = connect(fileOptions(path, "app"), log);
+  const options = fileOptions(path, "app");
+  const connection = connect(options, log);
   const store = repository(connection.db);
   const audit = auditStore(connection.db);
   services.audit = audit;
@@ -130,12 +132,14 @@ export function attachDatabase(
   services.raids = raidStore(connection.db);
   services.cards = rankStore(connection.db);
   services.xp = xpStore(connection.db);
+  const stopDashboard = listenDashboard(client, connection.db, options, services, log);
   const stopExperience = startExperience(client, services, log);
   const stopRecovery = recoverEmergencies(client, services, log);
   const detach = synchronizeClient(client, store, log);
   return async () => {
     clearInterval(timer);
     client.off(Events.ClientReady, clean);
+    await stopDashboard();
     await Promise.all([stopRotations(), stopRecovery(), stopExperience()]);
     delete services.cards;
     delete services.xp;

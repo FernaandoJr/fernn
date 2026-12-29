@@ -74,7 +74,7 @@ export function describe(lng: Language, row: Case) {
   );
 }
 
-function destination(input: ButtonInteraction, id: string) {
+function destination(input: Pick<ButtonInteraction, "guild">, id: string) {
   if (input.guild) return privateChannel(input.guild, id);
 }
 
@@ -128,7 +128,7 @@ export function logSettings(
 }
 
 export async function notify(
-  input: ButtonInteraction,
+  input: Pick<ButtonInteraction, "guild" | "guildId" | "client" | "user" | "locale">,
   row: Case,
   store: ModerationStore,
   services: Services,

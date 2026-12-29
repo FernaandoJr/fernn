@@ -1,0 +1,68 @@
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--accent);
+  --color-primary-foreground: #211331;
+  --color-secondary: #342846;
+  --color-secondary-foreground: #ede6ff;
+  --color-muted: #282135;
+  --color-muted-foreground: var(--muted);
+  --color-accent: #392953;
+  --color-accent-foreground: #ede6ff;
+  --color-destructive: #ff9cab;
+  --color-border: var(--line);
+  --color-input: #ffffff28;
+  --color-ring: var(--accent);
+}
+[data-slot="native-select-wrapper"] {
+  width: 100%;
+}
+.heading [data-slot="native-select-wrapper"] {
+  max-width: 60%;
+}
+.heading [data-slot="native-select"] {
+  max-width: 100%;
+}
+.dashboard select[data-slot] {
+  padding-right: 36px;
+}
+[data-slot="progress"] {
+  margin-top: 14px;
+}
+.player [data-slot="progress"] {
+  width: 60%;
+}
+[data-slot="card"].box {
+  gap: 0;
+}
+[data-slot="dropdown-menu-content"] {
+  min-width: 10rem;
+  padding: 6px;
+}
+[data-slot="dropdown-menu-radio-item"] {
+  padding-block: 9px;
+}
+[data-slot="sheet-content"] {
+  padding: 28px;
+  background: var(--surface);
+  border-color: var(--line);
+}
+[data-slot="sheet-content"] a {
+  padding-block: 8px;
+  color: var(--muted);
+}
+[data-slot="sheet-content"] a:focus {
+  color: var(--accent);
+}
+.dashboard aside [data-slot="button"] {
+  justify-content: flex-start;
+  height: auto;
+  font-weight: 400;
+}
+.dashboard .editor .check {
+  cursor: pointer;
+}

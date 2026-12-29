@@ -74,3 +74,39 @@ jobs:
           node --check dist/cli/commands.js
       - name: Verificar vulnerabilidades altas e críticas
         run: bun audit --audit-level=high
+
+      - name: Conferir catálogo do site e contratos
+        run: |
+          bun run web:catalog
+          git diff --exit-code -- apps/web/lib/commands.json
+          bun run web:check
+      - name: Compilar e empacotar site
+        run: |
+          bun run web:build
+          bash apps/web/scripts/package.sh
+          mkdir -p "$RUNNER_TEMP/fernn"
+          unzip -q apps/web/fernn-web.zip -d "$RUNNER_TEMP/fernn"
+      - name: Validar autenticação e executar Playwright no pacote final
+        env:
+          PGPASSWORD: test_only
+          WEB_DATABASE_URL: postgresql://fernn_test:test_only@127.0.0.1:5432/fernn_test
+          BETTER_AUTH_URL: http://localhost:3000
+          DISCORD_CLIENT_ID: "123456789012345678"
+          DISCORD_CLIENT_SECRET: example-only-test-discord-value
+        run: |
+          export BETTER_AUTH_SECRET="$(openssl rand -hex 40)"
+          psql -h 127.0.0.1 -U fernn_test -d fernn_test -c 'CREATE SCHEMA web'
+          node apps/web/scripts/migrate.ts
+          node apps/web/scripts/migrate.ts
+          (cd "$RUNNER_TEMP/fernn" && exec node start.mjs) &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:3000/pt-BR -o /dev/null
+          (cd apps/web && node_modules/.bin/playwright install --with-deps chromium)
+          bun run web:test
+      - name: Guardar site validado
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: fernn-web
+          path: apps/web/fernn-web.zip
+          retention-days: 7

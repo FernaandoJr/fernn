@@ -4,3 +4,9 @@ dist
 .fernn
 bun.lock
 drizzle/migrations/
+
+.next
+playwright-report
+test-results
+next-env.d.ts
+apps/web/lib/commands.json

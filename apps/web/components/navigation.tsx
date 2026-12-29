@@ -1,0 +1,152 @@
+"use client";
+import { Button } from "./ui/button";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "./ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+} from "./ui/dropdown-menu";
+import { useLocale, useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { useState } from "react";
+import { Globe2, Menu, ChevronDown, ArrowUpRight } from "lucide-react";
+import { languages } from "../lib/locales";
+export function Discord() {
+  return (
+    <svg width="21" height="18" viewBox="0 0 24 20" fill="currentColor" aria-hidden>
+      <path d="M20.3 2.2A19 19 0 0 0 15.5.7l-.6 1.2a18 18 0 0 0-5.8 0L8.5.7a19 19 0 0 0-4.8 1.5C.7 6.6-.1 11 .2 15.3a19 19 0 0 0 6 3l1.2-2a11 11 0 0 1-1.9-.9l.5-.4a14 14 0 0 0 12 0l.5.4-1.9.9 1.2 2a19 19 0 0 0 6-3c.5-5.1-.9-9.5-3.5-13.1ZM8 13c-1.2 0-2.1-1.1-2.1-2.5S6.8 8 8 8s2.2 1.1 2.1 2.5S9.2 13 8 13Zm8 0c-1.2 0-2.1-1.1-2.1-2.5S14.8 8 16 8s2.2 1.1 2.1 2.5S17.2 13 16 13Z" />
+    </svg>
+  );
+}
+export function Login({ logout = false }: { logout?: boolean }) {
+  const t = useTranslations(),
+    locale = useLocale();
+  const [state, set] = useState("idle");
+  async function enter() {
+    set("busy");
+    try {
+      const response = await fetch(logout ? "/api/auth/sign-out" : "/api/auth/sign-in/social", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          logout
+            ? {}
+            : {
+                provider: "discord",
+                callbackURL: "/" + locale + "/dashboard",
+                errorCallbackURL: "/" + locale + "/dashboard?error=login",
+              },
+        ),
+      });
+      if (response.ok) {
+        if (logout) {
+          window.location.assign("/" + locale);
+          return;
+        }
+        const { url } = (await response.json()) as { url?: unknown };
+        if (typeof url === "string" && new URL(url).origin === "https://discord.com") {
+          window.location.assign(url);
+          return;
+        }
+      }
+    } catch {}
+    set("error");
+  }
+  return (
+    <>
+      <Button
+        variant="secondary"
+        className="btn login"
+        disabled={state === "busy"}
+        onClick={() => {
+          void enter();
+        }}
+      >
+        {logout ? t("logout") : t("login")}
+        <ArrowUpRight size={17} />
+      </Button>
+      {state === "error" && (
+        <p role="alert" className="notice">
+          {t("network")}
+        </p>
+      )}
+    </>
+  );
+}
+export function Navigation() {
+  const t = useTranslations(),
+    locale = useLocale(),
+    path = usePathname();
+  const links = (["features", "commands", "guides", "changes"] as const).map((key) => (
+    <Link key={key} href={"/" + locale + "/" + (key === "features" ? "#features" : key)}>
+      {t(key)}
+    </Link>
+  ));
+  return (
+    <header>
+      <div className="wrap bar">
+        <Link className="brand" href={"/" + locale}>
+          <span />
+          {t("branding")}
+        </Link>
+        <nav>{links}</nav>
+        <div className="actions">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="language" aria-label={t("language")}>
+                <Globe2 size={18} />
+                {locale.slice(0, 2).toUpperCase()}
+                <ChevronDown size={14} />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuRadioGroup
+                value={locale}
+                onValueChange={(key) =>
+                  window.location.assign(
+                    path.replace("/" + locale, "/" + key) + window.location.hash,
+                  )
+                }
+              >
+                {Object.entries(languages).map(([key, name]) => (
+                  <DropdownMenuRadioItem key={key} value={key}>
+                    {name}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button className="btn login" variant="secondary" asChild>
+            {path.endsWith("/dashboard") ? (
+              <Link href={"/" + locale + "/demo"}>{t("demo")}</Link>
+            ) : (
+              <Link href={"/" + locale + "/dashboard"}>
+                {t("login")}
+                <ArrowUpRight size={17} />
+              </Link>
+            )}
+          </Button>
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button className="mobile" variant="ghost" size="icon" aria-label={t("menu")}>
+                <Menu />
+              </Button>
+            </SheetTrigger>
+            <SheetContent closeLabel={t("close")} aria-describedby={undefined}>
+              <SheetTitle>{t("menu")}</SheetTitle>
+              {links.map((link) => (
+                <SheetClose key={link.key} asChild>
+                  {link}
+                </SheetClose>
+              ))}
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+    </header>
+  );
+}
+export { NextIntlClientProvider } from "next-intl";

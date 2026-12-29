@@ -71,54 +71,6 @@ export function reactionPanel(
   const store = services.automation;
   const success = (body: string): Card => ({ tone: "success", body });
 
-  async function publish(post: ReactionPost, actor: GuildMember): Promise<Card> {
-    if (!store || actor.guild.id !== guild.id || !actor.permissions.has(permission))
-      return warning(unavailable);
-    if ((await store.read(guild.id, true))?.revision !== snapshot.revision)
-      return warning(conflict);
-    if (posts.some((item) => item.message === post.message))
-      return warning(i18n.t("reactionDuplicate", { lng }));
-    if (post.pairs.some((pair) => !assignable(guild, pair.role, actor)))
-      return warning(i18n.t("unsafeRole", { lng }));
-    const channel = guild.channels.cache.get(post.channel);
-    const me = guild.members.me;
-    const read = P.ViewChannel | P.ReadMessageHistory;
-    if (
-      !me ||
-      channel?.type !== ChannelType.GuildText ||
-      !channel.permissionsFor(actor)?.has(read | P.SendMessages) ||
-      !channel.permissionsFor(me)?.has(read | P.AddReactions | (post.managed ? P.SendMessages : 0n))
-    )
-      return warning(i18n.t("reactionPermissions", { lng }));
-    const prompt = i18n.t("reactionInstructions", { lng: serverLanguage(guild.id) });
-    const message = post.managed
-      ? await channel.send({
-          content: "## " + safe(post.title) + "\n" + prompt + "\n\n" + list(post),
-          allowedMentions: { parse: [] },
-        })
-      : await channel.messages.fetch({ message: post.message, force: true });
-    post.message = message.id;
-    try {
-      for (const pair of post.pairs) {
-        if (resolveReaction(message, pair.emoji)?.me) continue;
-        await message.react(pair.emoji);
-        pair.seeded = true;
-      }
-      if (
-        await store.save(guild.id, snapshot.revision, {
-          ...snapshot.automation,
-          reactions: [...posts, post],
-        })
-      )
-        return success(i18n.t("settingsSaved", { lng }) + "\n" + link(guild, post));
-    } catch {
-      await cleanup(message, post);
-      return warning(unavailable);
-    }
-    await cleanup(message, post);
-    return warning(conflict);
-  }
-
   function manage(post: ReactionPost): Panel {
     const body = [
       link(guild, post),
@@ -263,7 +215,11 @@ export function reactionPanel(
     if (ready)
       panel.save = async (_, input) => {
         if (!input.member || !("guild" in input.member)) return warning(unavailable);
-        return publish(
+        return publishReaction(
+          guild,
+          lng,
+          services,
+          snapshot,
           {
             managed,
             channel,
@@ -343,4 +299,66 @@ export function reactionPanel(
     };
   }
   return start();
+}
+
+export async function publishReaction(
+  guild: Guild,
+  lng: Language,
+  services: Services,
+  snapshot: Snapshot,
+  post: ReactionPost,
+  actor: GuildMember,
+): Promise<Card> {
+  const posts = snapshot.automation.reactions ?? [];
+  const store = services.automation;
+  const permission = P.ManageGuild | P.ManageRoles;
+  const warning = (body: string): Card => ({ tone: "warning", body });
+  const success = (body: string): Card => ({ tone: "success", body });
+  const unavailable = i18n.t("reactionUnavailable", { lng });
+  const conflict = i18n.t("settingsConflict", { lng });
+  if (posts.length >= limit) return warning(i18n.t("reactionLimit", { lng }));
+  if (!store || actor.guild.id !== guild.id || !actor.permissions.has(permission))
+    return warning(unavailable);
+  if ((await store.read(guild.id, true))?.revision !== snapshot.revision) return warning(conflict);
+  if (posts.some((item) => item.message === post.message))
+    return warning(i18n.t("reactionDuplicate", { lng }));
+  if (post.pairs.some((pair) => !assignable(guild, pair.role, actor)))
+    return warning(i18n.t("unsafeRole", { lng }));
+  const channel = guild.channels.cache.get(post.channel);
+  const me = guild.members.me;
+  const read = P.ViewChannel | P.ReadMessageHistory;
+  if (
+    !me ||
+    channel?.type !== ChannelType.GuildText ||
+    !channel.permissionsFor(actor)?.has(read | P.SendMessages) ||
+    !channel.permissionsFor(me)?.has(read | P.AddReactions | (post.managed ? P.SendMessages : 0n))
+  )
+    return warning(i18n.t("reactionPermissions", { lng }));
+  const prompt = i18n.t("reactionInstructions", { lng: serverLanguage(guild.id) });
+  const message = post.managed
+    ? await channel.send({
+        content: "## " + safe(post.title) + "\n" + prompt + "\n\n" + list(post),
+        allowedMentions: { parse: [] },
+      })
+    : await channel.messages.fetch({ message: post.message, force: true });
+  post.message = message.id;
+  try {
+    for (const pair of post.pairs) {
+      if (resolveReaction(message, pair.emoji)?.me) continue;
+      await message.react(pair.emoji);
+      pair.seeded = true;
+    }
+    if (
+      await store.save(guild.id, snapshot.revision, {
+        ...snapshot.automation,
+        reactions: [...posts, post],
+      })
+    )
+      return success(i18n.t("settingsSaved", { lng }) + "\n" + link(guild, post));
+  } catch {
+    await cleanup(message, post);
+    return warning(unavailable);
+  }
+  await cleanup(message, post);
+  return warning(conflict);
 }

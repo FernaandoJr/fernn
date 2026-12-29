@@ -1,0 +1,50 @@
+import { test, expect } from "@playwright/test";
+test("mobile layout and demo are isolated", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const mutations: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST") mutations.push(r.url());
+  });
+  await page.goto("/pt-BR");
+  await page.getByRole("link", { name: "Conhecer o painel" }).click();
+  await expect(page.locator(".work")).toBeVisible();
+  for (const button of await page.locator("aside button").all()) {
+    await button.click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      375,
+    );
+  }
+  await page.getByRole("button", { name: "Boas-vindas" }).click();
+  await page.locator("textarea").fill("Olá, {user}!");
+  await expect(page.locator(".editor .box")).toContainText("Olá, @Luna!");
+  await page.getByRole("button", { name: "Salvar alterações" }).click();
+  await expect(page.getByRole("status")).toHaveText("Simulado nesta página");
+  await page.getByRole("button", { name: "Cargos por reação" }).click();
+  await page.getByLabel("Origem da mensagem").selectOption("existing");
+  await expect(page.getByLabel("ID da mensagem existente")).toBeVisible();
+  await expect(page.getByLabel("Título da nova mensagem")).toHaveCount(0);
+  expect(mutations).toEqual([]);
+});
+
+test("shadcn keyboard navigation and moderation review", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/pt-BR");
+  const menu = page.getByRole("button", { name: "Menu" });
+  await menu.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await page.getByRole("button", { name: "Idioma" }).click();
+  await page.getByRole("menuitemradio", { name: "English" }).click();
+  await expect(page).toHaveURL(/en-US$/);
+  await page.goto("/pt-BR/demo");
+  await page.getByRole("button", { name: "Moderação", exact: true }).click();
+  await page.getByLabel("ID do membro").fill("123456789012345678");
+  await page.getByLabel("Motivo").fill("Test");
+  await page.getByRole("button", { name: "Revisar ação" }).click();
+  await page.getByRole("button", { name: "Cancelar" }).click();
+  await expect(page.getByLabel("Motivo")).toHaveValue("Test");
+  await page.getByRole("button", { name: "Revisar ação" }).click();
+  await page.getByRole("button", { name: "Confirmar ação" }).click();
+  await expect(page.getByRole("status")).toHaveText("Simulado nesta página");
+});

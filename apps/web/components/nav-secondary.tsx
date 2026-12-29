@@ -7,6 +7,7 @@ import { type LucideIcon as Icon } from "lucide-react";
 import {
   SidebarGroup,
   SidebarGroupContent,
+  sidebarLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -31,7 +32,7 @@ export function NavSecondary({
               <SidebarMenuButton asChild tooltip={item.title} aria-label={item.title}>
                 <Link href={item.url}>
                   <item.icon />
-                  <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
+                  <span className={sidebarLabel}>{item.title}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

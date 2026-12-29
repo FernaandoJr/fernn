@@ -21,6 +21,8 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  sidebarMotion,
+  sidebarLabel,
   useSidebar,
 } from "./ui/sidebar";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
@@ -93,69 +95,85 @@ export function NavMain({
       onClick={single ? () => go(single) : undefined}
     >
       <Icon />
-      {!rail && (
-        <>
-          <span className="truncate">{label}</span>
-          {!single && (
-            <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/branch:rotate-90" />
-          )}
-        </>
-      )}
       {(rail || !open || single) && <Marker guild={guildId} items={items} />}
     </SidebarMenuButton>
   );
   return (
     <SidebarMenuItem>
-      {single ? (
-        row
-      ) : rail ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>{row}</DropdownMenuTrigger>
-          <DropdownMenuContent
-            side="right"
-            align="start"
-            sideOffset={4}
-            className="min-w-36 rounded-lg border-border"
-          >
-            <DropdownMenuLabel className="text-xs text-muted-foreground">{label}</DropdownMenuLabel>
-            {items.map((k) => (
-              <DropdownMenuItem
-                key={k}
-                aria-current={k === section ? "page" : undefined}
-                onSelect={() => go(k)}
-                className="relative h-7"
+      <Collapsible className="group/branch" open={open} onOpenChange={setOpen}>
+        <div className="relative">
+          {single ? (
+            row
+          ) : rail ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>{row}</DropdownMenuTrigger>
+              <DropdownMenuContent
+                side="right"
+                align="start"
+                sideOffset={4}
+                className="min-w-36 rounded-lg border-border"
               >
-                {t(k)}
-                <Marker guild={guildId} items={[k]} />
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ) : (
-        <Collapsible className="group/branch" open={open} onOpenChange={setOpen}>
-          <CollapsibleTrigger asChild>{row}</CollapsibleTrigger>
-          <CollapsibleContent>
-            <SidebarMenuSub className="my-0 gap-1 py-0.5">
-              {items.map((k) => (
-                <SidebarMenuSubItem key={k}>
-                  <SidebarMenuSubButton asChild isActive={k === section}>
-                    <Button
-                      variant="ghost"
-                      aria-label={t(k)}
-                      aria-current={k === section ? "page" : undefined}
-                      onClick={() => go(k)}
-                      className="relative h-7 w-full justify-start px-2 font-normal max-md:min-h-9"
-                    >
-                      <span className="truncate">{t(k)}</span>
-                      <Marker guild={guildId} items={[k]} />
-                    </Button>
-                  </SidebarMenuSubButton>
-                </SidebarMenuSubItem>
-              ))}
-            </SidebarMenuSub>
-          </CollapsibleContent>
-        </Collapsible>
-      )}
+                <DropdownMenuLabel className="text-xs text-muted-foreground">
+                  {label}
+                </DropdownMenuLabel>
+                {items.map((k) => (
+                  <DropdownMenuItem
+                    key={k}
+                    aria-current={k === section ? "page" : undefined}
+                    onSelect={() => go(k)}
+                    className="relative h-7"
+                  >
+                    {t(k)}
+                    <Marker guild={guildId} items={[k]} />
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <CollapsibleTrigger asChild>{row}</CollapsibleTrigger>
+          )}
+          {/* Keep the caption mounted while the interactive trigger changes. */}
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute inset-y-0 right-2 left-8 flex min-w-0 items-center overflow-hidden text-sm ${sidebarLabel}`}
+          >
+            <span className="truncate">{label}</span>
+            {!single && (
+              <ChevronRight className="ml-auto size-4 shrink-0 transition-transform duration-200 group-data-[state=open]/branch:rotate-90 motion-reduce:transition-none" />
+            )}
+          </span>
+        </div>
+        {!single && (
+          <div
+            inert={rail}
+            aria-hidden={rail}
+            className={`grid grid-rows-[1fr] transition-[grid-template-rows] group-data-[collapsible=icon]:grid-rows-[0fr] ${sidebarMotion}`}
+          >
+            <div className="min-h-0 overflow-hidden transition-opacity delay-[175ms] duration-[65ms] group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:delay-0 group-data-[collapsible=icon]:duration-[35ms] motion-reduce:transition-none">
+              <CollapsibleContent>
+                <SidebarMenuSub className="my-0 gap-1 py-0.5">
+                  {items.map((k) => (
+                    <SidebarMenuSubItem key={k}>
+                      <SidebarMenuSubButton asChild isActive={k === section}>
+                        <Button
+                          variant="ghost"
+                          aria-label={t(k)}
+                          aria-current={k === section ? "page" : undefined}
+                          onClick={() => go(k)}
+                          className="relative h-7 w-full justify-start px-2 font-normal max-md:min-h-9"
+                        >
+                          <span className="truncate">{t(k)}</span>
+                          <Marker guild={guildId} items={[k]} />
+                        </Button>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  ))}
+                </SidebarMenuSub>
+              </CollapsibleContent>
+            </div>
+          </div>
+        )}
+      </Collapsible>
     </SidebarMenuItem>
   );
 }

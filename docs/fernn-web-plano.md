@@ -449,3 +449,8 @@ Cada leitura autorizada confere os recursos configurados no cache do Discord. Ne
 A migração aditiva 0017 cria os avisos e os recibos individuais com exclusão em cascata. Os alertas de antirraid e as falhas de entrega vêm dos eventos do bot. Uma leitura administrativa verifica a configuração e encerra problemas corrigidos. Leituras repetidas do mesmo problema renovam a ocorrência. A janela é de 30 dias desde o último sinal e a limpeza roda com a manutenção do bot. Uma ocorrência nova após a correção volta a aparecer como não lida. Abrir o sino não altera recibos.
 
 Aplicar as migrações antes de atualizar o bot e só então publicar o site. Uma versão anterior do site pode ignorar os campos novos. Em uma reversão, restaurar primeiro o site e depois o bot, mantendo as tabelas e os recibos. Executar o teste de integração em banco descartável antes da publicação.
+
+### Movimento da barra lateral
+
+- [x] Reproduzir o salto com dois grupos abertos. Alinhar largura, espaçamento e altura em 240 ms e manter a marca com 24 px.
+- [x] Conferir as posições intermediárias, o foco, a inversão e o modo de movimento reduzido. Ver [auditoria do movimento](fernn-dashboard-auditoria.md#transição-da-barra-lateral).

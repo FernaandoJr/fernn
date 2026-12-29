@@ -20,6 +20,8 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  sidebarLabel,
+  sidebarMotion,
   useSidebar,
 } from "./ui/sidebar";
 
@@ -52,10 +54,10 @@ export function AppSidebar({
       <SidebarHeader className="gap-2 pb-2">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild className="h-10 gap-3 group-data-[collapsible=icon]:p-0!">
+            <SidebarMenuButton asChild className="h-10 gap-3 group-data-[collapsible=icon]:p-1!">
               <Link href={"/" + locale} aria-label={t("branding") + " · " + t("backSite")}>
-                <BrandIcon className="size-6 rounded-md group-data-[collapsible=icon]:size-8" />
-                {!rail && <span className="font-semibold">{t("branding")}</span>}
+                <BrandIcon className="size-6 shrink-0 rounded-md" />
+                <span className={`font-semibold ${sidebarLabel}`}>{t("branding")}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -65,39 +67,30 @@ export function AppSidebar({
             setOpenMobile(false);
             onSearch();
           }}
-          aria-label={rail ? t("findAll") : undefined}
+          aria-label={rail ? t("findAll") : t("quickFind")}
           aria-keyshortcuts="Control+k Meta+k"
-          variant={rail ? "ghost" : "outline"}
-          className={
-            rail
-              ? "size-8"
-              : "mx-2 h-8 justify-start rounded-lg border-border bg-background has-[>svg]:px-[7px] font-normal text-muted-foreground shadow-none max-md:text-base"
-          }
+          variant="outline"
+          className={`mx-2 h-8 min-w-0 justify-start overflow-hidden rounded-lg border-border bg-background font-normal text-muted-foreground shadow-none transition-[margin,background-color,border-color] has-[>svg]:px-[7px] max-md:text-base group-data-[collapsible=icon]:ml-0 group-data-[collapsible=icon]:mr-0.5 group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:hover:bg-accent dark:group-data-[collapsible=icon]:bg-transparent dark:group-data-[collapsible=icon]:hover:bg-accent ${sidebarMotion}`}
         >
-          <Search className={rail ? undefined : "text-foreground opacity-50"} />
-          {!rail && (
-            <>
-              {t("quickFind")}
-              <Kbd aria-hidden className="ml-auto">
-                ⌘K
-              </Kbd>
-            </>
-          )}
+          <Search className="text-foreground opacity-50 transition-opacity group-data-[collapsible=icon]:opacity-100 motion-reduce:transition-none" />
+          <span
+            aria-hidden
+            className={`flex min-w-0 flex-1 items-center justify-between overflow-hidden ${sidebarLabel}`}
+          >
+            <span className="min-w-0 overflow-hidden">{t("quickFind")}</span>
+            <Kbd className="min-w-0 overflow-hidden">⌘K</Kbd>
+          </span>
         </Button>
       </SidebarHeader>
       <SidebarContent className="overflow-hidden">
-        <ScrollArea className="min-h-0 h-full">
+        <ScrollArea className="min-h-0 h-full [&_[data-slot=scroll-area-viewport]>div]:block!">
           <nav
             aria-label={t("menu")}
-            className={
-              rail
-                ? "[&>[data-slot=sidebar-group]:not(:first-child)]:pt-0 [&>[data-slot=sidebar-group]:not(:last-child)]:pb-0"
-                : undefined
-            }
+            className="group-data-[collapsible=icon]:[&>[data-slot=sidebar-group]:not(:first-child)]:pt-0 group-data-[collapsible=icon]:[&>[data-slot=sidebar-group]:not(:last-child)]:pb-0"
           >
             {Array.from(new Set(visible.map((g) => g.label))).map((label) => (
-              <SidebarGroup key={label}>
-                {!rail && <SidebarGroupLabel>{t(label)}</SidebarGroupLabel>}
+              <SidebarGroup key={label} className={`transition-[padding] ${sidebarMotion}`}>
+                <SidebarGroupLabel aria-hidden={rail}>{t(label)}</SidebarGroupLabel>
                 <SidebarMenu className="gap-0">
                   {visible
                     .filter((g) => g.label === label)
@@ -119,10 +112,20 @@ export function AppSidebar({
         </ScrollArea>
       </SidebarContent>
       <SidebarFooter>
-        <Button asChild size={rail ? "icon-sm" : "sm"} className="w-full">
+        <Button
+          asChild
+          size="sm"
+          className="w-full gap-0 overflow-hidden px-0 has-[>svg]:px-0 motion-reduce:transition-none"
+        >
           <a href={invite} aria-label={t("invite")}>
             <Plus />
-            {!rail && t("invite")}
+            <span
+              className={`min-w-0 max-w-52 overflow-hidden transition-[max-width] group-data-[collapsible=icon]:max-w-0 ${sidebarMotion}`}
+            >
+              <span className={sidebarLabel}>
+                <span className="pl-1.5">{t("invite")}</span>
+              </span>
+            </span>
           </a>
         </Button>
       </SidebarFooter>

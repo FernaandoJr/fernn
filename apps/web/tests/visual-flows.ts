@@ -1,3 +1,4 @@
+import { auditSidebarMotion } from "./sidebar-motion";
 import { groups } from "../features/dashboard/sections";
 import { expect, type Page } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
@@ -49,6 +50,8 @@ export async function auditFlows(page: Page, db: Pool, id: string) {
       expect(measurement.overlap).toBe(false);
       expect(measurement.header).toBe(48);
       results.push({ width, theme, locale, ...measurement });
+      if ([1024, 1280, 1440].includes(width))
+        await auditSidebarMotion(page, theme + "-" + locale, labels.reception);
       if (index < 3) {
         const axe = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

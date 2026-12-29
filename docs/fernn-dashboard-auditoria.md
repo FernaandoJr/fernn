@@ -30,3 +30,9 @@ Na [primeira execução completa do Linux](https://github.com/FernaandoJr/fernn/
 No mesmo cenário do [painel anterior](https://github.com/FernaandoJr/fernn/actions/runs/52558099263), a transferência subiu de 635.593 para 774.032 bytes (+21,8%). O teste aceita até 1,6 MB e verifica o deslocamento acumulado de layout (CLS), que ficou em zero. A navegação entre seções usou uma leitura. Os valores dependem da versão do navegador, do ambiente e do conteúdo. Consulte o [PR #12](https://github.com/FernaandoJr/fernn/pull/12) para os resultados da última revisão.
 
 O artefato inclui as larguras de entrada em `direct.json`, visitas a cada seção em `sections-*.json` e a árvore acessível da gaveta em `interactions.json`. Os tempos de abertura incluem o envio do toque emulado e a espera do Playwright pela visibilidade. Servem para investigar regressões em execuções equivalentes. A varredura axe e a árvore acessível cobrem verificações automatizadas. A experiência com áudio em leitores de tela e em aparelhos físicos exige verificação manual.
+
+## Transição da barra lateral
+
+A comparação com a referência cobre os estados inicial e final. Em uma verificação separada, `apps/web/tests/sidebar-motion.ts` abre Painel e Recepção e controla o tempo das transições CSS do Chromium. A coleta registra a posição inicial e 16 amostras de cada sentido em passos de 1/60 s. Os seis arquivos `motion-*.json` cobrem três idiomas e dois temas. As medidas são de geometria em tempos determinados, sem estimar os quadros por segundo do dispositivo.
+
+A borda do painel percorre de 256 a 72 px. Os ícones acompanham a mudança de altura dos grupos. A suíte verifica direção, deslocamento por amostra, tamanho da marca, limites da busca e do convite, bloqueio de hover, foco, preservação dos grupos e inversão aos 100 ms. Com redução de movimento, a barra deve trocar de estado sem transição de largura. O teste também confere o retorno ao modo normal de interação.

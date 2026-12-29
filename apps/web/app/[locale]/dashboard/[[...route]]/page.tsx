@@ -39,12 +39,20 @@ export default async function Page({
   const user = await identity().catch(() => undefined);
   const servers = user ? await listGuilds(user).catch(() => null) : null;
   const error = user === undefined || !!(await searchParams).error || (!!user && !servers);
+  const prefs = await cookies();
+  if (user && servers && !route) {
+    const last = prefs.get("fernn_server")?.value;
+    if (last) servers.sort((a, b) => Number(b.id === last) - Number(a.id === last));
+  }
   if (user && servers)
     return (
       <Dashboard
         guilds={servers}
         account={{ id: user.actor, name: user.name, avatar: user.avatar }}
-        defaultOpen={(await cookies()).get("sidebar_state")?.value !== "false"}
+        defaultOpen={
+          prefs.has("sidebar_state") ? prefs.get("sidebar_state")?.value !== "false" : undefined
+        }
+        initialNight={prefs.get("fernn_theme")?.value === "dark"}
       />
     );
   return (

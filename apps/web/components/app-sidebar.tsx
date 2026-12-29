@@ -1,129 +1,123 @@
 "use client";
-
-import * as React from "react";
-import {
-  IconDashboard,
-  IconUser,
-  IconTrophy,
-  IconPalette,
-  IconWorld,
-  IconChartBar,
-  IconHandStop,
-  IconDoorExit,
-  IconSparkles,
-  IconTags,
-  IconMoodSmile,
-  IconMicrophone,
-  IconShieldCheck,
-  IconShieldExclamation,
-  IconLock,
-  IconHistory,
-  IconBroadcast,
-  IconListDetails,
-  IconBook,
-  IconTerminal2,
-} from "@tabler/icons-react";
-import { useTranslations, useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { BookOpen, Terminal, Plus, Search } from "lucide-react";
 import { BrandIcon } from "./brand";
-import type { Account } from "./nav-user";
-export type { Account } from "./nav-user";
-import { NavMain } from "@/components/nav-main";
-import { NavSecondary } from "@/components/nav-secondary";
-import { NavUser } from "@/components/nav-user";
+import { NavMain } from "./nav-main";
+import { NavSecondary } from "./nav-secondary";
+import { invite } from "@/lib/invite";
+import { visibleGroups, type Section } from "@/features/dashboard/sections";
+import { ScrollArea } from "./ui/scroll-area";
+import { Kbd } from "./ui/kbd";
+import { Button } from "./ui/button";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar";
+  useSidebar,
+} from "./ui/sidebar";
 
-import { groups, canShow, type Section } from "@/features/dashboard/sections";
-export { canShow, type Section } from "@/features/dashboard/sections";
-const sections = {
-  overview: IconDashboard,
-  profile: IconUser,
-  ranking: IconTrophy,
-  card: IconPalette,
-  language: IconWorld,
-  statistics: IconChartBar,
-  welcome: IconHandStop,
-  farewell: IconDoorExit,
-  levels: IconSparkles,
-  roles: IconTags,
-  reaction: IconMoodSmile,
-  voice: IconMicrophone,
-  protection: IconShieldCheck,
-  raid: IconShieldExclamation,
-  logs: IconLock,
-  moderation: IconHistory,
-  events: IconBroadcast,
-  audit: IconListDetails,
-} satisfies Record<Section, typeof IconUser>;
 export function AppSidebar({
   guildId,
-  account,
   section,
   admin,
   available,
   onSelect,
-  ...props
-}: Omit<React.ComponentProps<typeof Sidebar>, "onSelect"> & {
+  onSearch,
+}: {
   guildId: string;
-  account: Account;
   section: Section;
   admin: boolean;
   available: boolean;
   onSelect: (section: Section) => void;
+  onSearch: () => void;
 }) {
   const t = useTranslations(),
-    locale = useLocale();
+    locale = useLocale(),
+    { isMobile, state, setOpenMobile } = useSidebar();
+  const rail = !isMobile && state === "collapsed";
+  const visible = available ? visibleGroups(admin) : [];
   const links = [
-    { title: t("commands"), icon: IconTerminal2, url: "/" + locale + "/commands" },
-    { title: t("guides"), icon: IconBook, url: "/" + locale + "/guides" },
+    { title: t("commands"), icon: Terminal, url: "/" + locale + "/commands" },
+    { title: t("guides"), icon: BookOpen, url: "/" + locale + "/guides" },
   ];
   return (
-    <Sidebar mobileTitle={t("menu")} closeLabel={t("close")} collapsible="offcanvas" {...props}>
-      <SidebarHeader className="max-md:pr-12">
+    <Sidebar variant="inset" mobileTitle={t("menu")} closeLabel={t("close")} collapsible="icon">
+      <SidebarHeader className="gap-2 pb-2">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild className="h-10 data-[slot=sidebar-menu-button]:p-1.5!">
-              <Link href={"/" + locale} title={t("backSite")}>
-                <BrandIcon className="size-8" />
-                <span className="text-base font-semibold">{t("branding")}</span>
+            <SidebarMenuButton asChild className="h-10 gap-3 group-data-[collapsible=icon]:p-0!">
+              <Link href={"/" + locale} aria-label={t("branding") + " · " + t("backSite")}>
+                <BrandIcon className="size-6 rounded-md group-data-[collapsible=icon]:size-8" />
+                {!rail && <span className="font-semibold">{t("branding")}</span>}
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
+        <Button
+          onClick={() => {
+            setOpenMobile(false);
+            onSearch();
+          }}
+          aria-label={rail ? t("findAll") : undefined}
+          aria-keyshortcuts="Control+k Meta+k"
+          variant={rail ? "ghost" : "outline"}
+          className={
+            rail
+              ? "size-8"
+              : "mx-2 h-8 justify-start rounded-lg border-border bg-background px-2 font-normal text-muted-foreground shadow-none"
+          }
+        >
+          <Search />
+          {!rail && (
+            <>
+              {t("quickFind")}
+              <Kbd aria-hidden className="ml-auto">
+                ⌘K
+              </Kbd>
+            </>
+          )}
+        </Button>
       </SidebarHeader>
-      <SidebarContent>
-        <nav aria-label={t("menu")}>
-          {groups.map(({ title, items }, index) => {
-            const options = available
-              ? items
-                  .filter((key) => canShow(key, admin))
-                  .map((key) => ({ key, title: t(key), icon: sections[key] }))
-              : [];
-            return options.length || index === 0 ? (
-              <NavMain
-                guildId={guildId}
-                key={title}
-                quick={index === 0}
-                section={section}
-                onSelect={onSelect}
-                label={t(title)}
-                items={options}
-              />
-            ) : null;
-          })}
-        </nav>
-        <NavSecondary items={links} className="mt-auto" />
+      <SidebarContent className="overflow-hidden">
+        <ScrollArea className="min-h-0 h-full">
+          <nav aria-label={t("menu")}>
+            {Array.from(new Set(visible.map((g) => g.label))).map((label) => (
+              <SidebarGroup key={label}>
+                {!rail && <SidebarGroupLabel>{t(label)}</SidebarGroupLabel>}
+                <SidebarMenu className="gap-0">
+                  {visible
+                    .filter((g) => g.label === label)
+                    .map((g) => (
+                      <NavMain
+                        key={guildId + g.title}
+                        guildId={guildId}
+                        title={g.title}
+                        items={g.items}
+                        section={section}
+                        onSelect={onSelect}
+                      />
+                    ))}
+                </SidebarMenu>
+              </SidebarGroup>
+            ))}
+          </nav>
+          <NavSecondary items={links} />
+        </ScrollArea>
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={account} />
+        <Button asChild size={rail ? "icon-sm" : "sm"} className="w-full">
+          <a href={invite} aria-label={t("invite")}>
+            <Plus />
+            {!rail && t("invite")}
+          </a>
+        </Button>
       </SidebarFooter>
     </Sidebar>
   );

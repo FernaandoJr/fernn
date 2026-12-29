@@ -3,8 +3,14 @@ import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 if (
   process.env.CI !== "true" ||
-  process.env.WEB_DATABASE_URL !== "postgresql://fernn_test:test_only@127.0.0.1:5432/fernn_test" ||
-  process.env.BETTER_AUTH_URL !== "http://localhost:3000" ||
+  !(
+    (process.env.WEB_DATABASE_URL ===
+      "postgresql://fernn_test:test_only@127.0.0.1:5432/fernn_test" &&
+      process.env.BETTER_AUTH_URL === "http://localhost:3000") ||
+    (process.env.WEB_DATABASE_URL ===
+      "postgresql://fernn_test:test_only@127.0.0.1:55432/fernn_test" &&
+      process.env.BETTER_AUTH_URL === "http://localhost:3100")
+  ) ||
   process.env.DISCORD_CLIENT_ID !== "123456789012345678" ||
   process.env.DISCORD_CLIENT_SECRET !== "example-only-test-discord-value" ||
   process.env.DISCORD_TOKEN

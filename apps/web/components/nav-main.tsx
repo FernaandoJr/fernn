@@ -1,109 +1,161 @@
 "use client";
-
-import { IconCirclePlusFilled, IconBook, type Icon } from "@tabler/icons-react";
-
+import {
+  ChevronRight,
+  ChartPie,
+  UserRound,
+  Hand,
+  Trophy,
+  Tags,
+  Mic,
+  ShieldCheck,
+  History,
+} from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { useDashboardStore, type DraftKey } from "@/stores/dashboard";
-import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
-import { invite } from "@/lib/invite";
-import type { Section } from "./app-sidebar";
-import { Button } from "@/components/ui/button";
+import { type Section, type groups } from "@/features/dashboard/sections";
 import {
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  useSidebar,
-  SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar";
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  useSidebar,
+} from "./ui/sidebar";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+import { Button } from "./ui/button";
 
-export function NavMain({
-  guildId,
-  items,
-  label,
-  section,
-  onSelect,
-  quick = false,
-}: {
-  guildId: string;
-  items: { key: Section; title: string; icon: Icon }[];
-  label: string;
-  section: Section;
-  onSelect: (section: Section) => void;
-  quick?: boolean;
-}) {
-  const t = useTranslations(),
-    locale = useLocale(),
-    { setOpenMobile } = useSidebar();
-  return (
-    <SidebarGroup className="py-1">
-      <SidebarGroupContent className="flex flex-col gap-0.5">
-        {quick && (
-          <SidebarMenu>
-            <SidebarMenuItem className="flex items-center gap-2">
-              <SidebarMenuButton
-                asChild
-                className="min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
-              >
-                <a href={invite}>
-                  <IconCirclePlusFilled />
-                  <span>{t("invite")}</span>
-                </a>
-              </SidebarMenuButton>
-              <Button
-                size="icon"
-                asChild
-                className="size-8 group-data-[collapsible=icon]:opacity-0"
-                variant="outline"
-              >
-                <Link href={"/" + locale + "/guides"} aria-label={t("guides")}>
-                  <IconBook />
-                </Link>
-              </Button>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        )}
-        {items.length > 0 && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
-        <SidebarMenu>
-          {items.map((item) => (
-            <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton
-                className="max-md:h-10"
-                aria-label={item.title}
-                aria-describedby={"draft-" + item.key}
-                aria-current={item.key === section ? "page" : undefined}
-                isActive={item.key === section}
-                onClick={() => {
-                  setOpenMobile(false);
-                  onSelect(item.key);
-                }}
-              >
-                {item.icon && <item.icon />}
-                <span>{item.title}</span>
-                <DraftMarker guild={guildId} section={item.key} />
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
-  );
-}
-function DraftMarker({ guild, section }: { guild: string; section: Section }) {
-  const active = useStore(
-    useDashboardStore(),
-    (state) => !!state.drafts[guild]?.[section as DraftKey],
+const icons = {
+  panel: ChartPie,
+  openAccount: UserRound,
+  reception: Hand,
+  levels: Trophy,
+  roles: Tags,
+  voice: Mic,
+  safety: ShieldCheck,
+  records: History,
+};
+type Group = (typeof groups)[number]["title"];
+function Marker({ guild, items }: { guild: string; items: Section[] }) {
+  const dirty = useStore(useDashboardStore(), (s) =>
+    items.some((k) => !!s.drafts[guild]?.[k as DraftKey]),
   );
   const t = useTranslations();
-  return active ? (
-    <span
-      className="ml-auto size-2 rounded-full bg-primary"
-      title={t("unsaved")}
-      id={"draft-" + section}
-    >
+  return dirty ? (
+    <span className="absolute right-1 top-1 size-1.5 rounded-full bg-primary" title={t("unsaved")}>
       <span className="sr-only">{t("unsaved")}</span>
     </span>
   ) : null;
+}
+export function NavMain({
+  title,
+  items,
+  guildId,
+  section,
+  onSelect,
+}: {
+  title: Group;
+  items: Section[];
+  guildId: string;
+  section: Section;
+  onSelect: (key: Section) => void;
+}) {
+  const t = useTranslations(),
+    Icon = icons[title],
+    { state, isMobile, setOpenMobile } = useSidebar();
+  const rail = !isMobile && state === "collapsed";
+  const active = items.includes(section);
+  const [open, setOpen] = useState(active);
+  useEffect(() => {
+    if (active) setOpen(true);
+  }, [active, section]);
+  function go(key: Section) {
+    setOpenMobile(false);
+    onSelect(key);
+  }
+  const label = t(title);
+  const single = items.length === 1 ? items[0] : undefined;
+  const row = (
+    <SidebarMenuButton
+      aria-label={label}
+      className="relative"
+      tooltip={label}
+      isActive={active && (rail || !!single)}
+      aria-current={single && active ? "page" : undefined}
+      onClick={single ? () => go(single) : undefined}
+    >
+      <Icon />
+      {!rail && (
+        <>
+          <span className="truncate">{label}</span>
+          {!single && (
+            <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/branch:rotate-90" />
+          )}
+        </>
+      )}
+      {(rail || !open || single) && <Marker guild={guildId} items={items} />}
+    </SidebarMenuButton>
+  );
+  return (
+    <SidebarMenuItem>
+      {single ? (
+        row
+      ) : rail ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>{row}</DropdownMenuTrigger>
+          <DropdownMenuContent
+            side="right"
+            align="start"
+            sideOffset={4}
+            className="min-w-36 rounded-xl border-border"
+          >
+            <DropdownMenuLabel className="text-xs text-muted-foreground">{label}</DropdownMenuLabel>
+            {items.map((k) => (
+              <DropdownMenuItem
+                key={k}
+                aria-current={k === section ? "page" : undefined}
+                onSelect={() => go(k)}
+                className="relative h-7"
+              >
+                {t(k)}
+                <Marker guild={guildId} items={[k]} />
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : (
+        <Collapsible className="group/branch" open={open} onOpenChange={setOpen}>
+          <CollapsibleTrigger asChild>{row}</CollapsibleTrigger>
+          <CollapsibleContent>
+            <SidebarMenuSub className="my-0 gap-1 py-0.5">
+              {items.map((k) => (
+                <SidebarMenuSubItem key={k}>
+                  <SidebarMenuSubButton asChild isActive={k === section}>
+                    <Button
+                      variant="ghost"
+                      aria-label={t(k)}
+                      aria-current={k === section ? "page" : undefined}
+                      onClick={() => go(k)}
+                      className="relative h-7 w-full justify-start px-2 font-normal max-md:min-h-9"
+                    >
+                      <span className="truncate">{t(k)}</span>
+                      <Marker guild={guildId} items={[k]} />
+                    </Button>
+                  </SidebarMenuSubButton>
+                </SidebarMenuSubItem>
+              ))}
+            </SidebarMenuSub>
+          </CollapsibleContent>
+        </Collapsible>
+      )}
+    </SidebarMenuItem>
+  );
 }

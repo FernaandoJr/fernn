@@ -86,6 +86,7 @@ function useAuthAction(logout: boolean) {
     mutationKey: ["auth", logout ? "logout" : "login"],
     mutationFn: async () => {
       if (logout) {
+        document.cookie = "fernn_server=; Path=/; Max-Age=0";
         protect();
         await client.cancelQueries();
         await measure("logout", () => postJSON("auth/sign-out", {}));

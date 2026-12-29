@@ -417,3 +417,15 @@ Estas ideias dependem de decisão de produto ou de medições. Não bloqueiam a 
 - **Formulários e interface** — [FormProvider](https://react-hook-form.com/docs/formprovider), [useFormState](https://react-hook-form.com/docs/useformstate), [reset](https://react-hook-form.com/docs/useform/reset) e [sidebar do shadcn](https://ui.shadcn.com/docs/components/radix/sidebar).
 - **Axios** — [instâncias](https://axios-http.com/docs/instance), [configuração](https://axios-http.com/docs/req_config), [cancelamento](https://axios-http.com/docs/cancellation) e [erros](https://axios-http.com/docs/handling_errors).
 - **Integrações** — [Better Auth no Next.js](https://www.better-auth.com/docs/integrations/next), [sessões](https://www.better-auth.com/docs/concepts/session-management), [modificação de membros no Discord](https://docs.discord.com/developers/resources/guild#modify-guild-member) e [tokens do Square Cloud Blob](https://docs.squarecloud.app/pt-br/blob-reference/endpoint/upload-tokens).
+
+## Redesenho do painel · PR 12
+
+Acompanhe [as nove etapas, critérios e evidências](https://github.com/FernaandoJr/fernn/pull/12) na descrição do único PR. A implementação usa uma worktree dedicada e serviços de teste isolados.
+
+- [x] Registrar referência em dois temas e 13 larguras. Isolar a tipografia Geist, os temas e os portais da área autenticada.
+- [x] Implantar sidebar em três estados, busca por teclado, seletor de servidores e menu da conta. Rodar a navegação das 18 seções e a perda de acesso com Discord simulado.
+- [ ] Integrar períodos, indicadores e tabelas.
+- [ ] Validar configuração, diagnóstico e notificações.
+- [ ] Conferir acessibilidade, performance e comparação visual final.
+
+A primeira passagem local com o site compilado verificou 96 testes unitários, lint e tipos. O teste do painel autenticado conferiu os 18 destinos em celular, busca por “welcome”, menu de ícones, temas, acessibilidade, troca de servidor, rascunhos, anexos, duas sessões e oito leituras concorrentes. O acesso às seções usou uma única leitura inicial. O cookie de tema e o da sidebar só guardam a preferência visual. A seleção do servidor dura a sessão do navegador e é conferida contra a lista autorizada.

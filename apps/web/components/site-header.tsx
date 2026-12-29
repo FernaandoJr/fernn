@@ -1,59 +1,52 @@
 "use client";
 import { useTranslations } from "next-intl";
-import { RefreshCw } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { SidebarTrigger, useSidebar } from "./ui/sidebar";
 import { Separator } from "./ui/separator";
 import { Button } from "./ui/button";
-import { Choice } from "./choice";
 import { LanguageMenu } from "./language-menu";
-
-export type Server = { name: string; id: string; installed: boolean };
+import { NavUser, type Account } from "./nav-user";
+import { ServerPicker, type Server } from "./server-picker";
+import { usePanelTheme } from "@/features/dashboard/theme";
+import type { Section } from "@/features/dashboard/sections";
+export type { Server } from "./server-picker";
 type Props = {
   guilds: Server[];
   id: string;
   choose: (id: string) => void;
-  title: string;
-  loading: boolean;
-  refresh?: () => void;
+  user: Account;
+  available: boolean;
+  onSelect: (s: Section) => void;
 };
-export function SiteHeader({ guilds, id, choose, title, loading, refresh }: Props) {
+export function SiteHeader({ guilds, id, choose, user, available, onSelect }: Props) {
   const t = useTranslations(),
-    { isMobile, open, openMobile } = useSidebar();
+    { isMobile, open, openMobile } = useSidebar(),
+    { night, toggle } = usePanelTheme();
   return (
-    <header className="flex min-h-(--header-height) bg-background sticky top-0 z-10 md:rounded-t-xl shrink-0 items-center gap-2 border-b border-border transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
-      <div className="flex w-full min-w-0 flex-wrap items-center gap-1 px-4 py-2 lg:gap-2 lg:px-6">
-        <SidebarTrigger
-          aria-label={t("toggleSidebar")}
-          aria-expanded={isMobile ? openMobile : open}
-          className="-ml-1 size-9"
-        />
+    <header className="sticky top-0 z-30 flex h-(--header-height) shrink-0 items-center gap-1.5 border-b border-border bg-background/80 px-3 backdrop-blur-md md:rounded-t-xl">
+      <SidebarTrigger
+        aria-label={t("toggleSidebar")}
+        aria-expanded={isMobile ? openMobile : open}
+        className="size-8"
+      />
+      {guilds.length > 0 && <ServerPicker guilds={guilds} id={id} choose={choose} />}
+      <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+        <LanguageMenu compact />
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t("nightMode")}
+          aria-pressed={night}
+          onClick={toggle}
+          className="md:size-7"
+        >
+          {night ? <Sun /> : <Moon />}
+        </Button>
         <Separator
           orientation="vertical"
-          className="mx-2 hidden lg:block data-[orientation=vertical]:h-4"
+          className="mx-1 data-[orientation=vertical]:h-4 sm:mx-2"
         />
-        <h1
-          tabIndex={-1}
-          className="min-w-0 truncate text-base font-medium max-lg:order-last max-lg:w-full max-lg:py-1"
-        >
-          {title}
-        </h1>
-        <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1 lg:gap-2">
-          {guilds.length > 0 && (
-            <Choice compact label={t("server")} value={id} onChange={choose} options={guilds} />
-          )}
-          {refresh && (
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t("refresh")}
-              disabled={loading}
-              onClick={refresh}
-            >
-              <RefreshCw className={loading ? "motion-safe:animate-spin" : undefined} />
-            </Button>
-          )}
-          <LanguageMenu />
-        </div>
+        <NavUser user={user} available={available} onSelect={onSelect} />
       </div>
     </header>
   );

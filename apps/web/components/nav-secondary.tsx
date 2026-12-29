@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import * as React from "react";
-import { type Icon } from "@tabler/icons-react";
+import { type LucideIcon as Icon } from "lucide-react";
 
 import {
   SidebarGroup,
@@ -28,10 +28,10 @@ export function NavSecondary({
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton asChild>
+              <SidebarMenuButton asChild tooltip={item.title} aria-label={item.title}>
                 <Link href={item.url}>
                   <item.icon />
-                  <span>{item.title}</span>
+                  <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

@@ -229,5 +229,19 @@
   "resourceMissing": "This resource is unavailable. Go to the overview or choose a different server.",
   "readInterrupted": "The refresh was interrupted. Try again when the connection is stable.",
   "offlineSave": "You are offline. Check the current state after reconnecting before submitting again.",
-  "draftFields": "{count, plural, =0 {Check the revision before continuing.} one {# changed field} other {# changed fields}}"
+  "draftFields": "{count, plural, =0 {Check the revision before continuing.} one {# changed field} other {# changed fields}}",
+  "nightMode": "Dark mode",
+  "quickFind": "Search…",
+  "findAll": "Search dashboard",
+  "recentPages": "Recent",
+  "servers": "Servers",
+  "startHere": "Home",
+  "reception": "Reception",
+  "records": "Records",
+  "manage": "Administration",
+  "eligible": "Available to add",
+  "connectedServer": "Installed",
+  "addServer": "Add to a server",
+  "searchServers": "Search servers",
+  "openAccount": "My account"
 }

@@ -36,6 +36,10 @@ export function useDashboardNavigation({
   const t = useTranslations();
   const dirty = useHasUnsavedChanges();
   useEffect(() => {
+    if (valid && id) document.cookie = "fernn_server=" + id + "; Path=/; SameSite=Lax";
+    else if (!valid) document.cookie = "fernn_server=; Path=/; Max-Age=0";
+  }, [valid, id]);
+  useEffect(() => {
     if (!dirty) return;
     function warn(event: BeforeUnloadEvent) {
       if (document.documentElement.inert) return;

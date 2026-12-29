@@ -229,5 +229,19 @@
   "resourceMissing": "Este recurso no está disponible. Vuelve al resumen o elige otro servidor.",
   "readInterrupted": "La actualización se interrumpió. Vuelve a intentarlo cuando la conexión sea estable.",
   "offlineSave": "Estás sin conexión. Comprueba el estado actual al reconectarte antes de volver a enviar.",
-  "draftFields": "{count, plural, =0 {Revisa la versión antes de continuar.} one {# campo modificado} other {# campos modificados}}"
+  "draftFields": "{count, plural, =0 {Revisa la versión antes de continuar.} one {# campo modificado} other {# campos modificados}}",
+  "nightMode": "Modo oscuro",
+  "quickFind": "Buscar…",
+  "findAll": "Buscar en el panel",
+  "recentPages": "Recientes",
+  "servers": "Servidores",
+  "startHere": "Inicio",
+  "reception": "Recepción",
+  "records": "Registros",
+  "manage": "Administración",
+  "eligible": "Disponibles para añadir",
+  "connectedServer": "Instalado",
+  "addServer": "Añadir a un servidor",
+  "searchServers": "Buscar servidor",
+  "openAccount": "Mi cuenta"
 }

@@ -3,7 +3,7 @@ import { groups } from "../features/dashboard/sections";
 import { expect, type Page } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import type { Pool } from "pg";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import en from "../messages/en-US/common.json" with { type: "json" };
 import es from "../messages/es-ES/common.json" with { type: "json" };
 import pt from "../messages/pt-BR/common.json" with { type: "json" };
@@ -32,6 +32,18 @@ export async function auditFlows(page: Page, db: Pool, id: string) {
       await expect(page.getByText(labels.checkHealth)).toBeVisible();
       await expect(page.locator("[data-panel]")).toHaveAttribute("data-panel", theme);
       await expect(toggle).toHaveAttribute("aria-expanded", String(width >= 992));
+      await expect(header.getByRole("combobox")).toHaveCount(width < 768 ? 1 : 0);
+      await expect(page.locator("main nav")).toHaveCount(width < 992 ? 1 : 0);
+      await expect(page.locator("main table")).toHaveCount(0);
+      await expect(page.getByRole("button", { name: new RegExp(labels.dataWindow) })).toHaveCount(
+        1,
+      );
+      if (width < 768) {
+        await expect(header.getByRole("button", { name: labels.nightMode })).toHaveCount(0);
+        await expect(
+          page.getByRole("button", { name: labels.quickActions, exact: true }),
+        ).toBeVisible();
+      }
       await expect(page.locator("main h1")).toHaveText(labels.overview);
       await expect(page.locator("main [data-slot=chart] svg").first()).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
@@ -64,7 +76,7 @@ export async function auditFlows(page: Page, db: Pool, id: string) {
         await expect(dialog).toHaveCSS("animation-name", "none");
         await expect(dialog).toHaveCSS("opacity", "1");
         const overlay = page.locator('[data-slot="dialog-overlay"]');
-        await expect(overlay).toHaveCSS("backdrop-filter", "blur(3px)");
+        await expect(overlay).toHaveCSS("backdrop-filter", "blur(4px)");
         await expect(overlay).toHaveCSS("animation-name", "none");
         await expect(dialog).toHaveCSS("filter", "none");
         const paletteAudit = await new AxeBuilder({ page })
@@ -138,16 +150,21 @@ export async function auditFlows(page: Page, db: Pool, id: string) {
   await page.setViewportSize({ width: 390, height: 520 });
   await header.getByRole("button", { name: en.accountMenu, exact: true }).click();
   await expect(page.getByRole("menuitem", { name: en.profile, exact: true })).toBeVisible();
+  await expect(page.getByRole("menuitemcheckbox", { name: en.nightMode })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.evaluate(() => {
     document.documentElement.style.zoom = "200%";
   });
   await expect(page.locator("main h1")).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  ).toBeLessThanOrEqual(0);
   await page.evaluate(() => {
     document.documentElement.style.zoom = "";
   });
   await auditWorkspace(page, db, id);
+  await auditPeriod(page, panel);
 }
 
 async function auditWorkspace(page: Page, db: Pool, id: string) {
@@ -245,4 +262,38 @@ async function auditWorkspace(page: Page, db: Pool, id: string) {
   } finally {
     await cdp.detach();
   }
+}
+
+async function auditPeriod(page: Page, panel: string) {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto("/pt-BR" + panel + "?range=30d");
+  const chart = page.locator("main [data-slot=card]:has([data-slot=chart])");
+  await expect(chart.locator("svg").first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const top = (await chart.boundingBox())!.y;
+  expect(top).toBeLessThanOrEqual(480);
+  const range = page.getByRole("button", { name: new RegExp(pt.dataWindow) });
+  await range.click();
+  await page.getByRole("button", { name: pt.week, exact: true }).click();
+  await expect(page).toHaveURL(/range=7d$/);
+  await page.getByRole("button", { name: pt.quickActions, exact: true }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: pt.downloadCsv }).click();
+  const csv = await download;
+  const lines = readFileSync(await csv.path(), "utf8")
+    .trim()
+    .split(/\r?\n/);
+  expect(lines).toHaveLength(8);
+  const dates = lines.slice(1).map((line) => line.match(/\d{4}-\d{2}-\d{2}/)?.[0]);
+  expect(csv.suggestedFilename()).toBe("activity-" + dates[0] + "-" + dates[6] + ".csv");
+  await range.click();
+  await page.getByRole("button", { name: pt.customPeriod }).click();
+  const apply = page.getByRole("button", { name: pt.applyPeriod });
+  await expect(apply).toBeDisabled();
+  await page.locator("button[data-day]:enabled").last().click();
+  await apply.click();
+  await expect(page).toHaveURL(/range=\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$/);
+  await page.goBack();
+  await expect(range).toContainText(pt.week);
+  writeFileSync("test-results/audit/period.json", JSON.stringify({ top, dates }));
 }

@@ -11,10 +11,12 @@ const panel = [
   "[--color-sidebar-accent:var(--color-accent)] [--color-sidebar-accent-foreground:var(--color-foreground)] [--color-sidebar-border:var(--color-border)] [--color-sidebar-ring:var(--color-ring)]",
   "[--color-card-foreground:var(--color-foreground)] [--color-popover-foreground:var(--color-foreground)] [--color-secondary-foreground:var(--color-foreground)] [--color-accent-foreground:var(--color-foreground)]",
   "[--color-chart-1:var(--color-foreground)] [--color-chart-2:var(--color-muted-foreground)] [--color-chart-3:#747474] [--color-chart-4:#606060] [--color-chart-5:#444444]",
-  "[--shadow-xs:none] [--shadow-sm:none] [--shadow-md:0_4px_16px_var(--floating)] [--shadow-lg:0_8px_32px_var(--modal)]",
-  "[&_.border]:border-border [&_[data-slot=input]]:border-input [&_[data-slot=textarea]]:border-input [&_[data-slot=select-trigger]]:border-input",
+  "[&_[data-slot=button]]:shadow-none",
+  "[&_:is([data-slot=popover-content],[data-slot=dropdown-menu-content],[data-slot=select-content])]:rounded-xl [&_:is([data-slot=popover-content],[data-slot=dropdown-menu-content],[data-slot=select-content])]:shadow-[0_4px_16px_var(--floating)]",
+  "[&_:is([data-slot=dialog-content],[data-slot=alert-dialog-content])]:rounded-xl [&_:is([data-slot=dialog-content],[data-slot=alert-dialog-content])]:shadow-[0_8px_32px_var(--modal)]",
+  "[&_:where(.border)]:border-border [&_:is([data-slot=input],[data-slot=textarea],[data-slot=select-trigger]):not([aria-invalid=true])]:border-input",
   "[&_[data-slot=card]]:rounded-lg [&_[data-slot=card]]:shadow-none",
-  "[&_:focus-visible]:ring-ring [&_:focus-visible]:ring-offset-background [&_:focus-visible]:ring-offset-1",
+  "[&_:focus-visible]:ring-ring [&_:focus-visible]:ring-offset-background [&_:focus-visible]:ring-offset-1 [&_form_:focus-visible]:ring-offset-4 [&_main_:is(input,textarea):focus-visible]:ring-2",
 ].join(" ");
 const light = [
   "scheme-light [--color-background:#fff] [--color-foreground:#171717] [--color-card:#fff] [--color-popover:#fff] [--color-sidebar:#fafafa]",

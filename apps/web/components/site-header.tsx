@@ -46,7 +46,7 @@ export function SiteHeader({ serverPicker, user, available, onSelect, notices }:
               aria-label={t("nightMode")}
               aria-pressed={night}
               onClick={toggle}
-              className="size-7"
+              className="size-8"
             >
               {night ? <Sun /> : <Moon />}
             </Button>

@@ -74,7 +74,7 @@ export function AppSidebar({
           aria-haspopup="dialog"
           aria-keyshortcuts="Control+k Meta+k"
           variant="outline"
-          className={`h-8 min-w-0 justify-start overflow-hidden rounded-lg border-0 inset-ring inset-ring-border group-data-[collapsible=icon]:inset-ring-0 bg-background font-normal text-muted-foreground shadow-none transition-[margin,background-color,border-color] has-[>svg]:px-2 max-md:mr-12 max-md:h-12 max-md:text-base group-data-[collapsible=icon]:px-2! group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:hover:bg-accent dark:group-data-[collapsible=icon]:bg-transparent dark:group-data-[collapsible=icon]:hover:bg-accent ${sidebarMotion}`}
+          className={`h-8 min-w-0 justify-start overflow-hidden rounded-md border-0 inset-ring inset-ring-border group-data-[collapsible=icon]:inset-ring-0 bg-background font-normal text-muted-foreground shadow-none transition-[margin,background-color,border-color] has-[>svg]:px-2 max-md:mr-12 max-md:h-12 max-md:text-base group-data-[collapsible=icon]:px-2! group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:hover:bg-accent dark:group-data-[collapsible=icon]:bg-transparent dark:group-data-[collapsible=icon]:hover:bg-accent ${sidebarMotion}`}
         >
           <Search className="text-muted-foreground transition-colors group-data-[collapsible=icon]:text-foreground motion-reduce:transition-none" />
           <span

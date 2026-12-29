@@ -69,6 +69,7 @@ export function Editor({
     const props = { data, edit };
     const upload = (
       <ImageInput
+        invalid={notice === "invalidImage"}
         file={file}
         hasImage={!!picture}
         {...{ kind, edit, input, chooseFile, clearFile, report }}
@@ -172,7 +173,7 @@ export function Editor({
               conflict={state.conflict}
               reapply={state.reapply}
               hasFile={!!file}
-              notice={uploadTask.phase ?? notice}
+              notice={uploadTask.phase ?? (notice === "invalidImage" ? "" : notice)}
               discard={() => {
                 discard();
                 clearFile();

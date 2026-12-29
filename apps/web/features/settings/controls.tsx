@@ -43,7 +43,7 @@ export function useControls<K extends keyof Settings>(edit: EditField) {
   function error(key: Field, limits?: { minValue: number | null; maxValue: number | null }) {
     if (!errors[key]) return null;
     return (
-      <FieldError id={id + key}>
+      <FieldError id={id + key} data-error-for={key}>
         {limits && limits.minValue !== null && limits.maxValue !== null
           ? t("numberRange", { min: limits.minValue, max: limits.maxValue })
           : t("invalid")}

@@ -91,11 +91,13 @@ test("Discord callback, server filtering, permission loss and logout in the pack
 
     await page.goto("/pt-BR/dashboard");
     await page.locator("main").getByRole("button", { name: pt.discordLogin }).click();
-    const selector = page.locator('[data-slot="sidebar-header"]').getByRole("combobox");
+    const selector = page.locator(
+      'header [role=combobox], [data-slot="sidebar-header"] [role=combobox]',
+    );
     const toggle = page.getByRole("button", { name: pt.toggleSidebar });
     const menu = page.getByRole("dialog", { name: pt.menu });
     await respond(true);
-    await toggle.click();
+    await expect(page.locator("header [role=combobox]")).toBeVisible();
     await expect(selector).toHaveAccessibleName(pt.server + " · Installed");
     await expect(selector).toHaveAttribute("title", "Installed");
     await expect(selector.getByText("Installed")).toHaveCSS("font-size", "16px");
@@ -106,7 +108,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       await expect(page.getByRole("option", { name, exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(selector).toBeFocused();
-    await expect(menu).toBeVisible();
+    await expect(menu).toHaveCount(0);
     await selector.click();
     await page.getByRole("option", { name: "Installed" }).click();
     await expect(menu).toHaveCount(0);
@@ -131,17 +133,18 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await test.step("Mobile chart stability, accessibility and resource size", async () => {
       await page.waitForLoadState("networkidle");
       await expect(page.locator('[data-slot="chart"] svg').first()).toBeVisible();
-      await expect(page.getByRole("table", { name: pt.ranking })).toBeVisible();
-      const range = page.getByRole("combobox", { name: pt.range });
+      await expect(page.getByRole("table", { name: pt.ranking })).toHaveCount(0);
+      const range = page.getByRole("button", { name: new RegExp(pt.dataWindow) });
+      await expect(range).toHaveCount(1);
       await range.click();
-      await page.getByRole("option", { name: pt.week }).click();
-      await expect(range).toHaveText(pt.week);
+      await page.getByRole("button", { name: pt.week, exact: true }).click();
+      await expect(range).toContainText(pt.week);
       await expect(page).toHaveURL(/range=7d$/);
       await page.goBack();
       await expect(page).not.toHaveURL(/range=7d$/);
-      await expect(range).toHaveText(pt.month);
+      await expect(range).toContainText(pt.month);
       await page.goForward();
-      await expect(range).toHaveText(pt.week);
+      await expect(range).toContainText(pt.week);
       const cls = await page.evaluate(() =>
         (window as Window & typeof globalThis & { shifts: number[] }).shifts.reduce(
           (a, b) => a + b,
@@ -152,7 +155,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       const result = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
         .analyze();
-      expect(result.violations.map((v) => v.id)).toEqual([]);
+      expect(result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
       const bytes = await page.evaluate(() =>
         performance
           .getEntriesByType("resource")
@@ -160,7 +163,9 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       );
       console.log("dashboard.resources", { bytes, cls });
       expect(bytes).toBeLessThan(1600000);
+      await page.getByRole("button", { name: pt.viewRanking }).click();
       const table = page.getByRole("table", { name: pt.ranking });
+      await expect(table).toBeVisible();
       const search = page.getByRole("textbox", { name: pt.searchTable });
       await search.fill("amelie");
       const row = table.getByRole("button", { name: /Amélie/ });
@@ -228,6 +233,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
         buffer: Buffer.alloc(511),
       });
       await expect(page.getByText(pt.invalidImage)).toBeVisible();
+      await expect(image).toHaveAccessibleDescription(pt.invalidImage);
       await image.setInputFiles("public/vale.webp");
       const preview = page.getByRole("img", { name: pt.preview });
       await expect(preview).toHaveAttribute("src", /^blob:/);
@@ -525,7 +531,9 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await expect(page.locator("main a")).toHaveAttribute("href", /guild_id=323456789012345678/);
     await selector.click();
     await page.getByRole("option", { name: "Installed" }).click();
-    await expect(page.getByRole("table", { name: pt.ranking })).toBeVisible();
+    await expect(page.locator("main h1")).toHaveText(pt.overview);
+    await expect(page.locator("main [data-slot=chart] svg").first()).toBeVisible();
+    await expect(page.getByRole("table", { name: pt.ranking })).toHaveCount(0);
     await measure("return");
     expect(requests.filter((kind) => kind === "read")).toHaveLength(2);
     const tab = await page.context().newPage();

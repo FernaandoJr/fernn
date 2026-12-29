@@ -127,7 +127,7 @@ export function Notifications({
             size="icon-sm"
             variant="ghost"
             aria-label={t("noticeCenter") + " · " + t("noticeUnread", { count: mail.unread })}
-            className="relative size-7 max-md:size-12 rounded-md border-[1px] border-transparent bg-clip-padding data-[state=open]:bg-muted"
+            className="relative size-8 max-md:size-12 rounded-md border-[1px] border-transparent bg-clip-padding data-[state=open]:bg-muted"
           >
             <Bell />
             {mail.unread > 0 && (

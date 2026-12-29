@@ -1,3 +1,4 @@
+import { layout } from "./visual-layout";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import pixelmatch from "pixelmatch";
@@ -24,11 +25,11 @@ const reference = "tests/reference/";
 const dimensions = ["x", "y", "width", "height"] as const;
 const options = { threshold: 0.1 };
 const limit = 0.005;
-function compare(a: PNG, b: PNG, x: number, y: number, w: number, h: number, actualX: number) {
+function compare(a: PNG, b: PNG, offset: number, x: number, y: number, w: number, h: number) {
   const left = new PNG({ width: w, height: h }),
     right = new PNG({ width: w, height: h });
-  a.bitblt(left, x, y, w, h, 0, 0);
-  b.bitblt(right, actualX, y, w, h, 0, 0);
+  a.bitblt(left, 0, offset, w, h, 0, 0);
+  b.bitblt(right, x, y, w, h, 0, 0);
   return pixelmatch(left.data, right.data, null, w, h, options) / (w * h);
 }
 function read(buf: Buffer) {
@@ -71,140 +72,54 @@ export function audit(browser: string) {
     const { boxes: current } = JSON.parse(readFileSync(folder + name + ".json", "utf8")) as {
       boxes: Boxes;
     };
-    const boxes = { ...ref.boxes };
-    // Only the search dialog follows @reui/c-command-4, measured in Chromium.
-    if (name.endsWith("-commands") && boxes.dialog) {
-      boxes.dialog = {
-        ...boxes.dialog,
-        width: 512,
-        height: 350,
-        x: (expected.width - 512) / 2,
-        y: (expected.height - 350) / 2,
-        radius: "8px",
-        font: "16px",
-        weight: "400",
-      };
-    }
-    // The server menu now opens below the first sidebar row (8px inset, 40px row, 4px offset).
-    if (name.endsWith("-stores") && boxes.menu && boxes.brand) {
-      boxes.menu = { ...boxes.menu, x: boxes.brand.x + 8, y: boxes.brand.y + 8 + 40 + 4 };
-    }
-    // The search button shares the horizontal bounds of the navigation rows.
-    if (boxes.search && boxes.item) {
-      boxes.search = { ...boxes.search, x: boxes.item.x, width: boxes.item.width };
-    }
+    const { targets, regions } = layout(name, actual);
     const deltas: Record<string, number> = {},
       pixels: Record<string, number> = {};
-    function measure(
-      key: string,
-      fields: readonly (keyof Pick<Box, "width" | "height" | "x" | "y">)[] = dimensions,
-      other = key,
-    ) {
-      const a = boxes[key],
-        b = current[other];
-      if (!a || !b) {
+    for (const [key, target] of Object.entries(targets)) {
+      const box = current[key];
+      if (!box) {
         errors.push(name + " missing " + key);
-        return;
+        continue;
       }
-      for (const field of fields) {
-        const d = Math.abs(a[field] - b[field]);
+      for (const [index, field] of dimensions.entries()) {
+        const value = target.box[index]!;
+        // Zero dimensions are content-dependent (e.g. the height of a menu).
+        if (!value && (field === "width" || field === "height")) continue;
+        const d = Math.abs(value - box[field]);
         deltas[key + "." + field] = d;
         if (d > 2) errors.push(name + " " + key + "." + field + " " + d);
       }
-      if (["item", "group", "title", "search", "card", "brand", "dialog"].includes(key)) {
-        for (const style of ["font", "weight", "radius"] as const)
-          if (a[style] !== b[style])
-            errors.push(name + " " + key + "." + style + " " + a[style] + " vs " + b[style]);
+      for (const keyStyle of ["font", "weight", "radius"] as const) {
+        const value = target[keyStyle];
+        if (
+          value !== undefined &&
+          box[keyStyle] !== String(value) + (keyStyle === "weight" ? "" : "px")
+        )
+          errors.push(name + " " + key + "." + keyStyle + " " + box[keyStyle] + " vs " + value);
       }
+      if (box.x < -0.5 || box.x + box.width > actual.width + 0.5)
+        errors.push(name + " cropped " + key);
     }
-    // The server menu covers the sidebar search. Check its pixels immediately after dismissal.
+    for (const key of ["tabs", "theme", "sidebar", "menu", "dialog"])
+      if (!targets[key] && current[key]) errors.push(name + " unexpected " + key);
+
+    // Keep the external full-page reference separate from the Fernn control samples.
+    const controls = read(readFileSync(reference + "design/" + file + ".png"));
     const sidebar = name.endsWith("-stores")
       ? read(readFileSync(folder + name + "-closed.png"))
       : actual;
-    function region(key: string, x: number, y: number, width: number, height: number, actualX = x) {
-      const ratio = compare(
-        expected,
-        key.startsWith("search") || key === "sidebarEdge" ? sidebar : actual,
-        Math.round(x),
-        Math.round(y),
-        Math.floor(width),
-        Math.floor(height),
-        Math.round(actualX),
-      );
+    let offset = 0;
+    for (const [key, [x, y, w, h]] of Object.entries(regions)) {
+      const image = key.startsWith("search") || key === "sidebarEdge" ? sidebar : actual;
+      const width = Math.floor(w),
+        height = Math.floor(h);
+      const ratio = compare(controls, image, offset, Math.round(x), Math.round(y), width, height);
       pixels[key] = ratio;
       if (ratio > limit)
         errors.push(name + " " + key + " pixels " + (100 * ratio).toFixed(3) + "%");
+      offset += height;
     }
-    measure("main", ["x", "y", "width"]);
-    measure("header");
-    measure("toggle");
-    measure("card");
-    measure("title", ["x", "y", "height"]);
-    measure("tabs", ["x", "y", "height"]);
-    for (const k of ["avatar", "bell", "theme"]) {
-      measure(k, actual.width === 320 ? ["y", "width", "height"] : dimensions);
-      const box = current[k]!;
-      if (box.x + box.width > actual.width) errors.push(name + " cropped " + k);
-    }
-    if (boxes.sidebar) measure("sidebar");
-    if (boxes.brand) {
-      measure("brand");
-      measure("item");
-    }
-    if (boxes.search) {
-      measure("search");
-      measure("group");
-    }
-    if (boxes.dialog) measure("dialog");
-    if (boxes.menu) {
-      measure(
-        "menu",
-        ["x", "y", "width"],
-        name.endsWith("alerts") || name.endsWith("stores") ? "dialog" : "menu",
-      );
-    }
-    const modal = name.endsWith("drawer") || name.endsWith("commands");
-    if (!modal) {
-      const h = boxes.header!;
-      const button = boxes.toggle!;
-      region("toggle", button.x, button.y, button.width, button.height);
-      region("headerEdge", h.x, h.y, h.width, 6);
-      if (actual.width > 320) {
-        for (const k of ["theme", "bell"]) {
-          const icon = boxes[k]!;
-          region(k, icon.x, icon.y, icon.width, icon.height);
-        }
-        region("divider", boxes.avatar!.x - 24, h.y + 4, 22, 40);
-      }
-      if (!boxes.menu) {
-        const c = boxes.card!;
-        region("cardTop", c.x, c.y, c.width, 14);
-        // The label in the rail tooltip crosses this edge from y=234 through y=262.
-        if (name.endsWith("-hover")) {
-          region("cardLeftAboveTooltip", c.x, c.y, 12, 234 - c.y);
-          region("cardLeftBelowTooltip", c.x, 262, 12, c.y + c.height - 262);
-          region("tooltipArrow", 54, 234, 18, 28);
-        } else region("cardLeft", c.x, c.y, 12, c.height);
-        region("cardRight", c.x + c.width - 12, c.y, 12, c.height);
-      }
-    }
-    if (boxes.search && !name.endsWith("commands")) {
-      const s = ref.boxes.search!;
-      const target = boxes.search;
-      const half = Math.floor(s.width / 2);
-      // Compare both ends at their new positions, retaining the original pixel thresholds.
-      region("searchIcon", s.x, s.y, 28, s.height, target.x);
-      region("searchOutlineLeft", s.x, s.y, half, 5, target.x);
-      region(
-        "searchOutlineRight",
-        s.x + half,
-        s.y,
-        s.width - half,
-        5,
-        target.x + target.width - s.width + half,
-      );
-    }
-    if (boxes.sidebar && !modal) region("sidebarEdge", 0, 0, 8, expected.height);
+    if (offset !== controls.height) errors.push(name + " sample height");
     const full = images(name, source, expected, actual);
     results.push({
       name,
@@ -254,9 +169,9 @@ export function audit(browser: string) {
       "",
       "O limite por recorte é de 0,5% e o limite geométrico é de 2 px. A imagem inteira inclui as diferenças de texto, avatar e dados de cada produto.",
       "",
-      "Em light-commands e dark-commands, a geometria do modal usa @reui/c-command-4. A sobreposição da página inteira mantém a imagem original do Shadcn UI Kit.",
+      "A geometria e os recortes seguem o design da Fernn. A comparação da página inteira preserva as referências externas do Shadcn UI Kit.",
       "",
-      "A busca usa a largura dos itens do menu. Os recortes do ícone e das duas extremidades acompanham o alinhamento.",
+      "A busca usa a largura dos itens do menu. Os recortes do ícone e do contorno acompanham o alinhamento.",
       "",
       "Em light-stores e dark-stores, o seletor cobre a busca. A geometria e a imagem integral usam a lista aberta. A borda lateral e a busca usam as capturas stores-closed após Esc.",
       "",

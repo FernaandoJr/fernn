@@ -1,6 +1,6 @@
 import { ImagePlus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { RefObject } from "react";
+import { useId, type RefObject } from "react";
 import { validFile } from "./upload";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -9,6 +9,7 @@ import type { EditField } from "../settings/controls";
 export function ImageInput({
   file,
   hasImage,
+  invalid,
   kind,
   edit,
   input,
@@ -19,6 +20,7 @@ export function ImageInput({
   kind: string;
   file: File | undefined;
   hasImage: boolean;
+  invalid: boolean;
   edit: EditField;
   input: RefObject<HTMLInputElement | null>;
   clearFile: () => void;
@@ -26,6 +28,7 @@ export function ImageInput({
   chooseFile: (file: File) => void;
 }) {
   const t = useTranslations();
+  const message = useId();
   return (
     <>
       <Label className="flex min-w-0 flex-col items-stretch gap-2 text-muted-foreground">
@@ -39,6 +42,8 @@ export function ImageInput({
           <Input
             ref={input}
             type="file"
+            aria-invalid={invalid}
+            aria-describedby={invalid ? message : undefined}
             aria-label={t(kind === "card" ? "cardImage" : "image")}
             className="sr-only"
             accept="image/png,image/jpeg,image/webp,image/gif"
@@ -56,6 +61,11 @@ export function ImageInput({
           />
         </span>
       </Label>
+      {invalid && (
+        <p className="text-sm text-destructive" role="alert" id={message}>
+          {t("invalidImage")}
+        </p>
+      )}
       {hasImage && (
         <Button
           variant="ghost"

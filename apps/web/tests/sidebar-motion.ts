@@ -20,31 +20,28 @@ export async function auditSidebarMotion(page: Page, name: string, reception: st
     function sample() {
       const edge = box("main").x;
       const search = box("[aria-keyshortcuts]");
-      const invite = box("[data-slot=sidebar-footer] a");
-      const caption = get("[data-slot=invite-caption]");
-      const text = caption.firstElementChild!.getBoundingClientRect();
+      const server = box("[data-slot=sidebar-header] [role=combobox]");
+      const icon = box("[data-slot=sidebar-header] [data-slot=avatar]");
       const shortcut = get("[aria-keyshortcuts] kbd");
-      const inviteVisible = Number(getComputedStyle(caption).opacity) > 0.05;
       const shortcutVisible = Number(getComputedStyle(shortcut.parentElement!).opacity) > 0.05;
-      const plus = box("[data-slot=sidebar-footer] svg");
+      const lens = box("[aria-keyshortcuts] svg");
       return {
         edge,
-        plus: plus.x,
+        lens: lens.x,
+        serverX: icon.x,
         guide: box(controls + ' a[href$="/guides"] svg').y,
         serverIcon: box(controls + " [data-slot=sidebar-header] [data-slot=avatar]").width,
         overlap: Math.max(
           0,
           search.right - edge,
-          invite.right - edge,
+          server.right - edge,
+          icon.right - server.right,
+          server.left - icon.left,
+          lens.right - search.right,
+          search.left - lens.left,
           shortcutVisible ? shortcut.getBoundingClientRect().right - search.right : 0,
-          inviteVisible ? text.right - invite.right : 0,
-          inviteVisible ? text.right - box("[data-slot=sidebar-footer] a > span").right : 0,
-          invite.left - plus.x,
-          plus.right - invite.right,
         ),
-        overflow:
-          document.documentElement.scrollWidth > innerWidth ||
-          get("[data-slot=sidebar-footer] a").scrollWidth > invite.width + 1,
+        overflow: document.documentElement.scrollWidth > innerWidth || icon.width !== icon.height,
       };
     }
     async function begin() {
@@ -88,10 +85,13 @@ export async function auditSidebarMotion(page: Page, name: string, reception: st
     for (const [i, frame] of frames.entries()) {
       expect(frame.overflow).toBe(false);
       expect(frame.serverIcon).toBe(32);
+      expect(Math.abs(frame.serverX - 20)).toBeLessThan(0.5);
+      expect(Math.abs(frame.lens - (24 + (256 - frame.edge) / 46))).toBeLessThan(0.5);
       expect(frame.overlap, name + " frame " + i).toBeLessThanOrEqual(1);
       const prev = frames[Math.max(0, i - 1)]!;
-      for (const key of ["edge", "guide", "plus"] as const) {
-        const step = direction * (frame[key] - prev[key]);
+      for (const key of ["edge", "guide", "lens", "serverX"] as const) {
+        // The centered lens moves from x=24 to x=28 as the rail closes.
+        const step = (key === "lens" ? -direction : direction) * (frame[key] - prev[key]);
         expect(step).toBeGreaterThanOrEqual(-0.5);
         expect(step).toBeLessThan(60);
       }

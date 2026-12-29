@@ -31,22 +31,26 @@ export function FormActions({
   const { isSubmitting, errors, isDirty } = useFormState();
   const t = useTranslations();
   const summary = useRef<HTMLDivElement>(null);
-  const [inline, setInline] = useState(false);
-  const invalid = Object.keys(errors)[0];
+  const [inline, setInline] = useState<string[]>([]);
+  const invalid = Object.keys(errors).join(",");
   useLayoutEffect(() => {
-    if (!invalid || isSubmitting) return;
-    const control = summary.current
-      ?.closest("form")
-      ?.querySelector<HTMLElement>('[aria-invalid="true"]');
-    setInline(!!control);
-    control?.focus();
+    const form = summary.current?.closest("form");
+    if (!form || !invalid || isSubmitting) return;
+    setInline(
+      Array.from(
+        form.querySelectorAll<HTMLElement>("[data-error-for]"),
+        (el) => el.dataset.errorFor!,
+      ),
+    );
+    form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [invalid, isSubmitting]);
   return (
     <>
       {hasFile && <p className="text-sm text-muted-foreground">{t("fileReminder")}</p>}
       <div ref={summary} className="contents">
-        {!inline &&
-          Object.keys(errors).map((key) => (
+        {Object.keys(errors)
+          .filter((key) => !inline.includes(key))
+          .map((key) => (
             <FieldError key={key}>
               {key === "voice" && current.kind === "levels"
                 ? t("voiceXp") + " · "

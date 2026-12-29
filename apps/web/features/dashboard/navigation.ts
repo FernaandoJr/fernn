@@ -29,6 +29,7 @@ export function useDashboardNavigation(guilds: Server[]) {
   useEffect(() => {
     if (!dirty) return;
     function warn(event: BeforeUnloadEvent) {
+      if (document.documentElement.inert) return;
       event.preventDefault();
       event.returnValue = true;
     }

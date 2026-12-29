@@ -107,6 +107,7 @@ function Board({ account, guilds }: Pick<Props, "account" | "guilds">) {
   return (
     <>
       <AppSidebar
+        guildId={id}
         variant="inset"
         section={section}
         admin={admin}

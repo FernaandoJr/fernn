@@ -2,6 +2,8 @@
 
 import { IconCirclePlusFilled, IconBook, type Icon } from "@tabler/icons-react";
 
+import { useStore } from "zustand";
+import { useDashboardStore, type DraftKey } from "@/stores/dashboard";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { invite } from "@/lib/invite";
@@ -18,12 +20,14 @@ import {
 } from "@/components/ui/sidebar";
 
 export function NavMain({
+  guildId,
   items,
   label,
   section,
   onSelect,
   quick = false,
 }: {
+  guildId: string;
   items: { key: Section; title: string; icon: Icon }[];
   label: string;
   section: Section;
@@ -67,6 +71,8 @@ export function NavMain({
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton
                 className="max-md:h-10"
+                aria-label={item.title}
+                aria-describedby={"draft-" + item.key}
                 aria-current={item.key === section ? "page" : undefined}
                 isActive={item.key === section}
                 onClick={() => {
@@ -76,6 +82,7 @@ export function NavMain({
               >
                 {item.icon && <item.icon />}
                 <span>{item.title}</span>
+                <DraftMarker guild={guildId} section={item.key} />
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
@@ -83,4 +90,20 @@ export function NavMain({
       </SidebarGroupContent>
     </SidebarGroup>
   );
+}
+function DraftMarker({ guild, section }: { guild: string; section: Section }) {
+  const active = useStore(
+    useDashboardStore(),
+    (state) => !!state.drafts[guild]?.[section as DraftKey],
+  );
+  const t = useTranslations();
+  return active ? (
+    <span
+      className="ml-auto size-2 rounded-full bg-primary"
+      title={t("unsaved")}
+      id={"draft-" + section}
+    >
+      <span className="sr-only">{t("unsaved")}</span>
+    </span>
+  ) : null;
 }

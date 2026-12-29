@@ -160,6 +160,19 @@ test("Discord callback, server filtering, permission loss and logout in the pack
         );
       }
       await openSection(pt.welcome);
+      await expect(page).toHaveURL(origin + "/pt-BR/dashboard/" + installed + "/welcome");
+      await page.locator("textarea").fill("Rascunho");
+      await openSection(pt.roles);
+      await page.goBack();
+      await expect(page.locator("textarea")).toHaveValue("Rascunho");
+      await page.goForward();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(pt.roles);
+      await openSection(pt.welcome);
+      await expect(page.locator("textarea")).toHaveValue("Rascunho");
+      await page.getByRole("button", { name: pt.discardChanges }).click();
+      await expect(page.locator("textarea")).toHaveValue(
+        dashboardData().admin!.settings.welcome.text,
+      );
       await measure("sections");
       expect(requests).toEqual(["read"]);
       const image = page.getByLabel(pt.image);

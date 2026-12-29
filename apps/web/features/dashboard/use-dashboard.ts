@@ -27,7 +27,8 @@ export function useDashboard(scope: Scope, installed: boolean) {
   const data = revoked ? undefined : query.data;
   useEffect(() => {
     if (!installed) return;
-    if (revoked || (data && !data.admin)) store.getState().drop(guildId);
+    if (revoked) store.getState().drop(guildId);
+    else if (data && !data.admin) store.getState().dropAdmin(guildId);
     if (revoked && query.data)
       client.removeQueries({ queryKey: dashboardKey({ actorId, guildId }), exact: true });
     if (error?.code === "unauthorized") window.location.reload();

@@ -1,0 +1,157 @@
+// @vitest-environment jsdom
+import { afterEach, describe, it, expect, vi } from "vitest";
+import {
+  act,
+  renderHook,
+  cleanup,
+  render,
+  fireEvent,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import { useState, type ReactNode } from "react";
+import { useSettingsForm } from "@/features/settings/use-settings-form";
+import {
+  createDashboardStore,
+  DashboardStoreProvider,
+  useHasUnsavedChanges,
+} from "@/stores/dashboard";
+import { dashboardPath, resolveLocation } from "@/features/dashboard/navigation";
+import { groups, canShow, isSection } from "@/features/dashboard/sections";
+import { Editor } from "@/components/editor";
+import { dashboardData } from "../fixtures/dashboard";
+import pt from "@/messages/pt-BR/common.json";
+const data = dashboardData();
+const first = data.admin!.settings.welcome;
+const second = { ...first, revision: 2, text: "Remote" };
+afterEach(cleanup);
+function wrapper({ children }: { children: ReactNode }) {
+  return (
+    <NextIntlClientProvider messages={pt} locale="pt-BR" timeZone="UTC">
+      <DashboardStoreProvider>{children}</DashboardStoreProvider>
+    </NextIntlClientProvider>
+  );
+}
+describe("scope", () => {
+  it("has 18 unique routes and five member sections", () => {
+    const sections = groups.flatMap((s) => s.items);
+    expect(new Set(sections).size).toBe(18);
+    expect(sections.filter((s) => canShow(s, false))).toHaveLength(5);
+    const servers = [{ ...data.server, installed: true }];
+    for (const section of sections) {
+      expect(isSection(section)).toBe(true);
+      expect(resolveLocation(dashboardPath("pt-BR", data.server.id, section), servers)).toEqual({
+        id: data.server.id,
+        section,
+        valid: true,
+      });
+    }
+    expect(resolveLocation("/pt-BR/dashboard", servers).section).toBe("overview");
+    for (const suffix of [
+      "a/overview",
+      data.server.id + "/constructor",
+      data.server.id + "/logs/more",
+    ]) {
+      expect(resolveLocation("/pt-BR/dashboard/" + suffix, servers).valid).toBe(false);
+    }
+  });
+  it("isolates requests, servers, administrative and personal data", () => {
+    const a = createDashboardStore(),
+      b = createDashboardStore();
+    const draft = { base: first, changes: { text: "local" }, post: "newPost" };
+    const { mark, drop, dropAdmin } = a.getState();
+    mark("a", "welcome", draft);
+    mark("b", "welcome", draft);
+    mark("a", "card", { ...draft, base: data.personal.card });
+    expect(b.getState().drafts).toEqual({});
+    dropAdmin("a");
+    expect(a.getState().drafts.a?.welcome).toBeUndefined();
+    expect(a.getState().drafts.a?.card).toBeDefined();
+    expect(a.getState().drafts.b?.welcome).toBe(draft);
+    drop("b");
+    expect(a.getState().drafts.b).toBeUndefined();
+    drop();
+    expect(a.getState().drafts).toEqual({});
+  });
+});
+describe("settings", () => {
+  it("preserves dirty fields on a newer snapshot until review", () => {
+    const { result, rerender } = renderHook(
+      (initial: typeof first) => useSettingsForm("a", initial),
+      { initialProps: first, wrapper },
+    );
+    act(() => result.current.edit("text", "Local"));
+    expect(result.current.dirty).toBe(true);
+    rerender(second);
+    expect(result.current.conflict).toBe(true);
+    expect(result.current.form.text).toBe("Local");
+    expect(result.current.form.revision).toBe(1);
+    act(() => result.current.reapply());
+    expect(result.current.form.revision).toBe(2);
+    expect(result.current.form.text).toBe("Local");
+    act(() => result.current.discard());
+    expect(result.current.form).toEqual(second);
+    expect(result.current.dirty).toBe(false);
+  });
+  it("syncs clean forms and detects returning to the original value", () => {
+    const { result, rerender } = renderHook(
+      (initial: typeof first) => useSettingsForm("a", initial),
+      { initialProps: first, wrapper },
+    );
+    rerender(second);
+    expect(result.current.form.text).toBe("Remote");
+    act(() => result.current.edit("text", "Change"));
+    act(() => result.current.edit("text", "Remote"));
+    expect(result.current.dirty).toBe(false);
+  });
+  it("restores a draft when returning and discards only that guild", () => {
+    function Form({ guild }: { guild: string }) {
+      const { form, edit, discard } = useSettingsForm(guild, first);
+      return (
+        <>
+          <button onClick={() => edit("text", guild)}>Edit</button>
+          <button onClick={() => discard()}>Reset</button>
+          <p>{String(form.text)}</p>
+        </>
+      );
+    }
+    function Host() {
+      const [guild, set] = useState("a");
+      const dirty = useHasUnsavedChanges();
+      return (
+        <>
+          <button onClick={() => set(guild === "a" ? "b" : "a")}>Switch</button>
+          {dirty && <div>Dirty</div>}
+          <Form key={guild} guild={guild} />
+        </>
+      );
+    }
+    render(<Host />, { wrapper });
+    const press = (s: string) => fireEvent.click(screen.getByText(s));
+    press("Edit");
+    press("Switch");
+    expect(screen.getByText(first.text)).toBeDefined();
+    press("Edit");
+    press("Switch");
+    expect(screen.getByText("a")).toBeDefined();
+    press("Reset");
+    expect(screen.getByText("Dirty")).toBeDefined();
+    press("Switch");
+    expect(screen.getByText("b")).toBeDefined();
+    press("Reset");
+    expect(screen.queryByText("Dirty")).toBeNull();
+  });
+  it("saves once and resets the action bar on acknowledgement", async () => {
+    const save = vi.fn().mockResolvedValue({ ok: true, data });
+    render(<Editor initial={first} save={save} data={data} />, { wrapper });
+    const text = screen.getByRole("textbox");
+    fireEvent.change(text, { target: { value: "Olá, {user}!" } });
+    const submit = screen.getByText(pt.save);
+    fireEvent.click(submit);
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(save).toHaveBeenCalledWith({ ...first, text: "Olá, {user}!" });
+    expect(await screen.findByText(pt.saved)).toBeDefined();
+    expect(screen.queryByText(pt.unsaved)).toBeNull();
+  });
+});

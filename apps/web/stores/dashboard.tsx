@@ -13,6 +13,7 @@ type State = {
   drafts: Readonly<Record<string, Readonly<Partial<Record<DraftKey, Draft>>>>>;
   mark: (guild: string, key: DraftKey, draft: Draft | undefined) => void;
   drop: (guild?: string) => void;
+  dropAdmin: (guild: string) => void;
 };
 export function createDashboardStore() {
   return createStore<State>((set) => ({
@@ -26,6 +27,16 @@ export function createDashboardStore() {
         else delete group[key];
         if (Object.keys(group).length) drafts[guild] = group;
         else delete drafts[guild];
+        return { drafts };
+      }),
+    dropAdmin: (guild) =>
+      set((state) => {
+        const group = state.drafts[guild];
+        if (!group) return state;
+        const drafts = { ...state.drafts };
+        const personal = { card: group.card, language: group.language };
+        if (!personal.card && !personal.language) delete drafts[guild];
+        else drafts[guild] = personal;
         return { drafts };
       }),
     drop: (guild) =>

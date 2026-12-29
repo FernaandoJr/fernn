@@ -64,6 +64,7 @@ const sections = {
   audit: IconListDetails,
 } satisfies Record<Section, typeof IconUser>;
 export function AppSidebar({
+  guildId,
   account,
   section,
   admin,
@@ -71,6 +72,7 @@ export function AppSidebar({
   onSelect,
   ...props
 }: Omit<React.ComponentProps<typeof Sidebar>, "onSelect"> & {
+  guildId: string;
   account: Account;
   section: Section;
   admin: boolean;
@@ -107,6 +109,7 @@ export function AppSidebar({
               : [];
             return options.length || index === 0 ? (
               <NavMain
+                guildId={guildId}
                 key={title}
                 quick={index === 0}
                 section={section}

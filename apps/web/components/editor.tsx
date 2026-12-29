@@ -8,11 +8,13 @@ import { Switch } from "./ui/switch";
 import { Choice } from "./choice";
 import { FieldSet, FieldLegend, FieldDescription, FieldGroup } from "./ui/field";
 import { Card, CardDescription } from "./ui/card";
-import { Alert, AlertDescription } from "./ui/alert";
+
 import { Label } from "./ui/label";
 import { useState, useEffect, useRef } from "react";
 import { previewUrl, uploadImage } from "../lib/media";
-import { Spinner } from "./ui/spinner";
+import { FormProvider } from "react-hook-form";
+import { FormActions } from "@/features/settings/form-actions";
+import { useSettingsForm, type Edit } from "@/features/settings/use-settings-form";
 import { useTranslations } from "next-intl";
 import {
   action,
@@ -22,12 +24,9 @@ import {
   rules,
   type Snapshot,
   type Option,
-  type Action,
   type Reply,
 } from "@fernn/contract";
 import { languages } from "../lib/locales";
-type Fields = Record<string, unknown>;
-type Edit = Exclude<Action, { kind: "read" | "moderate" }>;
 const options = (keys: readonly string[], label: (key: string) => string = (key) => key) =>
   keys.map((id) => ({ id, name: label(id) }));
 export function Editor({
@@ -41,14 +40,14 @@ export function Editor({
 }) {
   const t = useTranslations();
   const { admin } = data;
-  const [form, set] = useState<Fields>(initial),
-    [post, source] = useState("newPost"),
-    [notice, report] = useState(""),
-    [busy, wait] = useState(false);
-  const edit = (key: string, value: unknown) => {
-    set((previous) => ({ ...previous, [key]: value }));
+  const state = useSettingsForm(data.server.id, initial);
+  const { form, methods, post, setMode, discard, edit: update } = state;
+  const [notice, report] = useState("");
+  const busy = methods.formState.isSubmitting;
+  function edit(key: string, value: unknown) {
+    update(key, value);
     report("");
-  };
+  }
   const kind = initial.kind;
   const [file, chooseFile] = useState<File>();
   const [localUrl, showLocal] = useState<string>();
@@ -319,11 +318,7 @@ export function Editor({
               label={t("reactionMode")}
               value={post}
               options={options(["newPost", "existing"], t)}
-              onChange={(mode) => {
-                source(mode);
-                edit("message", null);
-                edit("title", "");
-              }}
+              onChange={setMode}
             />
             {select("channel", channels, true)}
             {post === "existing" ? field("message", "messageId") : field("title")}
@@ -368,7 +363,8 @@ export function Editor({
     }
   }
   async function submit() {
-    const parsed = action.safeParse(form);
+    if (pending.current || state.conflict || (!state.dirty && !file)) return;
+    const parsed = action.safeParse(methods.getValues());
     if (
       !parsed.success ||
       parsed.data.kind === "read" ||
@@ -383,7 +379,6 @@ export function Editor({
       report("invalid");
       return;
     }
-    wait(true);
     const controller = new AbortController();
     pending.current = controller;
     try {
@@ -408,7 +403,7 @@ export function Editor({
           kind === "card" || kind === "language"
             ? next.data.personal[kind]
             : next.data.admin?.settings[kind];
-        if (latest) set(latest);
+        if (latest) discard(latest);
         clearFile();
       }
       report(next.ok ? "saved" : next.error);
@@ -417,32 +412,35 @@ export function Editor({
       report(["limited", "invalid", "conflict", "denied"].includes(key) ? key : "unavailable");
     } finally {
       pending.current = null;
-      wait(false);
     }
   }
   return (
     <Card className="min-w-0 wrap-anywhere p-4 board:p-6">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit();
-        }}
-      >
-        <FieldSet disabled={busy} className="min-w-0 gap-5">
-          {content()}
-          <div className="flex flex-wrap items-center gap-3">
-            <Button size="lg" disabled={busy} type="submit">
-              {busy && <Spinner />}
-              {t(kind === "reaction" ? "newReaction" : "save")}
-            </Button>
-            {notice && (
-              <Alert role="status" className="w-fit">
-                <AlertDescription>{t(notice)}</AlertDescription>
-              </Alert>
-            )}
-          </div>
-        </FieldSet>
-      </form>
+      <FormProvider {...methods}>
+        <form
+          onSubmit={(e) => {
+            void methods.handleSubmit(submit)(e);
+          }}
+        >
+          <FieldSet disabled={busy} className="min-w-0 gap-5">
+            {content()}
+            <FormActions
+              current={initial}
+              changes={state.changes}
+              dirty={state.dirty || !!file}
+              conflict={state.conflict}
+              reapply={state.reapply}
+              hasFile={!!file}
+              notice={notice}
+              discard={() => {
+                discard();
+                clearFile();
+                report("");
+              }}
+            />
+          </FieldSet>
+        </form>
+      </FormProvider>
     </Card>
   );
 }

@@ -188,5 +188,16 @@
   "dashboardTitle": "Customize your server",
   "memberName": "Member",
   "previousPage": "Previous page",
-  "nextPage": "Next page"
+  "nextPage": "Next page",
+  "unsaved": "Unsaved changes",
+  "discardChanges": "Discard changes",
+  "reviewChanges": "Review changes",
+  "draftVersion": "Your draft",
+  "serverVersion": "Server version",
+  "reapplyDraft": "Reapply my draft",
+  "draftConflict": "These settings changed while you were editing. Review the differences before saving.",
+  "fileReminder": "If you leave this section, you’ll need to select the file again.",
+  "savingChanges": "Saving changes…",
+  "viewCompact": "Compact table",
+  "lastSync": "Last updated at {time}"
 }

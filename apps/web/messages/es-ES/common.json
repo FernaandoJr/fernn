@@ -188,5 +188,16 @@
   "dashboardTitle": "Personaliza tu servidor",
   "memberName": "Miembro",
   "previousPage": "Página anterior",
-  "nextPage": "Página siguiente"
+  "nextPage": "Página siguiente",
+  "unsaved": "Cambios sin guardar",
+  "discardChanges": "Descartar cambios",
+  "reviewChanges": "Revisar diferencias",
+  "draftVersion": "Tu borrador",
+  "serverVersion": "Versión del servidor",
+  "reapplyDraft": "Volver a aplicar mi borrador",
+  "draftConflict": "Esta configuración cambió durante la edición. Revisa las diferencias antes de guardar.",
+  "fileReminder": "Si sales de esta sección, tendrás que volver a seleccionar el archivo.",
+  "savingChanges": "Guardando cambios…",
+  "viewCompact": "Tabla compacta",
+  "lastSync": "Última actualización a las {time}"
 }

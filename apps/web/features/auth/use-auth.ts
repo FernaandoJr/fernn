@@ -23,7 +23,9 @@ export function useSessionGuard() {
     function restore(e: PageTransitionEvent) {
       if (e.persisted) close();
     }
-    channel?.addEventListener("message", close);
+    channel?.addEventListener("message", (event: MessageEvent<unknown>) => {
+      if (event.data === "logout" && !document.documentElement.inert) close();
+    });
     window.addEventListener("pageshow", restore);
     return () => {
       channel?.close();

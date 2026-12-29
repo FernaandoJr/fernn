@@ -2,6 +2,7 @@ name: Fernn CI
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -13,8 +14,46 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
-    name: Validar Fernn
+  plan:
+    name: Selecionar verificações
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      bot: ${{ steps.impact.outputs.bot }}
+      web: ${{ steps.impact.outputs.web }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: node --test tools/ci/impact.test.mjs
+      - id: impact
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node tools/ci/impact.mjs
+
+  quality:
+    name: Qualidade do workspace
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install
+      - name: Conferir formatação
+        run: pnpm run format:check
+      - run: pnpm audit --audit-level high
+      - run: pnpm exec oxlint --deny-warnings tools
+
+  bot:
+    name: Bot e persistência
+    needs: plan
+    if: needs.plan.outputs.bot == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -35,12 +74,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - name: Instalar versões do lockfile
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/install
       - name: Conferir histórico e esquema das migrações
         run: |
           pnpm run db:check
@@ -48,12 +82,8 @@ jobs:
           test -z "$(git status --porcelain -- packages/database/drizzle/migrations)"
       - name: Validar catálogos e tipos de tradução
         run: pnpm run i18n:check
-      - name: Conferir formatação
-        run: pnpm run format:check
-      - name: Analisar código
-        run: pnpm run lint
-      - name: Verificar tipos
-        run: pnpm run typecheck
+      - name: Conferir tipos, lint e catálogo do bot
+        run: pnpm exec turbo run lint typecheck catalog:check --filter="@fernn/bot..."
       - name: Testar unidades e integrações com cobertura
         env:
           TEST_DATABASE_URL: postgresql://fernn_test:test_only@127.0.0.1:5432/fernn_test
@@ -70,12 +100,34 @@ jobs:
           pnpm run bot:build
           node --check apps/bot/dist/index.js
           node --check apps/bot/dist/cli/commands.js
-      - name: Verificar vulnerabilidades altas e críticas
-        run: pnpm audit --audit-level high
 
+  web:
+    name: Site e pacote Linux
+    needs: plan
+    if: needs.plan.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: fernn_test
+          POSTGRES_PASSWORD: test_only
+          POSTGRES_DB: fernn_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fernn_test -d fernn_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install
       - name: Conferir catálogo do site e contratos
         run: |
-          pnpm run catalog:check
           pnpm run web:check
       - name: Testar consultas, formulários e estado do site
         run: pnpm run web:coverage
@@ -116,3 +168,31 @@ jobs:
           name: fernn-web
           path: apps/web/fernn-web.zip
           retention-days: 7
+
+  verify:
+    name: Validar Fernn
+    if: always()
+    needs: [plan, quality, bot, web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Conferir resultados obrigatórios
+        env:
+          PLAN: ${{ needs.plan.result }}
+          QUALITY: ${{ needs.quality.result }}
+          BOT: ${{ needs.bot.result }}
+          WEB: ${{ needs.web.result }}
+          RUN_BOT: ${{ needs.plan.outputs.bot }}
+          RUN_WEB: ${{ needs.plan.outputs.web }}
+        run: |
+          set -eu
+          test "$PLAN" = success
+          test "$QUALITY" = success
+          check_job() {
+            case "$1/$2" in
+              true/success|false/skipped) return 0 ;;
+              *) echo "Resultado inesperado de $3 ($1/$2)" >&2; return 1 ;;
+            esac
+          }
+          check_job "$RUN_BOT" "$BOT" bot
+          check_job "$RUN_WEB" "$WEB" web

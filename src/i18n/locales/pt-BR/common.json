@@ -597,6 +597,8 @@
   "xpBoard": "Ranking de XP",
   "xpHistory": "Seu histórico de XP",
   "xpPosition": "Sua posição · #{{position, number}}",
+  "xpYou": "Você",
+  "xpLevelShort": "Lv {{level, number}}",
   "xpFormer": "Membro",
   "xpTop": "Pódio",
   "xpEmpty": "Ninguém ganhou XP aqui ainda.",

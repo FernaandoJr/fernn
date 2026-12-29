@@ -129,45 +129,64 @@ export async function openProgress(
         " XP**";
       return r.userId === userId ? "> " + value : value;
     });
-    if (position) lines.push("\n" + i18n.t("xpPosition", { lng, position }));
-    const image =
-      page === 0 && rows.length
-        ? await media(async () => {
-            const entries = await Promise.all(
-              rows.slice(0, 3).map(async (r) => {
-                const user =
-                  input.guild!.members.cache.get(r.userId)?.user ??
-                  input.client.users?.cache.get(r.userId) ??
-                  (await input.client.users?.fetch(r.userId).catch(() => null));
-                const name = user?.displayName ?? i18n.t("xpFormer", { lng });
-                const photo = user
-                  ? await rankAvatar(
-                      user.displayAvatarURL({ extension: "png", forceStatic: true, size: 256 }),
-                    ).catch(() => null)
-                  : null;
-                return { ...r, name, photo };
-              }),
-            );
-            return (await import("../ui/xp-image.ts")).podium(entries, lng);
-          })
-        : {};
+    const personal = position ? i18n.t("xpPosition", { lng, position }) : "";
+    const fallback = {
+      title,
+      body: rows.length
+        ? [...lines, personal].filter(Boolean).join("\n")
+        : i18n.t("xpEmpty", { lng }),
+    };
+    async function illustrated() {
+      if (!rows.length || input.appPermissions?.has(P.AttachFiles) === false) return fallback;
+      try {
+        const entries = await Promise.all(
+          rows.map(async (r) => {
+            const user =
+              input.guild!.members.cache.get(r.userId)?.user ??
+              input.client.users?.cache.get(r.userId) ??
+              (await input.client.users?.fetch(r.userId).catch(() => null));
+            const name =
+              user?.displayName ?? i18n.t("xpFormer", { lng }) + " · " + r.userId.slice(-4);
+            const photo = user
+              ? await rankAvatar(
+                  user.displayAvatarURL({ extension: "png", forceStatic: true, size: 256 }),
+                ).catch(() => null)
+              : null;
+            return { ...r, name, photo, mine: r.userId === userId };
+          }),
+        );
+        const description = entries.map((e) =>
+          [
+            "#" + e.place,
+            e.name,
+            e.mine && i18n.t("xpYou", { lng }),
+            i18n.t("levelNumber", { lng, level: levelOf(e.total) }),
+            e.total.toLocaleString(lng) + " XP",
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        );
+        const { ranking } = await import("../ui/xp-image.ts");
+        return {
+          image: "attachment://fernn-xp.png",
+          file: await ranking(entries, lng, page === 0),
+          imageDescription: [title, ...description].join("\n").slice(0, 1024).toWellFormed(),
+          body: entries.some((e) => e.mine) ? "" : personal,
+        };
+      } catch (error) {
+        log("xp.image_failed", failure(error));
+        return fallback;
+      }
+    }
     return {
-      pages: [
-        {
-          title,
-          label: title,
-          tone: "info",
-          body: rows.length ? lines.join("\n") : i18n.t("xpEmpty", { lng }),
-          ...image,
-        },
-      ],
+      pages: [{ label: title, tone: "info", ...(await illustrated()) }],
       pagination: { page: page + 1, total: Math.max(1, total) },
       rows: (prefix) =>
         total <= 1
           ? []
           : [
               buttons(
-                button(prefix + "nav-first", i18n.t("xpTop", { lng }), undefined, page === 0),
+                ...(page > 0 ? [button(prefix + "nav-first", i18n.t("xpTop", { lng }))] : []),
                 button(prefix + "nav-prev", i18n.t("previousPage", { lng }), undefined, page === 0),
                 button(
                   prefix + "nav-next",

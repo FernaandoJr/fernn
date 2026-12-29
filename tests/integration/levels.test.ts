@@ -1,8 +1,12 @@
+import sharp from "sharp";
+import type { card } from "../../src/ui/components.ts";
+import { ranking } from "../../src/ui/xp-image.ts";
 import { EventEmitter } from "node:events";
 import { it, vi, expect } from "vitest";
 import {
   ChannelType,
   ComponentType,
+  Locale,
   type Message,
   Events,
   InteractionType,
@@ -651,7 +655,7 @@ it("envia o cartão de nível apenas quando o crédito ultrapassa o limite, sem 
 });
 it("pagina o ranking e mostra a posição pessoal em cada página", async () => {
   const f = setup();
-  const row = { userId: actorId, total: 260, place: 3, size: 11 };
+  const row = { userId: actorId, total: 260, place: 1, size: 11 };
   f.xp.leaderboard
     .mockResolvedValueOnce([row])
     .mockResolvedValueOnce([{ ...row, userId: other, place: 11 }])
@@ -660,11 +664,13 @@ it("pagina o ranking e mostra a posição pessoal em cada página", async () => 
   const page = await f.act(start, "nav-next");
   expect(page.text).toContain("Página 2 de 2");
   expect(page.text).toContain("Sua posição · #3");
-  expect(page.text).toContain(other);
+  expect(page.text).toContain("#11 · Membro · 5555");
   const top = await f.act(page.editReply, "nav-first");
   expect(top.text).toContain("Página 1 de 2");
   expect(top.text).toContain("fernn-xp.png");
-  expect(top.text).toContain("## Ranking de XP");
+  expect(top.text).toContain("Ranking de XP");
+  expect(top.text).toContain("Você");
+  expect(top.text).not.toContain("## Ranking de XP");
   expect(top.text).not.toMatch(/fernn_info|ℹ|accent_color|Informação/);
   expect(f.xp.leaderboard.mock.calls.map((c) => c[1])).toEqual([0, 1, 0]);
 });
@@ -690,4 +696,80 @@ it.each(["ranking", "xp-history"])("respeita XP desativado · %s", async (name) 
   expect(JSON.stringify(start.mock.calls)).toContain("desativado");
   expect(f.xp.history).not.toHaveBeenCalled();
   expect(f.xp.leaderboard).not.toHaveBeenCalled();
+});
+
+it("gera o pódio e os outros sete membros em uma única imagem acessível", async () => {
+  const f = setup();
+  const rows = Array.from({ length: 10 }, (_, i) => ({
+    userId: i === 5 ? actorId : String(90000 + i),
+    total: 1200 - i * 10,
+    place: i + 1,
+    size: 10,
+  }));
+  for (const row of rows)
+    f.guild.members.cache.set(row.userId, {
+      user: { displayName: "Pessoa " + row.place, displayAvatarURL: () => "" },
+    });
+  f.xp.leaderboard.mockResolvedValue(rows);
+  const result = await f.open("ranking");
+  const payload = result.mock.calls[0]![0] as ReturnType<typeof card> & {
+    files: [{ attachment: Buffer }];
+  };
+  const [gallery] = payload.components[0]!.components;
+  if (gallery?.type !== ComponentType.MediaGallery) throw Error("Galeria ausente");
+  expect(gallery.items[0]!.description).toContain("#6 · Pessoa 6 · Você");
+  expect(gallery.items[0]!.description).toContain("#10 · Pessoa 10");
+  expect(payload.files).toHaveLength(1);
+  const { data, info } = await sharp(payload.files[0].attachment)
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const pixel = (x: number, y: number) => [
+    ...data.subarray((info.width * y + x) * 4, (info.width * y + x) * 4 + 4),
+  ];
+  expect(pixel(0, 0)[3]).toBe(0);
+  expect(pixel(600, 180)).toEqual([255, 225, 150, 255]);
+  expect(pixel(48, 1135)).not.toEqual(pixel(48, 989));
+  expect(JSON.stringify(payload.components)).not.toMatch(/<@|nav-next|fernn_info|accent_color/);
+});
+it("exibe ranking em texto quando a Fernn não pode anexar imagens", async () => {
+  const f = setup();
+  f.xp.leaderboard.mockResolvedValue([{ userId: actorId, place: 1, total: 1234, size: 1 }]);
+  const req = request({
+    commandName: "ranking",
+    appPermissions: none,
+    guildId,
+    guild: f.guild,
+    user: f.member.user,
+    deferReply: vi.fn(() => {
+      Object.assign(req.input, { deferred: true, ephemeral: true });
+    }),
+  });
+  req.editReply.mockResolvedValue({ id: "m" });
+  await f.dispatch(req.input);
+  const payload = req.editReply.mock.calls[0]![0] as ReturnType<typeof card>;
+  expect(payload).not.toHaveProperty("files");
+  expect(JSON.stringify(payload.components)).toContain("1.234 XP");
+  expect(payload.allowedMentions.parse).toEqual([]);
+});
+it("não cria imagem nem botões de página sem saldos positivos", async () => {
+  const f = setup();
+  const payload = (await f.open("ranking")).mock.calls[0]![0] as ReturnType<typeof card>;
+  expect(payload).not.toHaveProperty("files");
+  expect(JSON.stringify(payload.components)).toContain("Ninguém ganhou XP");
+  expect(JSON.stringify(payload.components)).not.toContain("nav-next");
+});
+it("mantém as duas coroas no empate e acomoda nomes extensos", async () => {
+  const entry = {
+    place: 1,
+    name: "<b>Olá & 🌷</b>".repeat(3),
+    total: 1234567,
+    photo: Buffer.from("bad"),
+    mine: false,
+  };
+  const png = await ranking([entry, { ...entry, mine: true }], Locale.SpanishES, true);
+  const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
+  for (const x of [385, 815]) {
+    const offset = (info.width * 180 + x) * 4;
+    expect([...data.subarray(offset, offset + 4)]).toEqual([255, 225, 150, 255]);
+  }
 });

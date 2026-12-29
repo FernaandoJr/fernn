@@ -4,7 +4,6 @@ import { colors, defaultStyle, scene, spark, svg } from "./rank-art.ts";
 import { portrait, textLayer } from "./rank-image.ts";
 import { levelOf } from "../discord/levels.ts";
 
-type Entry = { name: string; place: number; total: number; photo: Buffer | null };
 const white = "#fffaff";
 const gold = "#ffe196";
 const silver = "#b5ddff";
@@ -32,50 +31,117 @@ async function centered(
 function light(x: number, y: number, color: string) {
   return `<circle cx="${x}" cy="${y}" r="89" fill="#100f26" stroke="${color}" stroke-width="6"/><circle cx="${x}" cy="${y}" r="101" fill="none" stroke="${color}" stroke-opacity=".55" stroke-width="2" stroke-dasharray="58 14 108 9"/>`;
 }
-export async function podium(entries: Entry[], lng: Language) {
+export type BoardEntry = {
+  name: string;
+  place: number;
+  total: number;
+  photo: Buffer | null;
+  mine: boolean;
+};
+const boardBase = "#1a1726";
+const muted = "#cac5d9";
+const rowHeight = 146;
+
+export async function ranking(entries: BoardEntry[], lng: Language, first: boolean) {
   const c = colors(defaultStyle, 1);
+  const leaders = first ? entries.slice(0, 3) : [];
+  const rest = entries.slice(leaders.length);
+  const start = first ? 770 : 166;
+  const height = start + rest.length * rowHeight + 30;
+  const headerHeight = first ? 740 : 230;
+  const background = await sharp(scene(defaultStyle, c))
+    .resize(1200, headerHeight, { fit: "cover", position: "top" })
+    .png()
+    .toBuffer();
   const layers: OverlayOptions[] = [
-    { input: scene(defaultStyle, c) },
-    { input: svg('<rect width="1200" height="480" fill="#080824" opacity=".45"/>') },
+    { input: background, top: 0, left: 0 },
+    {
+      input: svg(
+        `<defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="${boardBase}" stop-opacity=".15"/><stop offset=".6" stop-color="${boardBase}" stop-opacity=".56"/><stop offset="1" stop-color="${boardBase}"/></linearGradient></defs><rect width="1200" height="${headerHeight}" fill="url(#fade)"/>`,
+        1200,
+        headerHeight,
+      ),
+      top: 0,
+      left: 0,
+    },
+    await textLayer(i18n.t("xpBoard", { lng }), 54, 84, 67, 860, white),
+    await textLayer("F E R N N", 1146, 84, 35, 196, gold, "Bold", true),
   ];
-  const slots = entries.length === 1 ? [600] : entries.length === 2 ? [385, 815] : [600, 218, 982];
-  for (const [i, entry] of entries.slice(0, 3).entries()) {
+  const you = i18n.t("xpYou", { lng }).toLocaleUpperCase(lng);
+  const level = (e: BoardEntry) => i18n.t("xpLevelShort", { lng, level: levelOf(e.total) });
+  const points = (e: BoardEntry) => e.total.toLocaleString(lng) + " XP";
+  const face = async (e: BoardEntry, x: number, y: number, size: number) => ({
+    input: await sharp(await portrait(e.photo, c))
+      .resize(size, size)
+      .png()
+      .toBuffer(),
+    left: x - size / 2,
+    top: y - size / 2,
+  });
+  const slots = leaders.length === 1 ? [600] : leaders.length === 2 ? [385, 815] : [600, 218, 982];
+  for (const [i, e] of leaders.entries()) {
     const x = slots[i]!,
-      top = entry.place === 1,
-      y = top ? 144 : 194;
-    const color = medals[entry.place - 1]!;
+      top = e.place === 1;
+    const y = top ? 338 : 418,
+      r = top ? 116 : 88,
+      base = y + r;
+    const tone = medals[e.place - 1] ?? silver;
     const crown = top
-      ? `<path d="M-30 0L-37 -30L-14 -17L0 -38L14 -17L37 -30L30 0Z" transform="translate(${x} 51)" fill="${gold}"/>`
+      ? `<path d="M-36 0L-48 -47L-19 -28L0 -59L19 -28L48 -47L36 0Z" transform="translate(${x} 196)" fill="${gold}"/>`
       : "";
     layers.push(
       {
-        input:
-          svg(`<rect x="${x - 180}" y="${y + 56}" width="360" height="320" rx="30" fill="#0c1027"/>
-    <rect x="${x - 180}" y="${y + 56}" width="360" height="320" rx="30" fill="${color}" fill-opacity=".12" stroke="${color}" stroke-opacity=".44" stroke-width="2"/>
-    ${light(x, y, color)}${crown}`),
-      },
-      { input: await portrait(entry.photo, c), left: x - 80, top: y - 80 },
-      {
         input: svg(
-          `<rect x="${x - 50}" y="${y + 66}" width="100" height="50" rx="24" fill="${color}"/>`,
+          `<circle cx="${x}" cy="${y}" r="${r + 10}" fill="#ffffff" opacity=".14"/><circle cx="${x}" cy="${y}" r="${r}" fill="#160f24" stroke="${tone}" stroke-width="7"/>${crown}`,
+          1200,
+          740,
         ),
+        left: 0,
+        top: 0,
       },
-      await centered("#" + entry.place, x, y + 91, 32, 88, "#17152a"),
-      await centered(entry.name, x, y + 155, 42, 318, white),
-      await centered(entry.total.toLocaleString(lng) + " XP", x, y + 210, 39, 310, color),
-      await centered(
-        i18n.t("levelNumber", { lng, level: levelOf(entry.total) }),
-        x,
-        y + 256,
-        28,
-        297,
-        "#d8d5e9",
-      ),
+      await face(e, x, y, (r - 12) * 2),
+      {
+        input: svg(`<rect width="104" height="57" rx="29" fill="${tone}"/>`, 104, 57),
+        left: x - 52,
+        top: base - 28,
+      },
+      await centered("#" + e.place, x, base, 37, 94, boardBase),
+      await centered(e.name, x, base + 75, 53, 346, e.mine ? gold : white),
+      await centered(points(e), x, base + 136, 44, 342, tone),
+      await centered(level(e), x, base + 186, 38, 320, muted),
     );
+    if (e.mine) layers.push(await centered(you, x, base + 231, 30, 265, gold));
   }
-  return backdrop(1)
-    .composite([...layers, mask])
-    .png()
+  for (const [i, e] of rest.entries()) {
+    const y = start + i * rowHeight + rowHeight / 2;
+    if (e.mine)
+      layers.push({
+        input: svg(
+          `<rect x="2" y="2" width="1140" height="132" rx="26" stroke="${gold}" stroke-width="3" stroke-opacity=".26" fill="${gold}" fill-opacity=".10"/>`,
+          1144,
+          136,
+        ),
+        left: 28,
+        top: y - 68,
+      });
+    const color = e.mine ? gold : white;
+    const name = await textLayer(e.name, 240, y, 50, e.mine ? 310 : 433, color, "SemiBold");
+    layers.push(
+      await centered(e.place.toLocaleString(lng), 88, y, 44, 98, e.mine ? gold : muted),
+      await face(e, 174, y, 86),
+      name,
+      await textLayer(level(e), 843, y, 41, 151, muted, "Medium", true),
+      await textLayer(points(e), 1140, y, 44, 270, color, "SemiBold", true),
+    );
+    if (e.mine) layers.push(await textLayer(you, 260 + name.measured, y, 31, 115, gold));
+  }
+  layers.push({
+    input: svg(`<rect width="1200" height="${height}" rx="34" fill="white"/>`, 1200, height),
+    blend: "dest-in",
+  });
+  return sharp({ create: { width: 1200, height, channels: 4, background: boardBase } })
+    .composite(layers)
+    .png({ compressionLevel: 4 })
     .toBuffer();
 }
 export async function celebrate(name: string, level: number, lng: Language, photo: Buffer | null) {

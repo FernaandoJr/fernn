@@ -31,7 +31,13 @@ export const theme = {
   error: { accent: 0xff5c78, emoji: "fernn_error", fallback: "❌" },
 } as const;
 export type Tone = "info" | keyof typeof theme;
-export type Card = { tone: Tone; body: string; title?: string; image?: string };
+export type Card = {
+  tone: Tone;
+  body: string;
+  title?: string;
+  image?: string;
+  imageDescription?: string;
+};
 export type Icons = ReadonlyMap<string, string>;
 export type Choice = { label: string; value: string; description?: string };
 export type Field =
@@ -84,7 +90,10 @@ export function card(
   footer?: string,
 ) {
   const container = new ContainerBuilder();
-  const body = text(content.body, 4000);
+  const body =
+    content.image && content.imageDescription && content.body === ""
+      ? ""
+      : text(content.body, 4000);
   let title = content.title;
   let prefix = "";
   if (content.tone !== "info") {
@@ -97,9 +106,11 @@ export function card(
   const header = title === undefined ? "" : "## " + prefix + text(title, 120);
   check(header.length + body.length + (footer ? footer.length + 3 : 0) <= 4000);
   if (header) container.addTextDisplayComponents(new TextDisplayBuilder().setContent(header));
-  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(body));
+  if (body) container.addTextDisplayComponents(new TextDisplayBuilder().setContent(body));
   if (content.image)
-    container.addMediaGalleryComponents(gallery(content.image, title ?? body.slice(0, 1024)));
+    container.addMediaGalleryComponents(
+      gallery(content.image, content.imageDescription ?? title ?? body.slice(0, 1024)),
+    );
   if (footer)
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent("-# " + footer));
   if (rows.length) container.addSeparatorComponents(new SeparatorBuilder());

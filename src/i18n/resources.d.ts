@@ -606,6 +606,8 @@ declare module "i18next" {
         xpBoard: string;
         xpHistory: string;
         xpPosition: "{{position, number}}";
+        xpYou: string;
+        xpLevelShort: "{{level, number}}";
         xpFormer: string;
         xpTop: string;
         xpEmpty: string;

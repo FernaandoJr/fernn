@@ -87,7 +87,7 @@ export async function auditSidebarMotion(page: Page, name: string, reception: st
     expect(Math.abs(frames[0]!.guide - frames.at(-1)!.guide)).toBeGreaterThan(200);
     for (const [i, frame] of frames.entries()) {
       expect(frame.overflow).toBe(false);
-      expect(frame.serverIcon).toBe(24);
+      expect(frame.serverIcon).toBe(32);
       expect(frame.overlap, name + " frame " + i).toBeLessThanOrEqual(1);
       const prev = frames[Math.max(0, i - 1)]!;
       for (const key of ["edge", "guide", "plus"] as const) {

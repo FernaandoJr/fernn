@@ -19,9 +19,9 @@ import {
 } from "./ui/command";
 
 export type Server = { name: string; id: string; installed: boolean; icon?: string | null };
-function Picture({ server }: { server: Server }) {
+function Picture({ server, size = "default" }: { server: Server; size?: "default" | "sm" }) {
   return (
-    <Avatar aria-hidden className="size-6 text-xs">
+    <Avatar aria-hidden size={size}>
       <AvatarImage src={server.icon ?? undefined} alt="" />
       <AvatarFallback className="bg-primary text-primary-foreground">
         {server.name.trim().slice(0, 2).toUpperCase()}
@@ -51,12 +51,15 @@ export function ServerPicker({
           aria-expanded={open}
           aria-label={current ? t("server") + " · " + current.name : t("server")}
           title={current?.name}
-          className="h-10 gap-3 data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:p-1!"
+          className="h-10 gap-2 py-1 pl-1 text-base data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:p-0!"
         >
-          {current ? <Picture server={current} /> : <ServerIcon className="size-6!" />}
+          {current ? <Picture server={current} /> : <ServerIcon className="size-8!" />}
           <span className={`flex min-w-0 flex-1 items-center gap-2 ${sidebarLabel}`}>
             <span className="truncate font-semibold">{current?.name ?? t("server")}</span>
-            <ChevronsUpDown aria-hidden className="ml-auto size-4 shrink-0 text-muted-foreground" />
+            <ChevronsUpDown
+              aria-hidden
+              className="ml-auto size-4.5 shrink-0 text-muted-foreground"
+            />
           </span>
         </SidebarMenuButton>
       </PopoverTrigger>
@@ -99,7 +102,7 @@ export function ServerPicker({
                         }}
                         className="gap-3 py-2"
                       >
-                        <Picture server={g} />
+                        <Picture server={g} size="sm" />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-medium">{g.name}</span>
                           <span className="block text-xs text-muted-foreground">

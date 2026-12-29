@@ -98,6 +98,8 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await toggle.click();
     await expect(selector).toHaveAccessibleName(pt.server + " · Installed");
     await expect(selector).toHaveAttribute("title", "Installed");
+    await expect(selector.getByText("Installed")).toHaveCSS("font-size", "16px");
+    await expect(selector.locator('[data-slot="avatar"]')).toHaveCSS("width", "32px");
     await selector.click();
     await expect(page.getByRole("option")).toHaveCount(2);
     for (const name of ["Installed", "Invite only"])

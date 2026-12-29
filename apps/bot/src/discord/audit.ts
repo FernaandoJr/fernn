@@ -99,7 +99,7 @@ export function privateChannel(guild: Guild, id: string) {
   )
     return dest;
 }
-export function auditMessage(row: LogEntry, lng: Language, avatar?: string) {
+function auditMessage(row: LogEntry, lng: Language, avatar?: string) {
   const labels = auditLabels(lng);
   const title = labels[row.action as AuditAction] ?? i18n.t("eventLogs", { lng });
   const heading = new TextDisplayBuilder().setContent("### " + title);

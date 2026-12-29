@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {},
+    "apps/bot": {
+      "entry": ["tests/i18n.types.ts"]
+    },
+    "apps/web": {
+      "entry": ["components/ui/*.{ts,tsx}", "scripts/start.mjs", "tests/fixtures/discord.ts"]
+    },
+    "packages/*": {}
+  }
+}

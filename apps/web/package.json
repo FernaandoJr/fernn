@@ -11,7 +11,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "lint": "oxlint --type-aware --deny-warnings app components hooks lib features stores tests scripts playwright.config.ts vitest.config.ts",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:install": "playwright install --with-deps chromium"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",
@@ -43,7 +44,6 @@
     "react-hook-form": "7.94.0",
     "react-resizable-panels": "4.28.2",
     "recharts": "3.11.3",
-    "shiki": "4.8.2",
     "sonner": "2.0.8",
     "tailwind-merge": "3.7.3",
     "tw-animate-css": "1.5.0",

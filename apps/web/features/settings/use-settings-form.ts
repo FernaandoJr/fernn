@@ -13,7 +13,7 @@ import {
 export type Edit = Settings[DraftKey];
 type Values = Record<string, unknown>;
 
-export function changesFrom(base: Values, values: Values) {
+function changesFrom(base: Values, values: Values) {
   return Object.fromEntries(
     Object.entries(values).filter(
       ([key, value]) =>

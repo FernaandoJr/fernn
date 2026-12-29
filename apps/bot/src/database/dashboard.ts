@@ -1,6 +1,5 @@
 import { resolveUpload } from "../media/bridge.ts";
 import { canAccess } from "./access.ts";
-export { canAccess } from "./access.ts";
 import { checkedTarget } from "../interactions/permissions.ts";
 import { notify } from "../commands/records.ts";
 import { DiscordAPIError, SnowflakeUtil } from "discord.js";

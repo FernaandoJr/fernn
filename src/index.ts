@@ -1,123 +1,31 @@
-import chalk from "chalk";
-import mongoose from "mongoose";
-import { Client, Events, GatewayIntentBits } from "discord.js";
+import { attachDatabase } from "./database/session.ts";
+import { readConfig } from "./config.ts";
+import { createClient } from "./discord/client.ts";
+import { lifecycle } from "./discord/lifecycle.ts";
+import { createApi, verifyIdentity } from "./discord/api.ts";
+import { failure, log } from "./log.ts";
 
-import { commandMap } from "./commands/index.ts";
-import { componentHandlers } from "./components/index.ts";
-import { config } from "./config.ts";
-import { connectDatabase } from "./database/connect.ts";
-import { handleVoiceChatModal, VOICECHAT_PANEL_PREFIX } from "./features/voiceChat/panel.ts";
-import { registerServerLogListeners } from "./features/serverLog/register.ts";
-import { registerVoiceChatListeners } from "./features/voiceChat/register.ts";
-import { getTranslator, initializeI18n } from "./i18n/index.ts";
-import { safeEphemeralReply } from "./utils/defaultEmbed.ts";
-import { logChatCommandExecuted, logChatCommandFailed } from "./utils/interactionLog.ts";
-import { startServerIconRotationScheduler } from "./features/serverIcon/scheduler.ts";
-import { startPresenceCycle } from "./utils/startPresenceCycle.ts";
-
-const client = new Client({
-  intents: [
-    GatewayIntentBits.Guilds,
-    GatewayIntentBits.GuildVoiceStates,
-    GatewayIntentBits.GuildMembers,
-    GatewayIntentBits.GuildModeration,
-    GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.MessageContent,
-  ],
-});
-
-let stopPresence: (() => void) | undefined;
-let stopScheduler: (() => void) | undefined;
-
-async function shutdown() {
-  stopPresence?.();
-  stopScheduler?.();
-  client.destroy();
-  await mongoose.disconnect();
-  process.exit(0);
-}
-
-process.once("SIGINT", shutdown);
-process.once("SIGTERM", shutdown);
-
-client.once(Events.ClientReady, (readyClient) => {
-  console.log(`${chalk.cyan("Logged in as")} ${chalk.white(readyClient.user.username)}`);
-  stopPresence = startPresenceCycle(readyClient);
-  stopScheduler = startServerIconRotationScheduler(readyClient);
-});
-
-client.on(Events.InteractionCreate, async (interaction) => {
-  if (interaction.isModalSubmit() && interaction.customId.startsWith(VOICECHAT_PANEL_PREFIX)) {
-    try {
-      await handleVoiceChatModal(interaction);
-    } catch (error) {
-      console.error("[voicechat]", error);
-      if (!interaction.replied && !interaction.deferred) {
-        const t = getTranslator(interaction.locale);
-        await safeEphemeralReply(interaction, t("errorCommandFailed"));
-      }
-    }
-    return;
-  }
-
-  if (
-    interaction.isStringSelectMenu() ||
-    interaction.isChannelSelectMenu() ||
-    interaction.isRoleSelectMenu() ||
-    interaction.isButton()
-  ) {
-    const handler = componentHandlers.find((h) => interaction.customId.startsWith(h.prefix));
-    if (handler) {
-      try {
-        await handler.handle(interaction);
-      } catch (error) {
-        console.error("[component]", error);
-        if (!interaction.replied && !interaction.deferred) {
-          const t = getTranslator(interaction.locale);
-          await safeEphemeralReply(interaction, t("errorCommandFailed"));
-        }
-      }
-      return;
-    }
-  }
-
-  if (!interaction.isChatInputCommand()) {
-    return;
-  }
-
-  const t = getTranslator(interaction.locale);
-  const command = commandMap.get(interaction.commandName);
-
-  if (!command) {
-    await interaction.reply({
-      content: t("errorCommandUnavailable"),
-      ephemeral: true,
+try {
+  const config = readConfig(process.env);
+  const api = createApi(config.token);
+  const services = { messageContent: process.env.FERNN_MESSAGE_CONTENT === "true" };
+  const client = createClient(
+    log,
+    config.developerIds,
+    config.preview ? config.guildId : undefined,
+    services,
+  );
+  const close = attachDatabase(client, process.env.DATABASE_APP_FILE, log, services);
+  const bot = lifecycle(client, log, close);
+  const shutdown = () => {
+    void bot.stop().catch(() => {
+      process.exitCode = 1;
     });
-    return;
-  }
-
-  try {
-    await command.execute(interaction);
-    logChatCommandExecuted(interaction);
-  } catch (error) {
-    logChatCommandFailed(interaction, error);
-
-    const reply = {
-      content: t("errorCommandFailed"),
-      ephemeral: true,
-    };
-
-    if (interaction.replied || interaction.deferred) {
-      await interaction.followUp(reply);
-      return;
-    }
-
-    await interaction.reply(reply);
-  }
-});
-
-await initializeI18n();
-await connectDatabase();
-registerServerLogListeners(client);
-registerVoiceChatListeners(client);
-await client.login(config.token);
+  };
+  process.once("SIGINT", shutdown);
+  process.once("SIGTERM", shutdown);
+  await bot.start(config, () => verifyIdentity(api, config.appId));
+} catch (error) {
+  log("client.start_failed", failure(error));
+  process.exitCode = 1;
+}

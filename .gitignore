@@ -1,34 +1,21 @@
-# dependencies (bun install)
-node_modules
-
-# output
-out
-dist
-*.tgz
-
-# code coverage
-coverage
-*.lcov
-
-# logs
-logs
-_.log
-report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
-
-# dotenv environment variable files
+node_modules/
+dist/
+coverage/
 .env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
-
-# caches
-.eslintcache
-.cache
+.env.*
+!.env.example
+*.log
 *.tsbuildinfo
-
-# IntelliJ based IDEs
-.idea
-
-# Finder (MacOS) folder config
+.fernn/
 .DS_Store
+*.key
+*.pem
+*.crt
+*.env
+
+.next/
+playwright-report/
+test-results/
+next-env.d.ts
+.env*.local
+*.zip

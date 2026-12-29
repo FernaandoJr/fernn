@@ -1,0 +1,2 @@
+ALTER TABLE "guild_settings" ADD COLUMN "automation" jsonb DEFAULT '{}'::jsonb NOT NULL;--> statement-breakpoint
+ALTER TABLE "guild_settings" ADD COLUMN "automation_revision" integer DEFAULT 0 NOT NULL;

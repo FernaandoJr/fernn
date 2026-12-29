@@ -1,0 +1,40 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --breakpoint-nav: 50rem;
+  --breakpoint-board: 53.125rem;
+  --color-background: #0d0b15;
+  --color-foreground: #faf7ff;
+  --color-card: #191623;
+  --color-card-foreground: var(--color-foreground);
+  --color-popover: var(--color-card);
+  --color-popover-foreground: var(--color-foreground);
+  --color-primary: #d2b1ff;
+  --color-primary-foreground: #211331;
+  --color-secondary: #342846;
+  --color-secondary-foreground: #ede6ff;
+  --color-muted: #282135;
+  --color-muted-foreground: #c0bace;
+  --color-accent: #392953;
+  --color-accent-foreground: #ede6ff;
+  --color-destructive: #ff9cab;
+  --color-border: #ffffff1a;
+  --color-input: #ffffff28;
+  --color-ring: var(--color-primary);
+  --color-sidebar: var(--color-card);
+  --color-sidebar-foreground: var(--color-foreground);
+  --color-sidebar-primary: var(--color-primary);
+  --color-sidebar-primary-foreground: var(--color-primary-foreground);
+  --color-sidebar-accent: var(--color-accent);
+  --color-sidebar-accent-foreground: var(--color-accent-foreground);
+  --color-sidebar-border: var(--color-border);
+  --color-sidebar-ring: var(--color-ring);
+  --color-chart-1: #bba0ff;
+  --color-chart-2: #6ee4c7;
+  --color-chart-3: #ffbde0;
+  --color-chart-4: #ffd17f;
+  --color-chart-5: #76caff;
+}

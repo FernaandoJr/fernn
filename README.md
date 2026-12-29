@@ -1,6 +1,6 @@
 # Fernn
 
-Bot de Discord em TypeScript para Node.js 24. Os 31 comandos globais estão disponíveis nos servidores e respondem em privado. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
+Bot de Discord em TypeScript para Node.js 24. Os 33 comandos globais estão disponíveis nos servidores. O `/rank` mostra o cartão no canal. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
 
 ## Idiomas
 
@@ -38,6 +38,8 @@ Para adicionar um idioma, crie `src/i18n/locales/<idioma>/common.json` a partir 
 | `/bot`           | `/botinfo`     | Consulte versões, número de servidores e latência.                             |
 | `/atividade`     | `/uptime`      | Veja o tempo da sessão atual em horas, minutos e segundos.                     |
 | `/rank`          | `/rank`        | Consulte o nível, a posição e o XP de um membro.                               |
+| `/ranking`       | `/ranking`     | Veja o pódio e a classificação de XP do servidor.                              |
+| `/historico-xp`  | `/xp-history`  | Confira sua evolução em 7, 30 ou 90 dias.                                      |
 | `/personalizar`  | `/customize`   | Personalize o cartão de nível e simule a evolução do visual.                   |
 | `/ping`          | `/ping`        | Consulte a latência.                                                           |
 
@@ -76,15 +78,23 @@ A Fernn cria cargos compartilhados sob demanda, sem permissões. Por padrão, us
 
 A fila processa até 15 membros por rodada de 15 segundos. A Fernn atribui o novo cargo antes de retirar o anterior e registra as concessões por ID. Um cargo externo com o mesmo nome impede a criação. Cargos alterados manualmente, acima da Fernn, com permissões específicas ou usados por outras automações exigem revisão. Uma falha na troca preserva o XP e agenda outra tentativa após cinco minutos. Para excluir cargos vazios, use **Revisar cargos vazios**, confira a lista de até dez e confirme. A Fernn consulta novamente a ocupação antes de excluir.
 
+### Ranking, avisos e histórico
+
+- **/rank** publica o cartão diretamente no canal. Selecione outro membro para ver o cartão dele. A configuração de visual e as simulações ficam em privado.
+- **/ranking** mostra em privado o pódio ilustrado e dez participantes por página. A lista inclui os saldos positivos de quem saiu. Empates recebem a mesma posição, com os IDs em ordem estável. **Pódio** volta à primeira página.
+- **/historico-xp** mostra apenas a você os últimos 7, 30 ou 90 dias em UTC. O gráfico soma ganhos de chat e voz. O resumo separa ajustes manuais, destaca o melhor dia e mostra a evolução de nível. O registro começa com a atualização. O saldo anterior continua valendo.
+- Em **/configuracoes → Níveis e XP → Avisos e exclusões**, selecione um canal de texto para comemorar novos níveis com um cartão. Os avisos começam desligados. Você e a Fernn precisam poder ver o canal, enviar mensagens e anexar arquivos. Apenas ganhos por atividade geram avisos, sem notificação de menção.
+- No mesmo painel, escolha até 25 canais ou categorias e até 25 cargos sem XP. Os filtros abrangem tópicos e canais de voz. Quem tem um cargo ignorado fica fora da contagem mínima na voz. Os filtros preservam os saldos e os cargos de nível já concedidos. Para desativar um filtro ou os avisos, limpe a respectiva seleção e confirme.
+
 ### Cartão de nível
 
-**/rank** responde em privado com um cartão de 1200 × 480 pixels. A barra mostra o avanço dentro do nível atual. O XP total fica ao lado da posição. A descrição da imagem inclui os mesmos dados. Se a Fernn não conseguir anexar a imagem, ela mostra o progresso em texto.
+**/rank** responde no canal com um cartão de 1200 × 480 pixels. A barra mostra o avanço dentro do nível atual. O XP total fica ao lado da posição. A descrição da imagem inclui os mesmos dados. Se a Fernn não conseguir anexar a imagem, ela mostra o progresso em texto.
 
 Abra **/personalizar** e use **Simular nível** para experimentar os níveis 1, 10, 25, 50, 75 e 100, mesmo com o XP desativado. A simulação usa XP e posição fictícios e preserva o saldo e os cargos.
 
 - **Automático** começa em Luar violeta. Nos níveis 10, 25, 50, 75 e 100, o cartão muda para Lagoa boreal, Alpes azuis, Cerejeira, Pôr do sol e Hora dourada, respectivamente. Também dá para fixar uma das seis paisagens ou escolher Minimalista.
 - Em **Cor e fundo**, escolha a cor de destaque no seletor do Discord ou deixe a seleção vazia para usar a cor do tema. Se quiser, anexe um PNG, JPG, WebP ou GIF de até 5 MB. O bot recorta a imagem pelo centro, usa o primeiro quadro e salva o fundo em WebP sem metadados. **Remover fundo** recupera a paisagem. **Restaurar padrão** também redefine a cor e o tema.
-- Com o XP ativo, use **Confirmar** para salvar o visual neste servidor. Outros membros podem vê-lo ao consultar seu **/rank**. Cada pessoa só pode editar o próprio cartão.
+- Com o XP ativo, use **Confirmar** para salvar o visual neste servidor. O cartão salvo pode aparecer publicamente quando alguém consultar seu **/rank**. Cada pessoa só pode editar o próprio cartão.
 
 ![Exemplos de cartões com níveis e saldos fictícios](assets/rank/themes.png)
 

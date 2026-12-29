@@ -244,6 +244,21 @@ export const xpMembers = pgTable(
     check("xp_nonnegative", sql`${t.total} >= 0 and ${t.earned} >= 0`),
   ],
 );
+export const xpDaily = pgTable(
+  "xp_daily",
+  {
+    guildId: text("guild_id")
+      .notNull()
+      .references(() => guilds.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull(),
+    day: integer("day").notNull(),
+    chat: integer("chat").notNull(),
+    voice: integer("voice").notNull(),
+    adjustment: bigint("adjustment", { mode: "number" }).notNull(),
+    total: bigint("total", { mode: "number" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.guildId, t.userId, t.day] })],
+);
 export const xpRoles = pgTable(
   "xp_roles",
   {

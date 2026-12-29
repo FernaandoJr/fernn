@@ -15,6 +15,9 @@ export type LevelConfig = {
   voice: number;
   cooldown: number;
   daily: number;
+  announce?: string | null;
+  ignoredChannels?: string[];
+  ignoredRoles?: string[];
 };
 export function levelDefaults(): LevelConfig {
   return {

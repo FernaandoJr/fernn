@@ -4,16 +4,69 @@ import {
   Events,
   type Client,
   type Guild,
+  type GuildMember,
+  PermissionFlagsBits as P,
   type Message,
   type PartialMessage,
 } from "discord.js";
 import type { Services } from "../database/session.ts";
 import type { Snapshot } from "../database/automation.ts";
-import { failure, type Log } from "../log.ts";
+import { failure, type Log, log as defaultLog } from "../log.ts";
 import { syncLevel } from "./level-roles.ts";
 import { eventManager } from "./events.ts";
 
-export function messageXp(services: Services) {
+import { type LevelConfig, levelOf } from "./levels.ts";
+import { i18n, serverLanguage } from "../i18n/index.ts";
+import { rankAvatar } from "./rank-assets.ts";
+
+function excluded(
+  cfg: LevelConfig,
+  member: GuildMember,
+  ...channels: (string | null | undefined)[]
+) {
+  return (
+    cfg.ignoredRoles?.some((id) => member.roles.cache.has(id)) ||
+    cfg.ignoredChannels?.some((id) => channels.includes(id))
+  );
+}
+async function announce(
+  services: Services,
+  guild: Guild,
+  userId: string,
+  total: number,
+  channelId: string,
+  log: Log,
+) {
+  try {
+    const channel = guild.channels.cache.get(channelId);
+    const me = guild.members.me;
+    if (
+      !me ||
+      channel?.type !== ChannelType.GuildText ||
+      !channel.permissionsFor(me).has(P.ViewChannel | P.SendMessages | P.AttachFiles)
+    )
+      return;
+    const member = guild.members.cache.get(userId) ?? (await guild.members.fetch(userId));
+    const lng = serverLanguage(guild.id);
+    const level = levelOf(total);
+    const title = i18n.t("xpAdvanced", { lng, user: "<@" + userId + ">", level });
+    const photo = await rankAvatar(
+      member.user.displayAvatarURL({ extension: "png", forceStatic: true, size: 256 }),
+    ).catch(() => null);
+    const { celebrate } = await import("../ui/xp-image.ts");
+    const data = await celebrate(member.user.displayName, level, lng, photo);
+    const config = (await services.automation?.read(guild.id, true))?.automation.levels;
+    if (!config?.enabled || config.announce !== channelId) return;
+    await channel.send({
+      content: title,
+      allowedMentions: { parse: [] },
+      files: [{ attachment: data, name: "fernn-level.png", description: title }],
+    });
+  } catch (error) {
+    log("xp.notice_failed", failure(error));
+  }
+}
+export function messageXp(services: Services, log: Log = defaultLog) {
   const recent = new Map<string, { time: number; digest: string }>();
   return async (message: Message | PartialMessage, snapshot: Snapshot) => {
     const cfg = snapshot.automation.levels;
@@ -37,6 +90,17 @@ export function messageXp(services: Services) {
       message.editedTimestamp
     )
       return;
+    const channel = message.channel;
+    if (
+      excluded(
+        cfg,
+        member,
+        message.channelId,
+        channel && "parentId" in channel ? channel.parentId : null,
+        channel && "parent" in channel ? channel.parent?.parentId : null,
+      )
+    )
+      return;
     const key = guild.id + ":" + author.id;
     const last = recent.get(key);
     if (last && time - last.time < cfg.cooldown * 1000) return;
@@ -48,7 +112,12 @@ export function messageXp(services: Services) {
     if (recent.size >= 10000) recent.delete(recent.keys().next().value!);
     recent.set(key, { time, digest });
     try {
-      await services.xp.credit(guild.id, author.id, snapshot.revision, { source: "chat", time });
+      const result = await services.xp.credit(guild.id, author.id, snapshot.revision, {
+        source: "chat",
+        time,
+      });
+      if (result?.levelUp && cfg.announce)
+        await announce(services, guild, author.id, result.total, cfg.announce, log);
     } catch (error) {
       recent.delete(key);
       throw error;
@@ -56,7 +125,7 @@ export function messageXp(services: Services) {
   };
 }
 
-function participants(guild: Guild) {
+function participants(guild: Guild, cfg: LevelConfig) {
   const channels = new Map<string, string[]>();
   for (const state of guild.voiceStates.cache.values()) {
     if (
@@ -66,6 +135,7 @@ function participants(guild: Guild) {
       !state.member ||
       state.member.user.bot ||
       state.member.pending ||
+      excluded(cfg, state.member, state.channelId, state.channel.parentId) ||
       state.deaf ||
       state.suppress
     )
@@ -80,12 +150,13 @@ function participants(guild: Guild) {
   return result;
 }
 type Attendance = { channel: string; since: number };
-export function voiceXp(services: Services) {
+export function voiceXp(services: Services, log: Log = defaultLog) {
+  const settings = new WeakMap<Guild, LevelConfig>();
   const clocks = new Map<Guild, Map<string, Attendance>>();
   function changed(guild: Guild, now = Date.now()) {
     const clock = clocks.get(guild);
     if (!clock) return;
-    const eligible = participants(guild);
+    const eligible = participants(guild, settings.get(guild)!);
     for (const [userId, state] of clock)
       if (eligible.get(userId) !== state.channel) clock.delete(userId);
     for (const [userId, channel] of eligible)
@@ -103,6 +174,14 @@ export function voiceXp(services: Services) {
         clocks.delete(guild);
         return;
       }
+      const previous = settings.get(guild);
+      if (
+        previous &&
+        (JSON.stringify(previous.ignoredRoles) !== JSON.stringify(cfg.ignoredRoles) ||
+          JSON.stringify(previous.ignoredChannels) !== JSON.stringify(cfg.ignoredChannels))
+      )
+        clocks.delete(guild);
+      settings.set(guild, cfg);
       const clock = clocks.get(guild) ?? new Map<string, Attendance>();
       clocks.set(guild, clock);
       changed(guild, now);
@@ -114,11 +193,13 @@ export function voiceXp(services: Services) {
           state.since = now;
           continue;
         }
-        await services.xp?.credit(guild.id, userId, snapshot.revision, {
+        const result = await services.xp?.credit(guild.id, userId, snapshot.revision, {
           source: "voice",
           time: state.since + 60000,
         });
         state.since += 60000;
+        if (result?.levelUp && cfg.announce)
+          void announce(services, guild, userId, result.total, cfg.announce, log);
       }
     },
   };
@@ -126,8 +207,11 @@ export function voiceXp(services: Services) {
 
 export function startExperience(client: Client, services: Services, log: Log) {
   const events = eventManager(client, log);
-  const voice = voiceXp(services);
+  const voice = voiceXp(services, log);
   const checked = new WeakSet<Guild>();
+  events.listen(Events.GuildMemberUpdate, (_, after) => {
+    if (after.voice.channelId) voice.changed(after.guild);
+  });
   events.listen(Events.VoiceStateUpdate, (_, after) => voice.changed(after.guild));
   events.listen(Events.ShardReconnecting, () => voice.reset());
   events.listen(Events.ShardDisconnect, () => voice.reset());

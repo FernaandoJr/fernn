@@ -39,6 +39,7 @@ type Page = Card & {
 export type Panel = {
   pages: readonly Page[];
   picker?: string;
+  pagination?: { page: number; total: number };
   rows?: (prefix: string) => Row[];
   navigate?: (
     action: string,
@@ -109,8 +110,8 @@ export function panels(log: Log, icons: Icons = new Map()) {
     rows.push(actions);
     const footer = i18n.t("panelFooter", {
       lng,
-      page: page + 1,
-      total: spec.pages.length,
+      page: spec.pagination?.page ?? page + 1,
+      total: spec.pagination?.total ?? spec.pages.length,
       expiry: `<t:${Math.floor(s.expires / 1000)}:R>`,
     });
     const body = spec.form?.preview && fields.size ? spec.form.preview(fields) : current.body;

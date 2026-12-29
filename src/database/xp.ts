@@ -1,9 +1,12 @@
-import { and, count, eq, gt, inArray, lte, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import type { Snapshot } from "./automation.ts";
 import { levelOf, type LevelConfig } from "../discord/levels.ts";
-import { guildSettings, xpMembers as members, xpRoles as roles } from "./schema.ts";
+import { guildSettings, xpDaily, xpMembers as members, xpRoles as roles } from "./schema.ts";
 
+export type DailyXp = typeof xpDaily.$inferSelect;
+export const pageSize = 10;
+export const utcDay = (time = Date.now()) => Math.floor(time / 86400000);
 export type LevelRole = typeof roles.$inferSelect;
 export type Profile = typeof members.$inferSelect;
 type Credit =
@@ -45,6 +48,34 @@ export function xpStore(db: PgDatabase<PgQueryResultHKT>) {
         .where(and(eq(members.guildId, guildId), gt(members.total, total)));
       return row!.higher + 1;
     },
+    async leaderboard(guildId: string, page: number) {
+      return db
+        .select({
+          userId: members.userId,
+          total: members.total,
+          place: sql<number>`rank() over (order by ${members.total} desc)`.mapWith(Number),
+          size: sql<number>`count(*) over ()`.mapWith(Number),
+        })
+        .from(members)
+        .where(and(eq(members.guildId, guildId), gt(members.total, 0)))
+        .orderBy(desc(members.total), members.userId)
+        .limit(pageSize)
+        .offset(page * pageSize);
+    },
+    async history(guildId: string, userId: string, today = utcDay()) {
+      return db
+        .select()
+        .from(xpDaily)
+        .where(
+          and(
+            eq(xpDaily.guildId, guildId),
+            eq(xpDaily.userId, userId),
+            gte(xpDaily.day, today - 89),
+            lte(xpDaily.day, today),
+          ),
+        )
+        .orderBy(xpDaily.day);
+    },
     async credit(guildId: string, userId: string, revision: number, credit: Credit) {
       return db.transaction(async (tx) => {
         const [settings] = await tx
@@ -74,7 +105,7 @@ export function xpStore(db: PgDatabase<PgQueryResultHKT>) {
           const last = row[field];
           const time = credit.time;
           if (last && time - last.getTime() < (chat ? config.cooldown : 60) * 1000) return;
-          const day = Math.floor(time / 86400000);
+          const day = utcDay(time);
           if (day < row.day) return;
           const earned = row.day === day ? row.earned : 0;
           const amount = Math.min(chat ? config.message : config.voice, config.daily - earned);
@@ -84,15 +115,47 @@ export function xpStore(db: PgDatabase<PgQueryResultHKT>) {
           changes.earned = earned + amount;
           total = row.total + amount;
         }
-        if (credit.source === "set" || levelOf(row.total) !== levelOf(total))
-          changes.syncAt = new Date();
-        return (
+        const delta = total - row.total;
+        const advanced = levelOf(total) > levelOf(row.total);
+        if (credit.source === "set" || advanced) changes.syncAt = new Date();
+        if (delta) {
+          const day = utcDay(credit.source === "set" ? Date.now() : credit.time);
+          if (credit.source === "set" && day > row.day) {
+            changes.day = day;
+            changes.earned = 0;
+          }
+          const chat = credit.source === "chat" ? delta : 0;
+          const voice = credit.source === "voice" ? delta : 0;
+          const adjustment = credit.source === "set" ? delta : 0;
           await tx
-            .update(members)
-            .set({ ...changes, total })
-            .where(where)
-            .returning()
-        )[0];
+            .insert(xpDaily)
+            .values({ guildId, userId, day, chat, voice, adjustment, total })
+            .onConflictDoUpdate({
+              target: [xpDaily.guildId, xpDaily.userId, xpDaily.day],
+              set: {
+                chat: sql`${xpDaily.chat} + ${chat}`,
+                voice: sql`${xpDaily.voice} + ${voice}`,
+                adjustment: sql`${xpDaily.adjustment} + ${adjustment}`,
+                total,
+              },
+            });
+          if (day > row.day)
+            await tx
+              .delete(xpDaily)
+              .where(
+                and(
+                  eq(xpDaily.guildId, guildId),
+                  eq(xpDaily.userId, userId),
+                  lt(xpDaily.day, day - 89),
+                ),
+              );
+        }
+        const [updated] = await tx
+          .update(members)
+          .set({ ...changes, total })
+          .where(where)
+          .returning();
+        if (updated) return { ...updated, levelUp: advanced && credit.source !== "set" };
       });
     },
     async list(guildId: string) {

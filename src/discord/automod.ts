@@ -10,7 +10,7 @@ import { failure, type Log } from "../log.ts";
 
 export function protect(events: ReturnType<typeof eventManager>, services: Services, log: Log) {
   const count = traffic();
-  const reward = messageXp(services);
+  const reward = messageXp(services, log);
   const notified = new Map<string, number>();
   async function check(message: Message | PartialMessage, edit: boolean) {
     const { guild, author, member, channelId, id } = message;

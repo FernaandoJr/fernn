@@ -71,6 +71,8 @@ describe("registro e resposta", () => {
     expect([...commands.handlers.keys()]).toEqual([
       "ping",
       "rank",
+      "ranking",
+      "xp-history",
       "customize",
       "language",
       "avatar",

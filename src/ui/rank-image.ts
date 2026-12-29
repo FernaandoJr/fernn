@@ -21,7 +21,7 @@ const clean = (s: string) =>
 const markup = (s: string) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
-async function textLayer(
+export async function textLayer(
   value: string,
   x: number,
   y: number,
@@ -89,7 +89,7 @@ function frame(c: ReturnType<typeof colors>, ratio: number) {
  <rect x="1" y="1" width="1198" height="478" rx="34" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".14"/>`);
 }
 const avatarMask = svg('<circle cx="80" cy="80" r="80" fill="white"/>', 160, 160);
-async function portrait(avatar: Buffer | null, c: ReturnType<typeof colors>) {
+export async function portrait(avatar: Buffer | null, c: ReturnType<typeof colors>) {
   if (avatar) {
     try {
       const data = await sharp(avatar, { limitInputPixels: 1024 * 1024 })

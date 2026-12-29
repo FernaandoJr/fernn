@@ -541,6 +541,7 @@ async function verifyLevels(db: PgDatabase<PgQueryResultHKT>) {
   expect(await xp.due([a])).toEqual([]);
   const row = (await xp.credit(a, user, rev, { ...chat, time: time + 120000 }))!;
   expect(row.total).toBe(100);
+  expect(row.levelUp).toBe(true);
   expect(row.syncAt).toBeInstanceOf(Date);
   expect(await xp.credit(a, user, rev, { ...chat, time: time + 180000 })).toBeUndefined();
   expect(await xpStore(db).due([a])).toEqual([{ guildId: a, userId: user }]);
@@ -549,11 +550,23 @@ async function verifyLevels(db: PgDatabase<PgQueryResultHKT>) {
   expect(await xp.due([a])).toEqual([]);
   expect((await xp.credit(a, user, rev, { ...chat, time: time + 86400000 }))?.total).toBe(145);
   expect(await xp.credit(a, user, rev, { source: "voice", time: time + 120000 })).toBeUndefined();
+  const day = Math.floor(time / 86400000);
+  expect(await xp.history(a, user, day + 1)).toEqual([
+    { guildId: a, userId: user, day, chat: 98, voice: 2, adjustment: 0, total: 100 },
+    { guildId: a, userId: user, day: day + 1, chat: 45, voice: 0, adjustment: 0, total: 145 },
+  ]);
+  expect(await xp.history(b, user, day + 1)).toEqual([]);
+  expect(await xp.history(a, user, day + 91)).toEqual([]);
   const adjust = { source: "set" as const, expected: 145, total: 250 };
   expect(await xp.credit(a, user, rev, { ...adjust, expected: 144 })).toBeUndefined();
   expect(await xp.credit(a, user, rev, { ...adjust, total: -1 })).toBeUndefined();
   const changed = (await xp.credit(a, user, rev, adjust))!;
   expect(changed.total).toBe(250);
+  expect(changed.levelUp).toBe(false);
+  expect((await xp.history(a, user)).at(-1)?.adjustment).toBe(105);
+  expect(await xp.leaderboard(b, 0)).toEqual([]);
+  expect(await xp.leaderboard(a, 0)).toEqual([{ userId: user, total: 250, place: 1, size: 1 }]);
+  expect(await xp.leaderboard(a, 1)).toEqual([]);
   expect(await xp.rank(a, 200)).toBe(2);
   expect(await xp.rank(b, 200)).toBe(1);
   expect(await xp.rank(a, 250)).toBe(1);
@@ -575,6 +588,15 @@ async function verifyLevels(db: PgDatabase<PgQueryResultHKT>) {
   await xp.forget(a, b);
   expect(await xp.list(a)).toEqual([]);
   expect(await xp.due([a])).toHaveLength(1);
+  for (let i = 0; i < 11; i++)
+    await xp.credit(a, "player" + i, rev, {
+      source: "set",
+      expected: 0,
+      total: i === 0 ? 250 : 150 - i,
+    });
+  expect((await xp.leaderboard(a, 0)).map((p) => p.place)).toEqual([1, 1, 3, 4, 5, 6, 7, 8, 9, 10]);
+  expect((await xp.leaderboard(a, 1)).map((p) => p.place)).toEqual([11, 12]);
+  expect(await xp.rank(a, 149)).toBe(3);
   expect(await xp.configure(a, snapshot, { ...levels, enabled: false })).toBe(true);
   expect(await xp.due([a])).toEqual([]);
   expect(await xp.credit(a, user, rev + 1, chat)).toBeUndefined();

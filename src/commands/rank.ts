@@ -32,16 +32,17 @@ async function image(rank: Rank, style: Style, photo: Buffer | null) {
 }
 export async function showRank(input: Input, services: Services, log: Log) {
   const lng = interactionLanguage(input);
-  await input.deferReply({ flags: MessageFlags.Ephemeral });
   const user = input.options.getUser("user") ?? input.user;
   const id = input.guildId!;
   const config = (await services.automation?.read(id))?.automation.levels;
   if (!services.xp || !config?.enabled || user.bot) {
-    await input.editReply(
-      user.bot ? i18n.t("targetUnavailable", { lng }) : i18n.t("levelOff", { lng }),
-    );
+    await input.reply({
+      content: user.bot ? i18n.t("targetUnavailable", { lng }) : i18n.t("levelOff", { lng }),
+      flags: MessageFlags.Ephemeral,
+    });
     return;
   }
+  await input.deferReply();
   const rank = await getRank(input, user, services);
   const p = progress(rank);
   if (input.appPermissions?.has(P.AttachFiles) !== false) {

@@ -1,6 +1,9 @@
 import {
   ActionRowBuilder,
   ButtonStyle,
+  ChannelSelectMenuBuilder,
+  ChannelType,
+  RoleSelectMenuBuilder,
   PermissionFlagsBits as P,
   UserSelectMenuBuilder,
   type ChatInputCommandInteraction,
@@ -170,7 +173,112 @@ export function levelPanel(
       },
     };
   }
-  function view(cfg: LevelConfig): Panel {
+  function destination(id: string, actor: GuildMember) {
+    const channel = guild.channels.cache.get(id);
+    const me = guild.members.me;
+    const required = P.ViewChannel | P.SendMessages | P.AttachFiles;
+    return (
+      channel?.type === ChannelType.GuildText &&
+      me &&
+      channel.permissionsFor(me).has(required) &&
+      channel.permissionsFor(actor).has(required)
+    );
+  }
+  const options = i18n.t("xpOptions", { lng });
+  const notice = i18n.t("xpNotice", { lng });
+  const channels = i18n.t("xpChannels", { lng });
+  const roles = i18n.t("xpRoles", { lng });
+  const denied = i18n.t("xpChannelDenied", { lng });
+  const types = [
+    ChannelType.GuildText,
+    ChannelType.GuildVoice,
+    ChannelType.GuildAnnouncement,
+    ChannelType.GuildForum,
+    ChannelType.GuildMedia,
+    ChannelType.GuildCategory,
+  ];
+  function preferences(cfg: LevelConfig): Panel {
+    const enabled = cfg.announce;
+    const channelIds = cfg.ignoredChannels ?? [],
+      roleIds = cfg.ignoredRoles ?? [];
+    const off = i18n.t("off", { lng });
+    return {
+      permission,
+      pages: [
+        {
+          title: options,
+          label: options,
+          tone: "info",
+          body: [
+            "**" + notice + "** · " + (enabled ? "<#" + enabled + ">" : off),
+            "**" + channels + "** · " + (channelIds.map((id) => "<#" + id + ">").join(" ") || off),
+            "**" + roles + "** · " + (roleIds.map((id) => "<@&" + id + ">").join(" ") || off),
+            i18n.t("xpOptionsHint", { lng }),
+          ].join("\n\n"),
+        },
+      ],
+      rows(prefix) {
+        const announce = new ChannelSelectMenuBuilder()
+          .setCustomId(prefix + "nav-notice")
+          .setPlaceholder(notice)
+          .setChannelTypes(ChannelType.GuildText)
+          .setMinValues(0)
+          .setMaxValues(1);
+        if (enabled && guild.channels.cache.has(enabled)) announce.setDefaultChannels(enabled);
+        const ignored = new ChannelSelectMenuBuilder()
+          .setCustomId(prefix + "nav-ignore")
+          .setPlaceholder(channels)
+          .setChannelTypes(...types)
+          .setMinValues(0)
+          .setMaxValues(25)
+          .setDefaultChannels(...channelIds.filter((id) => guild.channels.cache.has(id)));
+        const groups = new RoleSelectMenuBuilder()
+          .setCustomId(prefix + "nav-roles")
+          .setPlaceholder(roles)
+          .setMinValues(0)
+          .setMaxValues(25)
+          .setDefaultRoles(...roleIds.filter((id) => guild.roles.cache.has(id)));
+        return [
+          new ActionRowBuilder<ChannelSelectMenuBuilder>().addComponents(announce),
+          new ActionRowBuilder<ChannelSelectMenuBuilder>().addComponents(ignored),
+          new ActionRowBuilder<RoleSelectMenuBuilder>().addComponents(groups),
+          nav(prefix),
+        ];
+      },
+      navigate(action, values) {
+        if (action === "nav-back") return view(cfg);
+        if (
+          values.length > 25 ||
+          new Set(values).size !== values.length ||
+          !authorized(input.member)
+        )
+          return invalid;
+        if (action === "nav-notice" && values.length <= 1) {
+          if (values[0] && !destination(values[0], input.member)) return denied;
+          return view({ ...cfg, announce: values[0] ?? null }, true);
+        }
+        if (
+          action === "nav-ignore" &&
+          values.every((id) => {
+            const ch = guild.channels.cache.get(id);
+            return (
+              ch &&
+              types.includes(ch.type) &&
+              ch.permissionsFor(input.member as GuildMember)?.has(P.ViewChannel)
+            );
+          })
+        )
+          return view({ ...cfg, ignoredChannels: [...values] }, true);
+        if (
+          action === "nav-roles" &&
+          values.every((id) => id !== guild.id && guild.roles.cache.has(id))
+        )
+          return view({ ...cfg, ignoredRoles: [...values] }, true);
+        return invalid;
+      },
+    };
+  }
+  function view(cfg: LevelConfig, detailed = false): Panel {
     const dirty = JSON.stringify(cfg) !== JSON.stringify(initial);
     const allowed = !!guild.members.me?.permissions.has(P.ManageRoles);
     const preview = [...new Set([1, 2, 10, 25, 50, 75, 100, cfg.max])].filter((n) => n <= cfg.max);
@@ -208,82 +316,88 @@ export function levelPanel(
     ]
       .filter(Boolean)
       .join("\n\n");
-    const panel: Panel = {
-      permission,
-      pages: [{ label: title, title, tone: dirty ? "warning" : "info", body }],
-      form: {
-        title,
-        button: i18n.t("guardLimits", { lng }),
-        fields: keys.map((key) => ({
-          key,
-          label: labels[key] + " (" + ranges[key].join("–") + ")",
-          max: 5,
-          value: String(cfg[key]),
-        })),
-      },
-      rows(prefix) {
-        const controls = nav(prefix).addComponents(
-          button(
-            prefix + "nav-enable",
-            cfg.enabled ? i18n.t("disableFeature", { lng }) : i18n.t("levelEnable", { lng }),
-            cfg.enabled ? ButtonStyle.Secondary : ButtonStyle.Success,
-          ),
-          button(
-            prefix + "nav-color",
-            cfg.colors ? i18n.t("levelPlain", { lng }) : i18n.t("levelColors", { lng }),
-          ),
-        );
-        if (!dirty && allowed) controls.addComponents(button(prefix + "nav-clean", cleanup));
-        const rows: Row[] = [
-          selection(
-            prefix + "nav-format",
-            i18n.t("levelFormat", { lng }),
-            formats.map((value) => ({ value, label: value.replace("{level}", "2") })),
-            cfg.format,
-          ),
-        ];
-        if (cfg.enabled && !dirty && allowed)
-          rows.push(
-            new ActionRowBuilder<UserSelectMenuBuilder>().addComponents(
-              new UserSelectMenuBuilder().setCustomId(prefix + "nav-person").setPlaceholder(manage),
-            ),
-          );
-        rows.push(controls);
-        return rows;
-      },
-      navigate(action, values, fields) {
-        if (action === "nav-back") return home();
-        if (action === "nav-enable") return view({ ...cfg, enabled: !cfg.enabled });
-        if (action === "nav-color") return view({ ...cfg, colors: !cfg.colors });
-        if (action === "nav-clean" && !dirty && allowed) return previewClean();
-        if (action === "nav-format" && values.length === 1) {
-          const format = formats.find((f) => f === values[0]);
-          if (format) return view({ ...cfg, format });
-        }
-        if (
-          action === "nav-person" &&
-          cfg.enabled &&
-          !dirty &&
-          allowed &&
-          store &&
-          values.length === 1 &&
-          /^[1-9]\d{16,19}$/.test(values[0]!)
-        ) {
-          const id = values[0]!;
-          return store.get(guild.id, id).then((row) => adjustment(id, row?.total ?? 0));
-        }
-        if (action === "submit") {
-          const draft = { ...cfg };
-          for (const key of keys) {
-            const raw = fields.get(key)!;
-            const [lo, hi] = ranges[key];
-            if (!/^\d+$/.test(raw) || Number(raw) < lo || Number(raw) > hi) return invalid;
-            draft[key] = Number(raw);
-          }
-          return view(draft);
-        }
-      },
-    };
+    const panel: Panel = detailed
+      ? preferences(cfg)
+      : {
+          permission,
+          pages: [{ label: title, title, tone: dirty ? "warning" : "info", body }],
+          form: {
+            title,
+            button: i18n.t("guardLimits", { lng }),
+            fields: keys.map((key) => ({
+              key,
+              label: labels[key] + " (" + ranges[key].join("–") + ")",
+              max: 5,
+              value: String(cfg[key]),
+            })),
+          },
+          rows(prefix) {
+            const controls = nav(prefix).addComponents(
+              button(
+                prefix + "nav-enable",
+                cfg.enabled ? i18n.t("disableFeature", { lng }) : i18n.t("levelEnable", { lng }),
+                cfg.enabled ? ButtonStyle.Secondary : ButtonStyle.Success,
+              ),
+              button(
+                prefix + "nav-color",
+                cfg.colors ? i18n.t("levelPlain", { lng }) : i18n.t("levelColors", { lng }),
+              ),
+            );
+            controls.addComponents(button(prefix + "nav-options", options));
+            if (!dirty && allowed) controls.addComponents(button(prefix + "nav-clean", cleanup));
+            const rows: Row[] = [
+              selection(
+                prefix + "nav-format",
+                i18n.t("levelFormat", { lng }),
+                formats.map((value) => ({ value, label: value.replace("{level}", "2") })),
+                cfg.format,
+              ),
+            ];
+            if (cfg.enabled && !dirty && allowed)
+              rows.push(
+                new ActionRowBuilder<UserSelectMenuBuilder>().addComponents(
+                  new UserSelectMenuBuilder()
+                    .setCustomId(prefix + "nav-person")
+                    .setPlaceholder(manage),
+                ),
+              );
+            rows.push(controls);
+            return rows;
+          },
+          navigate(action, values, fields) {
+            if (action === "nav-back") return home();
+            if (action === "nav-options") return view(cfg, true);
+            if (action === "nav-enable") return view({ ...cfg, enabled: !cfg.enabled });
+            if (action === "nav-color") return view({ ...cfg, colors: !cfg.colors });
+            if (action === "nav-clean" && !dirty && allowed) return previewClean();
+            if (action === "nav-format" && values.length === 1) {
+              const format = formats.find((f) => f === values[0]);
+              if (format) return view({ ...cfg, format });
+            }
+            if (
+              action === "nav-person" &&
+              cfg.enabled &&
+              !dirty &&
+              allowed &&
+              store &&
+              values.length === 1 &&
+              /^[1-9]\d{16,19}$/.test(values[0]!)
+            ) {
+              const id = values[0]!;
+              return store.get(guild.id, id).then((row) => adjustment(id, row?.total ?? 0));
+            }
+            if (action === "submit") {
+              const draft = { ...cfg };
+              for (const key of keys) {
+                const raw = fields.get(key)!;
+                const [lo, hi] = ranges[key];
+                if (!/^\d+$/.test(raw) || Number(raw) < lo || Number(raw) > hi) return invalid;
+                draft[key] = Number(raw);
+              }
+              return view(draft);
+            }
+          },
+        };
     if (dirty && (!cfg.enabled || allowed))
       panel.save = async (_, confirm) => {
         if (
@@ -292,6 +406,8 @@ export function levelPanel(
         )
           return warn(i18n.t("levelAccess", { lng }));
         if (!store) return warn(i18n.t("dbRequired", { lng }));
+        if (cfg.enabled && cfg.announce && !destination(cfg.announce, confirm.member))
+          return warn(denied);
         const saved = await withLevelRoles(guild, () => store.configure(guild.id, snapshot, cfg));
         if (!saved) return warn(conflict);
         services.automation?.invalidate(guild.id);

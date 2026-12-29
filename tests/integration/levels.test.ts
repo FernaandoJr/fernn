@@ -2,6 +2,8 @@ import { EventEmitter } from "node:events";
 import { it, vi, expect } from "vitest";
 import {
   ChannelType,
+  ComponentType,
+  type Message,
   Events,
   InteractionType,
   RESTJSONErrorCodes,
@@ -15,7 +17,7 @@ import type { LevelRole, Profile, XpStore } from "../../src/database/xp.ts";
 import type { Automation } from "../../src/database/automation.ts";
 import { levelDefaults, threshold, levelOf, appearance } from "../../src/discord/levels.ts";
 import { cleanRoles, syncLevel } from "../../src/discord/level-roles.ts";
-import { voiceXp, startExperience } from "../../src/discord/experience.ts";
+import { voiceXp, startExperience, messageXp } from "../../src/discord/experience.ts";
 import { defaults } from "../../src/discord/filters.ts";
 import { request } from "../request.ts";
 import { fixture, guildId, actorId, other, channelId, none, admin } from "./automation-fixture.ts";
@@ -42,6 +44,8 @@ function setup(enabled = true) {
   const rows = new Map<string, LevelRole>();
   const row = profile();
   const xp = {
+    leaderboard: vi.fn<XpStore["leaderboard"]>().mockResolvedValue([]),
+    history: vi.fn<XpStore["history"]>().mockResolvedValue([]),
     list: vi.fn<XpStore["list"]>(async () => [...rows.values()].sort((a, b) => a.level - b.level)),
     remember: vi.fn<XpStore["remember"]>(async (item) => {
       rows.set(item.roleId, item);
@@ -51,7 +55,7 @@ function setup(enabled = true) {
     }),
     get: vi.fn<XpStore["get"]>().mockResolvedValue(row),
     grants: vi.fn<XpStore["grants"]>(),
-    credit: vi.fn<XpStore["credit"]>().mockResolvedValue(row),
+    credit: vi.fn<XpStore["credit"]>().mockResolvedValue({ ...row, levelUp: false }),
     finish: vi.fn<XpStore["finish"]>(),
     queue: vi.fn<XpStore["queue"]>(),
     due: vi.fn<XpStore["due"]>().mockResolvedValue([]),
@@ -473,7 +477,11 @@ it.each([true, false])(
       appPermissions: none,
       guildId,
       guild: f.guild,
-      options: { getUser: () => null, getSubcommandGroup: () => null, getSubcommand: () => null },
+      options: {
+        getUser: () => null,
+        getSubcommandGroup: () => null,
+        getSubcommand: () => null,
+      },
       user: {
         id: actorId,
         displayName: "Fernn",
@@ -482,8 +490,9 @@ it.each([true, false])(
       deferReply: vi.fn(),
     });
     await f.dispatch(req.input);
-    const text = JSON.stringify(req.editReply.mock.calls);
+    const text = JSON.stringify([req.editReply.mock.calls, req.reply.mock.calls]);
     if (enabled) {
+      expect((req.input as { deferReply: unknown }).deferReply).toHaveBeenCalledWith();
       expect(text).toContain("Nível 2");
       expect(text).toContain("200 XP");
       expect(text).toContain("#3");
@@ -528,4 +537,154 @@ it("preserva concessão anterior convertida em cargo privilegiado", async () => 
   f.row.grants = [old.id];
   expect(await f.sync()).toBe(false);
   expect(f.roles.remove).not.toHaveBeenCalled();
+});
+
+it("configura avisos e exclusões em um único rascunho e permite limpar seleções", async () => {
+  const f = setup();
+  const start = await f.act(await f.section("levels"), "nav-options");
+  const channel = { componentType: ComponentType.ChannelSelect };
+  const notice = await f.act(start.update, "nav-notice", [channelId], channel);
+  expect(notice.text).toContain("<#" + channelId + ">");
+  const ignore = await f.act(notice.update, "nav-ignore", [channelId], channel);
+  const roles = await f.act(ignore.update, "nav-roles", [f.role.id]);
+  expect(f.xp.configure).not.toHaveBeenCalled();
+  const cleared = await f.act(roles.update, "nav-ignore", [], channel);
+  const back = await f.act(cleared.update, "nav-back");
+  await f.act(back.update, "confirm");
+  expect(f.xp.configure).toHaveBeenCalledWith(guildId, f.snapshot, {
+    ...f.levels,
+    announce: channelId,
+    ignoredChannels: [],
+    ignoredRoles: [f.role.id],
+  });
+});
+it("recusa publicar avisos sem acesso no momento da confirmação", async () => {
+  const f = setup();
+  const view = await f.act(await f.section("levels"), "nav-options");
+  const choice = await f.act(view.update, "nav-notice", [channelId], {
+    componentType: ComponentType.ChannelSelect,
+  });
+  f.channel.permissionsFor.mockReturnValue(none);
+  await f.act(choice.update, "confirm");
+  expect(f.xp.configure).not.toHaveBeenCalled();
+});
+it("ignora cargos, canais e categorias inclusive nas threads antes de consumir o intervalo", async () => {
+  const f = setup();
+  const credit = messageXp(f.services);
+  const msg = {
+    guild: f.guild,
+    member: f.member,
+    author: f.member.user,
+    channelId,
+    createdTimestamp: Date.now(),
+    content: "abc",
+    channel: {
+      isDMBased: () => false,
+      isThread: () => true,
+      parentId: other,
+      parent: { parentId: guildId },
+    },
+  };
+  const send = () => credit(msg as unknown as Message, f.snapshot);
+  for (const id of [other, channelId, guildId]) {
+    f.levels.ignoredChannels = [id];
+    await send();
+  }
+  f.levels.ignoredChannels = [];
+  f.levels.ignoredRoles = [f.role.id];
+  f.roles.cache.set(f.role.id, f.role);
+  await send();
+  expect(f.xp.credit).not.toHaveBeenCalled();
+  f.roles.cache.clear();
+  await send();
+  expect(f.xp.credit).toHaveBeenCalledOnce();
+});
+it("não conta membros ignorados para completar a dupla nem premia canal de voz excluído", async () => {
+  const f = setup();
+  const partner = { ...f.member, roles: { cache: new Map([[f.role.id, f.role]]) } };
+  const state = {
+    channelId,
+    channel: { type: ChannelType.GuildVoice },
+    id: actorId,
+    member: f.member,
+  };
+  const cache = new Map<string, unknown>([
+    [actorId, state],
+    [other, { ...state, id: other, member: partner }],
+  ]);
+  Object.assign(f.guild, { available: true, voiceStates: { cache } });
+  f.levels.ignoredRoles = [f.role.id];
+  const voice = voiceXp(f.services);
+  await voice.tick(f.asGuild, f.snapshot, 1000);
+  await voice.tick(f.asGuild, f.snapshot, 61000);
+  partner.roles.cache.clear();
+  voice.changed(f.asGuild, 62000);
+  f.levels.ignoredChannels = [channelId];
+  await voice.tick(f.asGuild, f.snapshot, 122000);
+  expect(f.xp.credit).not.toHaveBeenCalled();
+});
+it("envia o cartão de nível apenas quando o crédito ultrapassa o limite, sem ping", async () => {
+  const f = setup();
+  f.levels.announce = channelId;
+  Object.assign(f.member.user, { displayName: "Fernn", displayAvatarURL: () => "" });
+  const msg = {
+    guild: f.guild,
+    member: f.member,
+    author: f.member.user,
+    channelId,
+    createdTimestamp: Date.now(),
+    content: "abc",
+  } as unknown as Message;
+  await messageXp(f.services)(msg, f.snapshot);
+  expect(f.channel.send).not.toHaveBeenCalled();
+  f.xp.credit.mockResolvedValue({ ...f.row, levelUp: true });
+  await messageXp(f.services)(msg, f.snapshot);
+  expect(f.channel.send).toHaveBeenCalledWith(
+    expect.objectContaining({
+      allowedMentions: { parse: [] },
+      files: [expect.objectContaining({ name: "fernn-level.png" })],
+    }),
+  );
+  f.channel.send.mockRejectedValueOnce(new Error("offline"));
+  await messageXp(f.services, f.log)(msg, f.snapshot);
+  expect(f.log).toHaveBeenCalledWith("xp.notice_failed", expect.anything());
+});
+it("pagina o ranking e mostra a posição pessoal em cada página", async () => {
+  const f = setup();
+  const row = { userId: actorId, total: 260, place: 3, size: 11 };
+  f.xp.leaderboard
+    .mockResolvedValueOnce([row])
+    .mockResolvedValueOnce([{ ...row, userId: other, place: 11 }])
+    .mockResolvedValueOnce([row]);
+  const start = await f.open("ranking");
+  const page = await f.act(start, "nav-next");
+  expect(page.text).toContain("Página 2 de 2");
+  expect(page.text).toContain("Sua posição · #3");
+  expect(page.text).toContain(other);
+  const top = await f.act(page.editReply, "nav-first");
+  expect(top.text).toContain("Página 1 de 2");
+  expect(top.text).toContain("fernn-xp.png");
+  expect(f.xp.leaderboard.mock.calls.map((c) => c[1])).toEqual([0, 1, 0]);
+});
+it("separa o ganho do ajuste e consulta dias em UTC sem interpolar períodos vazios", async () => {
+  const f = setup();
+  const day = Math.floor(Date.now() / 86400000);
+  f.xp.history.mockResolvedValue([
+    { guildId, userId: actorId, day: day - 7, chat: 60, voice: 40, adjustment: -20, total: 230 },
+  ]);
+  const first = await f.open("xp-history");
+  expect(JSON.stringify(first.mock.calls)).toContain("Nenhuma alteração");
+  const next = await f.act(first, "nav-days", ["30"]);
+  expect(next.text).toContain("+100 XP");
+  expect(next.text).toContain("-20 XP");
+  expect(next.text).toContain("230 XP");
+  expect(next.text).toContain("fernn-xp.png");
+  expect(f.xp.history).toHaveBeenCalledWith(guildId, actorId, day);
+});
+it.each(["ranking", "xp-history"])("respeita XP desativado · %s", async (name) => {
+  const f = setup(false);
+  const start = await f.open(name);
+  expect(JSON.stringify(start.mock.calls)).toContain("desativado");
+  expect(f.xp.history).not.toHaveBeenCalled();
+  expect(f.xp.leaderboard).not.toHaveBeenCalled();
 });

@@ -1,3 +1,4 @@
+import { openProgress } from "./xp.ts";
 import { showRank, customize } from "./rank.ts";
 import { auditData, auditPermission, auditCommand } from "./audit.ts";
 import { roomData, openRoom } from "./voice.ts";
@@ -42,6 +43,14 @@ const userLabels = (lng: Language) => ({
 const customizeData = localizedCommand((lng) => ({
   name: i18n.t("customizeCommand", { lng }),
   description: i18n.t("customizeDescription", { lng }),
+})).setContexts(InteractionContextType.Guild);
+const boardData = localizedCommand((lng) => ({
+  name: i18n.t("xpBoardCommand", { lng }),
+  description: i18n.t("xpBoardDescription", { lng }),
+})).setContexts(InteractionContextType.Guild);
+const historyData = localizedCommand((lng) => ({
+  name: i18n.t("xpHistoryCommand", { lng }),
+  description: i18n.t("xpHistoryDescription", { lng }),
 })).setContexts(InteractionContextType.Guild);
 const rankData = localizedCommand((lng) => ({
   name: i18n.t("rankCommand", { lng }),
@@ -152,6 +161,8 @@ function help(input: Input, log: Log): Panel {
         bannerData,
         userinfoData,
         rankData,
+        boardData,
+        historyData,
         customizeData,
       ]),
       group(i18n.t("serverCategory", { lng }), guild),
@@ -185,6 +196,8 @@ export function utilities(
   }
   return [
     command(rankData, (input) => showRank(input, services, log)),
+    command(boardData, (input) => openProgress(input, services, open, log, false)),
+    command(historyData, (input) => openProgress(input, services, open, log, true)),
     command(customizeData, (input) => customize(input, services, open, log)),
     command(languageData, (input) => open(input, languagePanel(input, "users", services))),
     command(avatarData, (input) => {

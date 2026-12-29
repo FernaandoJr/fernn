@@ -153,18 +153,22 @@ function setup(enabled = true) {
         getSubcommandGroup: () => null,
         getSubcommand: () => null,
       },
-      deferReply: vi.fn(() => {
-        Object.assign(req.input, { deferred: true, ephemeral: true });
+      deferReply: vi.fn((options?: { flags?: number }) => {
+        Object.assign(req.input, {
+          deferred: true,
+          ephemeral: options?.flags === MessageFlags.Ephemeral,
+        });
       }),
     });
     if (fail) req.editReply.mockRejectedValueOnce(Error("hidden"));
     req.editReply.mockResolvedValue({ id: "m" });
     await f.dispatch(req.input);
+    expect(req.input).toMatchObject({ deferred: true, ephemeral: name !== "rank" });
     return req.editReply;
   };
   return { ...f, open, cards, xp, fetcher };
 }
-it("entrega uma única imagem com descrição acessível para o perfil escolhido", async () => {
+it("entrega no canal uma única imagem com descrição acessível para o perfil escolhido", async () => {
   const f = setup();
   const reply = await f.open("rank");
   expect(f.cards.read).toHaveBeenCalledWith(guildId, other);

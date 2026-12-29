@@ -590,6 +590,28 @@ declare module "i18next" {
         rankTheme: string;
         rankSaved: string;
         rankPreviewError: string;
+        xpBoardCommand: string;
+        xpBoardDescription: string;
+        xpHistoryCommand: string;
+        xpHistoryDescription: string;
+        xpOptions: string;
+        xpNotice: string;
+        xpChannels: string;
+        xpRoles: string;
+        xpOptionsHint: string;
+        xpChannelDenied: string;
+        xpAdvanced: "{{level, number}} {{user}}";
+        xpCelebration: string;
+        xpBoard: string;
+        xpHistory: string;
+        xpPosition: "{{position, number}}";
+        xpFormer: string;
+        xpTop: string;
+        xpEmpty: string;
+        xpEarned: "{{days}}";
+        xpBreakdown: "{{adjustment, number}} {{chat, number}} {{voice, number}}";
+        xpBest: "{{amount, number}} {{date}}";
+        xpNoHistory: "{{days}}";
       };
     };
   }

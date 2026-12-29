@@ -43,6 +43,8 @@ O seletor ocupa a primeira linha da barra lateral. A conta conserva o link de vo
 
 O botão do seletor e os avatares de servidores e da conta usam a curva squircle. Imagens e iniciais compartilham o mesmo recorte. A auditoria verifica a curva no cabeçalho, no seletor e nos dois menus. Navegadores sem suporte a essa curva usam cantos arredondados de 12 px no botão e de 30% nos avatares.
 
+A partir de 768 px de largura, a moldura do painel usa a curva squircle com raio de 24 px nos navegadores compatíveis. O cabeçalho fixo herda o contorno superior da moldura. A auditoria confere o canto acima da foto da conta nos dois temas e verifica o raio zero em telas menores.
+
 O servidor ativo usa nome de 16 px e avatar de 32 px. O teste de movimento confere que o avatar mantém os 32 px durante o recolhimento. Na lista, os avatares têm 24 px. Com a barra compacta o botão tem 32 px e a lista abre à direita. Na gaveta móvel, Esc fecha a lista e devolve o foco ao seletor. Escolher um servidor fecha a gaveta. O cenário com oito servidores verifica o campo de pesquisa, o recorte dos cantos, os dois divisores e a rolagem. O cenário com dois servidores cobre a opção de convite e o servidor instalado.
 
 ## Alinhamento da busca na barra

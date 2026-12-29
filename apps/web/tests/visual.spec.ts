@@ -6,8 +6,10 @@ import { dashboardData } from "./fixtures/dashboard";
 import en from "../messages/en-US/common.json" with { type: "json" };
 import { mkdirSync, writeFileSync } from "node:fs";
 
+const squircle = /^(squircle|superellipse\(2\))$/;
+
 async function expectSquircle(element: Locator, radius = "50%") {
-  await expect(element).toHaveCSS("corner-top-left-shape", /^(squircle|superellipse\(2\))$/);
+  await expect(element).toHaveCSS("corner-top-left-shape", squircle);
   await expect(element).toHaveCSS("border-top-left-radius", radius);
   await expect(element).toHaveCSS("overflow", "hidden");
 }
@@ -142,6 +144,10 @@ test("authenticated visual contract", async ({ page, baseURL }) => {
         await page.setViewportSize({ width, height: 900 });
         await ensureLoaded();
         await save(theme + width);
+        for (const element of [page.locator(selectors.main), page.locator(selectors.header)]) {
+          if (width >= 768) await expect(element).toHaveCSS("corner-top-right-shape", squircle);
+          await expect(element).toHaveCSS("border-top-right-radius", width >= 768 ? "24px" : "0px");
+        }
         if (width >= 768)
           await expect(trigger).toHaveAttribute("aria-expanded", String(width >= 992));
         if (width === 1440) {

@@ -160,7 +160,7 @@ function Board({
           {...(server?.installed ? { refresh } : {})}
         />
       )}
-      <SidebarInset className="min-w-0 md:border md:border-border md:shadow-none!">
+      <SidebarInset className="min-w-0 md:border md:border-border md:shadow-none! md:[corner-shape:squircle] md:peer-data-[variant=inset]:supports-[corner-shape:squircle]:rounded-[24px]">
         <SiteHeader
           notices={
             admin &&

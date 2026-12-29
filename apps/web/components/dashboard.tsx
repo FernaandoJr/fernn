@@ -38,7 +38,15 @@ import { invite } from "../lib/invite";
 import { Moderation } from "./moderation";
 import { Editor } from "./editor";
 import "./dashboard.css";
-const Chart = dynamic(() => import("./chart"), { ssr: false });
+const Chart = dynamic(() => import("./chart"), {
+  ssr: false,
+  loading: () => (
+    <div className="box chart" aria-busy="true">
+      <h3 aria-hidden="true">&nbsp;</h3>
+      <div style={{ height: 235 }} />
+    </div>
+  ),
+});
 const personal = {
   overview: LayoutDashboard,
   profile: UserRound,
@@ -132,6 +140,7 @@ function Board({ id }: { id: string }) {
     refetch,
   } = useQuery<Reply>({
     queryKey: key,
+    initialData: demo ? () => ({ ok: true as const, data: sample() }) : undefined,
     queryFn: () =>
       demo ? Promise.resolve({ ok: true, data: sample() }) : call(id, { kind: "read" }),
     retry: false,

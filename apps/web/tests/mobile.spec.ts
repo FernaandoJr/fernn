@@ -65,3 +65,28 @@ test("profile preview persists the selected theme within the demo", async ({ pag
     "rgb(255, 17, 34)",
   );
 });
+
+test("reserve space for the dashboard chart on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 840 });
+  await page.addInitScript(() => {
+    const shifts: number[] = [];
+    Object.assign(window, { shifts });
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) {
+        if (
+          "hadRecentInput" in e &&
+          !e.hadRecentInput &&
+          "value" in e &&
+          typeof e.value === "number"
+        )
+          shifts.push(e.value);
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto("/pt-BR/demo", { waitUntil: "networkidle" });
+  await expect(page.locator(".chart svg").first()).toBeVisible();
+  const cls = await page.evaluate(() =>
+    (window as Window & typeof globalThis & { shifts: number[] }).shifts.reduce((a, b) => a + b, 0),
+  );
+  expect(cls).toBeLessThan(0.1);
+});

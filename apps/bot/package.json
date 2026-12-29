@@ -35,23 +35,24 @@
     "discord.js": "14.29.0",
     "drizzle-orm": "0.45.4",
     "i18next": "27.2.17",
-    "jose": "6.3.1",
-    "pg": "8.23.1",
+    "jose": "catalog:",
+    "pg": "catalog:",
     "sharp": "0.35.6",
-    "zod": "4.6.7"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",
-    "@types/node": "26",
-    "@types/pg": "8.23.1",
-    "@vitest/coverage-v8": "5.1.2",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "@vitest/ui": "5.1.2",
     "drizzle-kit": "0.31.11",
     "oxc-parser": "0.165.1",
-    "oxlint": "1.100.0",
-    "oxlint-tsgolint": "7.1.2000",
-    "prettier": "3.10.3",
-    "typescript": "7.1.2",
-    "vitest": "5.1.2"
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@fernn/typescript-config": "workspace:*"
   }
 }

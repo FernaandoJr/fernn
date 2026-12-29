@@ -37,6 +37,22 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       callback.searchParams.set("code", "ci-discord-consent");
       await route.fulfill({ status: 302, headers: { location: callback.href } });
     });
+    const requests: string[] = [];
+    page.on("request", (req) => {
+      const url = new URL(req.url());
+      if (url.origin !== origin) return;
+      if (url.pathname.startsWith("/api/dashboard/"))
+        requests.push(String((req.postDataJSON() as { kind: string }).kind));
+      if (url.pathname.startsWith("/api/media/")) requests.push("media");
+    });
+    async function measure(step: string) {
+      const result = await pool.query<{ kind: string }>(
+        "SELECT action->>'kind' AS kind FROM bridge.requests ORDER BY created",
+      );
+      const jobs = result.rows.map((row) => row.kind);
+      console.log("dashboard.measure", step, requests.join(","), jobs.length);
+      expect(jobs).toEqual(requests);
+    }
     const respond = async (admin: boolean) => {
       const data = dashboardData();
 
@@ -110,7 +126,10 @@ test("Discord callback, server filtering, permission loss and logout in the pack
           .getEntriesByType("resource")
           .reduce((n, e) => n + (e as PerformanceResourceTiming).transferSize, 0),
       );
+      console.log("dashboard.resources", { bytes, cls });
       expect(bytes).toBeLessThan(1600000);
+      await measure("entry");
+      expect(requests).toEqual(["read"]);
     });
     const replyTo = async (expected: object, data = dashboardData()) => {
       await expect
@@ -141,6 +160,8 @@ test("Discord callback, server filtering, permission loss and logout in the pack
         );
       }
       await openSection(pt.welcome);
+      await measure("sections");
+      expect(requests).toEqual(["read"]);
       const image = page.getByLabel(pt.image);
       await image.setInputFiles({
         name: "invalid.png",
@@ -167,6 +188,8 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       await page.getByRole("button", { name: pt.save }).click();
       await replyTo(request, updated);
       await expect(page.getByRole("status")).toHaveText(pt.saved);
+      await measure("save");
+      expect(requests).toEqual(["read", "welcome"]);
       await openSection(pt.reaction);
       await page.getByRole("combobox", { name: "Origem da mensagem" }).click();
       await page.getByRole("option", { name: "Mensagem existente" }).click();
@@ -322,6 +345,8 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       )
       .toBeGreaterThan(0);
     await expect(page.getByRole("status")).toContainText(pt.saved);
+    await measure("upload");
+    expect(requests.slice(-4)).toEqual(["media", "media", "welcome", "media"]);
     const stats = page.getByRole("button", { name: pt.statistics, exact: true });
     await stats.click();
     await page.getByRole("button", { name: pt.refresh }).click();
@@ -332,6 +357,11 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await selector.click();
     await page.getByRole("option", { name: "Invite only" }).click();
     await expect(page.locator("main a")).toHaveAttribute("href", /guild_id=323456789012345678/);
+    await selector.click();
+    await page.getByRole("option", { name: "Installed" }).click();
+    await respond(false);
+    await expect(page.getByRole("table", { name: pt.ranking })).toBeVisible();
+    await measure("return");
     await page.getByRole("button", { name: pt.accountMenu }).click();
     await page.getByRole("menuitem", { name: pt.logout }).click();
     await expect(page).toHaveURL(origin + "/pt-BR");

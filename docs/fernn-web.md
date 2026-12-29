@@ -2,6 +2,8 @@
 
 O bot permanece na raiz do workspace Bun. O app Next.js está em `apps/web` e importa o contrato Zod de `packages/contract`. Ambos usam Node 24. O único banco remoto autorizado é `fernn_dev`.
 
+Consulte o [plano de implementação da dashboard](fernn-web-plano.md) para acompanhar a migração de consultas, formulários, rascunhos, mídia e moderação. O documento separa as entregas futuras das validações históricas abaixo.
+
 ## Revisão do plano
 
 | Etapa            | Evidências                                                                                                          | O que ainda depende do ambiente                                                            |

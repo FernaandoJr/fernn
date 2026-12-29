@@ -573,12 +573,12 @@
   "rankPreviewOnly": "O XP está desativado neste servidor. Você pode experimentar os temas sem salvar.",
   "rankVisibility": "Ao confirmar, o cartão ficará visível para quem consultar seu /rank neste servidor.",
   "rankPhotoHint": "Seu fundo substitui a paisagem. O tema continua definindo a paleta.",
-  "rankAccent": "Cor em hexadecimal ou vazio para o tema",
+  "rankAccent": "Cor de destaque",
+  "rankAccentHint": "Deixe sem seleção para usar a cor do tema.",
   "rankBackground": "Imagem de fundo · 1200 × 480 recomendado",
   "rankReset": "Restaurar padrão",
   "rankRemove": "Remover fundo",
   "rankTheme": "Escolha o tema do cartão",
-  "rankBadColor": "Use seis dígitos hexadecimais, como #A487FF, ou deixe o campo em branco.",
   "rankSaved": "Visual salvo para este servidor. Confira o resultado com /rank.",
   "rankPreviewError": "Não consegui montar a prévia. Tente novamente em instantes."
 }

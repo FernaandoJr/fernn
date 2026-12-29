@@ -1,5 +1,11 @@
 import sharp from "sharp";
-import { Locale, InteractionType, MessageFlags, type AttachmentBuilder } from "discord.js";
+import {
+  ComponentType,
+  Locale,
+  InteractionType,
+  MessageFlags,
+  type AttachmentBuilder,
+} from "discord.js";
 import { it, expect, vi, afterEach } from "vitest";
 import { rankAvatar, rankBackground } from "../../src/discord/rank-assets.ts";
 import { threshold, levelDefaults } from "../../src/discord/levels.ts";
@@ -207,18 +213,30 @@ it("altera somente o perfil do autor e separa as prévias do nível verdadeiro",
 it("valida cor, envio de imagem e remoção antes de salvar", async () => {
   const f = setup();
   const modal = await f.act(await f.open(), "edit");
-  const submit = (color: string, upload = uploaded) =>
+  expect(modal.showModal.mock.calls[0]![0]).toMatchObject({
+    components: [
+      {
+        type: ComponentType.Label,
+        component: { type: ComponentType.ColorPicker, custom_id: "accent", required: false },
+      },
+      {
+        type: ComponentType.Label,
+        component: { type: ComponentType.FileUpload, custom_id: "background" },
+      },
+    ],
+  });
+  const submit = (color: number, upload = uploaded) =>
     f.act(modal.showModal, "submit", [], {
       type: InteractionType.ModalSubmit,
       isFromMessage: () => true,
       fields: {
-        getTextInputValue: () => color,
+        getPickedColor: () => color,
         getUploadedFiles: () => ({ size: 1, first: () => upload }),
       },
     });
-  expect((await submit("zzzzzz")).followUp).toHaveBeenCalledOnce();
-  expect((await submit("#000000", { ...uploaded, size: 12 })).followUp).toHaveBeenCalledOnce();
-  const result = await submit("#fedcba");
+  for (const bad of [-1, 0x1000000, 1.5]) expect((await submit(bad)).reply).toHaveBeenCalledOnce();
+  expect((await submit(0, { ...uploaded, size: 12 })).followUp).toHaveBeenCalledOnce();
+  const result = await submit(0xfedcba);
   expect(result.text).toContain("substitui a paisagem");
   const removed = await f.act(result.editReply, "nav-remove");
   expect(f.cards.save).not.toHaveBeenCalled();
@@ -251,7 +269,7 @@ it("salva o fundo recortado após confirmar a prévia", async () => {
     type: InteractionType.ModalSubmit,
     isFromMessage: () => true,
     fields: {
-      getTextInputValue: () => "",
+      getPickedColor: () => null,
       getUploadedFiles: () => ({ size: 1, first: () => uploaded }),
     },
   });
@@ -272,4 +290,40 @@ it("mostra o cartão mesmo quando o CDN do avatar está indisponível", async ()
   });
   const reply = await f.open("rank");
   expect(reply.mock.calls[0]![0]).toMatchObject({ files: [{ name: "fernn-rank.png" }] });
+});
+
+it.each([
+  [0, "#000000"],
+  [0x00ab01, "#00AB01"],
+  [0xffffff, "#FFFFFF"],
+  [null, null],
+] as const)("aplica a cor %s ou volta ao tema sem trocar o fundo", async (color, accent) => {
+  const f = setup();
+  const background = await sharp(red).resize(1200, 480).webp().toBuffer();
+  f.cards.read.mockResolvedValue({
+    theme: "moon",
+    accent: "#012345",
+    background,
+    userId: actorId,
+    guildId,
+    revision: 2,
+  });
+  const modal = await f.act(await f.open(), "edit");
+  expect(modal.showModal.mock.calls[0]![0]).toMatchObject({
+    components: [{ component: { type: ComponentType.ColorPicker, default: 0x012345 } }, {}],
+  });
+  const getPickedColor = vi.fn(() => color);
+  const preview = await f.act(modal.showModal, "submit", [], {
+    type: InteractionType.ModalSubmit,
+    isFromMessage: () => true,
+    fields: { getPickedColor, getUploadedFiles: () => null },
+  });
+  expect(getPickedColor).toHaveBeenCalledWith("accent");
+  expect(f.cards.save).not.toHaveBeenCalled();
+  await f.act(preview.editReply, "confirm");
+  expect(f.cards.save).toHaveBeenCalledWith(guildId, actorId, 2, {
+    theme: "moon",
+    accent,
+    background,
+  });
 });

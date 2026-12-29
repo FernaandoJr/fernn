@@ -3,6 +3,7 @@ import {
   type UserSelectMenuBuilder,
   type RoleSelectMenuBuilder,
   type ChannelSelectMenuBuilder,
+  ColorPickerBuilder,
   FileUploadBuilder,
   ButtonBuilder,
   ButtonStyle,
@@ -34,15 +35,18 @@ export type Tone = keyof typeof theme;
 export type Card = { tone: Tone; body: string; title?: string; image?: string };
 export type Icons = ReadonlyMap<string, string>;
 export type Choice = { label: string; value: string; description?: string };
-export type Field = {
-  key: string;
-  label: string;
-  max: number;
-  paragraph?: boolean;
-  optional?: boolean;
-  value?: string;
-  placeholder?: string;
-};
+export type Field =
+  | { kind: "color"; key: string; label: string; description: string; value: number | null }
+  | {
+      kind?: "text";
+      key: string;
+      label: string;
+      max: number;
+      paragraph?: boolean;
+      optional?: boolean;
+      value?: string;
+      placeholder?: string;
+    };
 export type Form = {
   title: string;
   button: string;
@@ -252,6 +256,17 @@ export function modal(id: string, form: Form) {
   );
   const builder = new ModalBuilder().setTitle(text(form.title, 45)).setCustomId(text(id, 100));
   for (const field of form.fields) {
+    if (field.kind === "color") {
+      const picker = new ColorPickerBuilder().setCustomId(text(field.key, 100)).setRequired(false);
+      if (field.value !== null) picker.setDefaultColor(field.value);
+      builder.addLabelComponents(
+        new LabelBuilder()
+          .setLabel(text(field.label, 45))
+          .setDescription(text(field.description, 100))
+          .setColorPickerComponent(picker),
+      );
+      continue;
+    }
     check(Number.isInteger(field.max) && field.max >= 1 && field.max <= 4000);
     const input = new TextInputBuilder()
       .setCustomId(text(field.key, 100))

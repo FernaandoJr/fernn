@@ -583,11 +583,11 @@ declare module "i18next" {
         rankVisibility: string;
         rankPhotoHint: string;
         rankAccent: string;
+        rankAccentHint: string;
         rankBackground: string;
         rankReset: string;
         rankRemove: string;
         rankTheme: string;
-        rankBadColor: string;
         rankSaved: string;
         rankPreviewError: string;
       };

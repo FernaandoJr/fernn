@@ -573,12 +573,12 @@
   "rankPreviewOnly": "XP is off on this server. You can try themes without saving.",
   "rankVisibility": "Once confirmed, your card will be visible to anyone who checks your /rank on this server.",
   "rankPhotoHint": "Your image replaces the landscape. The theme still sets the palette.",
-  "rankAccent": "Hex color or leave blank for theme color",
+  "rankAccent": "Accent color",
+  "rankAccentHint": "Leave this unset to use the theme color.",
   "rankBackground": "Background · 1200 × 480 recommended",
   "rankReset": "Reset to default",
   "rankRemove": "Remove background",
   "rankTheme": "Choose your card theme",
-  "rankBadColor": "Use a six-digit hex color like #A487FF or leave the field blank.",
   "rankSaved": "Card saved for this server. See it with /rank.",
   "rankPreviewError": "The preview could not be rendered. Try again in a moment."
 }

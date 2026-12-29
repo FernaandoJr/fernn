@@ -269,6 +269,14 @@ export function panels(log: Log, icons: Icons = new Map()) {
           return await invalid();
         fields = new Map();
         for (const field of spec.form.fields) {
+          if (field.kind === "color") {
+            const color = input.fields.getPickedColor(field.key);
+            if (color === null) continue;
+            if (!Number.isInteger(color) || color < 0 || color > 0xffffff)
+              return await reject(i18n.t("invalidPanelInput", { lng }));
+            fields.set(field.key, "#" + color.toString(16).padStart(6, "0").toUpperCase());
+            continue;
+          }
           const value = input.fields.getTextInputValue(field.key).trim();
           if ((!value && !field.optional) || value.length > field.max)
             return await reject(i18n.t("invalidPanelInput", { lng }));

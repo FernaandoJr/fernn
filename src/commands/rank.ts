@@ -118,7 +118,9 @@ export async function customize(
     gold: i18n.t("rankGold", { lng }),
     minimal: i18n.t("rankMinimal", { lng }),
   };
-  const original = saved ?? defaultStyle;
+  const original: Style = saved
+    ? { theme: saved.theme, accent: saved.accent, background: saved.background }
+    : defaultStyle;
   const edit = i18n.t("rankEdit", { lng });
   const sampleLabel = i18n.t("rankPreview", { lng });
   const current = i18n.t("rankCurrent", { lng });
@@ -147,12 +149,11 @@ export async function customize(
         button: edit,
         fields: [
           {
+            kind: "color",
             key: "accent",
             label: i18n.t("rankAccent", { lng }),
-            max: 7,
-            optional: true,
-            placeholder: "#A487FF",
-            value: style.accent ?? "",
+            description: i18n.t("rankAccentHint", { lng }),
+            value: style.accent ? Number.parseInt(style.accent.slice(1), 16) : null,
           },
         ],
         upload: {
@@ -201,9 +202,7 @@ export async function customize(
           if (theme) return view({ ...style, theme }, level);
         }
         if (action === "submit") {
-          const raw = fields.get("accent")?.trim() ?? "";
-          if (raw && !/^#?[0-9a-f]{6}$/i.test(raw)) return i18n.t("rankBadColor", { lng });
-          const accent = raw ? "#" + raw.replace("#", "").toUpperCase() : null;
+          const accent = fields.get("accent") ?? null;
           const background = upload
             ? await rankBackground(upload).catch(() => undefined)
             : style.background;

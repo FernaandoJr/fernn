@@ -75,7 +75,7 @@ function Board({
   const admin = valid && !!data && !!permissions;
   const available = valid && !!data && canShow(section, admin);
   const store = useDashboardStore();
-  const { search, setSearch, recent } = usePalette(section, available);
+  const { search, setSearch, recent, clearRecent } = usePalette(section, available, id);
   function content() {
     if (!valid)
       return (
@@ -149,6 +149,7 @@ function Board({
           admin={admin}
           available={available}
           recent={recent}
+          clearRecent={clearRecent}
           select={select}
           choose={choose}
           guilds={guilds}

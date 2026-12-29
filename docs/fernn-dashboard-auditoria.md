@@ -36,3 +36,11 @@ O artefato inclui as larguras de entrada em `direct.json`, visitas a cada seçã
 A comparação com a referência cobre os estados inicial e final. Em uma verificação separada, `apps/web/tests/sidebar-motion.ts` abre Painel e Recepção e controla o tempo das transições CSS do Chromium. A coleta registra a posição inicial e 16 amostras de cada sentido em passos de 1/60 s. Os seis arquivos `motion-*.json` cobrem três idiomas e dois temas. As medidas são de geometria em tempos determinados, sem estimar os quadros por segundo do dispositivo.
 
 A borda do painel percorre de 256 a 72 px. Os ícones acompanham a mudança de altura dos grupos. A suíte verifica direção, deslocamento por amostra, tamanho da marca, limites da busca e do convite, bloqueio de hover, foco, preservação dos grupos e inversão aos 100 ms. Com redução de movimento, a barra deve trocar de estado sem transição de largura. O teste também confere o retorno ao modo normal de interação.
+
+## Busca por teclado
+
+O modal usa o padrão `@reui/c-command-4`. Para reproduzir a referência, rode `pnpm dlx shadcn@latest add @reui/c-command-4` em uma cópia temporária do projeto com a configuração do shadcn. Monte o exemplo em uma rota isolada e clique em Open Command. No Chromium a 1440 × 900, o diálogo aberto mede 512 × 350 px, em x=464 e y=275. O campo ocupa 48 px e a lista admite até 300 px. O tamanho diminui ao filtrar. O exemplo original oferece 23 itens. Uma seta para baixo seleciona Inbox, a busca por Zoom encontra duas opções e Esc fecha o diálogo.
+
+A Fernn usa um único controle cmdk dentro de CommandDialog. Navegação e Ações recebem atalhos Alt+1 a Alt+8 enquanto o campo tem foco. Só opções visíveis e permitidas respondem. Recentes fica em memória, respeita o servidor selecionado e permite limpar a lista. O filtro aceita termos sem acentos, títulos de grupos e nomes localizados de comandos.
+
+Em `light-commands` e `dark-commands`, o teste usa as medidas do ReUI para o diálogo. A imagem de comparação da página inteira continua mostrando o Shadcn UI Kit para documentar a divergência intencional. Os limites de 2 px e 0,5% nos recortes permanecem. O Playwright verifica foco, seleção com a seta, Enter, Esc e a árvore acessível do modal com axe em três idiomas e dois temas. A suíte de unidade verifica os atalhos, a filtragem e a separação do histórico por servidor.

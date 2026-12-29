@@ -67,18 +67,19 @@ export function AppSidebar({
             setOpenMobile(false);
             onSearch();
           }}
-          aria-label={rail ? t("findAll") : t("quickFind")}
+          aria-label={rail ? t("findAll") : undefined}
+          aria-haspopup="dialog"
           aria-keyshortcuts="Control+k Meta+k"
           variant="outline"
           className={`mx-2 h-8 min-w-0 justify-start overflow-hidden rounded-lg border-border bg-background font-normal text-muted-foreground shadow-none transition-[margin,background-color,border-color] has-[>svg]:px-[7px] max-md:text-base group-data-[collapsible=icon]:ml-0 group-data-[collapsible=icon]:mr-0.5 group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:hover:bg-accent dark:group-data-[collapsible=icon]:bg-transparent dark:group-data-[collapsible=icon]:hover:bg-accent ${sidebarMotion}`}
         >
           <Search className="text-foreground opacity-50 transition-opacity group-data-[collapsible=icon]:opacity-100 motion-reduce:transition-none" />
           <span
-            aria-hidden
+            aria-hidden={rail}
             className={`flex min-w-0 flex-1 items-center justify-between overflow-hidden ${sidebarLabel}`}
           >
             <span className="min-w-0 overflow-hidden">{t("quickFind")}</span>
-            <Kbd className="min-w-0 overflow-hidden">⌘K</Kbd>
+            <Kbd aria-hidden className="min-w-0 overflow-hidden after:content-['⌘K']" />
           </span>
         </Button>
       </SidebarHeader>

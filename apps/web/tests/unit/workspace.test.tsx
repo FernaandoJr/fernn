@@ -131,9 +131,24 @@ it("blocks an entire export when authorization fails, and discards private data 
   expect(client.getQueryData(dashboardKey(scope))).toBeUndefined();
   expect(download).not.toHaveBeenCalled();
 });
+it("clears history on demand and isolates recent pages by server", () => {
+  const { result, rerender } = renderHook(
+    ({ key, id }: { key: Section; id: string }) => usePalette(key, true, id),
+    { initialProps: { key: "overview" as Section, id: "A" } },
+  );
+  rerender({ key: "ranking", id: "A" });
+  expect(result.current.recent).toEqual(["overview"]);
+  rerender({ key: "overview", id: "B" });
+  expect(result.current.recent).toEqual([]);
+  rerender({ key: "profile", id: "B" });
+  expect(result.current.recent).toEqual(["overview"]);
+  act(() => result.current.clearRecent());
+  expect(result.current.recent).toEqual([]);
+});
 it("keeps recent destinations in memory and ignores shortcuts while editing", () => {
   const { result, rerender } = renderHook(
-    ({ key, allowed }: { key: Section; allowed: boolean }) => usePalette(key, allowed),
+    ({ key, allowed }: { key: Section; allowed: boolean }) =>
+      usePalette(key, allowed, scope.guildId),
     { initialProps: { key: "overview" as Section, allowed: true } },
   );
   rerender({ key: "welcome", allowed: true });
@@ -221,13 +236,28 @@ it("filters the same routes by permissions, accents and keywords", async () => {
     select: vi.fn(),
     close: vi.fn(),
     recent: ["ranking" as Section],
+    clearRecent: vi.fn(),
     refresh: vi.fn(),
   };
   const { rerender } = render(<Palette {...props} admin={false} />, { wrapper });
   expect(screen.queryByRole("option", { name: pt.welcome })).toBeNull();
+  expect(screen.getAllByRole("option", { name: pt.ranking })).toHaveLength(1);
+  fireEvent.click(screen.getByRole("option", { name: pt.clearRecentPages }));
+  expect(props.clearRecent).toHaveBeenCalledOnce();
+  const input = screen.getByRole("combobox");
+  fireEvent.keyDown(input, { altKey: true, code: "Digit3" });
+  expect(props.select).not.toHaveBeenCalled();
+  fireEvent.keyDown(input, { altKey: true, code: "Digit2" });
+  expect(props.select).toHaveBeenCalledWith("ranking");
+  expect(props.close).toHaveBeenCalledOnce();
+  props.close.mockClear();
+  props.select.mockClear();
   rerender(<Palette {...props} admin />);
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "welcome" } });
-  fireEvent.click(await screen.findByRole("option", { name: pt.welcome }));
+  const welcome = await screen.findByRole("option", { name: pt.welcome });
+  fireEvent.keyDown(input, { altKey: true, code: "Digit2" });
+  expect(props.select).not.toHaveBeenCalled();
+  fireEvent.click(welcome);
   expect(props.select).toHaveBeenCalledWith("welcome");
   expect(props.close).toHaveBeenCalledOnce();
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "Second" } });

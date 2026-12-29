@@ -454,3 +454,8 @@ Aplicar as migrações antes de atualizar o bot e só então publicar o site. Um
 
 - [x] Reproduzir o salto com dois grupos abertos. Alinhar largura, espaçamento e altura em 240 ms e manter a marca com 24 px.
 - [x] Conferir as posições intermediárias, o foco, a inversão e o modo de movimento reduzido. Ver [auditoria do movimento](fernn-dashboard-auditoria.md#transição-da-barra-lateral).
+
+### Busca do painel
+
+- [x] Instalar e executar `@reui/c-command-4` em ambiente temporário. Adaptar o modal a páginas, servidores, ações e comandos da Fernn.
+- [x] Cobrir permissões e atalhos, conferir a geometria do diálogo e incluir a análise de acessibilidade na [auditoria da busca](fernn-dashboard-auditoria.md#busca-por-teclado).

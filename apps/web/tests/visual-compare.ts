@@ -71,7 +71,20 @@ export function audit(browser: string) {
     const { boxes: current } = JSON.parse(readFileSync(folder + name + ".json", "utf8")) as {
       boxes: Boxes;
     };
-    const boxes = ref.boxes;
+    const boxes = { ...ref.boxes };
+    // Only the search dialog follows @reui/c-command-4, measured in Chromium.
+    if (name.endsWith("-commands") && boxes.dialog) {
+      boxes.dialog = {
+        ...boxes.dialog,
+        width: 512,
+        height: 350,
+        x: (expected.width - 512) / 2,
+        y: (expected.height - 350) / 2,
+        radius: "8px",
+        font: "16px",
+        weight: "400",
+      };
+    }
     const deltas: Record<string, number> = {},
       pixels: Record<string, number> = {};
     function measure(
@@ -216,6 +229,8 @@ export function audit(browser: string) {
       "# Auditoria visual da Fernn",
       "",
       "O limite por recorte é de 0,5% e o limite geométrico é de 2 px. A imagem inteira inclui as diferenças de texto, avatar e dados de cada produto.",
+      "",
+      "Em light-commands e dark-commands, a geometria do modal usa @reui/c-command-4. A sobreposição da página inteira mantém a imagem original do Shadcn UI Kit.",
       "",
       "| Estado | Desvio máximo | Pior recorte | Página inteira | Imagens |",
       "| --- | --- | --- | --- | --- |",

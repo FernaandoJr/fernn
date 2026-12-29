@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import type { Section } from "./sections";
-export function usePalette(section: Section, available: boolean) {
+export function usePalette(section: Section, available: boolean, guildId: string) {
   const [search, display] = useState(false);
   const origin = useRef<HTMLElement | null>(null);
   const setSearch = useCallback((open: boolean) => {
@@ -22,11 +22,25 @@ export function usePalette(section: Section, available: boolean) {
     }
     display(open);
   }, []);
-  const [recent, setRecent] = useState<Section[]>([]);
+  const [history, setHistory] = useState<{ guild: string; items: Section[] }>({
+    guild: guildId,
+    items: [],
+  });
+  const recent = history.guild === guildId && available ? history.items : [];
+  function clearRecent() {
+    setHistory({ guild: guildId, items: [] });
+  }
   useEffect(() => {
-    if (available) setRecent((list) => [section, ...list.filter((k) => k !== section)].slice(0, 4));
-    else setRecent([]);
-  }, [section, available]);
+    setHistory((previous) => ({
+      guild: guildId,
+      items: available
+        ? [
+            section,
+            ...(previous.guild === guildId ? previous.items : []).filter((k) => k !== section),
+          ].slice(0, 6)
+        : [],
+    }));
+  }, [section, available, guildId]);
   useEffect(() => {
     const shortcut = (e: KeyboardEvent) => {
       if (
@@ -49,5 +63,5 @@ export function usePalette(section: Section, available: boolean) {
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
   }, [search, setSearch]);
-  return { recent: recent.filter((k) => k !== section), search, setSearch };
+  return { clearRecent, recent: recent.filter((k) => k !== section), search, setSearch };
 }

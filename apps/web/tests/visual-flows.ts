@@ -57,6 +57,19 @@ export async function auditFlows(page: Page, db: Pool, id: string) {
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
           .analyze();
         expect(axe.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
+        await page.keyboard.press("Control+k");
+        const dialog = page.getByRole("dialog", { name: labels.findAll });
+        await expect(dialog.getByRole("combobox")).toBeFocused();
+        await expect(dialog).toBeInViewport({ ratio: 1 });
+        const paletteAudit = await new AxeBuilder({ page })
+          .include("[role=dialog]")
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+          .analyze();
+        expect(paletteAudit.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual(
+          [],
+        );
+        await page.keyboard.press("Escape");
+        await expect(dialog).toBeHidden();
         const observed = [];
         for (const key of groups.flatMap((g) => g.items)) {
           await page.evaluate(
@@ -94,7 +107,11 @@ export async function auditFlows(page: Page, db: Pool, id: string) {
   await page.keyboard.press("Control+k");
   const palette = page.getByRole("dialog", { name: en.findAll });
   await expect(palette).toBeVisible();
+  await expect(palette.locator("[cmdk-root]")).toHaveCount(1);
+  const options = palette.getByRole("option");
+  await expect(options.first()).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowDown");
+  await expect(options.nth(1)).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Escape");
   await expect(search).toBeFocused();
   await page.getByLabel(en.hideGuide).click();

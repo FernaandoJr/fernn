@@ -107,7 +107,7 @@ const signatures = Object.entries(reference).map(([key, value]) => {
 });
 const output = "src/i18n/resources.d.ts";
 const definitions = await format(
-  `// Gerado por bun run i18n:generate.
+  `// Gerado por pnpm run i18n:generate.
 import "i18next";
 declare module "i18next" {
  interface CustomTypeOptions {
@@ -125,7 +125,7 @@ else if (
   !existsSync(output) ||
   readFileSync(output, "utf8").replaceAll("\r\n", "\n") !== definitions
 )
-  problems.push("Atualize os tipos com bun run i18n:generate.");
+  problems.push("Atualize os tipos com pnpm run i18n:generate.");
 
 if (problems.length) {
   console.error(problems.join("\n"));

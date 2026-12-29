@@ -1,4 +1,4 @@
-// Gerado por bun run i18n:generate.
+// Gerado por pnpm run i18n:generate.
 import "i18next";
 declare module "i18next" {
   interface CustomTypeOptions {

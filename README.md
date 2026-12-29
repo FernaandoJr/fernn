@@ -22,9 +22,9 @@ Cada idioma tem um arquivo [common.json](src/i18n/locales/pt-BR/common.json) com
 
 Para adicionar um idioma, crie `src/i18n/locales/<idioma>/common.json` a partir do [inglês](src/i18n/locales/en-US/common.json) e registre o catálogo em [src/i18n/index.ts](src/i18n/index.ts). Preserve as variáveis e seus formatos nas traduções. Inclua também o idioma no enum em `src/database/schema.ts` e gere uma migração.
 
-- Execute `bun run i18n:generate` ao adicionar ou remover chaves ou alterar parâmetros. Inclua o arquivo de tipos gerado no commit.
-- Execute `bun run i18n:check` para validar os catálogos, os usos das chaves e os tipos. O CI também roda essa verificação.
-- Use `bun run check` para validar o projeto inteiro. Mudanças em nomes ou descrições exigem atualizar o registro no Discord. Mudanças nas respostas exigem reiniciar o processo com a nova compilação.
+- Execute `pnpm run i18n:generate` ao adicionar ou remover chaves ou alterar parâmetros. Inclua o arquivo de tipos gerado no commit.
+- Execute `pnpm run i18n:check` para validar os catálogos, os usos das chaves e os tipos. O CI também roda essa verificação.
+- Use `pnpm run check` para validar o projeto inteiro. Mudanças em nomes ou descrições exigem atualizar o registro no Discord. Mudanças nas respostas exigem reiniciar o processo com a nova compilação.
 
 ## Comandos disponíveis
 
@@ -244,11 +244,11 @@ Cada painel aceita ações do autor na mesma mensagem, canal e servidor. O paine
 - [Prévia](src/commands/preview.ts) demonstra como compor uma interface com as mensagens dos três catálogos. O texto de exemplo é transitório.
 - [Ícones](assets/emojis) contém os três PNGs de 128 × 128 para sucesso, aviso e erro. Os demais cartões mostram apenas o título da tela, quando houver, e o conteúdo. Os emojis pertencem à aplicação. O painel usa símbolos Unicode se os ícones estiverem indisponíveis.
 
-Para verificar o que falta, rode `bun run emojis:sync` e `bun run commands:diff`. Depois de conferir a aplicação e o servidor, use os comandos abaixo. A sincronização dos emojis só cria os nomes ausentes e mantém os demais. Para desativar a prévia, remova `FERNN_PREVIEW`, reinicie o processo e revise `commands:diff` antes de aplicar `commands:sync`.
+Para verificar o que falta, rode `pnpm run emojis:sync` e `pnpm run commands:diff`. Depois de conferir a aplicação e o servidor, use os comandos abaixo. A sincronização dos emojis só cria os nomes ausentes e mantém os demais. Para desativar a prévia, remova `FERNN_PREVIEW`, reinicie o processo e revise `commands:diff` antes de aplicar `commands:sync`.
 
 ```sh
-bun run emojis:sync --apply ID_DA_APLICACAO
-bun run commands:deploy --apply ID_DA_APLICACAO
+pnpm run emojis:sync --apply ID_DA_APLICACAO
+pnpm run commands:deploy --apply ID_DA_APLICACAO
 ```
 
 ## Permissões
@@ -271,11 +271,11 @@ O bot inicia uma resposta privada antes de consultar o membro e o próprio bot n
 
 ## Preparação
 
-Instale Node.js conforme `.node-version` e Bun 1.3.14. O Node executa o bot e o Vitest. O Bun instala as dependências e inicia os scripts.
+Instale Node.js conforme `.node-version` e pnpm 12.31.0. O Node executa o bot e o Vitest. O pnpm instala as dependências e inicia os scripts.
 
 ```sh
-bun ci
-bun run check
+pnpm install --frozen-lockfile
+pnpm run check
 ```
 
 Os testes funcionam sem token. Para conectar o bot, crie um arquivo local `.env` a partir de `.env.example` e configure as variáveis abaixo.
@@ -311,9 +311,9 @@ Em desenvolvimento, o bot usa `fernn_dev_app` em `fernn_dev`. A migração usa o
 Gere o SQL quando alterar [o esquema](src/database/schema.ts), confira os arquivos em `drizzle/migrations` e inclua o SQL e os metadados no Git. O Drizzle Kit lê apenas o esquema local. Para aplicar o SQL, use o comando de migração com o caminho do perfil. Exemplo em PowerShell para os perfis locais da Square Cloud.
 
 ```powershell
-bun run db:generate
-bun run db:check
-bun run db:migrate "$env:LOCALAPPDATA\Fernn\postgres\fernn_dev_migrate.env"
+pnpm run db:generate
+pnpm run db:check
+pnpm run db:migrate "$env:LOCALAPPDATA\Fernn\postgres\fernn_dev_migrate.env"
 ```
 
 O bot sincroniza a lista de servidores ao ficar pronto, ao entrar ou sair de um servidor e ao retomar a conexão. Cada banco corresponde a uma única instância do bot com a lista completa de servidores. A coluna `guilds.left_at` marca a saída e permite recuperar as preferências de `guild_settings` em uma nova entrada. O banco guarda o ID de usuário em `user_settings` apenas quando há uma preferência explícita.
@@ -321,9 +321,9 @@ O bot sincroniza a lista de servidores ao ficar pronto, ao entrar ou sair de um 
 Use IDs numéricos do Discord no lugar dos exemplos abaixo. As opções são `pt-BR`, `en-US`, `es-ES` e `reset`. Para o servidor, use um ID já sincronizado.
 
 ```sh
-bun run db:language guild ID_DO_SERVIDOR pt-BR
-bun run db:language user ID_DO_USUARIO es-ES
-bun run db:language user ID_DO_USUARIO reset
+pnpm run db:language guild ID_DO_SERVIDOR pt-BR
+pnpm run db:language user ID_DO_USUARIO es-ES
+pnpm run db:language user ID_DO_USUARIO reset
 ```
 
 As preferências são recarregadas a cada minuto. Se o servidor PostgreSQL ficar indisponível, o bot mantém a última leitura em memória e tenta novamente em intervalos de 1 a 60 segundos. O `/ping` independe da conexão. Um perfil inválido ou ilegível impede a inicialização para evitar conectar ao ambiente errado.
@@ -333,15 +333,15 @@ As preferências são recarregadas a cada minuto. Se o servidor PostgreSQL ficar
 Desative qualquer instância antiga que registre comandos da mesma aplicação. Primeiro, confira os registros globais e de todos os servidores acessíveis ao bot.
 
 ```sh
-bun run commands:list
-bun run commands:diff
+pnpm run commands:list
+pnpm run commands:diff
 ```
 
 Sem argumentos, `commands:sync`, `commands:deploy` e `commands:clear` apenas mostram as ações previstas. Para aplicar uma delas, acrescente `--apply` seguido do ID numérico da aplicação. O exemplo abaixo sincroniza a aplicação inteira.
 
 ```sh
-bun run commands:sync --apply ID_DA_APLICACAO
-bun run commands:diff
+pnpm run commands:sync --apply ID_DA_APLICACAO
+pnpm run commands:diff
 ```
 
 - `sync` remove comandos obsoletos, inclusive cópias locais obsoletas, e atualiza o registro global e a prévia habilitada.
@@ -353,21 +353,21 @@ A ferramenta valida a identidade da aplicação e lê todos os escopos antes da 
 ## Execução
 
 ```sh
-bun run dev
+pnpm run dev
 ```
 
 Em produção, compile e inicie o processo com os comandos abaixo. O evento `client.ready` confirma a conexão. A inicialização nunca modifica o registro de comandos.
 
 ```sh
-bun run build
-bun run start
+pnpm run build
+pnpm run start
 ```
 
 Use Ctrl+C para encerrar. O processo local permanece online enquanto o computador e a conexão estiverem ativos.
 
 ## Validação
 
-| Script com `bun run`            | Finalidade                                                            |
+| Script com `pnpm run`           | Finalidade                                                            |
 | ------------------------------- | --------------------------------------------------------------------- |
 | `check`                         | Formatação, lint, tipos, cobertura, build e auditoria de dependências |
 | `test`, `test:watch`, `test:ui` | Suíte completa, modo contínuo e interface do Vitest                   |
@@ -380,4 +380,4 @@ O GitHub Actions executa as verificações em pushes e pull requests. A cobertur
 
 A suíte local aplica as migrações em PostgreSQL em memória com PGlite. O CI executa os mesmos testes em um serviço PostgreSQL 18 temporário e verifica se o esquema está em dia com as migrações. Para repetir a segunda execução localmente, forneça `TEST_DATABASE_URL` apontando para um banco descartável vazio em `127.0.0.1`, com banco e usuário `fernn_test`. Os testes não usam os perfis da Square Cloud.
 
-O Dependabot tem configuração semanal para Bun e GitHub Actions. O GitHub lê essa configuração da branch padrão.
+O Dependabot tem configuração semanal para pnpm e GitHub Actions. O GitHub lê essa configuração da branch padrão.

@@ -1,0 +1,56 @@
+packages:
+  - apps/*
+  - packages/*
+
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false
+  esbuild: false
+
+# Exact versions and integrity verified against the previous lockfile.
+minimumReleaseAgeExclude:
+  - "@hookform/resolvers@7.0.37"
+  - "@oxc-parser/binding-android-arm-eabi@0.165.1"
+  - "@oxc-parser/binding-android-arm64@0.165.1"
+  - "@oxc-parser/binding-darwin-arm64@0.165.1"
+  - "@oxc-parser/binding-darwin-x64@0.165.1"
+  - "@oxc-parser/binding-freebsd-x64@0.165.1"
+  - "@oxc-parser/binding-linux-arm-gnueabihf@0.165.1"
+  - "@oxc-parser/binding-linux-arm-musleabihf@0.165.1"
+  - "@oxc-parser/binding-linux-arm64-gnu@0.165.1"
+  - "@oxc-parser/binding-linux-arm64-musl@0.165.1"
+  - "@oxc-parser/binding-linux-ppc64-gnu@0.165.1"
+  - "@oxc-parser/binding-linux-riscv64-gnu@0.165.1"
+  - "@oxc-parser/binding-linux-riscv64-musl@0.165.1"
+  - "@oxc-parser/binding-linux-s390x-gnu@0.165.1"
+  - "@oxc-parser/binding-linux-x64-gnu@0.165.1"
+  - "@oxc-parser/binding-linux-x64-musl@0.165.1"
+  - "@oxc-parser/binding-openharmony-arm64@0.165.1"
+  - "@oxc-parser/binding-win32-arm64-msvc@0.165.1"
+  - "@oxc-parser/binding-win32-ia32-msvc@0.165.1"
+  - "@oxc-parser/binding-win32-x64-msvc@0.165.1"
+  - "@oxlint/binding-android-arm-eabi@1.100.0"
+  - "@oxlint/binding-android-arm64@1.100.0"
+  - "@oxlint/binding-darwin-arm64@1.100.0"
+  - "@oxlint/binding-darwin-x64@1.100.0"
+  - "@oxlint/binding-freebsd-x64@1.100.0"
+  - "@oxlint/binding-linux-arm-gnueabihf@1.100.0"
+  - "@oxlint/binding-linux-arm-musleabihf@1.100.0"
+  - "@oxlint/binding-linux-arm64-gnu@1.100.0"
+  - "@oxlint/binding-linux-arm64-musl@1.100.0"
+  - "@oxlint/binding-linux-ppc64-gnu@1.100.0"
+  - "@oxlint/binding-linux-riscv64-gnu@1.100.0"
+  - "@oxlint/binding-linux-riscv64-musl@1.100.0"
+  - "@oxlint/binding-linux-s390x-gnu@1.100.0"
+  - "@oxlint/binding-linux-x64-gnu@1.100.0"
+  - "@oxlint/binding-linux-x64-musl@1.100.0"
+  - "@oxlint/binding-openharmony-arm64@1.100.0"
+  - "@oxlint/binding-win32-arm64-msvc@1.100.0"
+  - "@oxlint/binding-win32-ia32-msvc@1.100.0"
+  - "@oxlint/binding-win32-x64-msvc@1.100.0"
+  - "@tabler/icons-react@3.63.0"
+  - "@tabler/icons@3.63.0"
+  - "oxc-parser@0.165.1"
+  - "oxlint@1.100.0"
+  - "react-resizable-panels@4.28.2"
+  - "@oxc-project/types@0.165.1"

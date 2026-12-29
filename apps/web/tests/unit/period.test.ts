@@ -1,6 +1,17 @@
 import { expect, it } from "vitest";
 import { period, dayMs, dateKey, inPeriod, previous, delta } from "@/features/dashboard/period";
 import { asCsv } from "@/features/dashboard/csv";
+import { exportKey } from "@/features/dashboard/queries";
+it("partitions exports by account, server, dates, source and UTC", () => {
+  const scope = { actorId: "person", guildId: "server" };
+  const dates = period("7d", 100);
+  const key = exportKey(scope, true, dates);
+  expect(key).toEqual(["export", "person", "server", "activity", 94, 101, "UTC"]);
+  expect(exportKey(scope, false, dates)).not.toEqual(key);
+  expect(exportKey(scope, true, previous(dates))).not.toEqual(key);
+  expect(exportKey({ ...scope, actorId: "other" }, true, dates)).not.toEqual(key);
+  expect(exportKey({ ...scope, guildId: "other" }, true, dates)).not.toEqual(key);
+});
 const today = Date.parse("2024-03-01") / dayMs;
 it("compares equal UTC intervals across leap days", () => {
   const p = period("previous", today);

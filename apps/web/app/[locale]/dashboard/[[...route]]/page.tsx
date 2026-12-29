@@ -1,4 +1,5 @@
-import { notFound } from "next/navigation";
+import { period } from "@/features/dashboard/period";
+import { notFound, redirect } from "next/navigation";
 import { snowflake } from "@fernn/contract";
 import { isSection } from "@/features/dashboard/sections";
 import { cookies } from "next/headers";
@@ -24,7 +25,7 @@ export default async function Page({
   searchParams,
 }: {
   params: RouteParams;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; range?: string | string[] }>;
 }) {
   const { route } = await params;
   if (
@@ -36,9 +37,16 @@ export default async function Page({
     notFound();
   const locale = language((await params).locale),
     t = translate(locale);
+  const paramsQuery = await searchParams;
+  const filter = paramsQuery.range;
+  if (filter !== undefined && !paramsQuery.error) {
+    const validated = period(typeof filter === "string" ? filter : null);
+    if (validated.key !== "custom" && filter !== validated.key)
+      redirect("/" + [locale, "dashboard", ...(route ?? [])].join("/") + "?range=30d");
+  }
   const user = await identity().catch(() => undefined);
   const servers = user ? await listGuilds(user).catch(() => null) : null;
-  const error = user === undefined || !!(await searchParams).error || (!!user && !servers);
+  const error = user === undefined || !!paramsQuery.error || (!!user && !servers);
   const prefs = await cookies();
   if (user && servers && !route) {
     const [last, actor] = prefs.get("fernn_server")?.value.split(".") ?? [];

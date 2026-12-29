@@ -118,4 +118,88 @@ export async function auditFlows(page: Page, db: Pool, id: string) {
   await page.evaluate(() => {
     document.documentElement.style.zoom = "";
   });
+  await auditWorkspace(page, db, id);
+}
+
+async function auditWorkspace(page: Page, db: Pool, id: string) {
+  const header = page.locator("header");
+  const selector = header.getByRole("combobox", { name: en.server });
+  const root = "/en-US/dashboard";
+  const preference = async () =>
+    (await page.context().cookies()).find((c) => c.name === "fernn_server")?.value;
+  await db.query("UPDATE bridge.heartbeat SET seen=now()");
+  await expect(header.locator("button")).toHaveCount(6);
+  for (const [i, icon] of [
+    ".lucide-panel-left-close",
+    ".lucide-chevrons-up-down",
+    ".lucide-bell",
+    ".lucide-sun",
+    "svg",
+    "[data-slot=avatar]",
+  ].entries()) {
+    await expect(header.locator("button").nth(i).locator(icon).first()).toBeVisible();
+  }
+  await expect(header.locator("button").nth(4)).toHaveAccessibleName("EN · " + en.language);
+  await selector.click();
+  await page.getByRole("option", { name: "Invite only" }).click();
+  const invite = "323456789012345678";
+  await expect.poll(preference).toBe(invite + ".234567890123456789");
+  await page.goto(root);
+  await expect(selector).toHaveAttribute("title", "Invite only");
+  const link = page.locator("main a");
+  await expect(link).toHaveAttribute("href", /guild_id=323456789012345678/);
+  await page.route(
+    (url) => url.hostname === "discord.com" && url.searchParams.get("guild_id") === invite,
+    (route) => route.fulfill({ contentType: "text/html", body: "<main>Cancel</main>" }),
+  );
+  await link.click();
+  await expect(page).toHaveURL(/^https:\/\/discord\.com\/oauth2\/authorize/);
+  await page.goBack();
+  await expect(selector).toHaveAttribute("title", "Invite only");
+  await page.goto(root + "/" + id + "/welcome?range=bad");
+  await expect(page).toHaveURL(root + "/" + id + "/welcome?range=30d");
+  await expect(selector).toHaveAttribute("title", "Installed");
+  await expect(page.locator("main h1")).toHaveText(en.welcome);
+  await expect(page.locator("main textarea").first()).toBeVisible();
+  await expect(page.locator("[data-slot=chart]")).toHaveCount(0);
+  await page.keyboard.press("Control+k");
+  const palette = page.getByRole("dialog", { name: en.findAll });
+  await palette.getByRole("combobox").fill(en.moderation);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main h1")).toHaveText(en.moderation);
+  await page.goto(root + "/423456789012345678/overview");
+  await expect(page.getByRole("alert").filter({ hasText: en.denied })).toBeVisible();
+  await expect.poll(preference).toBeUndefined();
+  await page.setViewportSize({ width: 390, height: 812 });
+  await page.goto(root + "/" + id + "/overview");
+  await expect(page.getByText(en.checkHealth)).toBeVisible();
+  const toggle = header.getByRole("button", { name: en.toggleSidebar });
+  const drawer = page.getByRole("dialog", { name: en.menu });
+  const cdp = await page.context().newCDPSession(page);
+  const times = [];
+  try {
+    await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
+    for (let i = 0; i < 3; i++) {
+      const rect = (await toggle.boundingBox())!;
+      const start = Date.now();
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }],
+      });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await expect(drawer).toBeVisible();
+      times.push(Date.now() - start);
+      await expect(drawer.getByRole("navigation", { name: en.menu })).toHaveCount(1);
+      const tree = await drawer.ariaSnapshot();
+      expect(tree).toContain(en.overview);
+      writeFileSync(
+        "test-results/audit/interactions.json",
+        JSON.stringify({ touchToVisibleMs: times, tree }, null, 2),
+      );
+      await page.keyboard.press("Escape");
+      await expect(toggle).toBeFocused();
+    }
+  } finally {
+    await cdp.detach();
+  }
 }

@@ -15,6 +15,7 @@ export function revoke(client: ReturnType<typeof useQueryClient>, scope: Scope, 
     query.setState({ data: undefined, dataUpdatedAt: 0, status: "error", error });
   }
   client.removeQueries({ queryKey: ["batch", scope.actorId, scope.guildId] });
+  client.removeQueries({ queryKey: ["export", scope.actorId, scope.guildId] });
   if (
     document.cookie
       .split("; ")

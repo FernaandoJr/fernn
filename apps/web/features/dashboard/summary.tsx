@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Scope } from "./api";
 import type { Section } from "./sections";
 import { useSlice } from "./selectors";
@@ -49,6 +49,7 @@ export function Summary({
               {ranking.slice(0, 4).map((row) => (
                 <div className="flex items-center gap-2 text-sm" key={row.id}>
                   <Avatar className="size-7">
+                    <AvatarImage src={row.avatar} alt="" />
                     <AvatarFallback className="text-xs">{row.name.slice(0, 2)}</AvatarFallback>
                   </Avatar>
                   <span className="truncate">{row.name}</span>
@@ -101,7 +102,14 @@ export function Summary({
                 key={row.createdAt + i}
                 className="flex flex-wrap justify-between gap-1 border-t border-border py-2 text-sm"
               >
-                <span>{labels[row.action] ?? row.action}</span>
+                <span>
+                  {labels[row.action] ?? row.action}
+                  {row.actorId && (
+                    <small className="ml-2">
+                      {t("actor")} · {row.actorId}
+                    </small>
+                  )}
+                </span>
                 <time dateTime={row.createdAt} className="text-xs text-muted-foreground">
                   {new Date(row.createdAt).toLocaleString(locale, { timeZone: "UTC" })} UTC
                 </time>

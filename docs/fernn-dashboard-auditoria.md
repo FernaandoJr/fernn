@@ -22,3 +22,11 @@ As capturas da [demonstração pública](https://shadcnuikit.com/dashboard/proje
 Para reproduzir a matriz, use o ambiente isolado da etapa de Playwright em `.github/workflows/ci.yml`. Execute `pnpm run web:test` após preparar os serviços simulados e o artefato compilado. A execução normal aponta para o servidor de teste da CI em localhost. Nunca aponte a suíte autenticada para produção.
 
 Para revisar uma mudança intencional, compare lado a lado, abra a sobreposição e confira o mapa. Verifique separadamente as alterações em rótulos e dados. Uma atualização da referência exige nova captura identificada, três medições e revisão da alteração no PR. O teste não regrava a referência.
+
+## Como interpretar as medições
+
+Na [primeira execução completa do Linux](https://github.com/FernaandoJr/fernn/actions/runs/52580108128), o desvio máximo em 2.168 medidas foi 1 px. O recorte com mais divergências entre os 386 avaliados atingiu 0,2552%. A diferença da página inteira em 1440 px ficou entre 5,28% e 5,95%, incluindo os elementos específicos da Fernn.
+
+No mesmo cenário do [painel anterior](https://github.com/FernaandoJr/fernn/actions/runs/52558099263), a transferência subiu de 635.593 para 774.032 bytes (+21,8%). O teste aceita até 1,6 MB e verifica o deslocamento acumulado de layout (CLS), que ficou em zero. A navegação entre seções usou uma leitura. Os valores dependem da versão do navegador, do ambiente e do conteúdo. Consulte o [PR #12](https://github.com/FernaandoJr/fernn/pull/12) para os resultados da última revisão.
+
+O artefato inclui as larguras de entrada em `direct.json`, visitas a cada seção em `sections-*.json` e a árvore acessível da gaveta em `interactions.json`. Os tempos de abertura incluem o envio do toque emulado e a espera do Playwright pela visibilidade. Servem para investigar regressões em execuções equivalentes. A varredura axe e a árvore acessível cobrem verificações automatizadas. A experiência com áudio em leitores de tela e em aparelhos físicos exige verificação manual.

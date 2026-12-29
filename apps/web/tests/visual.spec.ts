@@ -52,6 +52,7 @@ test("authenticated visual contract", async ({ page, baseURL }) => {
     });
     await page.route("**/api/dashboard/*", async (route) => {
       const action = route.request().postDataJSON() as { kind: string };
+      expect(["read", "notice"]).toContain(action.kind);
       if (action.kind === "notice") {
         data.admin!.inbox!.items[0]!.read = true;
         data.admin!.inbox!.unread = 0;
@@ -157,7 +158,10 @@ test("authenticated visual contract", async ({ page, baseURL }) => {
                 .getByRole("menu")
                 .evaluateAll((list) => list.map((m) => m.getBoundingClientRect().x));
               expect(menus).toHaveLength(2);
-              expect(new Set(menus).size).toBe(2);
+              const submenu = await page
+                .getByRole("menuitem", { name: en.profile, exact: true })
+                .evaluate((el) => el.closest('[role="menu"]')!.getBoundingClientRect().x);
+              expect(submenu).toBeLessThan(Math.max(...menus));
               await page.keyboard.press("Escape");
             }
             if (name === "stores")

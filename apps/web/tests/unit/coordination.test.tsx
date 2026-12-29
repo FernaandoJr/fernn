@@ -15,7 +15,7 @@ import {
   useGuildPermissions,
   useStatistics,
 } from "@/features/dashboard/selectors";
-import { dashboardKey } from "@/features/dashboard/queries";
+import { dashboardKey, exportKey } from "@/features/dashboard/queries";
 import { DashboardStoreProvider, useDashboardStore } from "@/stores/dashboard";
 import { dashboardData } from "../fixtures/dashboard";
 vi.mock("@/lib/http/client", () => ({ postJSON: vi.fn() }));
@@ -91,6 +91,30 @@ it("shares six slices, cancels an earlier read, rejects a second submit and igno
   expect(client.getQueryData(key)).toEqual(next);
   expect(send).toHaveBeenCalledTimes(2);
 });
+it("keeps the original server and its drafts when a delayed B read arrives after A → B → A", async () => {
+  const { result, rerender, client } = setup();
+  const later = Promise.withResolvers<unknown>();
+  send.mockReturnValueOnce(later.promise);
+  const draft = { base: card, changes: { accent: card.accent }, post: "newPost" };
+  result.current.store.getState().mark(scope.guildId, "card", draft);
+  rerender(other);
+  expect(result.current.query.data).toBeUndefined();
+  expect(result.current.admin).toBeUndefined();
+  await waitFor(() => expect(send).toHaveBeenCalledOnce());
+  rerender(scope);
+  expect(result.current.query.data).toEqual(data);
+  expect(send.mock.calls[0]?.[2]?.aborted).toBe(true);
+  await act(async () => {
+    later.resolve({
+      ok: true,
+      data: { ...data, admin: undefined, server: { ...data.server, id: other.guildId } },
+    });
+    await later.promise;
+  });
+  expect(result.current.admin).toBe(true);
+  expect(client.getQueryData(key)).toEqual(data);
+  expect(result.current.store.getState().drafts[scope.guildId]?.card).toBe(draft);
+});
 it("keeps later edits and isolates a write completing on another server", async () => {
   const { result, client, rerender } = setup();
   const draft = { base: card, changes: { accent: card.accent }, post: "newPost" };
@@ -118,6 +142,9 @@ it.each(["read", "write"])("purges cached data and drafts on denied %s", async (
   result.current.store
     .getState()
     .mark(scope.guildId, "card", { base: card, changes: { accent: card.accent }, post: "newPost" });
+  const download = exportKey(scope, true, { start: 5, end: 12 });
+  client.setQueryData(download, data.admin!.activity);
+  expect(client.getQueryData(download)).toBeDefined();
   send.mockRejectedValueOnce(new ApiError("denied"));
   if (source === "read") act(() => result.current.query.refresh());
   else
@@ -127,6 +154,7 @@ it.each(["read", "write"])("purges cached data and drafts on denied %s", async (
   await waitFor(() => expect(client.getQueryData(key)).toBeUndefined());
   expect(result.current.query.data).toBeUndefined();
   expect(result.current.store.getState().drafts).toEqual({});
+  expect(client.getQueryData(download)).toBeUndefined();
   expect(send).toHaveBeenCalledTimes(1);
 });
 it("drops admin drafts while preserving personal changes", async () => {

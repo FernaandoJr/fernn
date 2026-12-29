@@ -3,6 +3,21 @@ import { requestDashboard, type Scope } from "./api";
 import { ApiError } from "@/lib/http/errors";
 export const dashboardKey = ({ actorId, guildId }: Scope) =>
   ["dashboard", actorId, guildId, "snapshot"] as const;
+export function exportKey(
+  { actorId, guildId }: Scope,
+  server: boolean,
+  range: { start: number; end: number },
+) {
+  return [
+    "export",
+    actorId,
+    guildId,
+    server ? "activity" : "xp",
+    range.start,
+    range.end,
+    "UTC",
+  ] as const;
+}
 export const writeKey = ({ actorId, guildId }: Scope) => ["write", actorId, guildId] as const;
 export function canWrite(client: QueryClient, scope: Scope) {
   return client.isMutating({ mutationKey: writeKey(scope) }) === 0;

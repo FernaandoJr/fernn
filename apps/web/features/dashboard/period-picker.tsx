@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { requestDashboard, type Scope } from "./api";
 import { apiError, ApiError, asFailure } from "@/lib/http/errors";
+import { exportKey } from "./queries";
 import { revoke } from "./use-dashboard";
 import { useLocale, useTranslations } from "next-intl";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
@@ -49,11 +50,24 @@ export function PeriodPicker({
     const controller = new AbortController();
     setTask(controller);
     try {
-      const fresh = await requestDashboard(scope, { kind: "read" }, controller.signal);
+      const confirmed = await client.fetchQuery({
+        queryKey: exportKey(scope, server, p),
+        staleTime: 0,
+        gcTime: 0,
+        retry: false,
+        networkMode: "always",
+        queryFn: async ({ signal }) => {
+          const fresh = await requestDashboard(
+            scope,
+            { kind: "read" },
+            AbortSignal.any([signal, controller.signal]),
+          );
+          const days = server ? fresh.admin?.activity : fresh.history;
+          if (!days) throw new ApiError("denied");
+          return inPeriod<DailyActivity | History>(days, p);
+        },
+      });
       if (controller.signal.aborted) return;
-      const days = server ? fresh.admin?.activity : fresh.history;
-      if (!days) throw new ApiError("denied");
-      const confirmed = inPeriod<DailyActivity | History>(days, p);
       if (!confirmed.length) throw new ApiError("conflict");
       const fields = server
         ? [t("messages"), t("voiceEntries"), t("joins"), t("leaves")]

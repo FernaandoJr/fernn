@@ -50,7 +50,7 @@ export function Setup({
   refresh?: () => void;
 }) {
   const store = useDashboardStore();
-  const hidden = useStore(store, (s) => s.hidden[guild]);
+  const preference = useStore(store, (s) => s.hidden[guild]);
   const t = useTranslations(),
     locale = useLocale(),
     info = admin.diagnostics;
@@ -59,6 +59,7 @@ export function Setup({
   const steps = setupSteps(admin, known);
   const count = steps.filter((row) => row[2]).length,
     percent = Math.round((count / steps.length) * 100);
+  const hidden = preference ?? count === steps.length;
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       {!hidden && (

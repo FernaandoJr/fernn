@@ -96,6 +96,7 @@ export function RecordTable({ title, headers, items, filter, authorize }: Props)
     }
     return list;
   }, [query, value, sort, items, filter, locale]);
+  const filtered = !!query.trim() || !!value;
   const last = Math.max(0, Math.ceil(rows.length / pagination.pageSize) - 1);
   if (pagination.pageIndex > last) setPagination({ ...pagination, pageIndex: last });
   const active = rows.find((r) => r.id === current);
@@ -141,7 +142,7 @@ export function RecordTable({ title, headers, items, filter, authorize }: Props)
     onPaginationChange: setPagination,
   });
   return (
-    <div ref={root} className="flex min-w-0 flex-col gap-3">
+    <div ref={root} className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold">{title}</h2>
         <Label className="text-xs text-muted-foreground">
@@ -163,7 +164,7 @@ export function RecordTable({ title, headers, items, filter, authorize }: Props)
           value={query}
           aria-label={t("searchTable")}
           placeholder={t("searchTable")}
-          className="min-w-36 flex-1 md:max-w-72"
+          className="min-w-0 w-full h-12 md:h-10 md:min-w-48 md:flex-1 md:max-w-72"
           onChange={(e) => {
             setQuery(e.target.value);
             reset();
@@ -230,8 +231,8 @@ export function RecordTable({ title, headers, items, filter, authorize }: Props)
           {t(selected.length ? "exportSelected" : "downloadCsv")} ({output.length})
         </Button>
       </div>
-      <div className="overflow-hidden rounded-lg border border-border">
-        <Table aria-label={title} className="min-w-max [&_tr]:border-border">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
+        <Table aria-label={title} className="min-w-max tabular-nums [&_tr]:border-border">
           <TableHeader className="bg-muted">
             {table.getHeaderGroups().map((g) => (
               <TableRow key={g.id}>
@@ -265,7 +266,7 @@ export function RecordTable({ title, headers, items, filter, authorize }: Props)
                         }}
                       >
                         <FlexRender header={h} />
-                        <Icon className="size-3.5" />
+                        <Icon className="size-4 text-muted-foreground" />
                       </Button>
                     </TableHead>
                   );
@@ -300,7 +301,7 @@ export function RecordTable({ title, headers, items, filter, authorize }: Props)
                       {j === 0 ? (
                         <Button
                           variant="link"
-                          className="h-auto max-w-60 justify-start truncate p-0 text-foreground"
+                          className="h-auto max-md:min-h-12 max-w-60 justify-start truncate p-0 text-foreground"
                           onClick={(e) => {
                             focus.current = e.currentTarget;
                             open(r.id);
@@ -346,7 +347,7 @@ export function RecordTable({ title, headers, items, filter, authorize }: Props)
             {!rows.length && (
               <TableRow>
                 <TableCell colSpan={columns.length + 2} className="h-24 text-center">
-                  {t("empty")}
+                  {t(filtered ? "noMatches" : "empty")}
                 </TableCell>
               </TableRow>
             )}

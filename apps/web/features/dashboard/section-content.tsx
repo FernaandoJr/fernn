@@ -1,5 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
+import { ActionRequired } from "./setup";
 import { Summary } from "./summary";
 import { memo } from "react";
 import dynamic from "next/dynamic";
@@ -85,13 +86,14 @@ export const SectionContent = memo(function SectionContent({
       data-testid="dashboard-section"
       className="flex min-w-0 flex-col gap-4 [&_small]:text-muted-foreground"
     >
+      {overview && diagnostic && <ActionRequired info={diagnostic} select={select} />}
       {(overview || stats) && <Totals scope={scope} stats={stats} />}
-      <div className="flex min-w-0 flex-col gap-4 px-4">
+      <div className="flex min-w-0 flex-col gap-4 md:gap-6">
         {section === "profile" && <Profile scope={scope} />}
         {overview && <Summary scope={scope} select={select} refresh={refresh} />}
         {section === "profile" && <ExperienceChart scope={scope} />}
         {stats && <ServerCharts scope={scope} />}
-        {(overview || section === "ranking") && <Ranking scope={scope} />}
+        {section === "ranking" && <Ranking scope={scope} />}
         {!overview &&
           !stats &&
           section !== "ranking" &&

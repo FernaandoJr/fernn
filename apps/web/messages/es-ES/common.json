@@ -340,5 +340,12 @@
   "noticeEmpty": "Sin avisos en los últimos 30 días.",
   "noticeSolved": "Resuelto",
   "noticeUnread": "{count} sin leer",
-  "noticeFailure": "No se pudo confirmar la lectura. Actualiza el panel."
+  "noticeFailure": "No se pudo confirmar la lectura. Actualiza el panel.",
+  "viewRanking": "Ver clasificación",
+  "nextLevel": "Siguiente nivel · {level}",
+  "remainingXp": "Faltan {count, number} XP",
+  "noMatches": "No hay resultados para estos filtros.",
+  "chooseImage": "Elegir imagen",
+  "noFile": "Ningún archivo seleccionado",
+  "numberRange": "Usa un número entero entre {min, number} y {max, number}."
 }

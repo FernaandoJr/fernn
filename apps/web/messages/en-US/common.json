@@ -340,5 +340,12 @@
   "noticeEmpty": "No notices in the last 30 days.",
   "noticeSolved": "Resolved",
   "noticeUnread": "{count} unread",
-  "noticeFailure": "Could not confirm read status. Refresh the dashboard."
+  "noticeFailure": "Could not confirm read status. Refresh the dashboard.",
+  "viewRanking": "View leaderboard",
+  "nextLevel": "Next level · {level}",
+  "remainingXp": "{count, number} XP to go",
+  "noMatches": "No results match these filters.",
+  "chooseImage": "Choose image",
+  "noFile": "No file selected",
+  "numberRange": "Enter a whole number between {min, number} and {max, number}."
 }

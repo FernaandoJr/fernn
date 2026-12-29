@@ -11,12 +11,21 @@ type ChoiceProps = {
   onChange: (id: string) => void;
   emptyLabel?: string;
   compact?: boolean;
+  errorId?: string | undefined;
 };
 
 // Discord IDs and the configured enum values never use this reserved option.
 const empty = "__none__";
 
-export function Choice({ label, value, options, onChange, emptyLabel, compact }: ChoiceProps) {
+export function Choice({
+  label,
+  value,
+  options,
+  onChange,
+  emptyLabel,
+  compact,
+  errorId,
+}: ChoiceProps) {
   const id = useId();
   return (
     <Field className={compact ? "min-w-0 max-w-60" : "min-w-0"}>
@@ -31,10 +40,12 @@ export function Choice({ label, value, options, onChange, emptyLabel, compact }:
       >
         <SelectTrigger
           id={id}
+          aria-invalid={!!errorId}
+          aria-describedby={errorId}
           className={
             compact
-              ? "w-full min-w-0 bg-card text-foreground [&_[data-slot=select-value]]:truncate"
-              : "w-full min-w-0 text-base text-foreground data-[size=default]:h-11"
+              ? "w-full min-w-0 data-[size=default]:h-10 max-md:data-[size=default]:h-12 bg-card text-foreground [&_[data-slot=select-value]]:truncate"
+              : "w-full min-w-0 text-base text-foreground data-[size=default]:h-10 max-md:data-[size=default]:h-12"
           }
         >
           <SelectValue placeholder={label} />

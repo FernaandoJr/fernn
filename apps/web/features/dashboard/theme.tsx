@@ -3,12 +3,31 @@ import { createContext, useContext, useLayoutEffect, useState, type ReactNode } 
 import { GeistSans } from "geist/font/sans";
 import { Toaster } from "@/components/ui/sonner";
 
-const panel =
-  "antialiased [&_.border]:border-border [&_button.border]:border-input motion-reduce:[&_*]:transition-none motion-reduce:[&_*]:animate-none [--color-sidebar-foreground:var(--color-foreground)] [--color-sidebar-primary:var(--color-primary)] [--color-sidebar-primary-foreground:var(--color-primary-foreground)] [--color-sidebar-border:var(--color-border)] [--color-sidebar-accent:var(--color-accent)] [--color-sidebar-accent-foreground:var(--color-foreground)] [--color-sidebar-ring:var(--color-ring)] [--color-card-foreground:var(--color-foreground)] [--color-popover-foreground:var(--color-foreground)] [--color-secondary-foreground:var(--color-foreground)] [--color-accent-foreground:var(--color-foreground)] [--color-chart-1:var(--color-foreground)] [--color-chart-2:#909090] [--color-chart-3:#747474] [--color-chart-4:#606060] [--color-chart-5:#444444] [--radius-lg:10px] [--radius-xl:14px] [--radius-md:8px]";
-const light =
-  "scheme-light [--color-background:#fff] [--color-foreground:#0a0a0a] [--color-card:#fff] [--color-popover:#fff] [--color-primary:#171717] [--color-primary-foreground:#fafafa] [--color-secondary:#f5f5f5] [--color-muted:#f5f5f5] [--color-muted-foreground:#666] [--color-accent:#ededed] [--color-destructive:#b91c1c] [--color-border:#e5e5e5] [--color-input:#e5e5e5] [--color-sidebar:#fafafa] [--color-ring:#737373]";
-const dark =
-  "scheme-dark [--color-background:#0a0a0a] [--color-foreground:#fafafa] [--color-card:#171717] [--color-popover:#171717] [--color-primary:#fafafa] [--color-primary-foreground:#171717] [--color-secondary:#262626] [--color-muted:#262626] [--color-muted-foreground:#a3a3a3] [--color-accent:#262626] [--color-destructive:#ffa1a1] [--color-border:#ffffff1a] [--color-input:#ffffff26] [--color-sidebar:#171717] [--color-ring:#a3a3a3]";
+// These utilities also scope portals mounted under body. Public pages keep their theme.
+const panel = [
+  "antialiased motion-reduce:[&_*]:transition-none motion-reduce:[&_*]:animate-none",
+  "[--radius-md:8px] [--radius-lg:12px] [--radius-xl:16px] [--radius-2xl:24px]",
+  "[--color-sidebar-foreground:var(--color-foreground)] [--color-sidebar-primary:var(--color-primary)] [--color-sidebar-primary-foreground:var(--color-primary-foreground)]",
+  "[--color-sidebar-accent:var(--color-accent)] [--color-sidebar-accent-foreground:var(--color-foreground)] [--color-sidebar-border:var(--color-border)] [--color-sidebar-ring:var(--color-ring)]",
+  "[--color-card-foreground:var(--color-foreground)] [--color-popover-foreground:var(--color-foreground)] [--color-secondary-foreground:var(--color-foreground)] [--color-accent-foreground:var(--color-foreground)]",
+  "[--color-chart-1:var(--color-foreground)] [--color-chart-2:var(--color-muted-foreground)] [--color-chart-3:#747474] [--color-chart-4:#606060] [--color-chart-5:#444444]",
+  "[--shadow-xs:none] [--shadow-sm:none] [--shadow-md:0_4px_16px_var(--floating)] [--shadow-lg:0_8px_32px_var(--modal)]",
+  "[&_.border]:border-border [&_[data-slot=input]]:border-input [&_[data-slot=textarea]]:border-input [&_[data-slot=select-trigger]]:border-input",
+  "[&_[data-slot=card]]:rounded-lg [&_[data-slot=card]]:shadow-none",
+  "[&_:focus-visible]:ring-ring [&_:focus-visible]:ring-offset-background [&_:focus-visible]:ring-offset-1",
+].join(" ");
+const light = [
+  "scheme-light [--color-background:#fff] [--color-foreground:#171717] [--color-card:#fff] [--color-popover:#fff] [--color-sidebar:#fafafa]",
+  "[--color-primary:#171717] [--color-primary-foreground:#fff] [--color-secondary:#f5f5f5] [--color-muted:#f5f5f5] [--color-muted-foreground:#525252] [--color-accent:#f5f5f5]",
+  "[--color-destructive:#b91c1c] [--color-border:#e5e5e5] [--color-input:#7a7a7a] [--color-ring:#525252]",
+  "[--selected:#e5e5e5] [--success:#166534] [--attention:#92400e] [--floating:#0000001f] [--modal:#00000029]",
+].join(" ");
+const dark = [
+  "scheme-dark [--color-background:#0a0a0a] [--color-foreground:#fafafa] [--color-card:#171717] [--color-popover:#202020] [--color-sidebar:#171717]",
+  "[--color-primary:#fafafa] [--color-primary-foreground:#171717] [--color-secondary:#262626] [--color-muted:#262626] [--color-muted-foreground:#b8b8b8] [--color-accent:#262626]",
+  "[--color-destructive:#fca5a5] [--color-border:#303030] [--color-input:#909090] [--color-ring:#d4d4d4]",
+  "[--selected:#383838] [--success:#86efac] [--attention:#fcd34d] [--floating:#0000003d] [--modal:#00000052]",
+].join(" ");
 const Theme = createContext<{ night: boolean; toggle: () => void } | null>(null);
 export function usePanelTheme() {
   const theme = useContext(Theme);

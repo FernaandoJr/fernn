@@ -35,7 +35,7 @@ export function Player({
   };
   return (
     <Card
-      className="min-w-0 gap-2 text-white bg-cover bg-center p-5 wrap-anywhere board:p-9"
+      className="min-w-0 gap-2 text-white bg-cover bg-center p-6 wrap-anywhere board:p-8"
       style={style}
     >
       <h3 className="text-3xl font-semibold tracking-tight">{player.name}</h3>

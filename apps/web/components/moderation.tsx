@@ -27,11 +27,11 @@ export function Moderation({ scope, tracking }: { scope: Scope; tracking: boolea
     <Card className="min-w-0 wrap-anywhere p-4 board:p-6">
       {review ? (
         <motion.div
-          className="flex min-w-0 flex-col gap-5"
+          className="flex min-w-0 flex-col gap-6"
           initial={reduce ? false : { opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <h3 className="text-2xl font-semibold tracking-tight">{t(review.operation)}</h3>
+          <h3 className="text-xl font-semibold tracking-tight">{t(review.operation)}</h3>
           <p>
             {t("target")} · {review.target}
           </p>
@@ -46,6 +46,8 @@ export function Moderation({ scope, tracking }: { scope: Scope; tracking: boolea
               {t("cancel")}
             </Button>
             <Button
+              variant={review.operation === "timeout" ? "destructive" : "default"}
+              aria-busy={busy}
               disabled={busy}
               onClick={() => {
                 void apply();
@@ -57,7 +59,7 @@ export function Moderation({ scope, tracking }: { scope: Scope; tracking: boolea
         </motion.div>
       ) : (
         <form
-          className="flex min-w-0 flex-col gap-5"
+          className="flex min-w-0 flex-col gap-6"
           onSubmit={(event) => {
             void submit(event);
           }}
@@ -65,12 +67,18 @@ export function Moderation({ scope, tracking }: { scope: Scope; tracking: boolea
           <FieldLabel className="w-full flex-col items-stretch text-muted-foreground">
             {t("target")}
             <Input
-              className="h-11 text-foreground"
+              className="h-10 max-md:h-12 text-foreground"
               {...register("target")}
+              aria-invalid={!!errors.target}
               inputMode="numeric"
               required
             />
           </FieldLabel>
+          {errors.target && (
+            <FieldError>
+              {t("target")} · {t("invalid")}
+            </FieldError>
+          )}
           <Controller
             name="operation"
             control={control}
@@ -87,24 +95,31 @@ export function Moderation({ scope, tracking }: { scope: Scope; tracking: boolea
             <FieldLabel className="w-full flex-col items-stretch text-muted-foreground">
               {t("minutes")}
               <Input
-                className="h-11 text-foreground"
+                className="h-10 max-md:h-12 text-foreground"
                 type="number"
                 min={1}
                 max={40320}
                 {...register("minutes", { valueAsNumber: true })}
+                aria-invalid={!!errors.minutes}
               />
             </FieldLabel>
           )}
+          {errors.minutes && <FieldError>{t("numberRange", { min: 1, max: 40320 })}</FieldError>}
           <FieldLabel className="w-full flex-col items-stretch text-muted-foreground">
             {t("reason")}
             <Textarea
               className="text-foreground"
               {...register("reason")}
+              aria-invalid={!!errors.reason}
               maxLength={300}
               required
             />
           </FieldLabel>
-          {Object.keys(errors).length > 0 && <FieldError>{t("invalid")}</FieldError>}
+          {errors.reason && (
+            <FieldError>
+              {t("reason")} · {t("invalid")}
+            </FieldError>
+          )}
           <Button type="submit">{t("review")}</Button>
         </form>
       )}

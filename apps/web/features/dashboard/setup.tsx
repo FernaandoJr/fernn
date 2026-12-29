@@ -2,7 +2,15 @@
 import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { useTranslations, useLocale } from "next-intl";
-import { Circle, CheckCircle2, ArrowUpRight, EyeOff, Activity } from "lucide-react";
+import {
+  TriangleAlert,
+  ChevronRight,
+  Circle,
+  CheckCircle2,
+  ArrowUpRight,
+  EyeOff,
+  Activity,
+} from "lucide-react";
 import type { Diagnostics, Snapshot } from "@fernn/contract";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -38,12 +46,39 @@ function useHealth(info?: Diagnostics) {
     return "unknown";
   return info.status;
 }
+export function ActionRequired({
+  info,
+  select,
+}: {
+  info: Diagnostics;
+  select: (s: Section) => void;
+}) {
+  const state = useHealth(info),
+    t = useTranslations();
+  const issue = info.issues[0];
+  if (!issue || (state !== "attention" && state !== "healthy")) return null;
+  return (
+    <Button
+      variant="ghost"
+      onClick={() => select(issue.code === "logAccess" ? "logs" : issue.section)}
+      className="h-auto min-h-12 w-full justify-start gap-3 rounded-lg bg-muted px-3 py-2 text-left whitespace-normal hover:bg-(--selected)"
+    >
+      <TriangleAlert className="text-(--attention)" aria-hidden />
+      <span className="min-w-0 text-sm wrap-anywhere">
+        <span className="font-semibold">{t(issue.section)}</span> · {t(issue.code)}
+      </span>
+      <ChevronRight className="ml-auto" aria-hidden />
+    </Button>
+  );
+}
 export function Setup({
+  promoted = false,
   admin,
   guild,
   select,
   refresh,
 }: {
+  promoted?: boolean;
   admin: Admin;
   guild: string;
   select: (key: Section) => void;
@@ -65,7 +100,7 @@ export function Setup({
       {!hidden && (
         <Card className="min-w-0 gap-3 p-4 shadow-none">
           <div className="flex items-center gap-2">
-            <h2 id="setup-guide" className="text-sm font-semibold">
+            <h2 id="setup-guide" className="text-base font-semibold">
               {t("setupGuide")}
             </h2>
             <Button
@@ -95,14 +130,10 @@ export function Setup({
                   className="h-auto flex-wrap justify-start px-0 py-2 text-left whitespace-normal"
                   onClick={() => (target === "overview" ? refresh?.() : select(target))}
                 >
-                  <Icon
-                    className={
-                      ok ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"
-                    }
-                  />
+                  <Icon className={ok ? "text-(--success)" : "text-muted-foreground"} />
                   <span>{t(key)}</span>
                   <span className="ml-auto text-xs text-muted-foreground">
-                    {ok ? "✓" : i === 1 ? t("checkAuto") : i > 1 ? t("setupOptional") : ""}
+                    {ok ? "" : i === 1 ? t("checkAuto") : i > 1 ? t("setupOptional") : ""}
                   </span>
                   <ArrowUpRight />
                 </Button>
@@ -111,8 +142,10 @@ export function Setup({
           </div>
         </Card>
       )}
-      <Card className={"min-w-0 gap-3 p-4 shadow-none" + (hidden ? " lg:col-span-2" : "")}>
-        <h2 className="text-sm font-semibold">{t("checkHealth")}</h2>
+      <Card
+        className={"min-w-0 self-start gap-3 p-4 shadow-none" + (hidden ? " lg:col-span-2" : "")}
+      >
+        <h2 className="text-base font-semibold">{t("checkHealth")}</h2>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <Activity className="size-4" />
           {t(states[state])}
@@ -120,14 +153,14 @@ export function Setup({
             <span className="text-xs text-muted-foreground">Discord Gateway · {info.ping} ms</span>
           )}
         </div>
-        {info && (
+        {info && state !== "healthy" && (
           <p className="text-xs text-muted-foreground">
             {t("checkWhen")} ·{" "}
             <time dateTime={info.checkedAt}>{new Date(info.checkedAt).toLocaleString(locale)}</time>
           </p>
         )}
         {known &&
-          info?.issues.map(({ section, code }) => (
+          info?.issues.slice(promoted ? 1 : 0).map(({ section, code }) => (
             <Button
               key={section + code}
               variant="outline"

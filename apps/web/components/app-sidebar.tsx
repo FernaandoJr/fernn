@@ -1,10 +1,11 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
-import { BookOpen, Terminal, Plus, Search } from "lucide-react";
+import { useEffect, useState } from "react";
+import { BookOpen, Terminal, Search } from "lucide-react";
 import { ServerPicker, type Server } from "./server-picker";
 import { NavMain } from "./nav-main";
 import { NavSecondary } from "./nav-secondary";
-import { invite } from "@/lib/invite";
+
 import { visibleGroups, type Section } from "@/features/dashboard/sections";
 import { ScrollArea } from "./ui/scroll-area";
 import { Kbd } from "./ui/kbd";
@@ -12,7 +13,6 @@ import { Button } from "./ui/button";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
@@ -45,6 +45,10 @@ export function AppSidebar({
   const t = useTranslations(),
     locale = useLocale(),
     { isMobile, state, setOpenMobile } = useSidebar();
+  const [shortcut, setShortcut] = useState("Ctrl K");
+  useEffect(() => {
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut("⌘ K");
+  }, []);
   const rail = !isMobile && state === "collapsed";
   const visible = available ? visibleGroups(admin) : [];
   const links = [
@@ -54,11 +58,13 @@ export function AppSidebar({
   return (
     <Sidebar variant="inset" mobileTitle={t("menu")} closeLabel={t("close")} collapsible="icon">
       <SidebarHeader className="gap-2 pb-2">
-        <SidebarMenu>
-          <SidebarMenuItem className="max-md:mr-9">
-            <ServerPicker guilds={guilds} id={guildId} choose={choose} />
-          </SidebarMenuItem>
-        </SidebarMenu>
+        {!isMobile && (
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <ServerPicker guilds={guilds} id={guildId} choose={choose} />
+            </SidebarMenuItem>
+          </SidebarMenu>
+        )}
         <Button
           onClick={() => {
             setOpenMobile(false);
@@ -68,15 +74,17 @@ export function AppSidebar({
           aria-haspopup="dialog"
           aria-keyshortcuts="Control+k Meta+k"
           variant="outline"
-          className={`h-8 min-w-0 justify-start overflow-hidden rounded-lg border-border bg-background font-normal text-muted-foreground shadow-none transition-[margin,background-color,border-color] has-[>svg]:px-[7px] max-md:text-base group-data-[collapsible=icon]:mr-0.5 group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:hover:bg-accent dark:group-data-[collapsible=icon]:bg-transparent dark:group-data-[collapsible=icon]:hover:bg-accent ${sidebarMotion}`}
+          className={`h-8 min-w-0 justify-start overflow-hidden rounded-lg border-0 inset-ring inset-ring-border group-data-[collapsible=icon]:inset-ring-0 bg-background font-normal text-muted-foreground shadow-none transition-[margin,background-color,border-color] has-[>svg]:px-2 max-md:mr-12 max-md:h-12 max-md:text-base group-data-[collapsible=icon]:px-2! group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:hover:bg-accent dark:group-data-[collapsible=icon]:bg-transparent dark:group-data-[collapsible=icon]:hover:bg-accent ${sidebarMotion}`}
         >
-          <Search className="text-foreground opacity-50 transition-opacity group-data-[collapsible=icon]:opacity-100 motion-reduce:transition-none" />
+          <Search className="text-muted-foreground transition-colors group-data-[collapsible=icon]:text-foreground motion-reduce:transition-none" />
           <span
             aria-hidden={rail}
             className={`flex min-w-0 flex-1 items-center justify-between overflow-hidden ${sidebarLabel}`}
           >
             <span className="min-w-0 overflow-hidden">{t("quickFind")}</span>
-            <Kbd aria-hidden className="min-w-0 overflow-hidden after:content-['⌘K']" />
+            <Kbd aria-hidden className="min-w-0 overflow-hidden pointer-coarse:hidden">
+              {shortcut}
+            </Kbd>
           </span>
         </Button>
       </SidebarHeader>
@@ -109,29 +117,6 @@ export function AppSidebar({
           <NavSecondary items={links} />
         </ScrollArea>
       </SidebarContent>
-      <SidebarFooter>
-        <Button
-          asChild
-          size="sm"
-          className="w-full gap-0 overflow-hidden px-0 has-[>svg]:px-0 motion-reduce:transition-none"
-        >
-          <a href={invite} aria-label={t("invite")}>
-            <span className="flex w-full items-center justify-center overflow-clip">
-              <Plus />
-              <span
-                className={`grid grid-cols-[1fr] transition-[grid-template-columns] group-data-[collapsible=icon]:grid-cols-[0fr] ${sidebarMotion}`}
-              >
-                <span
-                  data-slot="invite-caption"
-                  className="min-w-0 transition-opacity delay-150 duration-[90ms] group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:delay-0 group-data-[collapsible=icon]:duration-[45ms] motion-reduce:transition-none"
-                >
-                  <span className="pl-1.5">{t("invite")}</span>
-                </span>
-              </span>
-            </span>
-          </a>
-        </Button>
-      </SidebarFooter>
     </Sidebar>
   );
 }

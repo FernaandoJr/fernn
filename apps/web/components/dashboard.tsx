@@ -22,7 +22,7 @@ import { usePalette } from "@/features/dashboard/use-palette";
 const Palette = dynamic(() => import("@/features/dashboard/palette"));
 import { SiteHeader } from "./site-header";
 import type { Server } from "./server-picker";
-import { SidebarInset, SidebarProvider } from "./ui/sidebar";
+import { SidebarInset, SidebarProvider, useSidebar } from "./ui/sidebar";
 import { Button } from "./ui/button";
 import { Empty } from "./ui/empty";
 import { Skeleton } from "./ui/skeleton";
@@ -65,6 +65,7 @@ function Board({
 }: Pick<Props, "account" | "guilds"> & { route: ReturnType<typeof useCurrentGuild> }) {
   const { id, section, choose, select, valid } = useDashboardNavigation(route, account.id);
   const { server } = route;
+  const { isMobile, open } = useSidebar();
   const t = useTranslations();
   const scope = { actorId: account.id, guildId: id };
   const format = useFormatter();
@@ -80,7 +81,7 @@ function Board({
   function content() {
     if (!valid)
       return (
-        <Alert variant="destructive" className="mx-4 w-auto lg:mx-6">
+        <Alert variant="destructive" className="w-full">
           <AlertDescription>
             {t("denied")}
             {guilds[0] && <Button onClick={() => choose(guilds[0]!.id)}>{t("overview")}</Button>}
@@ -99,19 +100,19 @@ function Board({
       );
     if (!data && !error)
       return (
-        <div role="status" className="grid gap-4 px-4 lg:px-6">
+        <div role="status" className="grid gap-4">
           <span className="sr-only">{t("loading")}</span>
-          <div className="grid grid-cols-2 gap-4 @5xl/main:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 md:gap-4 @3xl/main:grid-cols-4">
             {Array.from({ length: 4 }, (_, i) => (
-              <Skeleton key={i} className="h-32" />
+              <Skeleton key={i} className="h-20 md:h-28" />
             ))}
           </div>
-          <Skeleton className="h-[374px]" />
+          <Skeleton className="h-72" />
         </div>
       );
     if (!data || !canShow(section, admin))
       return (
-        <Alert variant="destructive" className="mx-4 w-auto lg:mx-6">
+        <Alert variant="destructive" className="w-full">
           <AlertDescription>
             {t(data ? "denied" : readMessage(error))}
             {data && <Button onClick={() => select("overview")}>{t("overview")}</Button>}
@@ -162,6 +163,7 @@ function Board({
       )}
       <SidebarInset className="min-w-0 md:border md:border-border md:shadow-none! md:[corner-shape:squircle] md:peer-data-[variant=inset]:supports-[corner-shape:squircle]:rounded-[24px]">
         <SiteHeader
+          serverPicker={{ guilds, id, choose }}
           notices={
             admin &&
             data?.admin?.inbox && (
@@ -180,44 +182,48 @@ function Board({
         />
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="@container/main flex min-w-0 flex-1 flex-col gap-2">
-            <div className="flex min-w-0 flex-col gap-4 py-4">
-              <div className="flex h-8 items-center gap-2 px-4">
+            <div className="flex min-w-0 flex-col gap-3 p-4 md:gap-6 md:p-6">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1
                   tabIndex={-1}
-                  className="mr-auto min-w-0 truncate text-lg font-semibold tracking-tight outline-none"
+                  className="mr-auto min-w-0 text-xl font-semibold tracking-tight wrap-anywhere outline-none md:text-2xl"
                 >
                   {data ? t(section) : t("panel")}
                 </h1>
                 {available &&
-                  data &&
-                  (section === "overview" || section === "statistics" || section === "profile") && (
-                    <PeriodPicker
-                      key={id}
-                      scope={scope}
-                      values={
-                        section === "profile"
-                          ? data.history
-                          : (data.admin?.activity ?? data.history)
-                      }
-                      server={section !== "profile" && !!data.admin}
-                    />
-                  )}
-                {server?.installed && (
-                  <Button
-                    variant="outline"
-                    size="icon-sm"
-                    aria-label={t("refresh")}
-                    disabled={loading || busy}
-                    onClick={refresh}
-                  >
-                    <RefreshCw
-                      className={loading || busy ? "motion-safe:animate-spin" : undefined}
-                    />
-                  </Button>
+                data &&
+                (section === "overview" || section === "statistics" || section === "profile") ? (
+                  <PeriodPicker
+                    mobile={isMobile}
+                    refresh={refresh}
+                    busy={loading || busy}
+                    key={id}
+                    scope={scope}
+                    values={
+                      section === "profile" ? data.history : (data.admin?.activity ?? data.history)
+                    }
+                    server={section !== "profile" && !!data.admin}
+                  />
+                ) : (
+                  server?.installed && (
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      aria-label={t("refresh")}
+                      title={t("refresh")}
+                      className="max-md:size-12"
+                      disabled={loading || busy}
+                      onClick={refresh}
+                    >
+                      <RefreshCw
+                        className={loading || busy ? "motion-safe:animate-spin" : undefined}
+                      />
+                    </Button>
+                  )
                 )}
               </div>
               {data && error && (
-                <Alert variant="destructive" className="mx-4 w-auto lg:mx-6">
+                <Alert variant="destructive" className="w-full">
                   <AlertDescription>
                     {t(readMessage(error))} ·{" "}
                     {t("lastSync", {
@@ -226,27 +232,29 @@ function Board({
                   </AlertDescription>
                 </Alert>
               )}
-              {available && ["overview", "statistics", "ranking"].includes(section) && (
-                <nav
-                  aria-label={t("panel")}
-                  className="mx-4 mb-2 flex h-8 w-fit max-w-[calc(100%-2rem)] gap-0.5 rounded-lg bg-muted p-[3px]"
-                >
-                  {(["overview", "statistics", "ranking"] as const)
-                    .filter((k) => canShow(k, admin))
-                    .map((k) => (
-                      <Button
-                        key={k}
-                        size="sm"
-                        variant="ghost"
-                        aria-current={section === k ? "page" : undefined}
-                        onClick={() => select(k)}
-                        className="h-full min-w-0 rounded-md px-2 text-sm font-normal text-muted-foreground aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm max-sm:px-1 max-sm:text-xs dark:aria-[current=page]:bg-card"
-                      >
-                        {t(k)}
-                      </Button>
-                    ))}
-                </nav>
-              )}
+              {(isMobile || !open) &&
+                available &&
+                ["overview", "statistics", "ranking"].includes(section) && (
+                  <nav
+                    aria-label={t("panel")}
+                    className="flex w-fit max-w-full flex-wrap items-center rounded-lg bg-muted p-1 max-md:w-full"
+                  >
+                    {(["overview", "statistics", "ranking"] as const)
+                      .filter((k) => canShow(k, admin))
+                      .map((k) => (
+                        <Button
+                          key={k}
+                          size="sm"
+                          variant="ghost"
+                          aria-current={section === k ? "page" : undefined}
+                          onClick={() => select(k)}
+                          className="min-w-0 rounded-md px-3 font-normal aria-[current=page]:bg-background aria-[current=page]:font-medium aria-[current=page]:text-foreground text-muted-foreground max-sm:px-1 max-sm:text-xs max-md:flex-1 max-md:min-h-12"
+                        >
+                          {t(k)}
+                        </Button>
+                      ))}
+                  </nav>
+                )}
               {content()}
             </div>
           </div>

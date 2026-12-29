@@ -15,9 +15,9 @@ const ChartAreaInteractive = dynamic(
   {
     ssr: false,
     loading: () => (
-      <Card className="h-[274px] min-w-0 px-6" aria-busy="true">
+      <Card className="h-72 min-w-0 px-4" aria-busy="true">
         <Skeleton className="h-9 w-40" />
-        <Skeleton className="h-[160px] w-full" />
+        <Skeleton className="h-48 w-full" />
       </Card>
     ),
   },

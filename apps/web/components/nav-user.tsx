@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { LanguageOptions } from "./language-menu";
 import { Login } from "./login";
 import { Avatar, AvatarFallback, AvatarImage, avatarSquircle } from "./ui/avatar";
 import { cn } from "@/lib/utils";
@@ -71,7 +72,7 @@ export function NavUser({
         <Button
           variant="ghost"
           size="icon-sm"
-          className={avatarSquircle}
+          className={cn(avatarSquircle, "max-md:size-12")}
           aria-label={t("accountMenu")}
         >
           <Picture user={user} />
@@ -79,7 +80,7 @@ export function NavUser({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="w-64 rounded-xl border-border [&_[role=menuitem]]:min-h-7 [&_[role=menuitem]]:py-1"
+        className="w-64 rounded-xl border-border [&_[role=menuitem]]:min-h-8 max-md:[&_[role=menuitem]]:min-h-12 [&_[role=menuitem]]:py-1"
       >
         <DropdownMenuLabel className="flex items-center gap-3 py-2">
           <Picture user={user} large />
@@ -89,6 +90,17 @@ export function NavUser({
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {isMobile && (
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger className="gap-2 min-h-12">
+              <Languages />
+              {t("language")}
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <LanguageOptions />
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        )}
         {available && (
           <>
             {isMobile ? (

@@ -1,5 +1,5 @@
 import { options, useControls, type Props } from "../settings/controls";
-import { groups, rules } from "@fernn/contract";
+import { groups, rules, settings } from "@fernn/contract";
 import { FieldGroup, FieldDescription } from "@/components/ui/field";
 export function SecurityFields({
   edit,
@@ -31,7 +31,7 @@ export function SecurityFields({
           {select("mode", options(["off", "simulate", "active"], t))}
           <FieldGroup className="grid gap-4 board:grid-cols-2">
             {(["joins", "seconds", "ageHours", "minutes"] as const).map((k) =>
-              field(k, k, "number"),
+              field(k, k, settings.raid.shape[k]),
             )}
           </FieldGroup>
           {multiple("channels", channels)}

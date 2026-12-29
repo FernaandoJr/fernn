@@ -1,10 +1,10 @@
 "use client";
 import {
   ChevronRight,
-  ChartPie,
+  LayoutDashboard,
   UserRound,
   Hand,
-  Trophy,
+  ChartNoAxesColumnIncreasing,
   Tags,
   Mic,
   ShieldCheck,
@@ -36,10 +36,10 @@ import {
 import { Button } from "./ui/button";
 
 const icons = {
-  panel: ChartPie,
+  panel: LayoutDashboard,
   openAccount: UserRound,
   reception: Hand,
-  levels: Trophy,
+  levels: ChartNoAxesColumnIncreasing,
   roles: Tags,
   voice: Mic,
   safety: ShieldCheck,
@@ -88,7 +88,7 @@ export function NavMain({
   const row = (
     <SidebarMenuButton
       aria-label={label}
-      className="relative data-[active=true]:font-normal"
+      className="relative max-md:h-12 data-[active=true]:font-medium"
       tooltip={label}
       isActive={active && (rail || !!single)}
       aria-current={single && active ? "page" : undefined}
@@ -121,7 +121,7 @@ export function NavMain({
                     key={k}
                     aria-current={k === section ? "page" : undefined}
                     onSelect={() => go(k)}
-                    className="relative h-7"
+                    className="relative min-h-8"
                   >
                     {t(k)}
                     <Marker guild={guildId} items={[k]} />
@@ -151,7 +151,7 @@ export function NavMain({
           >
             <div className="min-h-0 overflow-hidden transition-opacity delay-[175ms] duration-[65ms] group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:delay-0 group-data-[collapsible=icon]:duration-[35ms] motion-reduce:transition-none">
               <CollapsibleContent>
-                <SidebarMenuSub className="my-0 gap-1 py-0.5">
+                <SidebarMenuSub className="my-0 gap-1 py-1">
                   {items.map((k) => (
                     <SidebarMenuSubItem key={k}>
                       <SidebarMenuSubButton asChild isActive={k === section}>
@@ -160,7 +160,7 @@ export function NavMain({
                           aria-label={t(k)}
                           aria-current={k === section ? "page" : undefined}
                           onClick={() => go(k)}
-                          className="relative h-7 w-full justify-start px-2 font-normal max-md:min-h-9"
+                          className="relative h-8 w-full justify-start px-2 font-normal aria-[current=page]:bg-(--selected) aria-[current=page]:font-medium max-md:h-12"
                         >
                           <span className="truncate">{t(k)}</span>
                           <Marker guild={guildId} items={[k]} />

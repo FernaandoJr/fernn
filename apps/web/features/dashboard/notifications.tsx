@@ -84,7 +84,7 @@ export function Notifications({
               >
                 <span
                   className={
-                    "mt-1.5 size-1.5 shrink-0 rounded-full " +
+                    "mt-2 size-1.5 shrink-0 rounded-full " +
                     (n.read ? "bg-transparent" : "bg-red-500")
                   }
                 />
@@ -127,11 +127,11 @@ export function Notifications({
             size="icon-sm"
             variant="ghost"
             aria-label={t("noticeCenter") + " · " + t("noticeUnread", { count: mail.unread })}
-            className="relative size-7 rounded-md border-[1px] border-transparent bg-clip-padding data-[state=open]:bg-muted"
+            className="relative size-7 max-md:size-12 rounded-md border-[1px] border-transparent bg-clip-padding data-[state=open]:bg-muted"
           >
             <Bell />
             {mail.unread > 0 && (
-              <span className="absolute top-0.5 end-0.5 size-1.5 rounded-full bg-red-600 dark:bg-red-400" />
+              <span className="absolute top-0.5 end-0.5 max-md:top-3 max-md:end-3 size-1.5 rounded-full bg-red-600 dark:bg-red-400" />
             )}
           </Button>
         </PopoverTrigger>

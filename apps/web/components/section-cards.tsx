@@ -31,7 +31,7 @@ export function SectionCards({
     title: t("members"),
     icon: Users,
     value: nf.format(server.members),
-    detail: t("asOfNow") + " · " + server.name,
+    detail: "",
   };
   const metrics = activity
     ? (["messages", "voiceEntries", "joins", "leaves"] as const).map((key, i) => {
@@ -49,7 +49,7 @@ export function SectionCards({
           detail: comparable
             ? t("compareDates", { dates: label(previous(p), locale) })
             : complete
-              ? label(p, locale)
+              ? ""
               : t("missingDays", { days: current.length, total: p.end - p.start }),
           difference: comparable ? delta(a, b, locale) : null,
           positive: key === "leaves" ? a < b : a > b,
@@ -61,19 +61,19 @@ export function SectionCards({
           title: t("totalXp"),
           icon: Sparkles,
           value: nf.format(player.total),
-          detail: player.name,
+          detail: t("allTime"),
         },
         {
           title: t("level"),
           icon: Star,
           value: nf.format(player.level),
-          detail: nf.format(player.total) + " / " + nf.format(player.next) + " " + t("unit"),
+          detail: "",
         },
         {
           title: t("position"),
           icon: Trophy,
           value: player.place ? "#" + nf.format(player.place) : "—",
-          detail: t("ranking"),
+          detail: "",
         },
       ];
   const cards: {
@@ -85,37 +85,36 @@ export function SectionCards({
     positive?: boolean;
   }[] = summary && activity ? [members, metrics[0]!, metrics[2]!, metrics[3]!] : metrics;
   return (
-    <div className="grid gap-4 px-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4 @3xl/main:grid-cols-4">
       {cards.map((metric) => {
         const { title, icon: Icon, value, detail } = metric;
         return (
           <Card
             key={title}
-            className="min-h-[115px] min-w-0 text-sm justify-between gap-1.5 p-4 shadow-none"
+            className="min-w-0 justify-start gap-1 p-3 text-sm shadow-none md:gap-2 md:p-4"
           >
             <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-              <span className="truncate" title={title}>
-                {title}
+              <span className="min-w-0 wrap-anywhere">
+                <span>{title}</span>
+                {metric === members && <span className="text-xs"> · {t("asOfNow")}</span>}
               </span>
-              <Icon className="size-4 shrink-0" />
+              <Icon aria-hidden className="hidden size-4 shrink-0 sm:block" />
             </div>
-            <p className="text-2xl font-semibold tracking-tight tabular-nums wrap-anywhere">
+            <p className="text-2xl font-semibold tracking-tight tabular-nums wrap-anywhere md:text-[2rem] md:leading-10">
               {value}
             </p>
-            <div className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
-              {metric.difference && (
-                <span
-                  className={
-                    metric.positive ? "text-emerald-700 dark:text-emerald-400" : "text-foreground"
-                  }
-                >
-                  {metric.difference}
-                </span>
-              )}
-              <span className="truncate" title={detail}>
-                {detail}
-              </span>
-            </div>
+            {detail && (
+              <div className="flex min-w-0 flex-wrap items-center gap-1 text-xs text-muted-foreground">
+                {metric.difference && (
+                  <span
+                    className={metric.positive ? "font-medium text-(--success)" : "text-foreground"}
+                  >
+                    {metric.difference}
+                  </span>
+                )}
+                <span className="wrap-anywhere">{detail}</span>
+              </div>
+            )}
           </Card>
         );
       })}

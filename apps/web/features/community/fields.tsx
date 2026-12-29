@@ -1,6 +1,6 @@
 import { options, useControls, type Props } from "../settings/controls";
 
-import { formats } from "@fernn/contract";
+import { formats, settings } from "@fernn/contract";
 import { Choice } from "@/components/choice";
 import { FieldGroup } from "@/components/ui/field";
 export function CommunityFields({
@@ -31,7 +31,7 @@ export function CommunityFields({
           {select("announce", channels, true)}
           <FieldGroup className="grid gap-4 board:grid-cols-2">
             {(["message", "voice", "max", "daily", "cooldown"] as const).map((key) =>
-              field(key, key === "voice" ? "voiceXp" : key, "number"),
+              field(key, key === "voice" ? "voiceXp" : key, settings.levels.shape[key]),
             )}
           </FieldGroup>
         </>

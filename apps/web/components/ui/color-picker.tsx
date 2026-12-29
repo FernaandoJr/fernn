@@ -1614,7 +1614,7 @@ export function ColorPickerContent({
 
 /* Bespoke spacing, a step tighter than each style's popover gap: the area,
    the sliders and the fields read as one control. */
-const PANEL_CLASS = "flex w-full min-w-0 flex-col gap-2.5";
+const PANEL_CLASS = "flex w-full min-w-0 flex-col gap-3";
 
 export type ColorPickerPanelProps = ComponentProps<"div">;
 
@@ -1644,7 +1644,7 @@ export function ColorPickerPanel({ className, children, ...props }: ColorPickerP
           <ColorPickerArea />
           <div className="flex items-center gap-3">
             <ColorPickerEyeDropper />
-            <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+            <div className="flex min-w-0 flex-1 flex-col gap-3">
               <ColorPickerSlider channel="hue" />
               {context.alpha && <ColorPickerSlider channel="alpha" />}
             </div>
@@ -2447,7 +2447,7 @@ const DIVIDER = <Separator orientation="vertical" aria-hidden="true" />;
    less a pull-in), so the format button met the first divider. Each rung
    repeats that inset on the right. maia and luma take 5px a side, concentric
    with the pill: 8px a side clipped OKLCH in the popover on a phone. */
-const FORMAT_ADDON_CLASS = "pr-[0.2rem]";
+const FORMAT_ADDON_CLASS = "pr-1";
 
 export type ColorPickerFieldsProps = Omit<ComponentProps<typeof InputGroup>, "children"> & {
   /** The format shown, controlled. It does not change what `onValueChange` emits. */
@@ -2635,7 +2635,7 @@ export function ColorPickerSwatches({
         data-slot="color-picker-swatches"
         data-empty={activeId ? undefined : ""}
         className={cn(
-          "group/color-picker-swatches data-empty:focus-visible:outline-ring grid grid-cols-[repeat(auto-fill,var(--color-picker-swatch-size))] justify-between gap-x-1 gap-y-1.5 outline-none [--color-picker-swatch-size:calc(var(--spacing)*6)] aria-disabled:opacity-50 data-empty:focus-visible:outline-2 data-empty:focus-visible:outline-offset-2",
+          "group/color-picker-swatches data-empty:focus-visible:outline-ring grid grid-cols-[repeat(auto-fill,var(--color-picker-swatch-size))] justify-between gap-x-1 gap-y-2 outline-none [--color-picker-swatch-size:calc(var(--spacing)*6)] aria-disabled:opacity-50 data-empty:focus-visible:outline-2 data-empty:focus-visible:outline-offset-2",
           className,
         )}
         onFocus={(event) => {

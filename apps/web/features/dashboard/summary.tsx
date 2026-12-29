@@ -37,18 +37,21 @@ export function Summary({
     .slice(0, 4);
   return (
     <>
-      <div className="grid min-w-0 gap-4 lg:grid-cols-3">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-3 [&_[data-slot=card]]:h-full">
         <div className="min-w-0 lg:col-span-2">
           {admin ? <Traffic scope={scope} /> : <ExperienceChart scope={scope} />}
         </div>
         <Card className="min-w-0 gap-3 p-4 shadow-none">
-          <h2 className="text-sm font-semibold">{t(admin ? "topPeople" : "xpProgress")}</h2>
+          <h2 className="text-base font-semibold">{t(admin ? "topPeople" : "xpProgress")}</h2>
           {admin ? (
             <>
               <p className="text-xs text-muted-foreground">{t("allTime")}</p>
               {ranking.slice(0, 4).map((row) => (
                 <div className="flex items-center gap-2 text-sm" key={row.id}>
-                  <Avatar className="size-7">
+                  <span className="w-4 text-xs text-muted-foreground tabular-nums">
+                    {row.place}
+                  </span>
+                  <Avatar className="size-8">
                     <AvatarImage src={row.avatar} alt="" />
                     <AvatarFallback className="text-xs">{row.name.slice(0, 2)}</AvatarFallback>
                   </Avatar>
@@ -62,8 +65,8 @@ export function Summary({
             </>
           ) : (
             <>
-              <p className="text-2xl font-semibold">
-                {t("level")} {player.level}
+              <p className="text-sm text-muted-foreground">
+                {t("nextLevel", { level: player.level + 1 })}
               </p>
               <Progress
                 aria-label={t("xpProgress")}
@@ -72,7 +75,7 @@ export function Summary({
                 }
               />
               <p className="text-sm text-muted-foreground">
-                {player.total.toLocaleString(locale)} / {player.next.toLocaleString(locale)} XP
+                {t("remainingXp", { count: Math.max(0, player.next - player.total) })}
               </p>
             </>
           )}
@@ -82,15 +85,17 @@ export function Summary({
             className="mt-auto"
             onClick={() => select(admin ? "ranking" : "profile")}
           >
-            {t(admin ? "ranking" : "toProfile")}
+            {t(admin ? "viewRanking" : "toProfile")}
           </Button>
         </Card>
       </div>
-      {admin && <Setup guild={scope.guildId} admin={admin} select={select} refresh={refresh} />}
+      {admin && (
+        <Setup promoted guild={scope.guildId} admin={admin} select={select} refresh={refresh} />
+      )}
       {recent && (
         <Card className="gap-2 p-4 shadow-none">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold">{t("recentActivity")}</h2>
+            <h2 className="text-base font-semibold">{t("recentActivity")}</h2>
             <Button variant="outline" size="sm" onClick={() => select("audit")}>
               {t("audit")}
             </Button>

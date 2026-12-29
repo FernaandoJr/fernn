@@ -51,7 +51,7 @@ export function ServerPicker({
           aria-expanded={open}
           aria-label={current ? t("server") + " · " + current.name : t("server")}
           title={current?.name}
-          className="h-10 gap-2 rounded-[12px] py-1 pl-1 text-base [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[20px] data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:p-0!"
+          className="h-10 max-md:h-12 max-md:pr-1 gap-2 rounded-[12px] py-1 pl-1 text-base [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[20px] data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:p-0!"
         >
           {current ? <Picture server={current} /> : <ServerIcon className="size-8!" />}
           <span className={`flex min-w-0 flex-1 items-center gap-2 ${sidebarLabel}`}>

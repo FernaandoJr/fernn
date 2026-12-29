@@ -12,10 +12,29 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 
+export function LanguageOptions() {
+  const locale = useLocale(),
+    path = usePathname();
+  return (
+    <DropdownMenuRadioGroup
+      value={locale}
+      onValueChange={(key) =>
+        window.location.assign(
+          path.replace("/" + locale, "/" + key) + window.location.search + window.location.hash,
+        )
+      }
+    >
+      {Object.entries(languages).map(([key, name]) => (
+        <DropdownMenuRadioItem className="py-2" key={key} value={key}>
+          {name}
+        </DropdownMenuRadioItem>
+      ))}
+    </DropdownMenuRadioGroup>
+  );
+}
 export function LanguageMenu({ compact = false }: { compact?: boolean } = {}) {
   const locale = useLocale(),
-    t = useTranslations(),
-    path = usePathname();
+    t = useTranslations();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -33,21 +52,8 @@ export function LanguageMenu({ compact = false }: { compact?: boolean } = {}) {
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="min-w-40 p-1.5" align="end">
-        <DropdownMenuRadioGroup
-          value={locale}
-          onValueChange={(key) =>
-            window.location.assign(
-              path.replace("/" + locale, "/" + key) + window.location.search + window.location.hash,
-            )
-          }
-        >
-          {Object.entries(languages).map(([key, name]) => (
-            <DropdownMenuRadioItem className="py-2" key={key} value={key}>
-              {name}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
+      <DropdownMenuContent className="min-w-40 p-2" align="end">
+        <LanguageOptions />
       </DropdownMenuContent>
     </DropdownMenu>
   );

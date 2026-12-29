@@ -16,7 +16,7 @@ export function Greeting({
     <>
       {select("channel", channels, true)}
       {area("text")}
-      <div className="flex flex-wrap gap-1.5 [&_button]:bg-muted [&_button]:text-primary">
+      <div className="flex flex-wrap gap-2 [&_button]:bg-muted [&_button]:text-primary">
         {["{user}", "{server}", "{memberCount}"].map((token) => (
           <Button
             variant="ghost"
@@ -30,7 +30,7 @@ export function Greeting({
       </div>
       {kind === "farewell" && multiple("reasons", options(["leave", "kick", "ban"], t))}
       {upload}
-      <Card data-testid="greeting-preview" className="gap-2 bg-muted p-5">
+      <Card data-testid="greeting-preview" className="gap-2 bg-muted p-6">
         <CardDescription>{t("preview")}</CardDescription>
         <p>
           {value("text")

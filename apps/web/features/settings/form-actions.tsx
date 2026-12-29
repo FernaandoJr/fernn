@@ -1,4 +1,5 @@
 "use client";
+import { useRef, useLayoutEffect, useState } from "react";
 import { useFormState } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { FieldError } from "@/components/ui/field";
@@ -29,20 +30,34 @@ export function FormActions({
 }) {
   const { isSubmitting, errors, isDirty } = useFormState();
   const t = useTranslations();
+  const summary = useRef<HTMLDivElement>(null);
+  const [inline, setInline] = useState(false);
+  const invalid = Object.keys(errors)[0];
+  useLayoutEffect(() => {
+    if (!invalid || isSubmitting) return;
+    const control = summary.current
+      ?.closest("form")
+      ?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    setInline(!!control);
+    control?.focus();
+  }, [invalid, isSubmitting]);
   return (
     <>
       {hasFile && <p className="text-sm text-muted-foreground">{t("fileReminder")}</p>}
-      {Object.keys(errors).map((key) => (
-        <FieldError key={key}>
-          {key === "voice" && current.kind === "levels"
-            ? t("voiceXp") + " · "
-            : t.has(key)
-              ? t(key) + " · "
-              : ""}
-          {t("invalid")}
-        </FieldError>
-      ))}
-      {!Object.keys(errors).length && notice && (
+      <div ref={summary} className="contents">
+        {!inline &&
+          Object.keys(errors).map((key) => (
+            <FieldError key={key}>
+              {key === "voice" && current.kind === "levels"
+                ? t("voiceXp") + " · "
+                : t.has(key)
+                  ? t(key) + " · "
+                  : ""}
+              {t("invalid")}
+            </FieldError>
+          ))}
+      </div>
+      {!invalid && notice && (
         <Alert role="status" className="w-fit">
           <AlertDescription>{t(notice)}</AlertDescription>
         </Alert>
@@ -50,7 +65,7 @@ export function FormActions({
       {(dirty || isSubmitting) && (
         <div
           data-edited={isDirty}
-          className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-xl border bg-popover p-3 shadow-lg"
+          className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-popover p-3 shadow-md max-md:[&_button]:min-h-12"
         >
           <span
             className="mr-auto text-sm"

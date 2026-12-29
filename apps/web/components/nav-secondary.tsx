@@ -29,7 +29,12 @@ export function NavSecondary({
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton asChild tooltip={item.title} aria-label={item.title}>
+              <SidebarMenuButton
+                className="max-md:h-12"
+                asChild
+                tooltip={item.title}
+                aria-label={item.title}
+              >
                 <Link href={item.url}>
                   <item.icon />
                   <span className={sidebarLabel}>{item.title}</span>

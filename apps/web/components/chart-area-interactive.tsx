@@ -1,40 +1,25 @@
 "use client";
 
-import { usePeriod, changePeriod as setTimeRange } from "@/features/dashboard/use-period";
+import { usePeriod } from "@/features/dashboard/use-period";
 import * as React from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 
 import { useTranslations, useLocale } from "next-intl";
 import type { DailyActivity, History } from "@fernn/contract";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 export function ChartAreaInteractive({
   values,
   stats,
 }:
   { values: History[]; stats?: never } | { values: DailyActivity[]; stats: "traffic" | "growth" }) {
-  const { key: timeRange, start, end } = usePeriod();
+  const { start, end } = usePeriod();
   const t = useTranslations(),
     locale = useLocale(),
     uid = React.useId();
@@ -77,72 +62,32 @@ export function ChartAreaInteractive({
   return (
     <Card className="@container/card min-w-0 gap-3 py-4 shadow-none">
       <CardHeader className="px-4 text-sm">
-        <CardTitle>{stats ? t(stats) : t("activity")}</CardTitle>
+        <CardTitle className="text-base leading-6">{stats ? t(stats) : t("activity")}</CardTitle>
         <CardDescription className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
           {filteredData.some((v) => "day" in v)
             ? series.map((key, i) => (
-                <span
-                  key={key}
-                  className="grid grid-cols-[auto_auto] items-center gap-x-1.5 [&_strong]:col-span-2"
-                >
+                <span key={key} className="inline-flex items-center gap-2">
                   <span
                     className={
-                      i ? "size-2 rounded-full bg-chart-2" : "size-2 rounded-full bg-chart-1"
+                      i
+                        ? "w-4 border-t-2 border-dashed border-chart-2"
+                        : "w-4 border-t-2 border-chart-1"
                     }
                   />
                   {chartConfig[key]?.label}
-                  <strong className="block text-lg text-foreground tabular-nums">
-                    {totals[i]?.toLocaleString(locale)}
-                  </strong>
+                  {(!stats || key === "voiceEntries") && (
+                    <strong className="font-medium text-foreground tabular-nums">
+                      {totals[i]?.toLocaleString(locale)}
+                    </strong>
+                  )}
                 </span>
               ))
             : t("untracked")}
         </CardDescription>
-        <CardAction>
-          <ToggleGroup
-            type="single"
-            value={
-              timeRange === "7d" || timeRange === "90d" || timeRange === "30d" ? timeRange : ""
-            }
-            aria-label={t("range")}
-            onValueChange={(value) => {
-              if (value) setTimeRange(value);
-            }}
-            variant="outline"
-            className="hidden *:data-[slot=toggle-group-item]:px-4! @[560px]/card:flex"
-          >
-            <ToggleGroupItem value="90d">{t("quarterDays")}</ToggleGroupItem>
-            <ToggleGroupItem value="30d">{t("month")}</ToggleGroupItem>
-            <ToggleGroupItem value="7d">{t("week")}</ToggleGroupItem>
-          </ToggleGroup>
-          <Select
-            value={
-              timeRange === "7d" || timeRange === "90d" || timeRange === "30d" ? timeRange : ""
-            }
-            onValueChange={setTimeRange}
-          >
-            <SelectTrigger
-              className="flex w-26 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @[560px]/card:hidden"
-              size="sm"
-              aria-label={t("range")}
-            >
-              <SelectValue placeholder={t("range")} />
-            </SelectTrigger>
-            <SelectContent className="rounded-xl">
-              <SelectItem value="90d">{t("quarterDays")}</SelectItem>
-              <SelectItem value="30d" className="rounded-lg">
-                {t("month")}
-              </SelectItem>
-              <SelectItem value="7d" className="rounded-lg">
-                {t("week")}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </CardAction>
       </CardHeader>
       <CardContent className="min-w-0 px-2 sm:px-6">
-        <ChartContainer config={chartConfig} className="aspect-auto h-[176px] w-full">
-          <AreaChart data={filteredData}>
+        <ChartContainer config={chartConfig} className="aspect-auto h-48 w-full">
+          <AreaChart accessibilityLayer data={filteredData}>
             <defs>
               {series.map((key) => (
                 <linearGradient key={key} id={uid + key} x1="0" y1="0" x2="0" y2="1">
@@ -167,6 +112,7 @@ export function ChartAreaInteractive({
                 dataKey={key}
                 type="monotone"
                 fill={"url(#" + uid + key + ")"}
+                strokeWidth={2}
                 stroke={"var(--color-" + key + ")"}
                 isAnimationActive={false}
                 dot={days === 1}

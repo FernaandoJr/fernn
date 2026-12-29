@@ -67,7 +67,13 @@ export function Editor({
 
   function content() {
     const props = { data, edit };
-    const upload = <ImageInput {...{ kind, edit, input, chooseFile, clearFile, report }} />;
+    const upload = (
+      <ImageInput
+        file={file}
+        hasImage={!!picture}
+        {...{ kind, edit, input, chooseFile, clearFile, report }}
+      />
+    );
     switch (kind) {
       case "language":
       case "card":
@@ -92,15 +98,25 @@ export function Editor({
       !parsed.success ||
       parsed.data.kind === "read" ||
       parsed.data.kind === "notice" ||
-      parsed.data.kind === "moderate" ||
-      (kind === "reaction" &&
-        (!value("role") ||
-          !value("channel") ||
-          !value("emoji") ||
-          !(post === "existing" ? value("message") : value("title")))) ||
-      (["welcome", "farewell"].includes(kind) && value("channel") && !value("text").trim())
+      parsed.data.kind === "moderate"
     ) {
       report("invalid");
+      return;
+    }
+    const missing =
+      kind === "reaction"
+        ? ["channel", post === "existing" ? "message" : "title", "emoji", "role"].find(
+            (key) => !value(key).trim(),
+          )
+        : kind === "welcome" || kind === "farewell"
+          ? file && !value("channel")
+            ? "channel"
+            : value("channel") && !value("text").trim()
+              ? "text"
+              : undefined
+          : undefined;
+    if (missing) {
+      methods.setError(missing, { type: "required", message: "invalid" });
       return;
     }
     const submitted = state.draft;
@@ -138,15 +154,16 @@ export function Editor({
     }
   }
   return (
-    <Card className="min-w-0 wrap-anywhere p-4 board:p-6">
+    <Card className="min-w-0 w-full max-w-4xl wrap-anywhere p-4 board:p-6">
       <PendingSetting scope={scope} current={initial} />
       <FormProvider {...methods}>
         <form
+          noValidate
           onSubmit={(e) => {
             void methods.handleSubmit(submit, () => report(""))(e);
           }}
         >
-          <FieldSet disabled={busy} className="min-w-0 gap-5">
+          <FieldSet disabled={busy} className="min-w-0 gap-6">
             {content()}
             <FormActions
               current={initial}

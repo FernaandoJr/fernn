@@ -203,7 +203,10 @@ describe("domain controls", () => {
     const voice = screen.getByLabelText(pt.voiceXp);
     fireEvent.change(voice, { target: { value: "31" } });
     fireEvent.click(screen.getByText(pt.save));
-    expect(await screen.findByRole("alert")).toBeDefined();
+    const error = await screen.findByRole("alert");
+    expect(error.textContent).toContain("30");
+    await waitFor(() => expect(document.activeElement).toBe(voice));
+    expect(voice.getAttribute("aria-describedby")).toBe(error.id);
     expect(save).not.toHaveBeenCalled();
     fireEvent.change(voice, { target: { value: "4" } });
     fireEvent.click(screen.getByText(pt.save));

@@ -5,6 +5,8 @@
   "changes": "Novedades",
   "login": "Entrar",
   "logout": "Salir",
+  "siteLanguage": "Idioma del sitio",
+  "botLanguage": "Idioma del bot",
   "language": "Idioma",
   "invite": "Añadir a Discord",
   "panel": "Panel",

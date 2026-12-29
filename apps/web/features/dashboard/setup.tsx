@@ -67,7 +67,7 @@ export function ActionRequired({
       <span className="min-w-0 text-sm wrap-anywhere">
         <span className="font-semibold">{t(issue.section)}</span> · {t(issue.code)}
       </span>
-      <ChevronRight className="ml-auto" aria-hidden />
+      <ChevronRight className="ml-auto max-md:size-12" aria-hidden />
     </Button>
   );
 }
@@ -127,7 +127,7 @@ export function Setup({
                   key={key}
                   variant="ghost"
                   size="sm"
-                  className="h-auto flex-wrap justify-start px-0 py-2 text-left whitespace-normal"
+                  className="h-auto max-md:min-h-12 flex-wrap justify-start px-0 py-2 text-left whitespace-normal"
                   onClick={() => (target === "overview" ? refresh?.() : select(target))}
                 >
                   <Icon className={ok ? "text-(--success)" : "text-muted-foreground"} />
@@ -175,7 +175,7 @@ export function Setup({
           ))}
         <Button
           size="sm"
-          className="mt-auto self-start"
+          className="mt-auto self-start max-md:min-h-12"
           variant="outline"
           disabled={!refresh}
           onClick={refresh}

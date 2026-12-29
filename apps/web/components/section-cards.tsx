@@ -56,17 +56,16 @@ export function SectionCards({
         };
       })
     : [
-        members,
-        {
-          title: t("totalXp"),
-          icon: Sparkles,
-          value: nf.format(player.total),
-          detail: t("allTime"),
-        },
         {
           title: t("level"),
           icon: Star,
           value: nf.format(player.level),
+          detail: "",
+        },
+        {
+          title: t("totalXp"),
+          icon: Sparkles,
+          value: nf.format(player.total),
           detail: "",
         },
         {
@@ -75,6 +74,7 @@ export function SectionCards({
           value: player.place ? "#" + nf.format(player.place) : "—",
           detail: "",
         },
+        members,
       ];
   const cards: {
     title: string;

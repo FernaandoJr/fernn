@@ -62,7 +62,7 @@ export function NavUser({
     return (
       <DropdownMenuItem key={key} onSelect={() => onSelect(key)}>
         <Icon />
-        {t(key)}
+        {t(key === "language" ? "botLanguage" : key)}
       </DropdownMenuItem>
     );
   });
@@ -94,7 +94,7 @@ export function NavUser({
           <DropdownMenuSub>
             <DropdownMenuSubTrigger className="gap-2 min-h-12">
               <Languages />
-              {t("language")}
+              {t("siteLanguage")}
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
               <LanguageOptions />

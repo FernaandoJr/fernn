@@ -151,15 +151,18 @@ export async function auditFlows(page: Page, db: Pool, id: string) {
   await header.getByRole("button", { name: en.accountMenu, exact: true }).click();
   await expect(page.getByRole("menuitem", { name: en.profile, exact: true })).toBeVisible();
   await expect(page.getByRole("menuitemcheckbox", { name: en.nightMode })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: en.siteLanguage, exact: true })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: en.botLanguage, exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.evaluate(() => {
     document.documentElement.style.zoom = "200%";
   });
   await expect(page.locator("main h1")).toBeVisible();
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
-  ).toBeLessThanOrEqual(0);
+  // Recharts sizes its SVG after the ResizeObserver callback.
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+    .toBeLessThanOrEqual(0);
   await page.evaluate(() => {
     document.documentElement.style.zoom = "";
   });

@@ -137,7 +137,17 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       const range = page.getByRole("button", { name: new RegExp(pt.dataWindow) });
       await expect(range).toHaveCount(1);
       await range.click();
+      const picker = page.locator("[data-slot=popover-content]");
+      await expect(picker).toHaveCSS("opacity", "1");
+      const menuAudit = await new AxeBuilder({ page })
+        .include("[data-slot=popover-content]")
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      expect(menuAudit.violations.map((v) => [v.id, v.nodes.map((n) => n.failureSummary)])).toEqual(
+        [],
+      );
       await page.getByRole("button", { name: pt.week, exact: true }).click();
+      await expect(picker).toHaveCount(0);
       await expect(range).toContainText(pt.week);
       await expect(page).toHaveURL(/range=7d$/);
       await page.goBack();

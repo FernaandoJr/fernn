@@ -5,6 +5,8 @@
   "changes": "Updates",
   "login": "Sign in",
   "logout": "Sign out",
+  "siteLanguage": "Site language",
+  "botLanguage": "Bot language",
   "language": "Language",
   "invite": "Add to Discord",
   "panel": "Dashboard",

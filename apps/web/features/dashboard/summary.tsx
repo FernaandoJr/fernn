@@ -82,7 +82,7 @@ export function Summary({
           <Button
             variant="outline"
             size="sm"
-            className="mt-auto"
+            className="mt-auto max-md:min-h-12"
             onClick={() => select(admin ? "ranking" : "profile")}
           >
             {t(admin ? "viewRanking" : "toProfile")}
@@ -96,7 +96,12 @@ export function Summary({
         <Card className="gap-2 p-4 shadow-none">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-semibold">{t("recentActivity")}</h2>
-            <Button variant="outline" size="sm" onClick={() => select("audit")}>
+            <Button
+              variant="outline"
+              className="max-md:min-h-12"
+              size="sm"
+              onClick={() => select("audit")}
+            >
               {t("audit")}
             </Button>
           </div>

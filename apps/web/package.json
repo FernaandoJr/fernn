@@ -6,7 +6,7 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "check": "tsc --noEmit && oxlint --type-aware --deny-warnings app components lib tests scripts playwright.config.ts",
+    "check": "next typegen && tsc --noEmit && oxlint --type-aware --deny-warnings app components lib tests scripts playwright.config.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

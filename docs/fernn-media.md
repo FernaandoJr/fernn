@@ -18,7 +18,7 @@ O bot valida o conteúdo recebido usando Sharp, limita a entrada a 5 MiB e a dec
 
 ## Atualizar uma instalação com binários
 
-Use o arquivo do papel de migração apenas para DDL e o da aplicação para os dados. Os comandos abaixo partem da raiz do repositório com `$appFile` e `$migrationFile` apontando para os respectivos arquivos protegidos. A CLI de mídia lê o `.env` da raiz. Não execute etapas de limpeza se houver falhas.
+Use o arquivo do papel de migração apenas para DDL e o da aplicação para os dados. Os comandos abaixo partem da raiz do repositório com `$appFile` e `$migrationFile` apontando para os respectivos arquivos protegidos. A CLI de mídia lê `apps/bot/.env`. Não execute etapas de limpeza se houver falhas.
 
 1. Rode `pnpm run db:media expand $migrationFile` para aplicar até 0014. Execute `pnpm run db:media plan $appFile` e confira quantidades, dimensões e quadros.
 2. Suspenda edições do legado. Execute `pnpm run db:media copy $appFile` duas vezes. A segunda deve encontrar vínculos existentes e nenhum objeto novo. Rode `pnpm run db:media verify $appFile`. Cada vínculo precisa pertencer ao escopo correto e cada objeto deve ter hash, tipo e dimensões esperados. A verificação usa a cota de download.

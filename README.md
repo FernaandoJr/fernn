@@ -2,7 +2,7 @@
 
 Bot de Discord em TypeScript para Node.js 24. Os 33 comandos globais estão disponíveis nos servidores. Os comandos `/rank` e `/ranking` publicam o resultado no canal. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
 
-Para iniciar ou acompanhar uma implementação, consulte o [fluxo de contribuição por PR](CONTRIBUTING.md).
+Consulte o [guia do monorepo](docs/monorepo.md) para instalar e validar o workspace. Para iniciar ou acompanhar uma implementação, consulte o [fluxo de contribuição por PR](CONTRIBUTING.md).
 
 ## Fernn Web
 
@@ -372,13 +372,13 @@ Use Ctrl+C para encerrar. O processo local permanece online enquanto o computado
 | Script com `pnpm run`           | Finalidade                                                            |
 | ------------------------------- | --------------------------------------------------------------------- |
 | `check`                         | Formatação, lint, tipos, cobertura, build e auditoria de dependências |
-| `test`, `test:watch`, `test:ui` | Suíte completa, modo contínuo e interface do Vitest                   |
-| `test:unit`, `test:integration` | Suítes separadas                                                      |
-| `test:coverage`                 | Relatório V8 em `coverage/`                                           |
+| `test`, `test:watch`, `test:ui` | Testes das aplicações, modo contínuo e interface Vitest do bot        |
+| `test:unit`, `test:integration` | Unitários das duas aplicações e integração do bot                     |
+| `test:coverage`                 | Relatório V8 do bot em `apps/bot/coverage/`                           |
 | `lint`, `typecheck`             | Oxlint com tipos e TypeScript estrito                                 |
 | `format`, `format:check`        | Formatar e conferir com Prettier                                      |
 
-O GitHub Actions executa as verificações em pushes e pull requests. A cobertura mínima é de 90% para linhas, funções e instruções e 85% para ramificações. A medição exclui os arquivos de entrada, cuja validação de ambiente é testada em subprocessos. A integração usa um cliente do discord.js sem login e um servidor HTTP local com dados fictícios, incluindo uma resposta 429.
+O GitHub Actions seleciona tarefas nos PRs e em pushes na `main`. A cobertura mínima do bot é de 90% para linhas, funções e instruções e 85% para ramificações. A medição exclui os arquivos de entrada, cuja validação de ambiente é testada em subprocessos. A integração usa um cliente do discord.js sem login e um servidor HTTP local com dados fictícios, incluindo uma resposta 429.
 
 A suíte local aplica as migrações em PostgreSQL em memória com PGlite. O CI executa os mesmos testes em um serviço PostgreSQL 18 temporário e verifica se o esquema está em dia com as migrações. Para repetir a segunda execução localmente, forneça `TEST_DATABASE_URL` apontando para um banco descartável vazio em `127.0.0.1`, com banco e usuário `fernn_test`. Os testes não usam os perfis da Square Cloud.
 

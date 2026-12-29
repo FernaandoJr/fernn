@@ -69,7 +69,7 @@ Para conferir a integração publicada, entre no [painel](https://fernn.squarewe
 3. Rode `node --env-file=apps/web/.env.local apps/web/scripts/migrate.ts`. A migração do Better Auth verifica o schema. O endereço deve apontar para o usuário de web do banco de testes e a cadeia TLS é obrigatória. No CI a única exceção local é o PostgreSQL descartável em 127.0.0.1, banco e usuário fernn_test.
 4. Cadastre o retorno `http://localhost:3000/api/auth/callback/discord` na aplicação Discord. Use o Client Secret do OAuth no servidor. Em produção registre o mesmo caminho no domínio HTTPS da implantação.
 5. Ative `FERNN_WEB=true` no processo do bot depois das migrações. Rode `pnpm run web:dev`. Acesse [o site](http://localhost:3000/pt-BR) e [o painel](http://localhost:3000/pt-BR/dashboard).
-6. Execute `pnpm run check`, `pnpm run web:check`, `pnpm run web:build` e, com o site no ar, `pnpm run web:test`. Atualize o catálogo com `pnpm run web:catalog` ao mudar comandos.
+6. Execute `pnpm check` e, com o site de teste no ar, `pnpm web:test`. O primeiro comando inclui a validação e o build das duas aplicações. Atualize o catálogo com `pnpm run web:catalog` ao mudar comandos.
 
 ## Segurança e operação
 

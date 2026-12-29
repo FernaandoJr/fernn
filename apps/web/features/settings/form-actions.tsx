@@ -58,7 +58,7 @@ export function FormActions({
             <ReviewChanges current={current} changes={changes} reapply={reapply} />
           ) : (
             <Button size="lg" disabled={isSubmitting} type="submit">
-              {isSubmitting && <Spinner />}
+              {isSubmitting && <Spinner aria-hidden="true" />}
               {t(current.kind === "reaction" ? "newReaction" : "save")}
             </Button>
           )}

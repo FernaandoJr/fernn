@@ -12,6 +12,7 @@ import { SecurityFields } from "@/features/security/fields";
 import type { ConfigData } from "@/features/settings/controls";
 import { action, type Reply } from "@fernn/contract";
 import { FormProvider } from "react-hook-form";
+import { PendingSetting } from "@/features/settings/pending";
 import { FormActions } from "@/features/settings/form-actions";
 import { useSettingsForm, type Edit } from "@/features/settings/use-settings-form";
 
@@ -117,7 +118,15 @@ export function Editor({
         if (latest) discard(latest, submitted);
         clearFile();
       }
-      report(next.ok ? "saved" : next.error);
+      report(
+        next.ok
+          ? "saved"
+          : next.error === "unavailable"
+            ? kind === "reaction"
+              ? "verifyDiscord"
+              : "writeUnknown"
+            : next.error,
+      );
     } catch (error) {
       const key = error instanceof Error ? error.message : "";
       report(["limited", "invalid", "conflict", "denied"].includes(key) ? key : "unavailable");
@@ -127,6 +136,7 @@ export function Editor({
   }
   return (
     <Card className="min-w-0 wrap-anywhere p-4 board:p-6">
+      <PendingSetting scope={scope} current={initial} />
       <FormProvider {...methods}>
         <form
           onSubmit={(e) => {

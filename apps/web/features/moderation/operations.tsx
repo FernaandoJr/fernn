@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { type CaseEntry, type Snapshot, action } from "@fernn/contract";
 import { requestDashboard, type Scope } from "@/features/dashboard/api";
 import { dashboardKey, writeKey } from "@/features/dashboard/queries";
-import { asFailure } from "@/lib/http/errors";
+import { ApiError, asFailure } from "@/lib/http/errors";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 export const statusLabels = {
@@ -56,6 +56,7 @@ export function CaseStatus({ entry, scope }: { entry: CaseEntry; scope: Scope })
     queryKey: ["case", scope.actorId, scope.guildId, operationId],
     queryFn: async ({ signal }) => {
       const response = await requestDashboard(scope, { kind: "read", operationId }, signal);
+      if (!response.admin) throw new ApiError("denied");
       return response.admin?.operation?.operationId === operationId
         ? (response.admin?.operation ?? null)
         : null;
@@ -64,7 +65,7 @@ export function CaseStatus({ entry, scope }: { entry: CaseEntry; scope: Scope })
     enabled: false,
     retry: false,
   });
-  const row = result.data ?? entry;
+  const row = entry.status === "done" || entry.status === "failed" ? entry : (result.data ?? entry);
   const status = row.status ?? "done";
   const unresolved = status === "unknown" || status === "pending";
   return (

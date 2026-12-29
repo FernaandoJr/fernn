@@ -210,5 +210,13 @@
   "checkOperation": "Check case",
   "verifyDiscord": "Check the result in Discord before repeating this action.",
   "notificationFailed": "The action succeeded, but a notification failed.",
-  "trackingRequired": "Update Fernn to track moderation actions."
+  "trackingRequired": "Update Fernn to track moderation actions.",
+  "publishingReaction": "Publishing message…",
+  "linkingReaction": "Linking message…",
+  "lastConfirmed": "Last confirmed setting",
+  "writeUnknown": "Save unconfirmed. Check the server version before trying again.",
+  "valueEnabled": "Enabled",
+  "densityCompact": "Compact table enabled",
+  "densityNormal": "Default spacing restored",
+  "retryRefresh": "Refresh the dashboard to check the result."
 }

@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "sonner";
 import {
   createColumnHelper,
   FlexRender,
@@ -70,7 +71,16 @@ export function DataTable({ data }: { data: Snapshot["ranking"] }) {
         <h2 className="font-semibold">{t("ranking")}</h2>
         <Label className="text-xs text-muted-foreground">
           {t("viewCompact")}
-          <Switch checked={compact} onCheckedChange={setCompact} />
+          <Switch
+            checked={compact}
+            onCheckedChange={(next) => {
+              setCompact(next);
+              toast.success(t(next ? "densityCompact" : "densityNormal"), {
+                id: "density",
+                duration: 1800,
+              });
+            }}
+          />
         </Label>
       </div>
       <div className="overflow-hidden rounded-lg border border-border">

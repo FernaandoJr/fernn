@@ -1,6 +1,6 @@
 import { moderationStore } from "../../src/database/moderation.ts";
 import { trackActivity } from "../../src/database/activity.ts";
-import { Events } from "discord.js";
+import { DiscordAPIError, Events } from "discord.js";
 import { expect, it, vi } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
@@ -69,6 +69,7 @@ it("revalidates membership on every request, restricts settings and detects conc
   try {
     const db = drizzle(pg);
     await migrate(db, { migrationsFolder: "drizzle/migrations" });
+    await migrate(db, { migrationsFolder: "drizzle/migrations" });
     const store = repository(db);
     await store.synchronize([guildId, other]);
     const services = {
@@ -79,7 +80,7 @@ it("revalidates membership on every request, restricts settings and detects conc
       automation: automationStore(db),
       messageContent: true,
     };
-    const { guild, member, emitter, log } = fixture();
+    const { guild, member, emitter, log, channel } = fixture();
     const stop = trackActivity(emitter as Client, db, log);
     emitter.emit(Events.MessageCreate, { guildId, author: { bot: false } });
     emitter.emit(Events.MessageCreate, { guildId, author: { bot: true } });
@@ -172,6 +173,58 @@ it("revalidates membership on every request, restricts settings and detects conc
         announce: null,
       }),
     ).toMatchObject({ ok: true });
+    guild.roles.cache.get(other)!.managed = true;
+    const farewell = {
+      kind: "farewell",
+      revision: 7,
+      channel: channelId,
+      text: "Até logo, {user}",
+      reasons: ["leave", "kick", "ban"],
+    };
+    expect(await call({ ...farewell, reasons: [] })).toMatchObject({ error: "invalid" });
+    expect(await call({ kind: "logs", revision: 7, channel: null })).toMatchObject({
+      error: "invalid",
+    });
+    expect(
+      await call({ kind: "events", revision: 7, channel: channelId, groups: [] }),
+    ).toMatchObject({ error: "invalid" });
+    expect(
+      await call({ kind: "events", revision: 7, channel: other, groups: ["voice"] }),
+    ).toMatchObject({ error: "invalid" });
+    expect(
+      await call({ kind: "roles", revision: 7, humans: [], selectable: [other], bots: [] }),
+    ).toMatchObject({ error: "invalid" });
+    expect(await call(farewell)).toMatchObject({
+      ok: true,
+      data: { admin: { settings: { farewell: { reasons: farewell.reasons } } } },
+    });
+    expect(await call({ ...farewell, revision: 8, channel: null })).toMatchObject({ ok: true });
+    expect(await call({ kind: "events", revision: 9, channel: null, groups: [] })).toMatchObject({
+      ok: true,
+    });
+    expect(await call({ kind: "voice", revision: 10, channel: null })).toMatchObject({ ok: true });
+    const react = vi.fn().mockResolvedValue(undefined);
+    const sent = { id: "756789012345678901", react, reactions: { resolve: vi.fn() } };
+    channel.send.mockResolvedValue(sent);
+    channel.messages.fetch.mockResolvedValue({ ...sent, id: other });
+    const reaction = {
+      kind: "reaction",
+      revision: 11,
+      role: roleId,
+      emoji: "💜",
+      title: "Lunar",
+      channel: channelId,
+      message: null,
+    };
+    expect(await call({ ...reaction, emoji: "bad" })).toMatchObject({ error: "invalid" });
+    expect(await call(reaction)).toMatchObject({ ok: true });
+    expect(channel.send).toHaveBeenCalledTimes(1);
+    expect(await call({ ...reaction, revision: 12, title: "", message: other })).toMatchObject({
+      ok: true,
+    });
+    expect(channel.messages.fetch).toHaveBeenCalledWith({ message: other, force: true });
+    expect(react).toHaveBeenCalledTimes(2);
+    expect(channel.send).toHaveBeenCalledTimes(1);
     const warning = {
       kind: "moderate",
       target: actorId,
@@ -225,6 +278,24 @@ it("revalidates membership on every request, restricts settings and detects conc
       data: { admin: { operation: { status: "unknown" } } },
     });
     expect(timeout).toHaveBeenCalledTimes(2);
+    const rejected = { ...tracked, operationId: randomUUID() };
+    timeout.mockRejectedValueOnce(
+      new DiscordAPIError(
+        { message: "Missing permissions", code: 50013 },
+        50013,
+        403,
+        "PATCH",
+        "https://discord.com/api/v10/isolated",
+        {},
+      ),
+    );
+    for (let attempt = 0; attempt < 2; attempt++)
+      expect(await call(rejected)).toMatchObject({
+        ok: true,
+        data: { admin: { operation: { status: "failed", operationId: rejected.operationId } } },
+      });
+    expect(timeout).toHaveBeenCalledTimes(3);
+    expect(await call({ ...warning, target: other })).toMatchObject({ ok: true });
     const missing = await call({ ...read, operationId: randomUUID() });
     expect(missing.ok && missing.data.admin?.operation).toBeUndefined();
     expect(await call({ ...warning, operationId: randomUUID(), target: other })).toMatchObject({

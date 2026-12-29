@@ -210,5 +210,13 @@
   "checkOperation": "Consultar caso",
   "verifyDiscord": "Comprueba el resultado en Discord antes de repetir la acción.",
   "notificationFailed": "La acción se completó, pero falló una notificación.",
-  "trackingRequired": "Actualiza Fernn para seguir las acciones de moderación."
+  "trackingRequired": "Actualiza Fernn para seguir las acciones de moderación.",
+  "publishingReaction": "Publicando mensaje…",
+  "linkingReaction": "Vinculando mensaje…",
+  "lastConfirmed": "Último ajuste confirmado",
+  "writeUnknown": "Guardado sin confirmar. Revisa la versión del servidor antes de intentarlo otra vez.",
+  "valueEnabled": "Activado",
+  "densityCompact": "Tabla compacta activada",
+  "densityNormal": "Espaciado original restaurado",
+  "retryRefresh": "Actualiza el panel para comprobar el resultado."
 }

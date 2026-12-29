@@ -24,6 +24,13 @@ export function ReviewChanges({
 }) {
   const t = useTranslations();
   const fields = Object.keys(changes);
+  function display(value: unknown): string {
+    if (value == null || value === "") return "—";
+    if (Array.isArray(value)) return value.length ? value.map(display).join(", ") : "—";
+    if (typeof value === "boolean") return t(value ? "valueEnabled" : "off");
+    if (typeof value === "string" || typeof value === "number") return String(value);
+    return "—";
+  }
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -38,10 +45,10 @@ export function ReviewChanges({
           <div key={key} className="grid min-w-0 gap-1 text-sm wrap-anywhere">
             <strong>{t.has(key) ? t(key) : key}</strong>
             <p className="text-muted-foreground">
-              {t("serverVersion")} · {JSON.stringify(current[key] ?? null)}
+              {t("serverVersion")} · {display(current[key])}
             </p>
             <p>
-              {t("draftVersion")} · {JSON.stringify(changes[key] ?? null)}
+              {t("draftVersion")} · {display(changes[key])}
             </p>
           </div>
         ))}

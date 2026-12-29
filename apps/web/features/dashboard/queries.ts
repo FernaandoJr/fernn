@@ -4,7 +4,7 @@ import { ApiError } from "@/lib/http/errors";
 export const dashboardKey = ({ actorId, guildId }: Scope) =>
   ["dashboard", actorId, guildId, "snapshot"] as const;
 export const writeKey = ({ actorId, guildId }: Scope) => ["write", actorId, guildId] as const;
-export function canRead(client: QueryClient, scope: Scope) {
+export function canWrite(client: QueryClient, scope: Scope) {
   return client.isMutating({ mutationKey: writeKey(scope) }) === 0;
 }
 export function deferred(error: unknown) {

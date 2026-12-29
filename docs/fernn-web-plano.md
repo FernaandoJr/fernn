@@ -4,7 +4,7 @@
 
 **Objetivo.** Navegar pelas 18 seções sem repetir leituras, editar sem perder trabalho e enxergar imediatamente o que foi enviado, confirmado ou recusado. Cada usuário deve ver apenas os dados e rascunhos que pode acessar no servidor selecionado.
 
-**Estado.** Em execução. 64 de 144 tarefas verificadas. Consulte o [diário técnico](fernn-web-execucao.md) para conferir as evidências. O plano cobre o site público, a dashboard, o contrato e as mudanças necessárias na ponte e no bot. O único banco remoto do projeto é `fernn_dev`. Ensaios automatizados usam bancos descartáveis e provedores simulados.
+**Estado.** Em execução. 83 de 144 tarefas verificadas. Consulte o [diário técnico](fernn-web-execucao.md) para conferir as evidências. O plano cobre o site público, a dashboard, o contrato e as mudanças necessárias na ponte e no bot. O único banco remoto do projeto é `fernn_dev`. Ensaios automatizados usam bancos descartáveis e provedores simulados.
 
 ## Como executar
 
@@ -65,10 +65,10 @@
 
 - [x] Adicionar Axios e Zustand ao workspace `apps/web` com Bun. Reaproveitar TanStack Query v5, React Hook Form, Zod, next-intl, Sonner e shadcn já instalados.
 - [x] Adicionar React Query Devtools somente ao desenvolvimento. Avaliar MSW para testes que exijam interceptação de rede. Reaproveitar as simulações de Playwright onde forem suficientes.
-- [ ] Verificar compatibilidade das regras do TanStack com Oxlint. Preferir verificações já suportadas e registrar eventuais regras ausentes, sem criar uma segunda cadeia de lint por padrão.
+- [x] Verificar compatibilidade das regras do TanStack com Oxlint. Preferir verificações já suportadas e registrar eventuais regras ausentes, sem criar uma segunda cadeia de lint por padrão.
 - [x] Separar `lib/http`, `lib/query`, `features/<domínio>`, `stores`, `components/providers` e `hooks` comuns. Criar arquivos conforme surgirem consumidores.
 - [x] Atualizar [AGENTS.md do web](../apps/web/AGENTS.md) com regras de estado, dados, erros e testes. Preservar shadcn, Tailwind, componentes acessíveis e as rotas públicas separadas.
-- [ ] Verificar instalação limpa, auditoria de dependências, tipos e diferença de tamanho do pacote.
+- [x] Verificar instalação limpa, auditoria de dependências, tipos e diferença de tamanho do pacote.
 
 **Aceite.** Nenhuma dependência de desenvolvimento, simulador ou ferramenta de inspeção entra no pacote publicado. A landing continua sem carregar o editor e as stores privadas.
 
@@ -83,12 +83,12 @@
 | [Prévia protegida](../apps/web/app/api/media/%5Bguild%5D/route.ts) | Preservar leitura limitada por fluxo, validação do host, tamanho e SHA-256.                              |
 | [Saúde](../apps/web/scripts/start.mjs)                             | Manter a verificação de processo independente do React. Preservar o diagnóstico em respostas 503.        |
 
-- [ ] Criar `apiClient` para caminhos internos, cliente exclusivo do servidor para destinos permitidos e `blobClient` para o envio externo. Nunca compartilhar cabeçalhos de autorização entre eles.
+- [x] Criar `apiClient` para caminhos internos, cliente exclusivo do servidor para destinos permitidos e `blobClient` para o envio externo. Nunca compartilhar cabeçalhos de autorização entre eles.
 - [ ] Definir tempo limite inicial de 20 s para a ponte e medir sob carga. Combinar timeout com `AbortSignal`. Diferenciar cancelamento voluntário, falha de rede e resposta tardia.
 - [x] Garantir `Content-Type: application/json` exato nas rotas internas que o exigem. Deixar o navegador criar o delimitador de `FormData`. Preservar os limites de 65.536 bytes da dashboard e 1.024 bytes do POST de mídia.
 - [x] Adicionar schemas de resposta em `packages/contract` para `Snapshot`, sucesso e erro. Conferir identidade, servidor, opcionais e compatibilidade com as respostas atuais antes de gravar no cache.
 - [x] Converter erros HTTP, `ok: false`, JSON inválido e falhas de validação em erros tipados. Nunca lançar para a interface o objeto Axios bruto com configuração, corpo ou credenciais.
-- [ ] Manter acesso direto à sessão e ao banco nos Server Components. Documentar transportes nativos que precisem preservar streaming, redirecionamento ou monitoramento. Bloquear novas requisições avulsas em componentes.
+- [x] Manter acesso direto à sessão e ao banco nos Server Components. Documentar transportes nativos que precisem preservar streaming, redirecionamento ou monitoramento. Bloquear novas requisições avulsas em componentes.
 
 **Aceite.** Falhas de negócio não aparecem como dados válidos. Uma resposta inválida não substitui um snapshot confirmado. Nenhuma credencial interna segue para o Blob.
 
@@ -99,7 +99,7 @@
 - [x] Passar o `signal` da query ao Axios. Interromper leituras obsoletas ao sair, trocar de conta ou mudar de servidor. Descartar respostas de uma sessão já encerrada.
 - [ ] Evitar duplicação entre temporizador, foco, reconexão e atualização manual. Manter um único responsável pelo polling do snapshot. Suspender atualizações periódicas em segundo plano.
 - [ ] Medir o consumo da ponte em várias abas. Adiar consultas não urgentes durante uploads ou limite de uso. Respeitar `Retry-After` quando fornecido.
-- [ ] Preservar `Cache-Control: no-store` nas rotas privadas. Manter o cache do TanStack somente em memória. Limpar dados restritos quando a autorização mudar.
+- [x] Preservar `Cache-Control: no-store` nas rotas privadas. Manter o cache do TanStack somente em memória. Limpar dados restritos quando a autorização mudar.
 
 | Recurso                                                  | `staleTime` inicial    | `gcTime` inicial       | Quando consultar                                                                       |
 | -------------------------------------------------------- | ---------------------- | ---------------------- | -------------------------------------------------------------------------------------- |
@@ -119,7 +119,7 @@
 - [x] Diferenciar na API sessão ausente ou expirada de permissão negada. Hoje a dashboard usa `denied` também para sessão ausente. Testar compatibilidade na transição para 401 e 403.
 - [x] No logout, ocultar dados privados, cancelar leituras e impedir novas gravações. Confirmar a saída no Better Auth, limpar queries, mutations e stores e avisar as demais abas sem enviar dados pessoais.
 - [ ] Se a saída falhar, revalidar a sessão antes de voltar a exibir dados. Testar troca de conta no mesmo navegador, retorno pelo histórico e aba reativada.
-- [ ] Manter autorização no bot a cada operação. Ao perder administração, remover consultas e rascunhos administrativos, fechar prévias privadas e recuperar apenas os dados ainda permitidos.
+- [x] Manter autorização no bot a cada operação. Ao perder administração, remover consultas e rascunhos administrativos, fechar prévias privadas e recuperar apenas os dados ainda permitidos.
 - [ ] Tratar servidor sem bot, usuário sem servidor, Discord indisponível e bot fora do ar. Mostrar convite apenas para quem puder instalar a Fernn.
 
 **Aceite.** A conta B nunca vê conteúdo da conta A. Acesso direto por URL ou chamada manual continua sujeito à autorização da API e do bot.
@@ -194,10 +194,10 @@
 
 ## 11 Mutations, invalidação e erros
 
-- [ ] Criar `useDashboardMutation` para o contrato comum e hooks específicos para gravação, autenticação, upload e moderação. Atribuir `mutationKey` por conta, servidor e operação sem incluir conteúdo sensível.
+- [x] Criar `useDashboardMutation` para o contrato comum e hooks específicos para gravação, autenticação, upload e moderação. Atribuir `mutationKey` por conta, servidor e operação sem incluir conteúdo sensível.
 - [x] Cancelar leituras antigas antes da gravação otimista. Impedir que uma consulta iniciada durante o envio substitua o resultado confirmado. Descartar respostas fora de ordem.
 - [x] Aplicar o snapshot validado com `setQueryData` de forma imutável somente na chave correspondente. Invalidar dados relacionados apenas quando a resposta não for suficiente.
-- [ ] Coordenar salvamentos de configurações que usam a mesma revisão de servidor. Bloquear submissões conflitantes e revisar a versão antes do próximo envio. Tratar o cartão e o idioma conforme seus contratos próprios.
+- [x] Coordenar salvamentos de configurações que usam a mesma revisão de servidor. Bloquear submissões conflitantes e revisar a versão antes do próximo envio. Tratar o cartão e o idioma conforme seus contratos próprios.
 - [ ] Impedir clique duplo. Desativar repetição automática de escrita e envio posterior ao reconectar. Verificar conectividade antes de aceitar uma ação administrativa e testar a queda durante o envio.
 - [ ] Centralizar tradução de falhas e distinguir mensagens de campo, avisos de permissão e falha geral. Evitar que o interceptor, o hook e o componente produzam três avisos para o mesmo erro.
 
@@ -228,7 +228,7 @@
 | Enviar ou remover imagem                          | Mostrar prévia local ou ocultar a anterior                      | Atualizar revisão ou restaurar imagem vinculada                       |
 | Entrar e sair                                     | Mostrar progresso, bloquear duplicatas e proteger dados ao sair | Concluir ou revalidar a sessão                                        |
 
-- [ ] Preferir `useMutationState` quando a mudança provisória interessar à interface. Usar `onMutate` e cache compartilhado quando vários consumidores precisarem do mesmo valor provisório.
+- [x] Preferir `useMutationState` quando a mudança provisória interessar à interface. Usar `onMutate` e cache compartilhado quando vários consumidores precisarem do mesmo valor provisório.
 - [x] Identificar cada alteração provisória. Em erro comprovado, reverter apenas os campos dela, preservando gravações posteriores e edições independentes.
 - [ ] Em resultado incerto, consultar o estado real antes de liberar uma repetição. Evitar tanto o sucesso antecipado quanto o falso aviso de falha.
 - [ ] Testar duas respostas em ordem invertida, troca de servidor durante o envio, revogação de acesso e atualização da página com operação pendente.
@@ -254,10 +254,10 @@
 
 **Exemplo.** Ao confirmar um timeout de 10 minutos, o histórico mostra “Aplicando”. Se o Discord aceitar e o bot concluir o caso, a linha passa para “Concluído”. Uma recusa comprovada mostra “Não aplicado”. Se a comunicação cair sem resultado definitivo, a linha passa para “Aguardando confirmação”.
 
-- [ ] Manter formulário, validação e revisão explícita de alvo, operação, motivo e duração. Criar `useModeration`, `usePendingModeration` e `useModerationHistory`.
+- [x] Manter formulário, validação e revisão explícita de alvo, operação, motivo e duração. Criar `useModeration`, `usePendingModeration` e `useModerationHistory`.
 - [x] Estender o contrato com identificador da operação criado antes do envio, identificador do caso e estado. Cobrir advertência, timeout e retirada de timeout. Não incluir motivo nos índices de cache ou logs.
 - [x] No bot, associar a intenção à conta, servidor e conteúdo validado. Garantir unicidade por restrição transacional e retornar o resultado conhecido em duplicatas. Rejeitar a mesma chave com conteúdo diferente.
-- [ ] Garantir que a associação sobreviva à limpeza de `bridge.requests`. Avaliar coluna ou tabela própria junto aos casos e definir retenção. Testar migração aditiva e compatibilidade com o cliente anterior.
+- [x] Garantir que a associação sobreviva à limpeza de `bridge.requests`. Avaliar coluna ou tabela própria junto aos casos e definir retenção. Testar migração aditiva e compatibilidade com o cliente anterior.
 - [x] Criar consulta autorizada por operação, sem expor casos de outras guildas. Usar prazos e quantidade limitada de consultas. Revalidar o acesso em cada leitura.
 - [x] Mapear `pending`, `done`, `failed` e `unknown`. Diferenciar uma ação recusada antes de criar o caso de um efeito cuja resposta foi perdida depois do envio.
 - [ ] Unir linha temporária e caso confirmado por identificador. Não inferir correspondência por nome ou horário. Impedir reenvio automático, inclusive após F5, reconexão ou troca de aba.
@@ -268,8 +268,8 @@
 
 ## 15 Componentes e feedback
 
-- [ ] Usar Skeleton no primeiro carregamento, indicador discreto no refetch, Spinner nos envios, Progress em uploads mensuráveis, Empty em listas vazias e Alert em falhas que exigem atenção.
-- [ ] Exibir erros de campo com FieldError, conflitos com AlertDialog e confirmações breves com Sonner. Evitar o aviso informativo azul genérico.
+- [x] Usar Skeleton no primeiro carregamento, indicador discreto no refetch, Spinner nos envios, Progress em uploads mensuráveis, Empty em listas vazias e Alert em falhas que exigem atenção.
+- [x] Exibir erros de campo com FieldError, conflitos com AlertDialog e confirmações breves com Sonner. Evitar o aviso informativo azul genérico.
 - [x] Manter a sidebar baseada em `dashboard-01`, identificação da Fernn, conta com e sem avatar, idioma, seleção de servidor e navegação de volta ao site.
 - [x] Usar os componentes de `components/ui` e utilitários Tailwind. Preservar o seletor de cor, os controles de teclado e o estilo atual do painel. Não criar regras CSS manuais por tela.
 - [ ] Usar nomes acessíveis, foco após diálogos, `aria-live` quando adequado e texto além da cor em alterações, erros e progresso. Respeitar redução de movimento.
@@ -294,15 +294,15 @@ Cada linha é uma entrega verificável. Os identificadores entre parênteses sã
 - [ ] **Estatísticas (`statistics`)** · Conferir mensagens, voz, entradas e saídas separadas do XP. Alternar 7 e 30 dias sem chamadas extras.
 - [ ] **Boas-vindas (`welcome`)** · Ativar, editar, testar variáveis, anexar GIF, editar somente o texto, trocar canal e desativar sem perder rascunhos.
 - [ ] **Despedida (`farewell`)** · Validar saída voluntária, expulsão e banimento, inclusive seleção vazia, imagem e desativação.
-- [ ] **Níveis e XP (`levels`)** · Preservar progressão, recompensas por nível, limites e permissões. Conferir que não foram introduzidos multiplicadores ou temporadas.
-- [ ] **Cargos (`roles`)** · Separar membros humanos, bots e cargos selecionáveis. Recusar cargos que a Fernn não pode atribuir.
+- [x] **Níveis e XP (`levels`)** · Preservar progressão, recompensas por nível, limites e permissões. Conferir que não foram introduzidos multiplicadores ou temporadas.
+- [x] **Cargos (`roles`)** · Separar membros humanos, bots e cargos selecionáveis. Recusar cargos que a Fernn não pode atribuir.
 - [ ] **Cargos por reação (`reaction`)** · Validar criação de mensagem da Fernn e vínculo a mensagem existente como fluxos separados. Testar emoji inválido e publicação sem resposta.
 - [ ] **Salas de voz (`voice`)** · Selecionar canal gerador, desativar e simular canal removido durante a edição.
 - [ ] **Moderação (`moderation`)** · Verificar revisão, confirmação, histórico, operação incerta e deduplicação nos três tipos de ação.
 - [ ] **AutoMod (`protection`)** · Testar filtros, listas de palavras e domínios, modo de simulação, exclusão e exigências do canal privado.
 - [ ] **Proteção contra raids (`raid`)** · Validar limites, canais protegidos, modo ativo, simulação e perda de permissão durante a alteração.
-- [ ] **Canal de moderação (`logs`)** · Garantir canal privado e impedir remoção que quebre a proteção configurada.
-- [ ] **Registro de eventos (`events`)** · Salvar destino e grupos, testar ausência de seleção, canal inválido e desativação.
+- [x] **Canal de moderação (`logs`)** · Garantir canal privado e impedir remoção que quebre a proteção configurada.
+- [x] **Registro de eventos (`events`)** · Salvar destino e grupos, testar ausência de seleção, canal inválido e desativação.
 - [ ] **Auditoria (`audit`)** · Conferir ator, alvo, datas e traduções. Remover conteúdo imediatamente quando a consulta informar perda de acesso.
 
 **Aceite.** Todas as seções permitidas abrem por menu e URL. Uma conta comum acessa as cinco áreas pessoais e recebe recusa ao tentar operações administrativas diretamente.
@@ -336,8 +336,8 @@ Medir com uma aba visível, sessão válida, respostas estáveis e relógio cont
 
 - [ ] Comparar os resultados com as medições de 01. Investigar regressões por rota, duração, tamanho dos dados e quantidade de renderizações antes de aceitar a entrega.
 - [ ] Carregar gráficos e editores pesados sob demanda quando as medições justificarem. Garantir que os imports do navegador não incluam código do banco, segredos ou bibliotecas exclusivas do servidor.
-- [ ] Registrar duração por operação, contagem de consultas e gravações, 429, 5xx, cancelamentos, conflitos, tentativas e resultados incertos. Separar erros do Discord, ponte, rede e Blob.
-- [ ] Usar métricas agregadas e identificadores técnicos de correlação. Excluir tokens, cookies, conteúdo digitado, motivos de punição, URLs assinadas e dados pessoais.
+- [x] Registrar duração por operação, contagem de consultas e gravações, 429, 5xx, cancelamentos, conflitos, tentativas e resultados incertos. Separar erros do Discord, ponte, rede e Blob.
+- [x] Usar métricas agregadas e identificadores técnicos de correlação. Excluir tokens, cookies, conteúdo digitado, motivos de punição, URLs assinadas e dados pessoais.
 - [ ] Verificar Devtools somente em desenvolvimento. Comparar a frequência de refetch por foco e reconexão e ajustar prazos conforme as evidências.
 
 **Aceite.** Anexar uma tabela antes/depois por cenário e justificar desvios. Não elevar o orçamento dos testes para acomodar uma regressão.

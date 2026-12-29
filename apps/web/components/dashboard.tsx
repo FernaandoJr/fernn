@@ -8,6 +8,7 @@ import { asFailure } from "@/lib/http/errors";
 import { SectionContent } from "@/features/dashboard/section-content";
 import { useGuildPermissions } from "@/features/dashboard/selectors";
 import { useFormatter, useTranslations } from "next-intl";
+import { Toaster } from "./ui/sonner";
 import { AppSidebar, canShow, type Account } from "./app-sidebar";
 import { SiteHeader, type Server } from "./site-header";
 import { SidebarInset, SidebarProvider } from "./ui/sidebar";
@@ -29,6 +30,7 @@ export function Dashboard({ guilds, account, defaultOpen }: Props) {
           className="[--sidebar-width:18rem]! [--header-height:3.5rem]"
         >
           <Board account={account} guilds={guilds} />
+          <Toaster />
         </SidebarProvider>
       </PreferencesProvider>
     </DashboardStoreProvider>

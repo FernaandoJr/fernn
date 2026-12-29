@@ -381,7 +381,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await page.getByRole("button", { name: pt.save }).click();
     await test.step("Reject a 307 without forwarding file or token", async () => {
       await answerMedia("upload", { id: randomUUID(), token: "redirect-only" });
-      await expect(page.getByRole("status")).toContainText(pt.unavailable);
+      await expect(page.getByRole("status")).toHaveText(pt.unavailable);
       expect(redirected).toBe(0);
       expect(sent).toBe(0);
       redirect = false;

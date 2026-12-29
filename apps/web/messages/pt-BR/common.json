@@ -210,5 +210,13 @@
   "checkOperation": "Consultar caso",
   "verifyDiscord": "Confira o resultado no Discord antes de repetir a ação.",
   "notificationFailed": "A ação foi concluída, mas uma notificação falhou.",
-  "trackingRequired": "Atualize a Fernn para acompanhar as ações de moderação."
+  "trackingRequired": "Atualize a Fernn para acompanhar as ações de moderação.",
+  "publishingReaction": "Publicando mensagem…",
+  "linkingReaction": "Vinculando mensagem…",
+  "lastConfirmed": "Última configuração confirmada",
+  "writeUnknown": "O salvamento está sem confirmação. Confira a versão do servidor antes de tentar de novo.",
+  "valueEnabled": "Ativado",
+  "densityCompact": "Tabela compacta ativada",
+  "densityNormal": "Espaçamento padrão restaurado",
+  "retryRefresh": "Atualize o painel para conferir o resultado."
 }

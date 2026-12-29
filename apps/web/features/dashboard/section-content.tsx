@@ -47,7 +47,7 @@ function Configuration({ scope, section }: { scope: Scope; section: Section }) {
   if (section === "moderation" && history)
     return (
       <>
-        <Moderation save={save} tracking={!!history.moderationTracking} />
+        <Moderation scope={scope} tracking={!!history.moderationTracking} />
         <ModerationHistory scope={scope} admin={history} />
       </>
     );

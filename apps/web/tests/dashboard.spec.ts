@@ -91,7 +91,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
 
     await page.goto("/pt-BR/dashboard");
     await page.locator("main").getByRole("button", { name: pt.discordLogin }).click();
-    const selector = page.getByRole("combobox", { name: pt.server });
+    const selector = page.getByRole("combobox", { name: pt.server, exact: true });
     await expect(selector).toHaveAttribute("title", "Installed");
     await respond(true);
     await selector.click();
@@ -659,6 +659,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
         await expect(picker.getByRole("option")).toHaveCount(1);
         await expect(picker.getByRole("link", { name: pt.addServer })).toBeVisible();
         await page.keyboard.press("Escape");
+        await expect(picker).toBeHidden();
         await expect(selector).toBeFocused();
       });
       await page

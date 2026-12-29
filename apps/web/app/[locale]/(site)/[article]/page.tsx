@@ -1,8 +1,8 @@
 import { ArticleLayout } from "@/components/article";
 import { notFound } from "next/navigation";
-import { Catalog } from "../../../components/catalog";
-import commands from "../../../lib/commands.json";
-import { language, translate } from "../../../lib/locales";
+import { Catalog } from "@/components/catalog";
+import commands from "@/lib/commands.json";
+import { language, translate } from "@/lib/locales";
 const pages = ["commands", "guides", "changes", "privacy"] as const;
 export function generateStaticParams() {
   return pages.map((article) => ({ article }));

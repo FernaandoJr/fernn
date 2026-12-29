@@ -174,5 +174,19 @@
   "themeEmber": "Brasas",
   "themeGold": "Oro",
   "themeMinimal": "Minimalista",
-  "protectionHint": "Para simular, configura un canal de moderación privado. Completa las listas de palabras y dominios al activar esos filtros."
+  "protectionHint": "Para simular, configura un canal de moderación privado. Completa las listas de palabras y dominios al activar esos filtros.",
+  "discordLogin": "Iniciar sesión con Discord",
+  "accountMenu": "Cuenta",
+  "community": "Comunidad",
+  "safety": "Seguridad",
+  "toggleSidebar": "Alternar menú lateral",
+  "backSite": "Volver al sitio",
+  "totalXp": "XP total",
+  "week": "7 días",
+  "month": "30 días",
+  "range": "Periodo",
+  "dashboardTitle": "Personaliza tu servidor",
+  "memberName": "Miembro",
+  "previousPage": "Página anterior",
+  "nextPage": "Página siguiente"
 }

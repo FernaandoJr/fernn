@@ -15,7 +15,10 @@ test("mobile navigation, keyboard access and Discord login", async ({ page }) =>
   await page.goto("/pt-BR");
   await page.getByRole("link", { name: pt.login }).click();
   await expect(page).toHaveURL(/pt-BR\/dashboard$/);
-  await expect(page.getByRole("main").getByRole("button", { name: pt.login })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("button", { name: pt.discordLogin })).toBeVisible();
   await expect(page.getByTestId("dashboard-section")).toHaveCount(0);
+  await expect(page.getByRole("banner")).toHaveCount(0);
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(pt.dashboardTitle);
   await expect(page.locator('a[href$="/demo"]')).toHaveCount(0);
 });

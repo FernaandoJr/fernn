@@ -1,81 +1,39 @@
 "use client";
-import auditLabels from "../lib/audit-labels.json";
-import { previewUrl } from "../lib/media";
-import { Player } from "./player";
-import { Button } from "./ui/button";
-import { Choice } from "./choice";
-import { Empty } from "./ui/empty";
-import { Item, ItemGroup } from "./ui/item";
-import { Skeleton } from "./ui/skeleton";
-import { Spinner } from "./ui/spinner";
-import { Alert, AlertDescription } from "./ui/alert";
-import { Card } from "./ui/card";
-
-import { Badge } from "./ui/badge";
 import { useState } from "react";
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  LayoutDashboard,
-  Trophy,
-  RefreshCw,
-  AudioLines,
-  UserRound,
-  ChartNoAxesCombined,
-  ShieldCheck,
-  ScrollText,
-  Hand,
-  LogOut,
-  Tags,
-  SmilePlus,
-  ShieldAlert,
-  Globe2,
-  Sparkles,
-  Palette,
-  History,
-  LockKeyhole,
-  Radio,
-} from "lucide-react";
 import dynamic from "next/dynamic";
-import type { Action, Reply } from "@fernn/contract";
-import { Login } from "./navigation";
-import { invite } from "../lib/invite";
-import { Moderation } from "./moderation";
+import type { Action, Reply, Snapshot } from "@fernn/contract";
+import { AppSidebar, canShow, type Section, type Account } from "./app-sidebar";
+import { SiteHeader, type Server } from "./site-header";
+import { SidebarInset, SidebarProvider } from "./ui/sidebar";
+import { SectionCards } from "./section-cards";
+import { DataTable } from "./data-table";
+import { Button } from "./ui/button";
+import { Empty } from "./ui/empty";
+import { Item, ItemGroup } from "./ui/item";
+import { Skeleton } from "./ui/skeleton";
+import { Alert, AlertDescription } from "./ui/alert";
+import { Card } from "./ui/card";
+import { Player } from "./player";
 import { Editor } from "./editor";
+import { Moderation } from "./moderation";
+import auditLabels from "../lib/audit-labels.json";
+import { previewUrl } from "../lib/media";
+import { invite } from "../lib/invite";
 
-const Chart = dynamic(() => import("./chart"), {
-  ssr: false,
-  loading: () => (
-    <Card className="min-w-0 gap-2 p-4 board:p-6" aria-busy="true">
-      <Skeleton className="h-8 w-40" />
-      <Skeleton className="h-[235px]" />
-    </Card>
-  ),
-});
-const personal = {
-  overview: LayoutDashboard,
-  profile: UserRound,
-  ranking: Trophy,
-  card: Palette,
-  language: Globe2,
-};
-const management = {
-  statistics: ChartNoAxesCombined,
-  welcome: Hand,
-  farewell: LogOut,
-  levels: Sparkles,
-  roles: Tags,
-  reaction: SmilePlus,
-  voice: AudioLines,
-  protection: ShieldCheck,
-  raid: ShieldAlert,
-  logs: LockKeyhole,
-  moderation: History,
-  events: Radio,
-  audit: ScrollText,
-};
-type Section = keyof typeof personal | keyof typeof management;
-type Server = { name: string; id: string; installed: boolean };
+const ChartAreaInteractive = dynamic(
+  () => import("./chart-area-interactive").then((m) => m.ChartAreaInteractive),
+  {
+    ssr: false,
+    loading: () => (
+      <Card className="h-[374px] min-w-0 px-6" aria-busy="true">
+        <Skeleton className="h-9 w-40" />
+        <Skeleton className="h-[250px] w-full" />
+      </Card>
+    ),
+  },
+);
 async function call(id: string, body: Action): Promise<Reply> {
   try {
     const response = await fetch("/api/dashboard/" + id, {
@@ -88,39 +46,33 @@ async function call(id: string, body: Action): Promise<Reply> {
     return { ok: false, error: "unavailable" };
   }
 }
-export function Dashboard({ guilds }: { guilds: Server[] }) {
+
+type Props = { guilds: Server[]; account: Account; defaultOpen: boolean };
+export function Dashboard({ guilds, account, defaultOpen }: Props) {
   const [client] = useState(() => new QueryClient());
   const [id, choose] = useState(guilds[0]?.id ?? "");
-  const t = useTranslations();
-  const server = guilds.find((g) => g.id === id);
   return (
     <QueryClientProvider client={client}>
-      <main className="mx-auto min-h-svh w-11/12 max-w-295 pt-4 pb-20 board:pt-8">
-        <Card className="mb-6 flex-row items-center justify-between gap-3 border-0 p-3 text-muted-foreground board:px-5 board:py-4">
-          {guilds.length > 0 && (
-            <Choice compact label={t("server")} value={id} onChange={choose} options={guilds} />
-          )}
-          <Login logout />
-        </Card>
-        {!server ? (
-          <Empty>{t("noServer")}</Empty>
-        ) : !server.installed ? (
-          <Button asChild size="lg">
-            <a href={invite + "&guild_id=" + id}>{t("invite")}</a>
-          </Button>
-        ) : (
-          <Board key={id} id={id} />
-        )}
-      </main>
+      <SidebarProvider
+        defaultOpen={defaultOpen}
+        className="[--sidebar-width:18rem]! [--header-height:3.5rem]"
+      >
+        <Board key={id} id={id} account={account} guilds={guilds} choose={choose} />
+      </SidebarProvider>
     </QueryClientProvider>
   );
 }
-function Board({ id }: { id: string }) {
+function Board({
+  id,
+  account,
+  guilds,
+  choose,
+}: Omit<Props, "defaultOpen"> & { id: string; choose: (id: string) => void }) {
+  const server = guilds.find((g) => g.id === id);
   const t = useTranslations(),
-    locale = useLocale(),
     cache = useQueryClient();
-  const [version, reset] = useState(0);
   const [section, show] = useState<Section>("overview");
+  const [version, reset] = useState(0);
   const key = ["dashboard", id];
   const {
     data: result,
@@ -128,52 +80,111 @@ function Board({ id }: { id: string }) {
     refetch,
   } = useQuery<Reply>({
     queryKey: key,
+    enabled: !!server?.installed,
     queryFn: () => call(id, { kind: "read" }),
     retry: false,
     staleTime: 30000,
     refetchInterval: 60000,
     gcTime: 0,
   });
-  const refresh = (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="shrink-0 rounded-full bg-white/5"
-      aria-label={t("refresh")}
-      disabled={isFetching}
-      onClick={() => {
-        void refetch().then(() => reset((v) => v + 1));
-      }}
-    >
-      <RefreshCw size={18} />
-    </Button>
-  );
-  if (!result?.ok)
-    return (
-      <Alert role="status">
-        <AlertDescription className="flex items-center gap-3">
-          {!result && <Spinner />}
-          {result ? t(result.error) : t("loading")} {refresh}
-        </AlertDescription>
-      </Alert>
-    );
-  const data = result.data,
-    { player, admin } = data;
-  if (!admin && section in management)
-    return (
-      <Alert variant="destructive">
-        <AlertDescription>
-          {t("denied")} <Button onClick={() => show("overview")}>{t("overview")}</Button>
-        </AlertDescription>
-      </Alert>
-    );
-  const menus = admin ? { ...personal, ...management } : personal;
+  const data = result?.ok ? result.data : undefined;
+  const admin = !!data?.admin;
   async function save(request: Action) {
     const next = await call(id, request);
     if (next.ok || next.error === "denied") cache.setQueryData(key, next);
     return next;
   }
-  const nf = new Intl.NumberFormat(locale);
+  function select(next: Section) {
+    show(next);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  function content() {
+    if (!server) return <Empty>{t("noServer")}</Empty>;
+    if (!server.installed)
+      return (
+        <Empty>
+          <h2 className="text-2xl font-semibold wrap-anywhere">{server.name}</h2>
+          <Button asChild>
+            <a href={invite + "&guild_id=" + id}>{t("invite")}</a>
+          </Button>
+        </Empty>
+      );
+    if (!result)
+      return (
+        <div role="status" className="grid gap-4">
+          <span className="sr-only">{t("loading")}</span>
+          <div className="grid grid-cols-2 gap-4 @5xl/main:grid-cols-4">
+            {Array.from({ length: 4 }, (_, i) => (
+              <Skeleton key={i} className="h-32" />
+            ))}
+          </div>
+          <Skeleton className="h-[374px]" />
+        </div>
+      );
+    if (!result.ok || !canShow(section, admin))
+      return (
+        <Alert variant="destructive">
+          <AlertDescription>
+            {t(result.ok ? "denied" : result.error)}
+            {result.ok && <Button onClick={() => select("overview")}>{t("overview")}</Button>}
+          </AlertDescription>
+        </Alert>
+      );
+    return <SectionContent section={section} version={version} data={result.data} save={save} />;
+  }
+  return (
+    <>
+      <AppSidebar
+        variant="inset"
+        section={section}
+        admin={admin}
+        available={!!data && canShow(section, admin)}
+        account={account}
+        onSelect={select}
+      />
+      <SidebarInset className="min-w-0">
+        <SiteHeader
+          guilds={guilds}
+          id={id}
+          choose={choose}
+          title={data ? t(section) : t("panel")}
+          loading={isFetching}
+          refresh={
+            server?.installed
+              ? () => {
+                  void refetch().then(() => reset((v) => v + 1));
+                }
+              : undefined
+          }
+        />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="@container/main flex min-w-0 flex-1 flex-col gap-2">
+            <div className="flex min-w-0 flex-col gap-4 py-4 md:gap-6 md:py-6">{content()}</div>
+          </div>
+        </div>
+      </SidebarInset>
+    </>
+  );
+}
+function SectionContent({
+  data,
+  section,
+  version,
+  save,
+}: {
+  data: Snapshot;
+  section: Section;
+  version: number;
+  save: (request: Action) => Promise<Reply>;
+}) {
+  const t = useTranslations(),
+    locale = useLocale();
+  const {
+    admin,
+    player,
+    server: { id },
+  } = data;
+
   const current =
     section === "card" || section === "language"
       ? data.personal[section]
@@ -183,102 +194,34 @@ function Board({ id }: { id: string }) {
   const labels: Record<string, string> = auditLabels[locale as keyof typeof auditLabels];
   const table =
     section === "audit" ? admin?.audit : section === "moderation" ? admin?.cases : undefined;
-  const rank = (
-    <Card className="min-w-0 gap-3 p-4 wrap-anywhere board:p-6">
-      <h3 className="text-2xl font-semibold tracking-tight">{t("ranking")}</h3>
-      {!data.ranking.length && <Empty>{t("empty")}</Empty>}
-      <ItemGroup className="divide-y divide-border">
-        {data.ranking.map((row) => (
-          <Item
-            role="listitem"
-            className="gap-3 rounded-none px-0 py-3 text-sm board:text-base"
-            key={row.id}
-          >
-            <Badge variant="secondary">#{row.place}</Badge>
-            <b>{row.name}</b>
-            <span className="ml-auto text-primary">
-              {nf.format(row.total)} {t("unit")}
-            </span>
-          </Item>
-        ))}
-      </ItemGroup>
-    </Card>
-  );
+
   return (
-    <div className="grid grid-cols-1 gap-5 board:grid-cols-[14.75rem_minmax(0,1fr)] board:gap-9">
-      <aside className="flex gap-1 overflow-x-auto pb-2 board:flex-col">
-        {Object.entries(menus).map(([name, Icon]) => (
-          <Button
-            variant="ghost"
-            className="h-auto justify-start gap-3 rounded-xl px-3 py-2.5 text-left text-[0.9375rem] font-normal text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground"
-            key={name}
-            aria-pressed={section === name}
-            onClick={() => show(name as Section)}
-          >
-            <Icon size={18} />
-            {t(name)}
-          </Button>
-        ))}
-      </aside>
-      <section
-        data-testid="dashboard-section"
-        className="flex min-w-0 flex-col gap-5 [&_small]:text-muted-foreground board:[&_small]:text-[0.9375rem]"
-      >
-        <div className="flex items-center justify-between gap-3 wrap-anywhere">
-          <div>
-            <small>{data.server.name}</small>
-            <h1 className="text-3xl font-semibold tracking-tight board:text-[2.375rem] board:leading-tight">
-              {t(section)}
-            </h1>
-          </div>
-          {refresh}
-        </div>
-        {section === "overview" && (
-          <div className="grid grid-cols-3 gap-2 board:gap-4">
-            {[
-              [t("members"), nf.format(data.server.members)],
-              [t("level"), player.level],
-              [t("position"), player.place ? "#" + player.place : "—"],
-            ].map(([name, value]) => (
-              <Card className="min-w-0 gap-2 p-3 wrap-anywhere board:p-6" key={name}>
-                <small>{name}</small>
-                <h3 className="text-xl font-semibold tracking-tight board:text-3xl">{value}</h3>
-              </Card>
-            ))}
-          </div>
+    <section
+      data-testid="dashboard-section"
+      className="flex min-w-0 flex-col gap-4 md:gap-6 [&_small]:text-muted-foreground"
+    >
+      {section === "overview" && <SectionCards data={data} />}
+      {section === "statistics" && admin && <SectionCards data={data} stats />}
+      <div className="flex min-w-0 flex-col gap-4 px-4 md:gap-6 lg:px-6">
+        {section === "profile" && (
+          <Player
+            player={player}
+            card={{
+              ...data.personal.card,
+              image: data.media?.card ? previewUrl(id, "card", data.personal.card.revision) : null,
+            }}
+          />
         )}
         {(section === "overview" || section === "profile") && (
-          <>
-            <Player
-              player={player}
-              card={{
-                ...data.personal.card,
-                image: data.media?.card
-                  ? previewUrl(id, "card", data.personal.card.revision)
-                  : null,
-              }}
-            />
-            <Chart values={data.history} />
-          </>
+          <ChartAreaInteractive values={data.history} />
         )}
         {section === "statistics" && admin && (
           <>
-            <p className="text-muted-foreground">{t("period")}</p>
-            <div className="grid grid-cols-2 gap-2 board:gap-4 lg:grid-cols-4">
-              {(["messages", "voiceEntries", "joins", "leaves"] as const).map((key) => (
-                <Card className="min-w-0 gap-2 p-3 wrap-anywhere board:p-6" key={key}>
-                  <small>{t(key)}</small>
-                  <h3 className="text-xl font-semibold tracking-tight board:text-3xl">
-                    {nf.format(admin.activity.reduce((n, d) => n + d[key], 0))}
-                  </h3>
-                </Card>
-              ))}
-            </div>
-            <Chart stats="traffic" values={admin.activity} />
-            <Chart stats="growth" values={admin.activity} />
+            <ChartAreaInteractive stats="traffic" values={admin.activity} />
+            <ChartAreaInteractive stats="growth" values={admin.activity} />
           </>
         )}
-        {(section === "ranking" || section === "overview") && rank}
+        {(section === "overview" || section === "ranking") && <DataTable data={data.ranking} />}
         {section === "moderation" && admin && <Moderation save={save} />}
         {table && (
           <Card className="min-w-0 gap-3 p-4 wrap-anywhere board:p-6">
@@ -310,7 +253,7 @@ function Board({ id }: { id: string }) {
           </Card>
         )}
         {current && <Editor key={section + version} initial={current} data={data} save={save} />}
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
-import { Discord } from "../../components/navigation";
-import { Showcase } from "../../components/showcase";
-import { language, translate, type Params } from "../../lib/locales";
-import { invite } from "../../lib/invite";
+import { Discord } from "@/components/discord";
+import { Showcase } from "@/components/showcase";
+import { language, translate, type Params } from "@/lib/locales";
+import { invite } from "@/lib/invite";
 export default async function Home({ params }: Params) {
   const locale = language((await params).locale),
     t = translate(locale);

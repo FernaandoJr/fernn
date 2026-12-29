@@ -16,6 +16,9 @@ export async function identity() {
     actor,
     account: result.rows[0]!.account,
     name: session.user.name,
+    avatar: session.user.image?.startsWith("https://cdn.discordapp.com/")
+      ? session.user.image
+      : null,
     headers: requestHeaders,
   };
 }

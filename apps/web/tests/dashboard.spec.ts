@@ -69,16 +69,31 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     });
 
     await page.goto("/pt-BR/dashboard");
-    await page.locator("main").getByRole("button", { name: pt.login }).click();
+    await page.locator("main").getByRole("button", { name: pt.discordLogin }).click();
     const selector = page.getByRole("combobox", { name: pt.server });
     await expect(selector).toHaveText("Installed");
     await selector.click();
     await expect(page.getByRole("option")).toHaveText(["Installed", "Invite only"]);
     await page.keyboard.press("Escape");
     await respond(true);
+    const toggle = page.getByRole("button", { name: pt.toggleSidebar });
+    const menu = page.getByRole("dialog", { name: pt.menu });
+    await expect(page.getByRole("contentinfo")).toHaveCount(0);
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    async function openSection(name: string) {
+      await toggle.click();
+      await menu.getByRole("button", { name, exact: true }).click();
+      await expect(menu).toHaveCount(0);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    }
     await test.step("Mobile chart stability, accessibility and resource size", async () => {
       await page.waitForLoadState("networkidle");
       await expect(page.locator('[data-slot="chart"] svg').first()).toBeVisible();
+      await expect(page.getByRole("table", { name: pt.ranking })).toBeVisible();
+      const range = page.getByRole("combobox", { name: pt.range });
+      await range.click();
+      await page.getByRole("option", { name: pt.week }).click();
+      await expect(range).toHaveText(pt.week);
       const cls = await page.evaluate(() =>
         (window as Window & typeof globalThis & { shifts: number[] }).shifts.reduce(
           (a, b) => a + b,
@@ -112,13 +127,20 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     };
     await test.step("Mobile sections, attachment removal and reaction source", async () => {
       await expect(page.getByTestId("dashboard-section")).toBeVisible();
-      for (const button of await page.locator("aside button").all()) {
-        await button.click();
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await toggle.click();
+      const buttons = menu.getByRole("navigation").getByRole("button");
+      await expect(buttons).toHaveCount(18);
+      const titles = await buttons.allTextContents();
+      await menu.getByRole("button", { name: pt.close, exact: true }).click();
+      await expect(menu).toHaveCount(0);
+      for (const title of titles) {
+        await openSection(title);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
           375,
         );
       }
-      await page.getByRole("button", { name: "Boas-vindas" }).click();
+      await openSection(pt.welcome);
       const image = page.getByLabel(pt.image);
       await image.setInputFiles({
         name: "invalid.png",
@@ -145,14 +167,14 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       await page.getByRole("button", { name: pt.save }).click();
       await replyTo(request, updated);
       await expect(page.getByRole("status")).toHaveText(pt.saved);
-      await page.getByRole("button", { name: "Cargos por reação" }).click();
+      await openSection(pt.reaction);
       await page.getByRole("combobox", { name: "Origem da mensagem" }).click();
       await page.getByRole("option", { name: "Mensagem existente" }).click();
       await expect(page.getByLabel("ID da mensagem existente")).toBeVisible();
       await expect(page.getByLabel("Título da nova mensagem")).toHaveCount(0);
     });
     await test.step("Review and cancel before confirming moderation", async () => {
-      await page.getByRole("button", { name: "Moderação", exact: true }).click();
+      await openSection(pt.moderation);
       const reason = page.getByLabel("Motivo");
       const target = page.getByLabel("ID do membro");
       const controlWidth = await page
@@ -180,7 +202,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       await expect(page.getByRole("status")).toHaveText(pt.moderationDone);
     });
     await test.step("Rank theme and color returned by the bot", async () => {
-      await page.getByRole("button", { name: "Cartão de rank" }).click();
+      await openSection(pt.card);
       await page.getByRole("combobox", { name: "Tema" }).click();
       await page.getByRole("option", { name: "Lagoa" }).click();
       await page.getByLabel("Cor de destaque").fill("#ff1122");
@@ -198,13 +220,19 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       card.revision++;
       await replyTo(request, updated);
       await expect(page.getByRole("status")).toHaveText(pt.saved);
-      await page.getByRole("button", { name: "Meu perfil" }).click();
+      await openSection(pt.profile);
       await expect(page.locator('[data-slot="progress-indicator"]')).toHaveCSS(
         "background-color",
         "rgb(255, 17, 34)",
       );
     });
     await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByRole("navigation", { name: pt.menu })).toHaveCount(0);
+    await page.keyboard.press("Control+b");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
     const mediaId = randomUUID();
     const answerMedia = async (operation: string, result: object) => {
       await expect
@@ -298,7 +326,8 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await selector.click();
     await page.getByRole("option", { name: "Invite only" }).click();
     await expect(page.locator("main a")).toHaveAttribute("href", /guild_id=323456789012345678/);
-    await page.getByRole("button", { name: pt.logout }).click();
+    await page.getByRole("button", { name: pt.accountMenu, exact: true }).click();
+    await page.getByRole("menuitem", { name: pt.logout }).click();
     await expect(page).toHaveURL(origin + "/pt-BR");
     const after = await page.request.post("/api/dashboard/" + installed, {
       headers: { origin },

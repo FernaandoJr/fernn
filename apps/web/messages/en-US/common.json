@@ -174,5 +174,19 @@
   "themeEmber": "Ember",
   "themeGold": "Gold",
   "themeMinimal": "Minimal",
-  "protectionHint": "To simulate, set a private moderation channel. Fill in the word and domain lists when you enable those filters."
+  "protectionHint": "To simulate, set a private moderation channel. Fill in the word and domain lists when you enable those filters.",
+  "discordLogin": "Sign in with Discord",
+  "accountMenu": "Account",
+  "community": "Community",
+  "safety": "Safety",
+  "toggleSidebar": "Toggle sidebar",
+  "backSite": "Back to website",
+  "totalXp": "Total XP",
+  "week": "7 days",
+  "month": "30 days",
+  "range": "Date range",
+  "dashboardTitle": "Customize your server",
+  "memberName": "Member",
+  "previousPage": "Previous page",
+  "nextPage": "Next page"
 }

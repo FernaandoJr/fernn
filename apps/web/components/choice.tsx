@@ -19,7 +19,7 @@ const empty = "__none__";
 export function Choice({ label, value, options, onChange, emptyLabel, compact }: ChoiceProps) {
   const id = useId();
   return (
-    <Field className={compact ? "min-w-0 max-w-3/5" : "min-w-0"}>
+    <Field className={compact ? "min-w-0 max-w-60" : "min-w-0"}>
       <FieldLabel className={compact ? "sr-only" : "text-muted-foreground"} htmlFor={id}>
         {label}
       </FieldLabel>
@@ -31,7 +31,11 @@ export function Choice({ label, value, options, onChange, emptyLabel, compact }:
       >
         <SelectTrigger
           id={id}
-          className="w-full min-w-0 text-base text-foreground data-[size=default]:h-11"
+          className={
+            compact
+              ? "w-full min-w-0 bg-card text-foreground [&_[data-slot=select-value]]:truncate"
+              : "w-full min-w-0 text-base text-foreground data-[size=default]:h-11"
+          }
         >
           <SelectValue placeholder={label} />
         </SelectTrigger>

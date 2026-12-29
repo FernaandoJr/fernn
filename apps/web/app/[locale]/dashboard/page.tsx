@@ -1,29 +1,76 @@
-import { ArticleLayout } from "@/components/article";
+import { cookies } from "next/headers";
+import Link from "next/link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { identity, listGuilds } from "../../../lib/session";
-import { language, translate, type Params } from "../../../lib/locales";
-import { Login } from "../../../components/navigation";
-import { Dashboard } from "../../../components/dashboard";
+import { identity, listGuilds } from "@/lib/session";
+import { language, translate, type Params } from "@/lib/locales";
+import { Login } from "@/components/login";
+import { Dashboard } from "@/components/dashboard";
+import { BrandIcon } from "@/components/brand";
+import { LanguageMenu } from "@/components/language-menu";
 export const dynamic = "force-dynamic";
+export async function generateMetadata({ params }: Params) {
+  const t = translate(language((await params).locale));
+  return { title: t("panel") + " · " + t("branding"), robots: { index: false, follow: false } };
+}
 export default async function Page({
   params,
   searchParams,
 }: Params & { searchParams: Promise<{ error?: string }> }) {
-  const t = translate(language((await params).locale));
+  const locale = language((await params).locale),
+    t = translate(locale);
   const user = await identity().catch(() => undefined);
   const servers = user ? await listGuilds(user).catch(() => null) : null;
   const error = user === undefined || !!(await searchParams).error || (!!user && !servers);
-  if (user && servers) return <Dashboard guilds={servers} />;
+  if (user && servers)
+    return (
+      <Dashboard
+        guilds={servers}
+        account={{ name: user.name, avatar: user.avatar }}
+        defaultOpen={(await cookies()).get("sidebar_state")?.value !== "false"}
+      />
+    );
   return (
-    <ArticleLayout title={t("panel")}>
-      {error ? (
-        <Alert variant="destructive" className="mb-4">
-          <AlertDescription>{t("network")}</AlertDescription>
-        </Alert>
-      ) : (
-        <p className="mb-4">{t("signIn")}</p>
-      )}
-      <Login logout={!!user} />
-    </ArticleLayout>
+    <main className="grid min-h-svh lg:grid-cols-2">
+      <div className="flex flex-col gap-8 p-6 sm:p-10">
+        <div className="flex items-center justify-between">
+          <Link
+            href={"/" + locale}
+            aria-label={t("backSite")}
+            className="flex items-center gap-2 text-xl font-bold tracking-tight"
+          >
+            <BrandIcon className="size-10" />
+            {t("branding")}
+          </Link>
+          <LanguageMenu />
+        </div>
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 pb-10">
+          <div className="space-y-2">
+            <h1 className="text-4xl font-semibold tracking-tight text-balance">
+              {t("dashboardTitle")}
+            </h1>
+            {error ? (
+              <Alert variant="destructive">
+                <AlertDescription>{t("network")}</AlertDescription>
+              </Alert>
+            ) : (
+              <p className="text-muted-foreground">{t("signIn")}</p>
+            )}
+          </div>
+          <Login logout={!!user} />
+          <div className="flex justify-center gap-5 text-sm text-muted-foreground">
+            <Link className="hover:text-primary" href={"/" + locale}>
+              {t("backSite")}
+            </Link>
+            <Link className="hover:text-primary" href={"/" + locale + "/privacy"}>
+              {t("privacy")}
+            </Link>
+          </div>
+        </div>
+      </div>
+      <div
+        aria-hidden
+        className="my-3 mr-3 hidden rounded-2xl bg-[url('/vale.webp')] bg-cover bg-position-[78%_center] lg:block"
+      />
+    </main>
   );
 }

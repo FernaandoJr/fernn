@@ -1,10 +1,17 @@
 import { auditFlows } from "./visual-flows";
 import { audit } from "./visual-compare";
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 import { Pool } from "pg";
 import { dashboardData } from "./fixtures/dashboard";
 import en from "../messages/en-US/common.json" with { type: "json" };
 import { mkdirSync, writeFileSync } from "node:fs";
+
+async function expectSquircle(element: Locator, radius = "50%") {
+  await expect(element).toHaveCSS("corner-top-left-shape", /^(squircle|superellipse\(2\))$/);
+  await expect(element).toHaveCSS("border-top-left-radius", radius);
+  await expect(element).toHaveCSS("overflow", "hidden");
+}
+
 test("authenticated visual contract", async ({ page, baseURL }) => {
   test.skip(process.env.CI !== "true" || !!process.env.TEST_WEB_URL, "Disposable CI server only");
   test.setTimeout(270000);
@@ -149,6 +156,8 @@ test("authenticated visual contract", async ({ page, baseURL }) => {
             await page.locator(selector).first().click();
             await save(theme + "-" + name);
             if (name === "profile") {
+              await expectSquircle(page.locator(selectors.avatar));
+              await expectSquircle(page.getByRole("menu").locator("[data-slot=avatar]"));
               const sub = page.getByRole("menuitem", { name: en.openAccount });
               await sub.hover();
               await expect(
@@ -164,11 +173,13 @@ test("authenticated visual contract", async ({ page, baseURL }) => {
               expect(submenu).toBeLessThan(Math.max(...menus));
               await page.keyboard.press("Escape");
             }
-            if (name === "stores")
-              await expect(page.getByRole("option", { name: "Installed" })).toHaveAttribute(
-                "aria-current",
-                "true",
-              );
+            if (name === "stores") {
+              const installed = page.getByRole("option", { name: "Installed" });
+              await expect(installed).toHaveAttribute("aria-current", "true");
+              await expectSquircle(page.locator(selector), "20px");
+              await expectSquircle(page.locator(selector).locator("[data-slot=avatar]"));
+              await expectSquircle(installed.locator("[data-slot=avatar]"));
+            }
             await page.keyboard.press("Escape");
             await page.waitForTimeout(240);
             if (name === "stores") {

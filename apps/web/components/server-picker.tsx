@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { invite } from "@/lib/invite";
 import { normalizeSearch } from "@/features/dashboard/sections";
-import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
+import { Avatar, AvatarImage, AvatarFallback, avatarSquircle } from "./ui/avatar";
 import { Button } from "./ui/button";
 import { SidebarMenuButton, sidebarLabel, useSidebar } from "./ui/sidebar";
 import { Popover, PopoverTrigger, PopoverContent } from "./ui/popover";
@@ -21,7 +21,7 @@ import {
 export type Server = { name: string; id: string; installed: boolean; icon?: string | null };
 function Picture({ server, size = "default" }: { server: Server; size?: "default" | "sm" }) {
   return (
-    <Avatar aria-hidden size={size}>
+    <Avatar aria-hidden size={size} className={avatarSquircle}>
       <AvatarImage src={server.icon ?? undefined} alt="" />
       <AvatarFallback className="bg-primary text-primary-foreground">
         {server.name.trim().slice(0, 2).toUpperCase()}
@@ -51,7 +51,7 @@ export function ServerPicker({
           aria-expanded={open}
           aria-label={current ? t("server") + " · " + current.name : t("server")}
           title={current?.name}
-          className="h-10 gap-2 py-1 pl-1 text-base data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:p-0!"
+          className="h-10 gap-2 rounded-[12px] py-1 pl-1 text-base [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[20px] data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:p-0!"
         >
           {current ? <Picture server={current} /> : <ServerIcon className="size-8!" />}
           <span className={`flex min-w-0 flex-1 items-center gap-2 ${sidebarLabel}`}>

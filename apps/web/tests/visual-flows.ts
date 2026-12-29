@@ -106,6 +106,7 @@ export async function auditFlows(page: Page, db: Pool, id: string) {
           expect(overflow, theme + " " + locale + " " + key).toBeLessThanOrEqual(0);
           observed.push({ key, overflow });
         }
+        if (locale === "pt-BR") await auditTimeout(page, "/" + locale + "/dashboard/" + id);
         writeFileSync(
           "test-results/audit/sections-" + theme + "-" + locale + ".json",
           JSON.stringify(observed),
@@ -299,4 +300,26 @@ async function auditPeriod(page: Page, panel: string) {
   await page.goBack();
   await expect(range).toContainText(pt.week);
   writeFileSync("test-results/audit/period.json", JSON.stringify({ top, dates }));
+}
+
+async function auditTimeout(page: Page, root: string) {
+  await page.goto(root + "/moderation");
+  const form = page.locator("main form");
+  await form.getByLabel(pt.target).fill("123456789012345678");
+  await form.getByRole("combobox").click();
+  await page.getByRole("option", { name: pt.timeout, exact: true }).click();
+  await form.getByLabel(pt.minutes).fill("15");
+  await form.getByLabel(pt.reason).fill("Revisão");
+  await form.getByRole("button", { name: pt.review }).click();
+  const confirmation = page.getByRole("button", { name: pt.confirm, exact: true });
+  await expect(confirmation).toHaveAttribute("data-variant", "destructive");
+  await expect(page.getByText(pt.minutes + " · 15")).toBeVisible();
+  await page.mouse.move(0, 0);
+  const result = await new AxeBuilder({ page })
+    .include("[data-variant=destructive]")
+    .withRules(["color-contrast"])
+    .analyze();
+  expect(result.violations.map((v) => v.nodes.map((n) => n.failureSummary))).toEqual([]);
+  await page.getByRole("button", { name: pt.cancel, exact: true }).click();
+  await expect(form.getByLabel(pt.reason)).toHaveValue("Revisão");
 }

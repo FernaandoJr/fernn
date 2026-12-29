@@ -605,8 +605,8 @@ declare module "i18next" {
         xpCelebration: string;
         xpBoard: string;
         xpHistory: string;
-        xpPosition: "{{position, number}}";
-        xpYou: string;
+        xpPosition: "{{position, number}} {{user}}";
+        xpAuthor: string;
         xpLevelShort: "{{level, number}}";
         xpFormer: string;
         xpTop: string;

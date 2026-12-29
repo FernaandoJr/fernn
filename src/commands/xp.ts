@@ -25,7 +25,8 @@ export async function openProgress(
     guildId = input.guildId!,
     userId = input.user.id;
   const store = services.xp;
-  await input.deferReply({ flags: MessageFlags.Ephemeral });
+  if (history) await input.deferReply({ flags: MessageFlags.Ephemeral });
+  else await input.deferReply();
   const active = async () => (await services.automation?.read(guildId))?.automation.levels?.enabled;
   if (!store || !(await active())) {
     await input.editReply(i18n.t("levelOff", { lng }));
@@ -129,7 +130,9 @@ export async function openProgress(
         " XP**";
       return r.userId === userId ? "> " + value : value;
     });
-    const personal = position ? i18n.t("xpPosition", { lng, position }) : "";
+    const personal = position
+      ? i18n.t("xpPosition", { lng, position, user: "<@" + userId + ">" })
+      : "";
     const fallback = {
       title,
       body: rows.length
@@ -159,7 +162,7 @@ export async function openProgress(
           [
             "#" + e.place,
             e.name,
-            e.mine && i18n.t("xpYou", { lng }),
+            e.mine && i18n.t("xpAuthor", { lng }),
             i18n.t("levelNumber", { lng, level: levelOf(e.total) }),
             e.total.toLocaleString(lng) + " XP",
           ]
@@ -180,6 +183,7 @@ export async function openProgress(
     }
     return {
       pages: [{ label: title, tone: "info", ...(await illustrated()) }],
+      keepOnExpiry: true,
       pagination: { page: page + 1, total: Math.max(1, total) },
       rows: (prefix) =>
         total <= 1

@@ -6,6 +6,7 @@ import { it, vi, expect } from "vitest";
 import {
   ChannelType,
   ComponentType,
+  MessageFlags,
   Locale,
   type Message,
   Events,
@@ -663,13 +664,13 @@ it("pagina o ranking e mostra a posição pessoal em cada página", async () => 
   const start = await f.open("ranking");
   const page = await f.act(start, "nav-next");
   expect(page.text).toContain("Página 2 de 2");
-  expect(page.text).toContain("Sua posição · #3");
+  expect(page.text).toContain("Posição de <@" + actorId + "> · #3");
   expect(page.text).toContain("#11 · Membro · 5555");
   const top = await f.act(page.editReply, "nav-first");
   expect(top.text).toContain("Página 1 de 2");
   expect(top.text).toContain("fernn-xp.png");
   expect(top.text).toContain("Ranking de XP");
-  expect(top.text).toContain("Você");
+  expect(top.text).toContain("Autor");
   expect(top.text).not.toContain("## Ranking de XP");
   expect(top.text).not.toMatch(/fernn_info|ℹ|accent_color|Informação/);
   expect(f.xp.leaderboard.mock.calls.map((c) => c[1])).toEqual([0, 1, 0]);
@@ -717,9 +718,10 @@ it("gera o pódio e os outros sete membros em uma única imagem acessível", asy
   };
   const [gallery] = payload.components[0]!.components;
   if (gallery?.type !== ComponentType.MediaGallery) throw Error("Galeria ausente");
-  expect(gallery.items[0]!.description).toContain("#6 · Pessoa 6 · Você");
+  expect(gallery.items[0]!.description).toContain("#6 · Pessoa 6 · Autor");
   expect(gallery.items[0]!.description).toContain("#10 · Pessoa 10");
   expect(payload.files).toHaveLength(1);
+  expect(JSON.stringify(payload.components)).not.toMatch(/custom_id|Expira|Você/);
   const { data, info } = await sharp(payload.files[0].attachment)
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -741,7 +743,7 @@ it("exibe ranking em texto quando a Fernn não pode anexar imagens", async () =>
     guild: f.guild,
     user: f.member.user,
     deferReply: vi.fn(() => {
-      Object.assign(req.input, { deferred: true, ephemeral: true });
+      Object.assign(req.input, { deferred: true, ephemeral: false });
     }),
   });
   req.editReply.mockResolvedValue({ id: "m" });
@@ -771,5 +773,58 @@ it("mantém as duas coroas no empate e acomoda nomes extensos", async () => {
   for (const x of [385, 815]) {
     const offset = (info.width * 180 + x) * 4;
     expect([...data.subarray(offset, offset + 4)]).toEqual([255, 225, 150, 255]);
+  }
+});
+
+it.each(["ranking", "xp-history"])(
+  "usa a visibilidade correta no primeiro retorno de /%s",
+  async (name) => {
+    const f = setup();
+    const deferReply = vi.fn();
+    const req = request({
+      commandName: name,
+      appPermissions: none,
+      guildId,
+      guild: f.guild,
+      user: f.member.user,
+      deferReply,
+    });
+    deferReply.mockImplementation((options?: { flags?: number }) => {
+      Object.assign(req.input, {
+        deferred: true,
+        ephemeral: options?.flags === MessageFlags.Ephemeral,
+      });
+    });
+    req.editReply.mockResolvedValue({ id: "m" });
+    await f.dispatch(req.input);
+    if (name === "ranking") expect(deferReply).toHaveBeenCalledWith();
+    else expect(deferReply).toHaveBeenCalledWith({ flags: MessageFlags.Ephemeral });
+    expect(req.editReply).toHaveBeenCalledOnce();
+  },
+);
+it("mantém o ranking publicado ao expirar a navegação, inclusive o anexo", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  try {
+    const f = setup();
+    const row = { userId: actorId, total: 260, place: 1, size: 12 };
+    f.xp.leaderboard
+      .mockResolvedValueOnce([row])
+      .mockResolvedValueOnce([{ ...row, place: 11, total: 50 }]);
+    const origin = await f.open("ranking");
+    const outsider = await f.act(origin, "nav-next", [], { user: { id: other } });
+    expect(outsider.reply).toHaveBeenCalledWith(
+      expect.objectContaining({ flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral }),
+    );
+    const page = await f.act(origin, "nav-next");
+    const last = page.editReply.mock.calls[0]![0] as { files: unknown[] };
+    await vi.advanceTimersByTimeAsync(300001);
+    const kept = origin.mock.calls[1]![0] as { files: unknown[]; components: unknown[] };
+    expect(kept.files).toHaveLength(1);
+    expect(kept.files).toEqual(last.files);
+    const view = JSON.stringify(kept.components);
+    expect(view).toContain("#11");
+    expect(view).not.toMatch(/expirou|Expira|custom_id|Você/);
+  } finally {
+    vi.useRealTimers();
   }
 });

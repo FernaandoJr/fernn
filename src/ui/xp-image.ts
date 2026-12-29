@@ -67,7 +67,7 @@ export async function ranking(entries: BoardEntry[], lng: Language, first: boole
     await textLayer(i18n.t("xpBoard", { lng }), 54, 84, 67, 860, white),
     await textLayer("F E R N N", 1146, 84, 35, 196, gold, "Bold", true),
   ];
-  const you = i18n.t("xpYou", { lng }).toLocaleUpperCase(lng);
+  const author = i18n.t("xpAuthor", { lng }).toLocaleUpperCase(lng);
   const level = (e: BoardEntry) => i18n.t("xpLevelShort", { lng, level: levelOf(e.total) });
   const points = (e: BoardEntry) => e.total.toLocaleString(lng) + " XP";
   const face = async (e: BoardEntry, x: number, y: number, size: number) => ({
@@ -110,7 +110,7 @@ export async function ranking(entries: BoardEntry[], lng: Language, first: boole
       await centered(points(e), x, base + 136, 44, 342, tone),
       await centered(level(e), x, base + 186, 38, 320, muted),
     );
-    if (e.mine) layers.push(await centered(you, x, base + 231, 30, 265, gold));
+    if (e.mine) layers.push(await centered(author, x, base + 231, 30, 265, gold));
   }
   for (const [i, e] of rest.entries()) {
     const y = start + i * rowHeight + rowHeight / 2;
@@ -133,7 +133,7 @@ export async function ranking(entries: BoardEntry[], lng: Language, first: boole
       await textLayer(level(e), 843, y, 41, 151, muted, "Medium", true),
       await textLayer(points(e), 1140, y, 44, 270, color, "SemiBold", true),
     );
-    if (e.mine) layers.push(await textLayer(you, 260 + name.measured, y, 31, 115, gold));
+    if (e.mine) layers.push(await textLayer(author, 260 + name.measured, y, 31, 115, gold));
   }
   layers.push({
     input: svg(`<rect width="1200" height="${height}" rx="34" fill="white"/>`, 1200, height),

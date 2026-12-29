@@ -39,6 +39,7 @@ type Page = Card & {
 export type Panel = {
   pages: readonly Page[];
   picker?: string;
+  keepOnExpiry?: boolean;
   pagination?: { page: number; total: number };
   rows?: (prefix: string) => Row[];
   navigate?: (
@@ -107,7 +108,7 @@ export function panels(log: Log, icons: Icons = new Map()) {
         button(prefix + "edit", spec.form.button, ButtonStyle.Primary),
         ...actions.components,
       );
-    rows.push(actions);
+    if (!spec.keepOnExpiry) rows.push(actions);
     const total = spec.pagination?.total ?? spec.pages.length;
     const expiry = `<t:${Math.floor(s.expires / 1000)}:R>`;
     const footer =
@@ -116,7 +117,11 @@ export function panels(log: Log, icons: Icons = new Map()) {
         : i18n.t("panelFooter", { lng, page: spec.pagination?.page ?? page + 1, total, expiry });
     const body = spec.form?.preview && fields.size ? spec.form.preview(fields) : current.body;
     if (current.profile) return profileCard(current.profile, current.file, { body, rows, footer });
-    const result = card(lng, { ...current, body }, icons, rows, footer);
+    return renderPage(lng, { ...current, body }, rows, rows.length ? footer : undefined);
+  }
+
+  function renderPage(lng: Language, current: Page, rows: Row[] = [], footer?: string) {
+    const result = card(lng, current, icons, rows, footer);
     if (current.file && current.image?.startsWith("attachment://"))
       return {
         ...result,
@@ -134,7 +139,9 @@ export function panels(log: Log, icons: Icons = new Map()) {
     remove(id, s);
     try {
       await s.origin.editReply({
-        ...card(s.lng, { tone: "warning", body: i18n.t("panelExpired", { lng: s.lng }) }, icons),
+        ...(s.spec.keepOnExpiry
+          ? renderPage(s.lng, s.spec.pages[s.page]!)
+          : card(s.lng, { tone: "warning", body: i18n.t("panelExpired", { lng: s.lng }) }, icons)),
         attachments: [],
       });
     } catch (error) {
@@ -175,6 +182,7 @@ export function panels(log: Log, icons: Icons = new Map()) {
       });
       s.messageId = result.resource?.message?.id ?? (await origin.fetchReply()).id;
     }
+    if (spec.keepOnExpiry && spec.pagination?.total === 1) return;
     active.set(id, s);
     s.timer = setTimeout(
       () => {
@@ -316,6 +324,7 @@ export function panels(log: Log, icons: Icons = new Map()) {
           return;
         }
         if (action === "confirm" || action === "cancel") {
+          if (spec.keepOnExpiry) return await invalid();
           if (action === "confirm" && spec.save) {
             await input.deferUpdate();
             const result = await spec.save(s.page, input).catch((error: unknown): Card => {

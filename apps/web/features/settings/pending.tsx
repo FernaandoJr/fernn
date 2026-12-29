@@ -17,7 +17,7 @@ export function PendingSetting({ scope, current }: { scope: Scope; current: Edit
       if (result.success && result.data.kind === current.kind) return result.data;
     },
   }).at(-1);
-  if (!pending) return null;
+  if (!pending || !["reaction", "protection", "raid", "logs"].includes(current.kind)) return null;
   const confirmed =
     current.kind === "logs"
       ? (current.channel ?? t("off"))

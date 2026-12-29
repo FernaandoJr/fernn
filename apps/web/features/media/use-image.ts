@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { uploadImage, type Phase, type Upload } from "./upload";
 import type { Scope } from "@/features/dashboard/api";
-import { ApiError } from "@/lib/http/errors";
+import { revoke } from "../dashboard/use-dashboard";
+import { useDashboardStore } from "@/stores/dashboard";
+import { apiError, ApiError } from "@/lib/http/errors";
 import { useRef } from "react";
 
 export function useImagePreview(file?: File) {
@@ -19,6 +21,7 @@ export function useImagePreview(file?: File) {
 
 export function useImageUpload(scope: Scope) {
   const client = useQueryClient();
+  const store = useDashboardStore();
   const [phase, setPhase] = useState<Phase>();
   const task = useRef<{ file: File; input: Upload; signal: AbortSignal } | null>(null);
   const { mutateAsync, reset } = useMutation({
@@ -26,6 +29,14 @@ export function useImageUpload(scope: Scope) {
     gcTime: 0,
     retry: false,
     networkMode: "always",
+    onError: (error) => {
+      const failure = apiError(error);
+      if (failure.code === "denied" || failure.code === "unauthorized") {
+        store.getState().drop(scope.guildId);
+        revoke(client, scope, failure);
+        if (failure.code === "unauthorized") window.location.reload();
+      }
+    },
     mutationFn: async () => {
       const item = task.current;
       if (!item || !navigator.onLine) throw new ApiError("network");

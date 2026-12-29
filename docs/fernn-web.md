@@ -26,6 +26,30 @@ O [inventário de interface](shadcn-auditoria.md) lista os pontos anteriores à 
 
 A interface usa TanStack Query para o estado remoto e Zod no cliente, servidor e bot. O formulário de moderação usa React Hook Form e uma etapa de revisão com Motion. A animação respeita a preferência por movimento reduzido.
 
+## Como trabalhar no painel
+
+A página pública, o login e o painel têm layouts próprios. O servidor valida a sessão Better Auth e filtra a lista de guildas. O navegador recebe o ID da conta Discord, o nome, o avatar e as opções permitidas. A URL interna segue `/{locale}/dashboard/{guildId}/{section}`. O [registro de seções](../apps/web/features/dashboard/sections.ts) delimita as rotas. A mudança de idioma preserva o caminho e os parâmetros. O idioma do bot é uma preferência independente.
+
+- O [cliente interno](../apps/web/lib/http/client.ts) aceita apenas os destinos da aplicação. A lista de guildas usa [Discord no servidor](../apps/web/lib/http/discord.server.ts) com 6,5 s e sem redirecionamento. A consulta à ponte aguarda 14,5 s com sondagens a cada 300 ms. O cliente tem limite de 20 s. O processo e o proxy de mídia usam transporte nativo.
+- Cada conta e servidor compartilham uma [consulta de dashboard](../apps/web/features/dashboard/queries.ts). A tela antecipa a leitura no navegador. A resposta validada permanece fresca por 30 s e em memória por até cinco minutos após perder o último observador. Somente o observador principal atualiza a cada 60 s. As seções selecionam recortes. O polling pausa em segundo plano e durante envios. Um 429 adia novas tentativas conforme `Retry-After`.
+- O [hook de edição](../apps/web/features/settings/use-settings-form.ts) mantém campos no React Hook Form e diferenças em memória no Zustand. A revisão permanece fixa enquanto há alterações. O diálogo de conflito compara os valores, permite reaplicar a edição ou descartar o rascunho. Arquivos exigem nova seleção ao sair da tela. A única preferência persistida pelo Zustand é a densidade do ranking. A sidebar usa seu próprio cookie.
+- A escrita bloqueia outra gravação da mesma conta e guilda, cancela leituras anteriores e valida o snapshot devolvido. Uma operação sem resposta exige conferência. Nunca reenvie automaticamente. O histórico de moderação associa a linha provisória ao caso pelo identificador da operação. Use **Consultar caso** para conferir o resultado. Se continuar indefinido, confira no Discord antes de qualquer nova ação.
+- A mudança de aba revalida a conta por `GET /api/identity` sem expor tokens. Um 401 revalida a sessão, um 403 descarta acesso e uma perda parcial de administração preserva o perfil pessoal. Revogar acesso também deve remover rascunhos e prévias privadas.
+
+### Validação e suporte
+
+Na raiz, rode `bun run web:coverage` e `bun run web:check`. Para o navegador use `bun run web:build`, inicie o site e execute `bun run web:test`. O [workflow](../.github/workflows/ci.yml) prepara uma instalação nova, PostgreSQL descartável, Discord e Blob simulados e executa o cenário autenticado no pacote Linux. Não configure os provedores simulados no site da Square Cloud. As condições de teste ficam explícitas em [dashboard.spec.ts](../apps/web/tests/dashboard.spec.ts).
+
+Para investigar lentidão, confira `requestMetrics()` em [metrics.ts](../apps/web/lib/http/metrics.ts) no contexto da aplicação em desenvolvimento e compare os trabalhos da ponte no relatório do Playwright. São totais em memória por operação, reiniciados junto com a página ou o processo. Não exporte corpos de pedidos, capturas da sessão ou URLs assinadas.
+
+### Atualizar e recuperar o ambiente de desenvolvimento
+
+1. Confira que as conexões do site, da aplicação e de migração apontam para `fernn_dev`. Verifique o SHA e os artefatos da CI. Mantenha o último ZIP validado fora do Git.
+2. A extensão 0016 adiciona colunas opcionais e índice único aos casos existentes. Rode `bun run db:migrate "$env:LOCALAPPDATA\Fernn\postgres\fernn_dev_migrate.env"`. Verifique o diário do Drizzle e os privilégios do papel web. Nunca remova as operações incertas.
+3. Se o contrato do bot mudou, compile o bot, encerre a instância local anterior e inicie uma única instância com `FERNN_WEB=true`. Confirme um novo sinal da ponte antes de trocar o site. Clientes antigos continuam aceitos. O painel novo só libera moderação quando o bot declara a capacidade `moderationTracking`.
+4. Envie o ZIP Linux verificado ao serviço web de desenvolvimento. Verifique `/api/health`, as páginas e o login. Para o teste público use `$env:TEST_WEB_URL="https://fernn.squareweb.app"` e `bun run web:test navigation.spec.ts mobile.spec.ts session.spec.ts`. Remova a variável da sessão de testes ao voltar ao ambiente local.
+5. Em caso de vazamento, duplicação, indisponibilidade, perda de edição ou falha de login, interrompa a entrega. Restaure primeiro o ZIP anterior no mesmo serviço. Se for necessário restaurar o bot, faça isso depois da troca do cliente. Preserve o schema aditivo. Repita as verificações de saúde e acesso antes de reabrir.
+
 ## Histórico de validação
 
 O [CI da versão d48db52](https://github.com/FernaandoJr/fernn/actions/runs/52432796676) executou 714 testes do bot com PostgreSQL e 11 testes da web. Naquele teste o site publicado usava `b2d8a3f`, com o mesmo código de execução. Oito testes de navegação, acessibilidade e interface também passaram via HTTPS após a implantação.

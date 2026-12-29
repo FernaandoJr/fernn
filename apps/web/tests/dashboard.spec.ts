@@ -443,6 +443,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       await tab.goto(url);
       await respond(true);
       await expect(tab.getByRole("heading", { level: 1 })).toHaveText(pt.welcome);
+      await expect(tab).toHaveTitle(/Boas-vindas/);
       await tab.reload();
       await respond(true);
       await tab.locator("textarea").fill("Texto local");

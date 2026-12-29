@@ -39,7 +39,9 @@ export function ReviewChanges({
       <AlertDialogContent className="max-h-[85dvh] overflow-y-auto">
         <AlertDialogHeader>
           <AlertDialogTitle>{t("reviewChanges")}</AlertDialogTitle>
-          <AlertDialogDescription>{t("draftConflict")}</AlertDialogDescription>
+          <AlertDialogDescription>
+            {t("draftConflict")} {t("draftFields", { count: fields.length })}
+          </AlertDialogDescription>
         </AlertDialogHeader>
         {fields.map((key) => (
           <div key={key} className="grid min-w-0 gap-1 text-sm wrap-anywhere">

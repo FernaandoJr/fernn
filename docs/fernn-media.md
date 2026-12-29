@@ -2,6 +2,12 @@
 
 Este fluxo atende apenas o ambiente `fernn_dev`. O bot usa a [API do Square Cloud Blob](https://docs.squarecloud.app/pt-br/blob-reference/authentication). Configure no ambiente do bot uma chave de API exclusiva em `SQUARE_BLOB_KEY`, com os escopos `blob:read` e `blob:write`, sem restrição por aplicação. Credenciais S3 e tokens de upload têm outras finalidades. Mantenha a chave fora do Git, do painel Next e dos logs. Reserve os prefixos privados `fernn/dev/staging` e `fernn/dev/media` exclusivamente para a Fernn. Evite regras herdadas de expiração no destino definitivo. A conta precisa manter o [plano ativo e cotas disponíveis](https://docs.squarecloud.app/pt-br/services/blob).
 
+## Conferência no painel
+
+A seleção cria uma URL local e a troca ou saída da seção revoga essa URL. A autorização só começa ao salvar. O [fluxo de envio](../apps/web/features/media/upload.ts) informa autorização, envio e processamento. O [cliente do Blob](../apps/web/lib/http/blob.ts) aceita o destino fixo da Square Cloud, omite credenciais do navegador e referenciador e bloqueia redirecionamentos. O status é observado até 12 vezes com limite total de 60 s. Ao cancelar, descarte a intenção local e aguarde a coleta do arquivo temporário pelo serviço.
+
+Uma edição sem `image` preserva o vínculo. Um UUID aponta para uma intenção processada. O valor `null` remove a imagem. Somente a confirmação do bot avança a revisão da prévia. O teste autenticado simula o desvio por 307 e verifica a ausência de envio ao destino alternativo. O teste de mídia isolado cobre expiração, reaproveitamento de vínculos e quadro inicial no fundo do rank.
+
 ## Operação
 
 O PostgreSQL mantém as configurações, revisões e referências a `media_assets`. Um SHA-256 dos bytes finais identifica cópias iguais no mesmo servidor e escopo. O fundo de rank é restrito ao dono. Banners e biblioteca de ícones usam o escopo do servidor. O ID do objeto é opaco. O arquivo original do ícone continua vinculado até uma restauração bem-sucedida.

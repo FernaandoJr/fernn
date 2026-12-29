@@ -1,6 +1,6 @@
 import { measure } from "./metrics";
 import axios from "axios";
-import { apiError } from "./errors";
+import { ApiError, apiError } from "./errors";
 
 const blob = axios.create({
   adapter: "fetch",
@@ -19,6 +19,10 @@ export async function sendToBlob(file: File, token: string, signal: AbortSignal)
       }),
     );
   } catch (error) {
-    throw apiError(error);
+    const failure = apiError(error);
+    // An expired Blob token says nothing about the caller's Discord session.
+    if (failure.code === "unauthorized" || failure.code === "denied")
+      throw new ApiError("unavailable", failure.status);
+    throw failure;
   }
 }

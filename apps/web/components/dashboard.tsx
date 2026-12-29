@@ -7,7 +7,7 @@ import { useDashboard } from "@/features/dashboard/use-dashboard";
 import { DashboardStoreProvider } from "@/stores/dashboard";
 import { PreferencesProvider } from "@/stores/preferences";
 import { useCurrentUser } from "@/features/auth/use-auth";
-import { asFailure } from "@/lib/http/errors";
+import { readMessage } from "@/lib/http/errors";
 import { SectionContent } from "@/features/dashboard/section-content";
 import { useGuildPermissions } from "@/features/dashboard/selectors";
 import { useFormatter, useTranslations } from "next-intl";
@@ -94,7 +94,7 @@ function Board({ account, guilds }: Pick<Props, "account" | "guilds">) {
       return (
         <Alert variant="destructive" className="mx-4 w-auto lg:mx-6">
           <AlertDescription>
-            {t(data ? "denied" : asFailure(error))}
+            {t(data ? "denied" : readMessage(error))}
             {data && <Button onClick={() => select("overview")}>{t("overview")}</Button>}
           </AlertDescription>
         </Alert>
@@ -127,7 +127,7 @@ function Board({ account, guilds }: Pick<Props, "account" | "guilds">) {
               {data && error && (
                 <Alert variant="destructive" className="mx-4 w-auto lg:mx-6">
                   <AlertDescription>
-                    {t(asFailure(error))} ·{" "}
+                    {t(readMessage(error))} ·{" "}
                     {t("lastSync", {
                       time: format.dateTime(new Date(updatedAt), { timeStyle: "medium" }),
                     })}

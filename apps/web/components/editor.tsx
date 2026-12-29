@@ -1,4 +1,5 @@
 "use client";
+import { asFailure, writeMessage } from "@/lib/http/errors";
 import { Card } from "./ui/card";
 import { FieldSet } from "./ui/field";
 import { useState, useEffect, useRef } from "react";
@@ -43,6 +44,16 @@ export function Editor({
   const input = useRef<HTMLInputElement>(null);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
+  useEffect(() => {
+    if (!file) return;
+    function warn(e: BeforeUnloadEvent) {
+      if (document.documentElement.inert) return;
+      e.preventDefault();
+      e.returnValue = true;
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [file]);
   const purpose = kind === "card" || kind === "welcome" || kind === "farewell" ? kind : undefined;
   const picture =
     localUrl ??
@@ -118,18 +129,9 @@ export function Editor({
         if (latest) discard(latest, submitted);
         clearFile();
       }
-      report(
-        next.ok
-          ? "saved"
-          : next.error === "unavailable"
-            ? kind === "reaction"
-              ? "verifyDiscord"
-              : "writeUnknown"
-            : next.error,
-      );
+      report(next.ok ? "saved" : writeMessage(next.error, kind));
     } catch (error) {
-      const key = error instanceof Error ? error.message : "";
-      report(["limited", "invalid", "conflict", "denied"].includes(key) ? key : "unavailable");
+      if (!controller.signal.aborted) report(asFailure(error));
     } finally {
       pending.current = null;
     }

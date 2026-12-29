@@ -5,21 +5,25 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { identity, listGuilds } from "@/lib/session";
-import { language, translate, type Params } from "@/lib/locales";
+import { language, translate } from "@/lib/locales";
 import { Login } from "@/components/login";
 import { Dashboard } from "@/components/dashboard";
 import { BrandIcon } from "@/components/brand";
 import { LanguageMenu } from "@/components/language-menu";
 export const dynamic = "force-dynamic";
-export async function generateMetadata({ params }: Params) {
-  const t = translate(language((await params).locale));
-  return { title: t("panel") + " · " + t("branding"), robots: { index: false, follow: false } };
+type RouteParams = Promise<{ locale: string; route?: string[] }>;
+export async function generateMetadata({ params }: { params: RouteParams }) {
+  const { locale, route } = await params;
+  const t = translate(language(locale));
+  const section = route?.[1];
+  const title = section && isSection(section) ? t(section) : t("panel");
+  return { title: title + " · " + t("branding"), robots: { index: false, follow: false } };
 }
 export default async function Page({
   params,
   searchParams,
 }: {
-  params: Promise<{ locale: string; route?: string[] }>;
+  params: RouteParams;
   searchParams: Promise<{ error?: string }>;
 }) {
   const { route } = await params;

@@ -31,7 +31,10 @@ export function useCurrentUser(actorId: string) {
     let pending: AbortController | undefined;
     const root = document.documentElement;
     function verify() {
-      pending?.abort();
+      if (pending) {
+        pending.abort();
+        void client.cancelQueries({ queryKey: ["identity", actorId], exact: true });
+      }
       if (root.inert) return;
       root.style.visibility = "hidden";
       if (document.hidden) return;

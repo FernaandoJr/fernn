@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { snowflake } from "@fernn/contract";
+import { writeMessage } from "@/lib/http/errors";
 import { statusLabels } from "./operations";
 import type { Scope } from "../dashboard/api";
 import { useDashboardMutation } from "../dashboard/use-dashboard";
@@ -53,7 +54,7 @@ export function useModeration(scope: Scope, tracking: boolean) {
       )
         reset();
       if (result.ok) report(state === "done" ? "moderationDone" : statusLabels[state ?? "unknown"]);
-      else report(result.error === "unavailable" ? "verifyDiscord" : result.error);
+      else report(writeMessage(result.error, "moderate"));
       setReview(null);
     } finally {
       lock.current = false;

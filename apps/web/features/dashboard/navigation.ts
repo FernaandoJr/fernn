@@ -41,7 +41,10 @@ export function useDashboardNavigation(guilds: Server[]) {
     const canonical = dashboardPath(locale, id, section);
     if (path !== canonical) window.history.replaceState(null, "", canonical);
     document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true });
-    document.title = t(section) + " · " + t("branding");
+    const frame = window.requestAnimationFrame(() => {
+      document.title = t(section) + " · " + t("branding");
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [valid, id, section, path, locale, t]);
   function navigate(id: string, section: Section) {
     const next = dashboardPath(locale, id, section);

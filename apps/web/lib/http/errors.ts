@@ -53,6 +53,18 @@ export function apiError(error: unknown): ApiError {
   }
   return new ApiError("unavailable");
 }
+export function readMessage(error: unknown) {
+  const { code } = apiError(error);
+  if (code === "notFound") return "resourceMissing";
+  if (code === "network" || code === "timeout") return "readInterrupted";
+  return asFailure(error);
+}
+export function writeMessage(error: Failure, kind: string) {
+  if (error === "limited" || error === "denied") return ""; // The dashboard owns access and rate-limit alerts.
+  if (error !== "unavailable") return error;
+  if (!navigator.onLine) return "offlineSave";
+  return kind === "reaction" || kind === "moderate" ? "verifyDiscord" : "writeUnknown";
+}
 export function asFailure(error: unknown): Failure {
   const { code } = apiError(error);
   if (code === "unauthorized") return "denied";

@@ -52,7 +52,14 @@ export function FormActions({
           data-edited={isDirty}
           className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-xl border bg-popover p-3 shadow-lg"
         >
-          <span className="mr-auto text-sm" aria-live="polite">
+          <span
+            className="mr-auto text-sm"
+            aria-live={
+              isSubmitting && ["reaction", "protection", "raid", "logs"].includes(current.kind)
+                ? "off"
+                : "polite"
+            }
+          >
             {t(conflict ? "draftConflict" : isSubmitting ? "savingChanges" : "unsaved")}
           </span>
           <Button variant="secondary" type="button" onClick={discard} disabled={isSubmitting}>

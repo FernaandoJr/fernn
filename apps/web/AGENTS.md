@@ -11,4 +11,6 @@
 - Use opções tipadas do TanStack Query para leituras e mutations para escritas. Particione pelo usuário autenticado e servidor. Valide respostas antes do cache. Nunca repita automaticamente uma escrita.
 - Mantenha os dados remotos no TanStack Query, a navegação na URL, a sessão no Better Auth e os campos no React Hook Form. Reserve Zustand para rascunhos entre telas e preferências explicitamente permitidas. Instancie stores dentro dos providers.
 - Nunca grave credenciais, arquivos, conteúdo de moderação ou rascunhos em armazenamento persistente ou logs. Remova estado privado ao perder acesso ou encerrar sessão.
+- Confira a lista de seções antes de adicionar rotas. Adicione chaves aos três JSONs e teste a navegação por teclado. Use um único anúncio de progresso por operação. Valide alterações de contratos nos dois sentidos durante a transição de versão.
+- Atualize o diário e os guias de operação quando mudar a política de cache, sessão, revisão ou upload. Use apenas provedores simulados para testes que escrevem na ponte.
 - Cubra novos contratos e hooks com `bun run web:unit` e fluxos críticos com Playwright. Registre evidências no [plano de implementação](../../docs/fernn-web-plano.md).

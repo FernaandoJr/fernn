@@ -225,5 +225,9 @@
   "nextSlide": "Diapositiva siguiente",
   "pagination": "Paginación",
   "morePages": "Más páginas",
-  "closeToast": "Cerrar aviso"
+  "closeToast": "Cerrar aviso",
+  "resourceMissing": "Este recurso no está disponible. Vuelve al resumen o elige otro servidor.",
+  "readInterrupted": "La actualización se interrumpió. Vuelve a intentarlo cuando la conexión sea estable.",
+  "offlineSave": "Estás sin conexión. Comprueba el estado actual al reconectarte antes de volver a enviar.",
+  "draftFields": "{count, plural, =0 {Revisa la versión antes de continuar.} one {# campo modificado} other {# campos modificados}}"
 }

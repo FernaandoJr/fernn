@@ -4,7 +4,7 @@
 
 **Objetivo.** Navegar pelas 18 seções sem repetir leituras, editar sem perder trabalho e enxergar imediatamente o que foi enviado, confirmado ou recusado. Cada usuário deve ver apenas os dados e rascunhos que pode acessar no servidor selecionado.
 
-**Estado.** Em execução. 123 de 144 tarefas verificadas. Consulte o [diário técnico](fernn-web-execucao.md) para conferir as evidências. O plano cobre o site público, a dashboard, o contrato e as mudanças necessárias na ponte e no bot. O único banco remoto do projeto é `fernn_dev`. Ensaios automatizados usam bancos descartáveis e provedores simulados.
+**Estado.** Em execução. 127 de 144 tarefas verificadas. Consulte o [diário técnico](fernn-web-execucao.md) para conferir as evidências. O plano cobre o site público, a dashboard, o contrato e as mudanças necessárias na ponte e no bot. O único banco remoto do projeto é `fernn_dev`. Ensaios automatizados usam bancos descartáveis e provedores simulados.
 
 ## Como executar
 
@@ -199,7 +199,7 @@
 - [x] Aplicar o snapshot validado com `setQueryData` de forma imutável somente na chave correspondente. Invalidar dados relacionados apenas quando a resposta não for suficiente.
 - [x] Coordenar salvamentos de configurações que usam a mesma revisão de servidor. Bloquear submissões conflitantes e revisar a versão antes do próximo envio. Tratar o cartão e o idioma conforme seus contratos próprios.
 - [x] Impedir clique duplo. Desativar repetição automática de escrita e envio posterior ao reconectar. Verificar conectividade antes de aceitar uma ação administrativa e testar a queda durante o envio.
-- [ ] Centralizar tradução de falhas e distinguir mensagens de campo, avisos de permissão e falha geral. Evitar que o interceptor, o hook e o componente produzam três avisos para o mesmo erro.
+- [x] Centralizar tradução de falhas e distinguir mensagens de campo, avisos de permissão e falha geral. Evitar que o interceptor, o hook e o componente produzam três avisos para o mesmo erro.
 
 | Resposta                | Reação da interface                                        | Política de repetição                                                                    |
 | ----------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -273,7 +273,7 @@
 - [x] Manter a sidebar baseada em `dashboard-01`, identificação da Fernn, conta com e sem avatar, idioma, seleção de servidor e navegação de volta ao site.
 - [x] Usar os componentes de `components/ui` e utilitários Tailwind. Preservar o seletor de cor, os controles de teclado e o estilo atual do painel. Não criar regras CSS manuais por tela.
 - [x] Usar nomes acessíveis, foco após diálogos, `aria-live` quando adequado e texto além da cor em alterações, erros e progresso. Respeitar redução de movimento.
-- [ ] Traduzir feedback, conflitos, navegação e erros nos três catálogos JSON. Conferir pluralização, datas, números e fallback em português brasileiro, inglês americano e espanhol.
+- [x] Traduzir feedback, conflitos, navegação e erros nos três catálogos JSON. Conferir pluralização, datas, números e fallback em português brasileiro, inglês americano e espanhol.
 
 **Aceite.** Operações pendentes são identificáveis por teclado e leitor de tela. O painel permanece utilizável durante consultas em segundo plano.
 
@@ -286,7 +286,7 @@ Cada linha é uma entrega verificável. Os identificadores entre parênteses sã
 - [x] **Visão geral (`overview`)** · Conferir membros, XP, nível, posição, histórico e ranking contra o mesmo snapshot. Validar primeiro acesso sem atividade.
 - [x] **Ranking (`ranking`)** · Paginar localmente, testar última página, empates, nomes longos, densidade da tabela e lista vazia.
 - [x] **Meu perfil (`profile`)** · Conferir dados exclusivos da conta, evolução, imagem pessoal e troca de membro entre sessões.
-- [ ] **Cartão de rank (`card`)** · Editar tema, cor e fundo, testar prévia, remoção, revisão própria e conflito em duas abas.
+- [x] **Cartão de rank (`card`)** · Editar tema, cor e fundo, testar prévia, remoção, revisão própria e conflito em duas abas.
 - [x] **Idioma (`language`)** · Salvar preferência pessoal, retornar ao padrão e distinguir idioma do bot da localidade da página.
 
 ### Administração
@@ -348,7 +348,7 @@ Medir com uma aba visível, sessão válida, respostas estáveis e relógio cont
 - [x] Medir cobertura do web separadamente, publicar relatório e estabelecer limites a partir da primeira medição. Cobrir as decisões de permissão, concorrência e erro explicitamente.
 - [x] Usar uma instância nova de QueryClient e de cada store por teste. Isolar relógio, armazenamento, rede e sessão. Simular lentidão, respostas invertidas, timeout, 429 e perda de acesso sem atingir serviços reais.
 - [x] Testar contratos válidos e inválidos, chaves, seletores, expiração, cancelamento, revalidação, isolamento SSR e reset. Verificar que respostas inválidas não viram sucesso e que mensagens nunca expõem dados confidenciais.
-- [ ] Validar revisões, operação repetida, limites, permissões e vinculação de mídias em PostgreSQL descartável. Executar duas vezes a migração que deva ser repetível. Preservar privilégios mínimos do papel web.
+- [x] Validar revisões, operação repetida, limites, permissões e vinculação de mídias em PostgreSQL descartável. Executar duas vezes a migração que deva ser repetível. Preservar privilégios mínimos do papel web.
 - [x] Estender o [teste autenticado](../apps/web/tests/dashboard.spec.ts) com cenários independentes de navegação, edição, concorrência, moderação e mídia. Contar pedidos na rede e registros da ponte. Manter Discord e Blob simulados.
 - [x] Testar React em modo estrito no desenvolvimento, pacote final da CI, armazenamento indisponível, hidratação, duas abas, troca rápida de conta e remoção de permissões.
 - [ ] Verificar que nenhum cenário da base foi excluído, enfraquecido ou ignorado para fazer a CI passar. Registrar testes dependentes de ambiente separadamente dos que passaram.

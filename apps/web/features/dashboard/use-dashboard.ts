@@ -7,7 +7,7 @@ import { useDashboardStore } from "@/stores/dashboard";
 import { requestDashboard, type Scope, type WriteAction } from "./api";
 import { deferred, canWrite, dashboardKey, dashboardOptions, writeKey } from "./queries";
 
-function revoke(client: ReturnType<typeof useQueryClient>, scope: Scope, error: ApiError) {
+export function revoke(client: ReturnType<typeof useQueryClient>, scope: Scope, error: ApiError) {
   const query = client.getQueryCache().find({ queryKey: dashboardKey(scope), exact: true });
   // Purge the payload without immediately remounting an enabled observer.
   if (query && (query.state.data || query.state.error !== error)) {

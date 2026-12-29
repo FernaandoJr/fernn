@@ -20,3 +20,15 @@ it("uses a direct upload with no cookies, no referrer and rejected redirects", a
   await sendToBlob(file, "ephemeral", new AbortController().signal);
   expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+it.each([401, 403])("keeps a Blob %i isolated from Discord authorization", async (status) => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response(null, { status })),
+  );
+  const file = new File([new Uint8Array(600)], "photo.png", { type: "image/png" });
+  await expect(sendToBlob(file, "expired", new AbortController().signal)).rejects.toMatchObject({
+    code: "unavailable",
+    status,
+  });
+});

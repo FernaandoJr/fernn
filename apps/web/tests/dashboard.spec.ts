@@ -234,6 +234,11 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await page.keyboard.press("Control+b");
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByRole("navigation", { name: pt.menu })).toBeVisible();
+    const sidebar = await new AxeBuilder({ page })
+      .include('[data-slot="sidebar"]')
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(sidebar.violations.map((v) => v.id)).toEqual([]);
     const mediaId = randomUUID();
     const answerMedia = async (operation: string, result: object) => {
       await expect

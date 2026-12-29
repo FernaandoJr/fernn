@@ -1,6 +1,6 @@
 "use client";
 
-import { IconDotsVertical, IconHome, IconHelp } from "@tabler/icons-react";
+import { IconDotsVertical, IconHome, IconHelp, IconUser } from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Login } from "./login";
@@ -35,19 +35,19 @@ export function NavUser({ user }: { user: Account }) {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              aria-label={user.name + " Discord · " + t("accountMenu")}
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <Avatar aria-hidden className="h-8 w-8 rounded-lg">
                 <AvatarImage src={user.avatar ?? undefined} alt="" />
                 <AvatarFallback className="rounded-lg">
-                  {Array.from(user.name)[0]?.toUpperCase()}
+                  <IconUser className="size-4" />
                 </AvatarFallback>
               </Avatar>
               <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{user.name}</span>
                 <span className="truncate text-xs text-muted-foreground">Discord</span>
               </div>
+              <span className="sr-only">{t("accountMenu")}</span>
               <IconDotsVertical className="ml-auto size-4" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
@@ -62,7 +62,7 @@ export function NavUser({ user }: { user: Account }) {
                 <Avatar aria-hidden className="h-8 w-8 rounded-lg">
                   <AvatarImage src={user.avatar ?? undefined} alt="" />
                   <AvatarFallback className="rounded-lg">
-                    {Array.from(user.name)[0]?.toUpperCase()}
+                    <IconUser className="size-4" />
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">

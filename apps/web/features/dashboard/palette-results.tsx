@@ -44,7 +44,7 @@ export function Result({
       <Icon aria-hidden />
       <span className="truncate">{title}</span>
       {keys && (
-        <CommandShortcut aria-hidden className="shrink-0">
+        <CommandShortcut aria-hidden className="shrink-0 text-foreground/70">
           {keys}
         </CommandShortcut>
       )}

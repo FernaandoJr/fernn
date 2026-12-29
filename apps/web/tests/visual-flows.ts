@@ -184,9 +184,16 @@ async function auditWorkspace(page: Page, db: Pool, id: string) {
   await expect(page.locator("[data-slot=chart]")).toHaveCount(0);
   await page.keyboard.press("Control+k");
   const palette = page.getByRole("dialog", { name: en.findAll });
-  await palette.getByRole("combobox").fill(en.moderation);
+  const input = palette.getByRole("combobox");
+  await input.fill(en.moderation);
+  await page.keyboard.press("Alt+1");
+  await expect(input).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("main h1")).toHaveText(en.moderation);
+  await page.keyboard.press("Control+k");
+  await expect(input).toBeFocused();
+  await page.keyboard.press("Alt+2");
+  await expect(page.locator("main h1")).toHaveText(en.ranking);
   await page.goto(root + "/423456789012345678/overview");
   await expect(page.getByRole("alert").filter({ hasText: en.denied })).toBeVisible();
   await expect.poll(preference).toBeUndefined();

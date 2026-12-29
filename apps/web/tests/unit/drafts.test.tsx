@@ -97,6 +97,27 @@ describe("settings", () => {
     expect(result.current.form).toEqual(second);
     expect(result.current.dirty).toBe(false);
   });
+  it("merges untouched fields while holding the base revision for explicit review", () => {
+    const { result, rerender } = renderHook(
+      (initial: typeof first) => useSettingsForm("a", initial),
+      { initialProps: first, wrapper },
+    );
+    act(() => result.current.edit("text", "Draft"));
+    rerender({ ...second, channel: null });
+    expect(result.current.form).toMatchObject({ text: "Draft", channel: null, revision: 1 });
+    expect(result.current.changes).toEqual({ text: "Draft" });
+    act(() => result.current.reapply());
+    expect(result.current.form).toMatchObject({ text: "Draft", channel: null, revision: 2 });
+  });
+  it("guards a file-only change on a remote update", () => {
+    const { result, rerender } = renderHook(
+      (initial: typeof first) => useSettingsForm("a", initial, true),
+      { initialProps: first, wrapper },
+    );
+    rerender(second);
+    expect(result.current.conflict).toBe(true);
+    expect(result.current.form.revision).toBe(1);
+  });
   it("syncs clean forms and detects returning to the original value", () => {
     const { result, rerender } = renderHook(
       (initial: typeof first) => useSettingsForm("a", initial),

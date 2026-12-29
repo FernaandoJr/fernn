@@ -62,6 +62,15 @@ export function useDashboardStore() {
 export function useHasUnsavedChanges() {
   return useStore(useDashboardStore(), (s) => Object.keys(s.drafts).length > 0);
 }
+export function useDiscardDraft(guild: string, key: DraftKey) {
+  const store = useDashboardStore();
+  return (expected: Draft | undefined) => {
+    const state = store.getState();
+    if (state.drafts[guild]?.[key] !== expected) return false;
+    state.mark(guild, key, undefined);
+    return true;
+  };
+}
 export function useSectionDraft(guild: string, key: DraftKey) {
   return useStore(useDashboardStore(), (s) => s.drafts[guild]?.[key]);
 }

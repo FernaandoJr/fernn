@@ -7,11 +7,17 @@ export const writeKey = ({ actorId, guildId }: Scope) => ["write", actorId, guil
 export function canRead(client: QueryClient, scope: Scope) {
   return client.isMutating({ mutationKey: writeKey(scope) }) === 0;
 }
+export function deferred(error: unknown) {
+  return error instanceof ApiError && !!error.retryAt && error.retryAt > Date.now();
+}
 export function dashboardOptions(scope: Scope) {
   return queryOptions({
     queryKey: dashboardKey(scope),
     queryFn: ({ signal }) => requestDashboard(scope, { kind: "read" }, signal),
     retry: false,
+    refetchOnMount: (q) => !deferred(q.state.error),
+    refetchOnReconnect: (q) => !deferred(q.state.error),
+    refetchOnWindowFocus: (q) => !deferred(q.state.error),
     staleTime: 30_000,
     gcTime: 300_000,
     refetchInterval: (query) => {

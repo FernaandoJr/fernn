@@ -1,44 +1,22 @@
 "use client";
 import { useDashboardNavigation } from "@/features/dashboard/navigation";
-import { useDashboard, useDashboardMutation } from "@/features/dashboard/use-dashboard";
+import { useDashboard } from "@/features/dashboard/use-dashboard";
 import { DashboardStoreProvider } from "@/stores/dashboard";
 import { PreferencesProvider } from "@/stores/preferences";
 import { useSessionGuard } from "@/features/auth/use-auth";
 import { asFailure } from "@/lib/http/errors";
-import type { WriteAction } from "@/features/dashboard/api";
-import { useTranslations } from "next-intl";
-import dynamic from "next/dynamic";
-import type { Reply, Snapshot } from "@fernn/contract";
-import { AppSidebar, canShow, type Section, type Account } from "./app-sidebar";
+import { SectionContent } from "@/features/dashboard/section-content";
+import { useGuildPermissions } from "@/features/dashboard/selectors";
+import { useFormatter, useTranslations } from "next-intl";
+import { AppSidebar, canShow, type Account } from "./app-sidebar";
 import { SiteHeader, type Server } from "./site-header";
 import { SidebarInset, SidebarProvider } from "./ui/sidebar";
-import { SectionCards } from "./section-cards";
-import { DataTable } from "./data-table";
 import { Button } from "./ui/button";
 import { Empty } from "./ui/empty";
-import { History, ModerationHistory } from "@/features/moderation/history";
 import { Skeleton } from "./ui/skeleton";
 import { Alert, AlertDescription } from "./ui/alert";
-import { Card } from "./ui/card";
-import { Player } from "./player";
-import { Editor } from "./editor";
-import { Moderation } from "./moderation";
-
-import { previewUrl } from "../lib/media";
 import { invite } from "../lib/invite";
 
-const ChartAreaInteractive = dynamic(
-  () => import("./chart-area-interactive").then((m) => m.ChartAreaInteractive),
-  {
-    ssr: false,
-    loading: () => (
-      <Card className="h-[374px] min-w-0 px-6" aria-busy="true">
-        <Skeleton className="h-9 w-40" />
-        <Skeleton className="h-[250px] w-full" />
-      </Card>
-    ),
-  },
-);
 type Props = { guilds: Server[]; account: Account; defaultOpen: boolean };
 export function Dashboard({ guilds, account, defaultOpen }: Props) {
   useSessionGuard();
@@ -61,9 +39,13 @@ function Board({ account, guilds }: Pick<Props, "account" | "guilds">) {
   const server = valid ? guilds.find((g) => g.id === id) : undefined;
   const t = useTranslations();
   const scope = { actorId: account.id, guildId: id };
-  const { data, error, busy, loading, refresh } = useDashboard(scope, !!server?.installed);
-  const { save } = useDashboardMutation(scope);
-  const admin = valid && !!data?.admin;
+  const format = useFormatter();
+  const { data, error, busy, loading, refresh, updatedAt } = useDashboard(
+    scope,
+    !!server?.installed,
+  );
+  const permissions = useGuildPermissions(scope);
+  const admin = valid && !!data && !!permissions;
   function content() {
     if (!valid)
       return (
@@ -105,7 +87,7 @@ function Board({ account, guilds }: Pick<Props, "account" | "guilds">) {
           </AlertDescription>
         </Alert>
       );
-    return <SectionContent key={id} section={section} data={data} save={save} />;
+    return <SectionContent key={id} section={section} {...scope} />;
   }
   return (
     <>
@@ -129,71 +111,22 @@ function Board({ account, guilds }: Pick<Props, "account" | "guilds">) {
         />
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="@container/main flex min-w-0 flex-1 flex-col gap-2">
-            <div className="flex min-w-0 flex-col gap-4 py-4 md:gap-6 md:py-6">{content()}</div>
+            <div className="flex min-w-0 flex-col gap-4 py-4 md:gap-6 md:py-6">
+              {data && error && (
+                <Alert variant="destructive" className="mx-4 w-auto lg:mx-6">
+                  <AlertDescription>
+                    {t(asFailure(error))} ·{" "}
+                    {t("lastSync", {
+                      time: format.dateTime(new Date(updatedAt), { timeStyle: "medium" }),
+                    })}
+                  </AlertDescription>
+                </Alert>
+              )}
+              {content()}
+            </div>
           </div>
         </div>
       </SidebarInset>
     </>
-  );
-}
-function SectionContent({
-  data,
-  section,
-  save,
-}: {
-  data: Snapshot;
-  section: Section;
-  save: (request: WriteAction) => Promise<Reply>;
-}) {
-  const {
-    admin,
-    player,
-    server: { id },
-  } = data;
-
-  const current =
-    section === "card" || section === "language"
-      ? data.personal[section]
-      : admin && section in admin.settings
-        ? admin.settings[section as keyof typeof admin.settings]
-        : undefined;
-  const scope = { actorId: player.id, guildId: id };
-  return (
-    <section
-      data-testid="dashboard-section"
-      className="flex min-w-0 flex-col gap-4 md:gap-6 [&_small]:text-muted-foreground"
-    >
-      {section === "overview" && <SectionCards data={data} />}
-      {section === "statistics" && admin && <SectionCards data={data} stats />}
-      <div className="flex min-w-0 flex-col gap-4 px-4 md:gap-6 lg:px-6">
-        {section === "profile" && (
-          <Player
-            player={player}
-            card={{
-              ...data.personal.card,
-              image: data.media?.card ? previewUrl(id, "card", data.personal.card.revision) : null,
-            }}
-          />
-        )}
-        {(section === "overview" || section === "profile") && (
-          <ChartAreaInteractive values={data.history} />
-        )}
-        {section === "statistics" && admin && (
-          <>
-            <ChartAreaInteractive stats="traffic" values={admin.activity} />
-            <ChartAreaInteractive stats="growth" values={admin.activity} />
-          </>
-        )}
-        {(section === "overview" || section === "ranking") && <DataTable data={data.ranking} />}
-        {section === "moderation" && admin && (
-          <>
-            <Moderation save={save} tracking={!!admin.moderationTracking} />
-            <ModerationHistory scope={scope} admin={admin} />
-          </>
-        )}
-        {section === "audit" && admin && <History rows={admin.audit} />}
-        {current && <Editor key={section} initial={current} data={data} save={save} />}
-      </div>
-    </section>
   );
 }

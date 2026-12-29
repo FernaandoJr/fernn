@@ -4,7 +4,7 @@
 
 **Objetivo.** Navegar pelas 18 seções sem repetir leituras, editar sem perder trabalho e enxergar imediatamente o que foi enviado, confirmado ou recusado. Cada usuário deve ver apenas os dados e rascunhos que pode acessar no servidor selecionado.
 
-**Estado.** Em execução. 44 de 144 tarefas verificadas. Consulte o [diário técnico](fernn-web-execucao.md) para conferir as evidências. O plano cobre o site público, a dashboard, o contrato e as mudanças necessárias na ponte e no bot. O único banco remoto do projeto é `fernn_dev`. Ensaios automatizados usam bancos descartáveis e provedores simulados.
+**Estado.** Em execução. 64 de 144 tarefas verificadas. Consulte o [diário técnico](fernn-web-execucao.md) para conferir as evidências. O plano cobre o site público, a dashboard, o contrato e as mudanças necessárias na ponte e no bot. O único banco remoto do projeto é `fernn_dev`. Ensaios automatizados usam bancos descartáveis e provedores simulados.
 
 ## Como executar
 
@@ -139,8 +139,8 @@
 
 - [x] Criar `createDashboardStore` com `zustand/vanilla`. Instanciar por montagem do provider autenticado com inicializador de `useState`. Recriar a instância ao mudar de conta.
 - [x] Usar React Context para distribuir a instância estável. Consumir seletores estreitos com `useStore` e `useShallow` quando necessário. Manter `SidebarProvider` e `NextIntlClientProvider` existentes.
-- [ ] Criar `useSectionDraft`, `useHasUnsavedChanges` e `useDiscardDraft`. Usar chaves por conta, servidor e seção. Guardar somente campos alterados e revisão de origem em memória.
-- [ ] Registrar o estado de edição quando o formulário ficar alterado. Capturar os valores antes de trocar de tela. Evitar duplicar todos os campos no Zustand a cada tecla.
+- [x] Criar `useSectionDraft`, `useHasUnsavedChanges` e `useDiscardDraft`. Usar chaves por conta, servidor e seção. Guardar somente campos alterados e revisão de origem em memória.
+- [x] Registrar o estado de edição quando o formulário ficar alterado. Capturar os valores antes de trocar de tela. Evitar duplicar todos os campos no Zustand a cada tecla.
 - [x] Mostrar na sidebar quais seções têm alterações, com indicação acessível. Restaurar rascunhos ao retornar ao servidor correto. Remover ao confirmar o salvamento, descartar, sair ou perder acesso.
 - [x] Manter credenciais, arquivos, URLs temporárias e motivos de punição fora das stores. Antes de sair de uma tela com arquivo local, avisar que será necessário selecioná-lo de novo.
 - [x] Criar store separada de preferências quando a densidade da tabela estiver disponível. Usar `persist` com `partialize`, versão e validação dos valores. Testar armazenamento indisponível, dado antigo, dado corrompido e hidratação.
@@ -161,8 +161,8 @@
 | `packages/contract` na raiz           | Contratos compartilhados entre web e bot                                         |
 
 - [ ] Separar domínio público, identidade, servidores, dashboard, perfil, comunidade, segurança e mídia. Extrair um módulo por vez com testes do comportamento anterior.
-- [ ] Reduzir `dashboard.tsx` à composição de layout e estados da página. Separar seleção, autorização, comunicação e renderização de cada seção.
-- [ ] Substituir o editor único por formulários tipados por domínio. Compartilhar apenas controles, prévias e regras comuns. Preservar os dois modos de cargos por reação.
+- [x] Reduzir `dashboard.tsx` à composição de layout e estados da página. Separar seleção, autorização, comunicação e renderização de cada seção.
+- [x] Substituir o editor único por formulários tipados por domínio. Compartilhar apenas controles, prévias e regras comuns. Preservar os dois modos de cargos por reação.
 - [ ] Remover parâmetros intermediários como `save` e `data` completos onde um hook especializado puder ler o recorte necessário.
 - [x] Manter `useState` para interações isoladas, como revisão de uma punição. Criar contexto de diálogo somente quando o mesmo diálogo precisar ser aberto por vários componentes.
 - [ ] Evitar criar duas abstrações para a mesma tarefa. Remover tipos, imports e funções órfãos a cada migração.
@@ -172,9 +172,9 @@
 ## 09 Consulta compartilhada
 
 - [x] Criar `dashboardOptions(actorId, guildId)` e `useDashboard`. Usar `useQuery` para a leitura via POST e habilitá-la somente para sessão válida e bot instalado.
-- [ ] Implementar seletores para `useProfile`, `useExperience`, `useRanking`, `useStatistics`, `useActivityHistory`, `useGuildPermissions` e configurações de cada módulo.
+- [x] Implementar seletores para `useProfile`, `useExperience`, `useRanking`, `useStatistics`, `useActivityHistory`, `useGuildPermissions` e configurações de cada módulo.
 - [x] Validar as respostas na função de consulta antes dos seletores. Manter referências estáveis quando os dados não mudarem.
-- [ ] Distinguir carregamento inicial, atualização em segundo plano, erro com dados anteriores, acesso revogado e ausência de dados. Mostrar a hora da última confirmação quando houver falha temporária.
+- [x] Distinguir carregamento inicial, atualização em segundo plano, erro com dados anteriores, acesso revogado e ausência de dados. Mostrar a hora da última confirmação quando houver falha temporária.
 - [x] Criar `useDashboardRefresh`. Remover o incremento de `version` e a remontagem do editor por atualização manual. Atualizar os dados sem perder campos em edição.
 - [x] Manter filtros de 7 e 30 dias e paginação do ranking locais enquanto os dados necessários vierem no snapshot. Medir volume antes de considerar novos endpoints.
 - [ ] Comparar carregamento atual com prefetch e hidratação por requisição. Adotar `HydrationBoundary` apenas se reduzir o tempo inicial sem repetir a leitura nem serializar informações privadas indevidas.
@@ -183,11 +183,11 @@
 
 ## 10 Formulários e experiência de edição
 
-- [ ] Usar Boas-vindas como primeiro formulário completo. Extrair campos, prévia, envio, validação e ações. Ligar `useForm` ao schema Zod e usar `FormProvider` quando houver campos profundos.
-- [ ] Usar `useFormState` para `isDirty` e erros, `useWatch` para prévias e `useFieldArray` em listas dinâmicas. Fornecer valores iniciais completos para que o descarte seja previsível.
+- [x] Usar Boas-vindas como primeiro formulário completo. Extrair campos, prévia, envio, validação e ações. Ligar `useForm` ao schema Zod e usar `FormProvider` quando houver campos profundos.
+- [x] Usar `useFormState` para `isDirty` e erros, `useWatch` para prévias e `useFieldArray` em listas dinâmicas. Fornecer valores iniciais completos para que o descarte seja previsível.
 - [x] Exibir barra de alterações apenas enquanto houver diferenças. Disponibilizar Salvar e Descartar com teclado, foco visível, feedback em região acessível e tradução.
-- [ ] Atualizar campos intactos quando chegarem dados compatíveis. Manter as alterações locais e a revisão de origem. Se o mesmo campo for alterado remotamente, exibir comparação antes de reaplicar.
-- [ ] Preservar edições feitas depois do clique em Salvar. Limpar somente a versão do rascunho que foi confirmada. Restaurar os valores mais recentes do servidor ao descartar.
+- [x] Atualizar campos intactos quando chegarem dados compatíveis. Manter as alterações locais e a revisão de origem. Se o mesmo campo for alterado remotamente, exibir comparação antes de reaplicar.
+- [x] Preservar edições feitas depois do clique em Salvar. Limpar somente a versão do rascunho que foi confirmada. Restaurar os valores mais recentes do servidor ao descartar.
 - [ ] Tratar conflito entre dois administradores e entre duas abas da mesma conta. Nunca avançar a revisão de um formulário sujo de forma silenciosa.
 
 **Aceite.** Digitar enquanto chega uma atualização automática ou manual preserva o texto, a seleção e o foco. Um conflito permite revisar diferenças sem perder a edição nem sobrescrever outra pessoa.
@@ -195,7 +195,7 @@
 ## 11 Mutations, invalidação e erros
 
 - [ ] Criar `useDashboardMutation` para o contrato comum e hooks específicos para gravação, autenticação, upload e moderação. Atribuir `mutationKey` por conta, servidor e operação sem incluir conteúdo sensível.
-- [ ] Cancelar leituras antigas antes da gravação otimista. Impedir que uma consulta iniciada durante o envio substitua o resultado confirmado. Descartar respostas fora de ordem.
+- [x] Cancelar leituras antigas antes da gravação otimista. Impedir que uma consulta iniciada durante o envio substitua o resultado confirmado. Descartar respostas fora de ordem.
 - [x] Aplicar o snapshot validado com `setQueryData` de forma imutável somente na chave correspondente. Invalidar dados relacionados apenas quando a resposta não for suficiente.
 - [ ] Coordenar salvamentos de configurações que usam a mesma revisão de servidor. Bloquear submissões conflitantes e revisar a versão antes do próximo envio. Tratar o cartão e o idioma conforme seus contratos próprios.
 - [ ] Impedir clique duplo. Desativar repetição automática de escrita e envio posterior ao reconectar. Verificar conectividade antes de aceitar uma ação administrativa e testar a queda durante o envio.
@@ -229,7 +229,7 @@
 | Entrar e sair                                     | Mostrar progresso, bloquear duplicatas e proteger dados ao sair | Concluir ou revalidar a sessão                                        |
 
 - [ ] Preferir `useMutationState` quando a mudança provisória interessar à interface. Usar `onMutate` e cache compartilhado quando vários consumidores precisarem do mesmo valor provisório.
-- [ ] Identificar cada alteração provisória. Em erro comprovado, reverter apenas os campos dela, preservando gravações posteriores e edições independentes.
+- [x] Identificar cada alteração provisória. Em erro comprovado, reverter apenas os campos dela, preservando gravações posteriores e edições independentes.
 - [ ] Em resultado incerto, consultar o estado real antes de liberar uma repetição. Evitar tanto o sucesso antecipado quanto o falso aviso de falha.
 - [ ] Testar duas respostas em ordem invertida, troca de servidor durante o envio, revogação de acesso e atualização da página com operação pendente.
 
@@ -237,7 +237,7 @@
 
 ## 13 Imagens e Square Cloud Blob
 
-- [ ] Extrair `useImagePreview`, `useImageUpload`, `useUploadStatus` e remoção de imagem. Preservar o fluxo do [guia de mídia](fernn-media.md) e a separação entre banner e imagem pessoal.
+- [x] Extrair `useImagePreview`, `useImageUpload`, `useUploadStatus` e remoção de imagem. Preservar o fluxo do [guia de mídia](fernn-media.md) e a separação entre banner e imagem pessoal.
 - [x] Validar tipo, tamanho e prévia antes do envio. Manter a validação final no bot, incluindo limites de 512 bytes a 5 MiB, 32 milhões de pixels somados e 150 quadros.
 - [x] Criar intenção somente ao salvar. Manter a chave da Square Cloud exclusiva do bot. Usar o token efêmero apenas na chamada ao host permitido, sem cookies, referenciador ou redirecionamentos.
 - [ ] Validar as garantias do adaptador Axios no navegador com um redirecionamento simulado. Se o adaptador não preservá-las, manter um transporte específico encapsulado e testado.
@@ -255,13 +255,13 @@
 **Exemplo.** Ao confirmar um timeout de 10 minutos, o histórico mostra “Aplicando”. Se o Discord aceitar e o bot concluir o caso, a linha passa para “Concluído”. Uma recusa comprovada mostra “Não aplicado”. Se a comunicação cair sem resultado definitivo, a linha passa para “Aguardando confirmação”.
 
 - [ ] Manter formulário, validação e revisão explícita de alvo, operação, motivo e duração. Criar `useModeration`, `usePendingModeration` e `useModerationHistory`.
-- [ ] Estender o contrato com identificador da operação criado antes do envio, identificador do caso e estado. Cobrir advertência, timeout e retirada de timeout. Não incluir motivo nos índices de cache ou logs.
-- [ ] No bot, associar a intenção à conta, servidor e conteúdo validado. Garantir unicidade por restrição transacional e retornar o resultado conhecido em duplicatas. Rejeitar a mesma chave com conteúdo diferente.
+- [x] Estender o contrato com identificador da operação criado antes do envio, identificador do caso e estado. Cobrir advertência, timeout e retirada de timeout. Não incluir motivo nos índices de cache ou logs.
+- [x] No bot, associar a intenção à conta, servidor e conteúdo validado. Garantir unicidade por restrição transacional e retornar o resultado conhecido em duplicatas. Rejeitar a mesma chave com conteúdo diferente.
 - [ ] Garantir que a associação sobreviva à limpeza de `bridge.requests`. Avaliar coluna ou tabela própria junto aos casos e definir retenção. Testar migração aditiva e compatibilidade com o cliente anterior.
-- [ ] Criar consulta autorizada por operação, sem expor casos de outras guildas. Usar prazos e quantidade limitada de consultas. Revalidar o acesso em cada leitura.
-- [ ] Mapear `pending`, `done`, `failed` e `unknown`. Diferenciar uma ação recusada antes de criar o caso de um efeito cuja resposta foi perdida depois do envio.
+- [x] Criar consulta autorizada por operação, sem expor casos de outras guildas. Usar prazos e quantidade limitada de consultas. Revalidar o acesso em cada leitura.
+- [x] Mapear `pending`, `done`, `failed` e `unknown`. Diferenciar uma ação recusada antes de criar o caso de um efeito cuja resposta foi perdida depois do envio.
 - [ ] Unir linha temporária e caso confirmado por identificador. Não inferir correspondência por nome ou horário. Impedir reenvio automático, inclusive após F5, reconexão ou troca de aba.
-- [ ] Manter estado incerto quando não houver evidência. Oferecer consulta do caso e orientação para conferir no Discord. Registrar separadamente falha de notificação e resultado da ação.
+- [x] Manter estado incerto quando não houver evidência. Oferecer consulta do caso e orientação para conferir no Discord. Registrar separadamente falha de notificação e resultado da ação.
 - [ ] Ensaiar falta de permissão, hierarquia, alvo inválido, clique duplo, dois pedidos concorrentes com a mesma chave, falha do Discord e queda após o efeito externo. Usar alvos simulados.
 
 **Aceite.** Enviar duas vezes a mesma intenção em paralelo produz no máximo uma tentativa de efeito externo no teste. Em falha ambígua, o sistema não repete a punição. O histórico mostra uma única linha por caso.
@@ -344,10 +344,10 @@ Medir com uma aba visível, sessão válida, respostas estáveis e relógio cont
 
 ## 19 Testes e auditoria
 
-- [ ] Criar suíte Vitest específica do web para arquivos `.ts` e `.tsx`. Incluir hooks e componentes que precisarem de DOM, configurar aliases e incorporar a suíte à CI. Manter os limites atuais do bot em 90% para linhas, funções e instruções e 85% para desvios.
+- [x] Criar suíte Vitest específica do web para arquivos `.ts` e `.tsx`. Incluir hooks e componentes que precisarem de DOM, configurar aliases e incorporar a suíte à CI. Manter os limites atuais do bot em 90% para linhas, funções e instruções e 85% para desvios.
 - [ ] Medir cobertura do web separadamente, publicar relatório e estabelecer limites a partir da primeira medição. Cobrir as decisões de permissão, concorrência e erro explicitamente.
 - [x] Usar uma instância nova de QueryClient e de cada store por teste. Isolar relógio, armazenamento, rede e sessão. Simular lentidão, respostas invertidas, timeout, 429 e perda de acesso sem atingir serviços reais.
-- [ ] Testar contratos válidos e inválidos, chaves, seletores, expiração, cancelamento, revalidação, isolamento SSR e reset. Verificar que respostas inválidas não viram sucesso e que mensagens nunca expõem dados confidenciais.
+- [x] Testar contratos válidos e inválidos, chaves, seletores, expiração, cancelamento, revalidação, isolamento SSR e reset. Verificar que respostas inválidas não viram sucesso e que mensagens nunca expõem dados confidenciais.
 - [ ] Validar revisões, operação repetida, limites, permissões e vinculação de mídias em PostgreSQL descartável. Executar duas vezes a migração que deva ser repetível. Preservar privilégios mínimos do papel web.
 - [ ] Estender o [teste autenticado](../apps/web/tests/dashboard.spec.ts) com cenários independentes de navegação, edição, concorrência, moderação e mídia. Contar pedidos na rede e registros da ponte. Manter Discord e Blob simulados.
 - [ ] Testar React em modo estrito no desenvolvimento, pacote final da CI, armazenamento indisponível, hidratação, duas abas, troca rápida de conta e remoção de permissões.

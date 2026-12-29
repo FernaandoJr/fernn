@@ -5,8 +5,16 @@ import { useEffect } from "react";
 import { ApiError, apiError, asFailure } from "@/lib/http/errors";
 import { useDashboardStore } from "@/stores/dashboard";
 import { requestDashboard, type Scope, type WriteAction } from "./api";
-import { canRead, dashboardKey, dashboardOptions, writeKey } from "./queries";
+import { deferred, canRead, dashboardKey, dashboardOptions, writeKey } from "./queries";
 
+function revoke(client: ReturnType<typeof useQueryClient>, scope: Scope, error: ApiError) {
+  const query = client.getQueryCache().find({ queryKey: dashboardKey(scope), exact: true });
+  // Purge the payload without immediately remounting an enabled observer.
+  if (query && (query.state.data || query.state.error !== error)) {
+    query.setState({ data: undefined, dataUpdatedAt: 0, status: "error", error });
+  }
+  client.removeQueries({ queryKey: ["case", scope.actorId, scope.guildId] });
+}
 export function useDashboard(scope: Scope, installed: boolean) {
   const store = useDashboardStore();
   const client = useQueryClient();
@@ -30,49 +38,65 @@ export function useDashboard(scope: Scope, installed: boolean) {
     if (!installed) return;
     if (revoked) store.getState().drop(guildId);
     else if (data && !data.admin) store.getState().dropAdmin(guildId);
-    if (revoked && query.data)
-      client.removeQueries({ queryKey: dashboardKey({ actorId, guildId }), exact: true });
+    if (revoked && error) revoke(client, { actorId, guildId }, error);
     if (error?.code === "unauthorized") window.location.reload();
-  }, [revoked, data, query.data, client, store, guildId, actorId, error?.code, installed]);
+  }, [revoked, data, query.data, client, store, guildId, actorId, error, installed]);
   return {
     data,
     error,
     busy,
     loading: query.isFetching,
     refresh: () => {
-      if (!busy) void query.refetch({ cancelRefetch: false });
+      if (!busy && !deferred(error) && installed) void query.refetch({ cancelRefetch: false });
     },
     updatedAt: query.dataUpdatedAt,
   };
 }
 
-export function useDashboardMutation(scope: Scope) {
+export function useDashboardMutation(scope: Scope, operation: string) {
   const client = useQueryClient();
   const store = useDashboardStore();
   const key = dashboardKey(scope);
   const mutation = useMutation({
-    mutationKey: writeKey(scope),
+    mutationKey: [...writeKey(scope), operation],
     mutationFn: async (action: WriteAction) => {
       if (!navigator.onLine) throw new ApiError("network");
       return requestDashboard(scope, action);
     },
-    onMutate: async () => {
+    onMutate: async (request) => {
+      const draft =
+        request.kind !== "moderate"
+          ? store.getState().drafts[scope.guildId]?.[request.kind]
+          : undefined;
       await client.cancelQueries({ queryKey: key, exact: true });
+      return draft;
     },
-    onSuccess: async (data: Snapshot) => {
+    onSuccess: async (data: Snapshot, request, draft) => {
       await client.cancelQueries({ queryKey: key, exact: true });
-      if (client.getQueryState(key)) client.setQueryData(key, data);
+      if (client.getQueryState(key)) {
+        client.setQueryData(key, data);
+        const state = store.getState();
+        if (!data.admin) state.dropAdmin(scope.guildId);
+        if (
+          request.kind !== "moderate" &&
+          draft &&
+          draft === state.drafts[scope.guildId]?.[request.kind]
+        ) {
+          state.mark(scope.guildId, request.kind, undefined);
+        }
+      }
     },
     onError: async (error, request) => {
       const { code } = apiError(error);
       if (code === "denied" || code === "unauthorized") {
         store.getState().drop(scope.guildId);
-        client.removeQueries({ queryKey: key, exact: true });
+        revoke(client, scope, apiError(error));
         if (code === "unauthorized") window.location.reload();
       } else if (
         code === "conflict" ||
         code === "timeout" ||
         code === "network" ||
+        code === "malformed" ||
         code === "unavailable"
       ) {
         if (request.kind === "moderate" && request.operationId && code !== "conflict") {
@@ -98,6 +122,11 @@ export function useDashboardMutation(scope: Scope) {
     },
   });
   async function save(request: WriteAction): Promise<Reply> {
+    const current = client.getQueryState<Snapshot>(key);
+    if (deferred(current?.error)) return { ok: false, error: "limited" };
+    if (!current?.data) return { ok: false, error: "denied" };
+    if (current.fetchStatus !== "idle" && current.isInvalidated)
+      return { ok: false, error: "conflict" };
     if (!canRead(client, scope)) return { ok: false, error: "conflict" };
     try {
       return { ok: true, data: await mutation.mutateAsync(request) };

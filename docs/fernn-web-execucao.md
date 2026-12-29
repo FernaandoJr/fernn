@@ -57,4 +57,14 @@ Os testes locais cobrem ainda conflito por revisão, rascunhos entre servidores 
 
 ## 04 · Imagens e preferências
 
-O envio usa uma instância Axios exclusiva do Blob com adaptador fetch, credenciais omitidas e redirecionamentos recusados. O status é observado por intenção até 12 vezes dentro dos 60 segundos do fluxo. A interface descreve as fases reais em três idiomas. Testes locais cobrem expiração do limite de tentativas, cancelamento e a requisição construída pelo adaptador. A preferência de tabela compacta é o único campo de Zustand persistido. A suíte local passou com 41 testes. Falta validar este conjunto no pacote Linux.
+O envio usa uma instância Axios exclusiva do Blob com adaptador fetch, credenciais omitidas e redirecionamentos recusados. O status é observado por intenção até 12 vezes dentro dos 60 segundos do fluxo. A interface descreve as fases reais em três idiomas. Testes locais cobrem expiração do limite de tentativas, cancelamento e a requisição construída pelo adaptador. A preferência de tabela compacta é o único campo de Zustand persistido. A suíte local passou com 41 testes. O [CI de ca002f1](https://github.com/FernaandoJr/fernn/actions/runs/52456035348) confirmou o pacote Linux com os nove testes do Playwright.
+
+## 05 · Moderação e isolamento
+
+O [CI de 33f5e85](https://github.com/FernaandoJr/fernn/actions/runs/52456609924) passou com a extensão aditiva 0016 e os nove testes de navegador. No PostgreSQL isolado, duas confirmações concorrentes da mesma operação fizeram uma chamada simulada de timeout. A associação fica no próprio caso e acompanha sua retenção, inclusive após a limpeza da ponte. A consulta manual exige autorização, usa um pedido por clique e mantém o estado incerto quando não há confirmação. O cliente exige `moderationTracking` para enviar. A migração remota ainda está pendente.
+
+## 06 · Seções, concorrência e formulários
+
+A extração de perfil, comunidade, segurança e mídia mantém os dois modos de reação e valida os campos com o schema do domínio. As listas de opções são seleções sobre catálogos fixos do Discord. Nenhum formulário atual adiciona ou remove linhas de objetos editáveis para justificar `useFieldArray`. A revisão de origem acompanha as alterações locais. Um valor remoto novo em um campo intacto já aparece durante a edição.
+
+Passaram `bun run web:check` e os 51 testes de `bun run web:coverage`. Com React em modo estrito, a suíte confirmou seis seletores compartilhando a mesma leitura, cancelamento de resposta atrasada, rejeição de clique duplo, troca de guilda durante gravação, preservação da edição posterior, remoção do recorte administrativo e descarte de dados após 403. Também cobriu 429 e bloqueio de envio offline. As linhas cobertas passaram a 56,46% nesta medição intermediária.

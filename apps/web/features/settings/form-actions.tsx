@@ -1,6 +1,7 @@
 "use client";
 import { useFormState } from "react-hook-form";
 import { useTranslations } from "next-intl";
+import { FieldError } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -26,18 +27,27 @@ export function FormActions({
   reapply: () => void;
   hasFile: boolean;
 }) {
-  const { isSubmitting } = useFormState();
+  const { isSubmitting, errors, isDirty } = useFormState();
   const t = useTranslations();
   return (
     <>
       {hasFile && <p className="text-sm text-muted-foreground">{t("fileReminder")}</p>}
-      {notice && (
+      {Object.keys(errors).map((key) => (
+        <FieldError key={key}>
+          {t.has(key) ? t(key) + " · " : ""}
+          {t("invalid")}
+        </FieldError>
+      ))}
+      {!Object.keys(errors).length && notice && (
         <Alert role="status" className="w-fit">
           <AlertDescription>{t(notice)}</AlertDescription>
         </Alert>
       )}
       {(dirty || isSubmitting) && (
-        <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-xl border bg-popover p-3 shadow-lg">
+        <div
+          data-edited={isDirty}
+          className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-xl border bg-popover p-3 shadow-lg"
+        >
           <span className="mr-auto text-sm" aria-live="polite">
             {t(conflict ? "draftConflict" : isSubmitting ? "savingChanges" : "unsaved")}
           </span>

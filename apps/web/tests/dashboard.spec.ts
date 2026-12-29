@@ -93,12 +93,12 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await page.locator("main").getByRole("button", { name: pt.discordLogin }).click();
     const selector = page.getByRole("combobox", { name: pt.server });
     await expect(selector).toHaveAttribute("title", "Installed");
+    await respond(true);
     await selector.click();
     await expect(page.getByRole("option")).toHaveCount(2);
     for (const name of ["Installed", "Invite only"])
       await expect(page.getByRole("option", { name, exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
-    await respond(true);
     const toggle = page.getByRole("button", { name: pt.toggleSidebar });
     const menu = page.getByRole("dialog", { name: pt.menu });
     await expect(page.getByRole("contentinfo")).toHaveCount(0);
@@ -151,6 +151,18 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       );
       console.log("dashboard.resources", { bytes, cls });
       expect(bytes).toBeLessThan(1600000);
+      const table = page.getByRole("table", { name: pt.ranking });
+      const search = page.getByRole("textbox", { name: pt.searchTable });
+      await search.fill("amelie");
+      const row = table.getByRole("button", { name: /Amélie/ });
+      await row.focus();
+      await page.keyboard.press("Enter");
+      const sheet = page.getByRole("dialog", { name: pt.ranking });
+      await expect(sheet.getByText(pt.detailsSelf)).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(row).toBeFocused();
+      await expect(search).toHaveValue("amelie");
+      await search.clear();
       await measure("entry");
       expect(requests).toEqual(["read"]);
     });

@@ -424,7 +424,7 @@ Acompanhe [as nove etapas, critérios e evidências](https://github.com/Fernaand
 
 - [x] Registrar referência em dois temas e 13 larguras. Isolar a tipografia Geist, os temas e os portais da área autenticada.
 - [x] Implantar sidebar em três estados, busca por teclado, seletor de servidores e menu da conta. Rodar a navegação das 18 seções e a perda de acesso com Discord simulado.
-- [ ] Integrar períodos, indicadores e tabelas.
+- [x] Integrar períodos, indicadores e tabelas.
 - [ ] Validar configuração, diagnóstico e notificações.
 - [ ] Conferir acessibilidade, performance e comparação visual final.
 
@@ -433,3 +433,9 @@ A primeira passagem local com o site compilado verificou 96 testes unitários, l
 ### Períodos no painel
 
 A URL guarda o intervalo UTC. O navegador atualiza os indicadores, os gráficos e a atividade recente sobre uma única leitura por usuário e servidor. Cada intervalo inclui o primeiro dia e exclui o início do dia seguinte ao último. Os totais diários do servidor passam a ter retenção de 180 dias, suficiente para duas janelas de até 90 dias. A mudança é prospectiva. XP pessoal mantém a retenção de 90 dias. A interface informa quantos dias têm registros.
+
+### Tabelas e privacidade
+
+A primeira página compartilha a leitura do painel. Lotes adicionais de ranking, moderação e auditoria passam pelo bot com autorização renovada. A chave separa usuário, servidor, coleção e página e os dados saem do cache ao desmontar. Busca, filtros e exportação cobrem somente o lote carregado. Antes do download, outra leitura confirma a permissão e o conteúdo. A exportação em lote é indivisível e protege células de texto contra fórmulas.
+
+O histórico mostrado em logs e eventos é a auditoria disponível. O painel de um membro mostra o seu cartão, histórico e cargos de nível confirmados somente na própria conta. Outras linhas apresentam dados públicos do ranking.

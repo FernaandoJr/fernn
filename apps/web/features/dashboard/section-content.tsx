@@ -19,7 +19,11 @@ const ModerationHistory = dynamic(
   () => import("@/features/moderation/history").then((m) => m.ModerationHistory),
   { loading },
 );
-const History = dynamic(() => import("@/features/moderation/history").then((m) => m.History), {
+const ReactionTable = dynamic(
+  () => import("@/features/moderation/history").then((m) => m.ReactionTable),
+  { loading },
+);
+const History = dynamic(() => import("@/features/moderation/history").then((m) => m.AuditTable), {
   loading,
 });
 
@@ -55,7 +59,7 @@ function HistorySection({ scope, section }: { scope: Scope; section: "moderation
   const admin = useSlice(scope, (s) => s.admin);
   if (!admin) return null;
   return section === "audit" ? (
-    <History rows={admin.audit} />
+    <History scope={scope} />
   ) : (
     <>
       <Moderation scope={scope} tracking={!!admin.moderationTracking} />
@@ -91,7 +95,11 @@ export const SectionContent = memo(function SectionContent({
           (section === "audit" || section === "moderation" ? (
             <HistorySection scope={scope} section={section} />
           ) : (
-            <ConfigForm key={section} scope={scope} section={section} />
+            <>
+              <ConfigForm key={section} scope={scope} section={section} />
+              {section === "reaction" && <ReactionTable scope={scope} />}
+              {(section === "logs" || section === "events") && <History scope={scope} />}
+            </>
           ))}
       </div>
     </section>

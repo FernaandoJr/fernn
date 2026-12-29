@@ -31,6 +31,8 @@ import {
 it("rejects input outside the shared contract", () => {
   for (const input of [
     { kind: "read", actor: other },
+    { kind: "read", page: { source: "ranking", index: -1 } },
+    { kind: "read", page: { source: "cases", index: 10000 } },
     { kind: "roles", revision: 1, humans: [roleId, roleId], bots: [], selectable: [] },
     { kind: "voice", revision: 0, channel: "bad" },
     { kind: "language", locale: "fr" },
@@ -316,7 +318,20 @@ it("revalidates membership on every request, restricts settings and detects conc
       ok: true,
       data: { admin: { operation: { status: "done" } } },
     });
+    const secondPage = await call({ ...read, page: { source: "cases", index: 1 } });
+    expect(secondPage).toMatchObject({
+      ok: true,
+      data: { admin: { cases: [], moreCases: false } },
+    });
     member.permissions = none;
+    for (const source of ["cases", "audit", "notices"])
+      expect(await call({ ...read, page: { source, index: 1 } })).toMatchObject({
+        error: "denied",
+      });
+    expect(await call({ ...read, page: { source: "ranking", index: 1 } })).toMatchObject({
+      ok: true,
+      data: { ranking: [] },
+    });
     expect(await call({ ...read, operationId })).toMatchObject({ error: "denied" });
     expect(await call({ ...warning, target: other })).toMatchObject({ error: "denied" });
     expect(await call({ ...welcome, revision: 7 })).toEqual({ ok: false, error: "denied" });

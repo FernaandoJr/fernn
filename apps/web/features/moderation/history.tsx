@@ -1,11 +1,10 @@
 import type { CaseEntry, Snapshot } from "@fernn/contract";
 import { useLocale, useTranslations } from "next-intl";
-import { Card } from "@/components/ui/card";
-import { Empty } from "@/components/ui/empty";
-import { Item, ItemGroup } from "@/components/ui/item";
+import { RecordTable } from "@/components/record-table";
 import auditLabels from "@/lib/audit-labels.json";
 import { CaseStatus, useModerationHistory } from "./operations";
 import type { Scope } from "@/features/dashboard/api";
+import { Batches } from "@/features/dashboard/batches";
 export function ModerationHistory({
   scope,
   admin,
@@ -14,40 +13,114 @@ export function ModerationHistory({
   admin: NonNullable<Snapshot["admin"]>;
 }) {
   const rows = useModerationHistory(scope, admin);
-  return <History rows={rows} scope={scope} />;
+  return (
+    <Batches source="cases" scope={scope}>
+      {(data, authorize, first) => (
+        <History
+          rows={first ? rows : (data.admin?.cases ?? [])}
+          scope={scope}
+          authorize={authorize}
+        />
+      )}
+    </Batches>
+  );
 }
-export function History({ rows, scope }: { rows: CaseEntry[]; scope?: Scope }) {
+export function History({
+  rows,
+  scope,
+  authorize,
+}: {
+  rows: CaseEntry[];
+  scope?: Scope;
+  authorize?: () => Promise<boolean>;
+}) {
   const locale = useLocale(),
     t = useTranslations();
   const labels: Record<string, string> = auditLabels[locale as keyof typeof auditLabels];
   return (
-    <Card className="min-w-0 gap-3 p-4 wrap-anywhere board:p-6">
-      {!rows.length && <Empty>{t("empty")}</Empty>}
-      <ItemGroup className="divide-y divide-border">
-        {rows.map((row, i) => (
-          <Item
-            role="listitem"
-            className="gap-3 rounded-none px-0 py-3 text-sm board:text-base"
-            key={row.operationId ?? row.id ?? i}
-          >
-            <b>{labels[row.action] ?? row.action}</b>
-            {row.actorId && (
-              <small>
-                {t("actor")} · {row.actorId}
-              </small>
-            )}
-            {row.targetId && (
-              <small>
-                {t("subject")} · {row.targetId}
-              </small>
-            )}
-            {scope && row.status && <CaseStatus scope={scope} entry={row} />}
-            <span className="ml-auto text-primary">
-              {new Date(row.createdAt).toLocaleString(locale)}
-            </span>
-          </Item>
-        ))}
-      </ItemGroup>
-    </Card>
+    <RecordTable
+      authorize={authorize}
+      title={t(scope ? "moderation" : "audit")}
+      headers={[
+        t("recordType"),
+        t("actor"),
+        t("subject"),
+        t("recordDate"),
+        ...(scope ? [t("status")] : []),
+      ]}
+      filter={0}
+      items={rows.map((row, i) => ({
+        id: row.operationId ?? row.id ?? [row.action, row.createdAt, i].join("-"),
+        exportable: row.status !== "unknown" && row.status !== "pending",
+        values: [
+          labels[row.action] ?? row.action,
+          row.actorId ?? "—",
+          row.targetId ?? "—",
+          row.createdAt,
+          ...(scope ? [row.status ?? "—"] : []),
+        ],
+        cells: [
+          null,
+          row.actorId && (
+            <small key="actor">
+              {t("actor")} · {row.actorId}
+            </small>
+          ),
+          row.targetId && (
+            <small key="target">
+              {t("subject")} · {row.targetId}
+            </small>
+          ),
+          new Date(row.createdAt).toLocaleString(locale),
+          scope && row.status && <CaseStatus key="state" scope={scope} entry={row} />,
+        ],
+      }))}
+    />
+  );
+}
+export function AuditTable({ scope }: { scope: Scope }) {
+  return (
+    <Batches scope={scope} source="audit">
+      {(data, authorize) => <History rows={data.admin?.audit ?? []} authorize={authorize} />}
+    </Batches>
+  );
+}
+export function ReactionTable({ scope }: { scope: Scope }) {
+  const t = useTranslations();
+  return (
+    <Batches scope={scope} source="reactions">
+      {(data, authorize) => (
+        <RecordTable
+          title={t("reaction")}
+          authorize={authorize}
+          headers={[t("messageId"), t("channel"), t("emoji"), t("role")]}
+          filter={1}
+          items={(data.admin?.reactions ?? []).map((row) => ({
+            id: row.message,
+            values: [
+              row.message,
+              row.channel,
+              row.pairs.map((p) => p.emoji).join(" "),
+              row.pairs
+                .map((p) => data.admin?.roles.find((r) => r.id === p.role)?.name ?? p.role)
+                .join(", "),
+            ],
+            detail: () => (
+              <a
+                className="underline"
+                href={[
+                  "https://discord.com/channels",
+                  scope.guildId,
+                  row.channel,
+                  row.message,
+                ].join("/")}
+              >
+                {t("recordsView")} · Discord
+              </a>
+            ),
+          }))}
+        />
+      )}
+    </Batches>
   );
 }

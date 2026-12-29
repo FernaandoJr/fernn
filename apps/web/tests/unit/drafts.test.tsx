@@ -160,7 +160,12 @@ describe("domain controls", () => {
       actorId: data.player.id,
       targetId: data.ranking[0]!.id,
     };
-    render(<History rows={[entry]} />, { wrapper });
+    render(
+      <PreferencesProvider>
+        <History rows={[entry]} />
+      </PreferencesProvider>,
+      { wrapper },
+    );
     expect(screen.getByText(pt.actor + " · " + entry.actorId)).toBeDefined();
     expect(screen.getByText(pt.subject + " · " + entry.targetId)).toBeDefined();
     expect(screen.getByText(new Date(entry.createdAt).toLocaleString("pt-BR"))).toBeDefined();

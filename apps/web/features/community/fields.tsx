@@ -1,5 +1,5 @@
 import { options, useControls, type Props } from "../settings/controls";
-import { Button } from "@/components/ui/button";
+
 import { formats } from "@fernn/contract";
 import { Choice } from "@/components/choice";
 import { FieldGroup } from "@/components/ui/field";
@@ -49,27 +49,6 @@ export function CommunityFields({
     case "reaction":
       return (
         <>
-          {admin.reactions.map((r) => (
-            <Button
-              asChild
-              variant="link"
-              className="h-auto justify-start whitespace-normal wrap-anywhere"
-              key={r.message}
-            >
-              <a
-                href={
-                  "https://discord.com/channels/" +
-                  data.server.id +
-                  "/" +
-                  r.channel +
-                  "/" +
-                  r.message
-                }
-              >
-                {r.pairs.map((p) => p.emoji).join(" ")} · {r.message}
-              </a>
-            </Button>
-          ))}
           <Choice
             label={t("reactionMode")}
             value={post}

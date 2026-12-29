@@ -6,13 +6,8 @@ import { DataTable } from "@/components/data-table";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { previewUrl } from "@/lib/media";
-import {
-  useRanking,
-  useExperience,
-  useProfile,
-  useActivityHistory,
-  useStatistics,
-} from "./selectors";
+import { useExperience, useProfile, useActivityHistory, useStatistics } from "./selectors";
+import { Batches } from "./batches";
 import type { Scope } from "./api";
 
 const ChartAreaInteractive = dynamic(
@@ -34,8 +29,11 @@ export function Totals({ scope, stats }: { scope: Scope; stats: boolean }) {
   return data ? <SectionCards data={data} activity={activity} summary={!stats} /> : null;
 }
 export function Ranking({ scope }: Props) {
-  const rows = useRanking(scope);
-  return rows ? <DataTable data={rows} /> : null;
+  return (
+    <Batches source="ranking" scope={scope}>
+      {(data, authorize) => <DataTable data={data.ranking} scope={scope} authorize={authorize} />}
+    </Batches>
+  );
 }
 export function Profile({ scope }: Props) {
   const data = useProfile(scope);

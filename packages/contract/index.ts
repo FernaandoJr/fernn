@@ -138,7 +138,16 @@ export const settings = {
   logs: z.strictObject({ kind: z.literal("logs"), revision, channel }),
 };
 export const action = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("read"), operationId: z.uuid().optional() }),
+  z.strictObject({
+    kind: z.literal("read"),
+    page: z
+      .strictObject({
+        source: z.enum(["ranking", "cases", "audit", "notices"]),
+        index: range(0, 9999),
+      })
+      .optional(),
+    operationId: z.uuid().optional(),
+  }),
   z.strictObject({
     kind: z.literal("moderate"),
     operationId: z.uuid().optional(),
@@ -179,9 +188,27 @@ const { language, card, ...adminSettings } = settings;
 export const snapshot = z.object({
   media: z.partialRecord(mediaPurpose, z.boolean()).optional(),
   server: option.extend({ members: count }),
-  player: option.extend({ total: count, level: count, place: count, base: count, next: count }),
+  player: option.extend({
+    earned: z.array(z.string()).optional(),
+    total: count,
+    level: count,
+    place: count,
+    base: count,
+    next: count,
+  }),
   history: z.array(history),
-  ranking: z.array(option.extend({ total: count, place: count })),
+  ranking: z.array(
+    option.extend({
+      total: count,
+      place: count,
+      level: count.optional(),
+      avatar: z
+        .string()
+        .regex(/^https:\/\/cdn\.discordapp\.com\//)
+        .optional(),
+    }),
+  ),
+  rankingSize: count.optional(),
   personal: z.object({ language, card }),
   admin: z
     .object({
@@ -202,6 +229,8 @@ export const snapshot = z.object({
       moderationTracking: z.literal(true).optional(),
       operation: caseEntry.optional(),
       audit: z.array(entry),
+      moreCases: z.boolean().optional(),
+      moreAudit: z.boolean().optional(),
     })
     .optional(),
 });

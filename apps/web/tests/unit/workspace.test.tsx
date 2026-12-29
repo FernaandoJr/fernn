@@ -17,6 +17,10 @@ import { dashboardData } from "../fixtures/dashboard";
 import { dashboardKey } from "@/features/dashboard/queries";
 import { DashboardStoreProvider } from "@/stores/dashboard";
 import { PreferencesProvider } from "@/stores/preferences";
+import * as api from "@/features/dashboard/api";
+import * as csv from "@/features/dashboard/csv";
+import { ApiError } from "@/lib/http/errors";
+import { AuditTable } from "@/features/moderation/history";
 import { Summary } from "@/features/dashboard/summary";
 import { usePalette } from "@/features/dashboard/use-palette";
 import { PanelTheme, usePanelTheme } from "@/features/dashboard/theme";
@@ -69,9 +73,60 @@ beforeEach(() => {
   HTMLElement.prototype.scrollIntoView = vi.fn();
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   cleanup();
   client.clear();
   vi.unstubAllGlobals();
+});
+it("loads separate batches, preserves rank, filters accented names and exports only selected fields after validation", async () => {
+  const first = { ...data, rankingSize: 15 };
+  client.setQueryData(dashboardKey(scope), first);
+  const read = vi
+    .spyOn(api, "requestDashboard")
+    .mockResolvedValue({ ...data, ranking: [{ ...data.ranking[0]!, name: "Ada", place: 11 }] });
+  const download = vi.spyOn(csv, "downloadCsv").mockImplementation(() => {});
+  render(<Ranking scope={scope} />, { wrapper });
+  fireEvent.click(screen.getByText(pt.fetchNext));
+  await screen.findByText("Ada");
+  expect(screen.getByText("#11")).toBeDefined();
+  expect(read).toHaveBeenCalledWith(
+    scope,
+    { kind: "read", page: { source: "ranking", index: 1 } },
+    expect.any(AbortSignal),
+  );
+  fireEvent.click(screen.getByText(pt.fetchPrevious));
+  fireEvent.click(screen.getByText(pt.unit));
+  fireEvent.change(screen.getByLabelText(pt.searchTable), { target: { value: "amelie" } });
+  expect(screen.queryByText("Luna")).toBeNull();
+  fireEvent.click(screen.getByLabelText(pt.selectRows));
+  read.mockResolvedValue(first);
+  fireEvent.click(screen.getByText(pt.exportSelected, { exact: false }));
+  await waitFor(() =>
+    expect(download).toHaveBeenCalledWith(pt.ranking, [
+      expect.any(Array),
+      ["Amélie", 5, "—", 3350],
+    ]),
+  );
+  expect(client.getQueryData(dashboardKey(scope))).toEqual(first);
+});
+it("blocks an entire export when authorization fails, and discards private data on revocation", async () => {
+  const audit = [{ action: "ban", createdAt: "2026-01-01T00:00:00Z" }];
+  client.setQueryData(dashboardKey(scope), { ...data, admin: { ...data.admin, audit } });
+  const read = vi
+    .spyOn(api, "requestDashboard")
+    .mockRejectedValueOnce(new ApiError("network"))
+    .mockRejectedValueOnce(new ApiError("denied"));
+  const download = vi.spyOn(csv, "downloadCsv").mockImplementation(() => {});
+  render(<AuditTable scope={scope} />, { wrapper });
+  const exportCSV = screen.getByText(pt.downloadCsv, { exact: false });
+  fireEvent.click(exportCSV);
+  await waitFor(() => expect(exportCSV.hasAttribute("disabled")).toBe(false));
+  expect(read).toHaveBeenCalledOnce();
+  expect(download).not.toHaveBeenCalled();
+  fireEvent.click(exportCSV);
+  await waitFor(() => expect(screen.queryByRole("table")).toBeNull());
+  expect(client.getQueryData(dashboardKey(scope))).toBeUndefined();
+  expect(download).not.toHaveBeenCalled();
 });
 it("keeps recent destinations in memory and ignores shortcuts while editing", () => {
   const { result, rerender } = renderHook(

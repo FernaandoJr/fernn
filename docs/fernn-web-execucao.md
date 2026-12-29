@@ -127,3 +127,31 @@ O [CI de 3b05fb4](https://github.com/FernaandoJr/fernn/actions/runs/52462166882)
 O Playwright validou reabertura de um caso pendente por link e recarga, consulta de resultado, linha única, mudança para inglês com título correto e retorno ao português. A contagem final de ações de moderação permaneceu em uma. A suíte manteve todos os cenários anteriores. A mudança de 403 para 401 corresponde a sessão ausente, enquanto origem ou permissão inválida mantém 403. A duração máxima do cenário autenticado subiu de 60 para 90 segundos para incluir duas contas, duas abas e o lote simultâneo. Nenhum limite de bytes, estabilidade ou cobertura existente foi reduzido.
 
 A revisão subsequente extraiu `useCurrentGuild`, `useDashboardRefresh` e `useUploadStatus` e passou em 96 testes locais. O cabeçalho opcional `X-Fernn-Actor` impede enfileirar uma escrita de aba antiga após a troca do cookie de conta. A identidade válida sempre vem do Better Auth. Uma divergência não autentica ninguém e exige a recarga da sessão.
+
+## 12 · Publicação em desenvolvimento em 29/12/2026
+
+A [CI de a40c008](https://github.com/FernaandoJr/fernn/actions/runs/52462696865) aprovou a revisão `a40c008fb8ca9db06e60181603b44502f4387167`. Passaram 722 testes do bot, 96 da web e 9 do Playwright em 46,8 s na etapa de navegador. A cobertura de linhas foi de 96,46% no bot e 64,92% na web. Tipos, lint, formatação, builds, contratos gerados, migrações, auditoria de dependências de gravidade alta e verificações de acessibilidade passaram. A revisão da diferença com `dda2b06` abrangeu 98 arquivos. O Git não indicou problemas de espaços em branco.
+
+### Resultado do mesmo roteiro móvel
+
+| Medição                                     | Referência                    | Versão publicada              |
+| ------------------------------------------- | ----------------------------- | ----------------------------- |
+| Recursos na entrada a 375 × 812             | 610.062 bytes                 | 635.405 bytes                 |
+| CLS na entrada                              | 0,00032                       | 0,00032                       |
+| Entrada e passagem pelas 18 seções          | 1 leitura                     | 1 leitura                     |
+| Salvar saudação sem imagem                  | 1 gravação                    | 1 gravação                    |
+| Advertência e cartão                        | 2 gravações                   | 2 gravações                   |
+| Imagem, status, salvamento e prévia         | 4 trabalhos e um envio direto | 4 trabalhos e um envio direto |
+| Atualização explícita para reavaliar acesso | 1 leitura                     | 1 leitura                     |
+| Retorno do servidor com convite ao original | 1 leitura                     | 0 leituras                    |
+| Total na ponte para essas etapas            | 10                            | 9                             |
+
+A atualização manual explica a segunda leitura no log acumulado de retorno. O log completo chega a dez trabalhos porque agora inclui uma autorização extra de upload para o teste de redirecionamento 307. O navegador bloqueou esse desvio sem encaminhar arquivo ou token. O envio seguinte partiu de uma nova confirmação explícita. Oito consultas simultâneas levaram 399 ms no ambiente isolado. Com os novos módulos de transporte, formulários e estado, o painel transfere 25.343 bytes a mais que a base (+4,2%) e 47.743 a menos que na primeira migração. Gráficos e editores continuam sob demanda. Mantivemos o limite de 1.600.000 bytes e CLS inferior a 0,1. Os custos de interação e os testes de foco e reconexão estão na medição local acima.
+
+### Sequência da entrega
+
+1. Conferimos os três perfis de `fernn_dev`, aplicamos a migração aditiva 0016 e verificamos 17 registros no diário, três colunas e um índice único. O papel web pode enfileirar ações e segue sem leitura ou atualização direta dos casos. Com a fila vazia, substituímos a instância do bot e confirmamos novo sinal de atividade. O código do bot corresponde ao validado em `3b05fb4`.
+2. O ZIP Linux `fernn-web` da CI tem 23.630.975 bytes e SHA-256 `4d1249aeda000c80635d83b38d7a8314539793efcc0421a655009cdb7fa42757`. Em diretórios temporários no Ubuntu executamos `a40c008 → dda2b06 → a40c008`. Cada inicialização serviu as páginas públicas e de login e respondeu 503 em saúde com banco de teste indisponível. A conferência de 49 scripts do cliente novo e 42 do anterior não encontrou os marcadores inspecionados de segredos, driver PostgreSQL ou Devtools. O ZIP de retorno e seu hash estão registrados acima.
+3. Após verificar o hash novamente, publicamos apenas o site na Square Cloud. Comparamos byte a byte os scripts de layout e página da dashboard publicados com os do ZIP. Saúde respondeu 200 com banco e bot ativos. Uma instância do bot permaneceu em execução. As três páginas iniciais e as três entradas do painel responderam 200 em 183 a 429 ms na primeira amostra. A dashboard indicou `private, no-store` e `/api/identity` sem sessão retornou 401 com a mesma proteção. Não observamos 429 ou erro de início nos registros consultados.
+4. Os sete testes públicos via HTTPS passaram em 27,7 s, incluindo idiomas, navegação, teclado, acessibilidade, catálogo, marca, limite de sessão e escopos do Discord. O login com troca de conta, as edições, o Blob e a moderação foram exercitados em ambiente isolado. Não houve novo consentimento OAuth humano nem punição real. A avaliação de leitor de tela usou árvore de acessibilidade e leitor virtual.
+5. Nenhum critério de interrupção foi observado. A reversão foi ensaiada apenas em isolamento. Em caso de incidente, seguir a [ordem de recuperação do cliente e do bot](fernn-web.md#atualizar-e-recuperar-o-ambiente-de-desenvolvimento), preservando as operações incertas e a migração 0016.

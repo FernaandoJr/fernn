@@ -2,9 +2,13 @@
 
 O bot permanece na raiz do workspace Bun. O app Next.js está em `apps/web` e importa o contrato Zod de `packages/contract`. Ambos usam Node 24. O único banco remoto autorizado é `fernn_dev`.
 
-Consulte o [plano de implementação da dashboard](fernn-web-plano.md) para acompanhar a migração de consultas, formulários, rascunhos, mídia e moderação. O [diário técnico](fernn-web-execucao.md) registra medições e validações por versão.
+Consulte o [plano de implementação da dashboard](fernn-web-plano.md) para consultar as 20 etapas da migração de consultas, formulários, rascunhos, mídia e moderação. O [diário técnico](fernn-web-execucao.md) registra medições e validações por versão.
 
-## Revisão do plano
+## Versão em desenvolvimento
+
+Em 29/12/2026, publicamos o pacote Linux de [a40c008](https://github.com/FernaandoJr/fernn/actions/runs/52462696865) na Square Cloud. A migração 0016 está aplicada em `fernn_dev`. A CI passou com 722 testes do bot, 96 da web e nove do Playwright. Os sete testes públicos via HTTPS passaram após a publicação. O [diário técnico](fernn-web-execucao.md) registra o hash do pacote, o ensaio de reversão e a comparação com a base.
+
+## Recursos do site
 
 | Etapa            | Evidências                                                                                                          | O que ainda depende do ambiente                                                            |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -71,7 +75,7 @@ Para conferir a integração publicada, entre no [painel](https://fernn.squarewe
 
 Para anexos, consulte [configuração do Blob e migração](fernn-media.md). O painel usa tokens temporários e envia o arquivo diretamente ao Blob. Somente o bot precisa da chave da Square Cloud.
 
-O servidor resolve a conta Discord pela sessão. A ponte envia somente a identificação da conta, o servidor e a ação validada. O bot busca o membro novamente e exige Administrador para ações de configuração. Membros comuns podem alterar o próprio perfil. O bot remove as solicitações temporárias antigas e mantém um sinal de atividade. Quando uma revisão fica desatualizada, recarregue a configuração antes de editar. Se uma operação perder a resposta, confira o resultado no Discord antes de repetir.
+O servidor resolve a conta Discord pela sessão. A ponte envia somente a identificação da conta, o servidor e a ação validada. O bot busca o membro novamente e exige Administrador para ações de configuração. Membros comuns podem alterar o próprio perfil. O bot remove as solicitações temporárias antigas e mantém um sinal de atividade. Quando uma revisão ficar desatualizada, compare as diferenças e escolha reaplicar ou descartar o rascunho. Se perder a resposta de moderação, consulte a operação pelo identificador. Confira o histórico e o Discord antes de decidir sobre qualquer nova ação.
 
 O CI prepara `fernn-web.zip` no Linux. Publique o pacote verificado com a CLI da Square Cloud e defina as variáveis com `squarecloud app env set --app ID --from-file ARQUIVO` usando um arquivo protegido fora do Git. O serviço escuta na porta 80. O endpoint `/api/health` retorna 503 se a consulta falhar ou o último sinal do bot tiver mais de um minuto. O endpoint não informa nomes, IDs ou credenciais. Para reverter, restaure o pacote anterior. Desabilitar FERNN_WEB e reiniciar o bot interrompe a ponte e preserva os comandos do Discord.
 
@@ -82,4 +86,4 @@ O processo da Square Cloud consulta a saúde a cada minuto e escreve um evento `
 - Se o banco estiver indisponível, confira a configuração TLS e os privilégios do papel web.
 - Se só o bot estiver indisponível, confira o processo do bot, o sinal em `bridge.heartbeat` e a opção `FERNN_WEB=true` no ambiente de inicialização. Evite iniciar duas cópias do bot para o mesmo token.
 - Se o Discord recusar o retorno, confira a URL completa em Redirects. Para o site publicado, registre `https://fernn.squareweb.app/api/auth/callback/discord`. Uma instalação local e uma pública precisam de dois endereços cadastrados.
-- Para validar o site publicado sem editar dados reais, defina `TEST_WEB_URL=https://fernn.squareweb.app` no ambiente e execute `bun run web:test navigation.spec.ts mobile.spec.ts`.
+- Para validar o site publicado sem editar dados reais, defina `TEST_WEB_URL=https://fernn.squareweb.app` no ambiente e execute `bun run web:test navigation.spec.ts mobile.spec.ts session.spec.ts`.

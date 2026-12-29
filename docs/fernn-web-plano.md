@@ -4,7 +4,7 @@
 
 **Objetivo.** Navegar pelas 18 seções sem repetir leituras, editar sem perder trabalho e enxergar imediatamente o que foi enviado, confirmado ou recusado. Cada usuário deve ver apenas os dados e rascunhos que pode acessar no servidor selecionado.
 
-**Estado.** Em execução. 134 de 144 tarefas verificadas. Consulte o [diário técnico](fernn-web-execucao.md) para conferir as evidências. O plano cobre o site público, a dashboard, o contrato e as mudanças necessárias na ponte e no bot. O único banco remoto do projeto é `fernn_dev`. Ensaios automatizados usam bancos descartáveis e provedores simulados.
+**Estado.** Concluído em desenvolvimento com [a40c008](https://github.com/FernaandoJr/fernn/actions/runs/52462696865). 144 de 144 tarefas verificadas. Consulte o [diário técnico](fernn-web-execucao.md) para conferir as evidências. O plano cobre o site público, a dashboard, o contrato e as mudanças necessárias na ponte e no bot. O único banco remoto do projeto é `fernn_dev`. Ensaios automatizados usam bancos descartáveis e provedores simulados.
 
 ## Como executar
 
@@ -24,7 +24,9 @@
 
 **Atalhos** · [Base](#01-auditoria-e-referência) · [Navegação](#05-identidade-e-autorização) · [Primeira entrega](#09-consulta-compartilhada) · [Mídia](#13-imagens-e-square-cloud-blob) · [Moderação](#14-moderação-e-confirmação) · [18 seções](#16-matriz-das-18-seções) · [CI](#19-testes-e-auditoria) · [Publicação](#20-publicação-e-reversão)
 
-## Onde estamos
+## Diagnóstico inicial
+
+Esta tabela descreve `dda2b06`. Para conferir o comportamento entregue, consulte o [guia web](fernn-web.md).
 
 | Evidência no repositório                                                                                          | Consequência para o plano                                                                                                                                                                              |
 | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -335,10 +337,10 @@ Medir com uma aba visível, sessão válida, respostas estáveis e relógio cont
 | Peso e estabilidade nos cenários já medidos          | Menos de 1.600.000 bytes transferidos por página testada e CLS menor que 0,1 no painel móvel |
 
 - [x] Comparar os resultados com as medições de 01. Investigar regressões por rota, duração, tamanho dos dados e quantidade de renderizações antes de aceitar a entrega.
-- [ ] Carregar gráficos e editores pesados sob demanda quando as medições justificarem. Garantir que os imports do navegador não incluam código do banco, segredos ou bibliotecas exclusivas do servidor.
+- [x] Carregar gráficos e editores pesados sob demanda quando as medições justificarem. Garantir que os imports do navegador não incluam código do banco, segredos ou bibliotecas exclusivas do servidor.
 - [x] Registrar duração por operação, contagem de consultas e gravações, 429, 5xx, cancelamentos, conflitos, tentativas e resultados incertos. Separar erros do Discord, ponte, rede e Blob.
 - [x] Usar métricas agregadas e identificadores técnicos de correlação. Excluir tokens, cookies, conteúdo digitado, motivos de punição, URLs assinadas e dados pessoais.
-- [ ] Verificar Devtools somente em desenvolvimento. Comparar a frequência de refetch por foco e reconexão e ajustar prazos conforme as evidências.
+- [x] Verificar Devtools somente em desenvolvimento. Comparar a frequência de refetch por foco e reconexão e ajustar prazos conforme as evidências.
 
 **Aceite.** Anexar uma tabela antes/depois por cenário e justificar desvios. Não elevar o orçamento dos testes para acomodar uma regressão.
 
@@ -352,7 +354,7 @@ Medir com uma aba visível, sessão válida, respostas estáveis e relógio cont
 - [x] Estender o [teste autenticado](../apps/web/tests/dashboard.spec.ts) com cenários independentes de navegação, edição, concorrência, moderação e mídia. Contar pedidos na rede e registros da ponte. Manter Discord e Blob simulados.
 - [x] Testar React em modo estrito no desenvolvimento, pacote final da CI, armazenamento indisponível, hidratação, duas abas, troca rápida de conta e remoção de permissões.
 - [x] Verificar que nenhum cenário da base foi excluído, enfraquecido ou ignorado para fazer a CI passar. Registrar testes dependentes de ambiente separadamente dos que passaram.
-- [ ] Revisar o diff por etapa, tipos, dependências, traduções, duplicação de código, acessibilidade, logs e fronteiras cliente/servidor. Reexecutar os cenários após cada correção.
+- [x] Revisar o diff por etapa, tipos, dependências, traduções, duplicação de código, acessibilidade, logs e fronteiras cliente/servidor. Reexecutar os cenários após cada correção.
 
 ### Comandos existentes na raiz
 
@@ -372,30 +374,30 @@ Executar os comandos aplicáveis em ambiente configurado para testes. O [workflo
 
 ## 20 Publicação e reversão
 
-- [ ] Conferir SHA aprovado, artefato `fernn-web.zip` e versão compatível do bot. Registrar pacote anterior validado e procedimento de recuperação. Preservar variáveis de ambiente fora dos artefatos.
+- [x] Conferir SHA aprovado, artefato `fernn-web.zip` e versão compatível do bot. Registrar pacote anterior validado e procedimento de recuperação. Preservar variáveis de ambiente fora dos artefatos.
 - [x] Ensaiar primeiro a sequência de atualização em ambiente isolado. Quando houver alteração em casos de moderação, aplicar extensão de schema compatível, atualizar o bot leitor dos dois formatos e só depois habilitar o novo cliente.
 - [x] Validar o site contra o bot atual antes de publicar mudanças só de interface. Para mudanças de contrato, testar cliente antigo com bot novo e bloquear recursos que dependam de capacidade ausente.
-- [ ] Publicar exclusivamente no ambiente de desenvolvimento da Square Cloud conectado a `fernn_dev`. Manter uma única instância do bot por token. Evitar reinício do bot em entregas exclusivamente web.
-- [ ] Verificar [saúde](https://fernn.squareweb.app/api/health), [site](https://fernn.squareweb.app/pt-BR), [painel](https://fernn.squareweb.app/pt-BR/dashboard) e os três idiomas. Conferir erros, latência, 429, login e cache após a troca de versão.
-- [ ] Executar os testes públicos com `TEST_WEB_URL` definido para o site de desenvolvimento e `bun run web:test navigation.spec.ts mobile.spec.ts session.spec.ts`. Reservar alterações de dados e punições simuladas à suíte isolada.
-- [ ] Interromper a publicação se houver exposição de dados, duplicação de ação, falha de login, perda de rascunhos confirmada ou indisponibilidade persistente. Retirar primeiro a funcionalidade afetada ou restaurar o pacote anterior.
-- [ ] Se for necessário reverter o bot, retornar primeiro ao cliente compatível. Preservar registros de operações incertas e mudanças aditivas de schema. Verificar saúde novamente antes de reabrir o fluxo.
-- [ ] Atualizar [guia web](fernn-web.md), [guia de mídia](fernn-media.md), instruções do projeto e registro de validação. Remover caminhos antigos somente após comprovar equivalência.
+- [x] Publicar exclusivamente no ambiente de desenvolvimento da Square Cloud conectado a `fernn_dev`. Manter uma única instância do bot por token. Evitar reinício do bot em entregas exclusivamente web.
+- [x] Verificar [saúde](https://fernn.squareweb.app/api/health), [site](https://fernn.squareweb.app/pt-BR), [painel](https://fernn.squareweb.app/pt-BR/dashboard) e os três idiomas. Conferir erros, latência, 429, login e cache após a troca de versão.
+- [x] Executar os testes públicos com `TEST_WEB_URL` definido para o site de desenvolvimento e `bun run web:test navigation.spec.ts mobile.spec.ts session.spec.ts`. Reservar alterações de dados e punições simuladas à suíte isolada.
+- [x] Interromper a publicação se houver exposição de dados, duplicação de ação, falha de login, perda de rascunhos confirmada ou indisponibilidade persistente. Retirar primeiro a funcionalidade afetada ou restaurar o pacote anterior.
+- [x] Se for necessário reverter o bot, retornar primeiro ao cliente compatível. Preservar registros de operações incertas e mudanças aditivas de schema. Verificar saúde novamente antes de reabrir o fluxo.
+- [x] Atualizar [guia web](fernn-web.md), [guia de mídia](fernn-media.md), instruções do projeto e registro de validação. Remover caminhos antigos somente após comprovar equivalência.
 
 **Aceite.** O pacote publicado corresponde ao commit aprovado. Há evidências de funcionamento e um caminho de restauração testado sem exclusão de dados.
 
 ## Registro de entregas
 
-Preencher a cada entrega. Incluir no relatório os ambientes usados e os cenários que ainda faltam. A conclusão do plano exige todas as etapas obrigatórias aceitas.
+As seis entregas foram verificadas. O [diário técnico](fernn-web-execucao.md) registra os resultados, os ambientes e os limites de cada ensaio.
 
-| Entrega | Commit e CI                                                                                                                                         | Evidência                                                        | Situação     |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------ |
-| A       | [15eae5b](https://github.com/FernaandoJr/fernn/actions/runs/52453550831) e [3b05fb4](https://github.com/FernaandoJr/fernn/actions/runs/52462166882) | Referência, contratos e oito leituras concorrentes               | Validada     |
-| B       | [87322d3](https://github.com/FernaandoJr/fernn/actions/runs/52459616600)                                                                            | Rotas, duas contas, rascunhos e sessão                           | Validada     |
-| C       | [2476e75](https://github.com/FernaandoJr/fernn/actions/runs/52458925570)                                                                            | Edição e revisão concorrente entre abas                          | Validada     |
-| D       | [3b05fb4](https://github.com/FernaandoJr/fernn/actions/runs/52462166882)                                                                            | Blob, GIF, operação pendente, recarga e deduplicação             | Validada     |
-| E       | [3b05fb4](https://github.com/FernaandoJr/fernn/actions/runs/52462166882)                                                                            | Matriz das 18 seções, três idiomas e desempenho                  | Em auditoria |
-| F       | [Diário de execução](fernn-web-execucao.md)                                                                                                         | Pacote Linux, ensaio de reversão e publicação de desenvolvimento | Em execução  |
+| Entrega | Commit e CI                                                                                                                                         | Evidência                                                        | Situação |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------- |
+| A       | [15eae5b](https://github.com/FernaandoJr/fernn/actions/runs/52453550831) e [3b05fb4](https://github.com/FernaandoJr/fernn/actions/runs/52462166882) | Referência, contratos e oito leituras concorrentes               | Validada |
+| B       | [87322d3](https://github.com/FernaandoJr/fernn/actions/runs/52459616600)                                                                            | Rotas, duas contas, rascunhos e sessão                           | Validada |
+| C       | [2476e75](https://github.com/FernaandoJr/fernn/actions/runs/52458925570)                                                                            | Edição e revisão concorrente entre abas                          | Validada |
+| D       | [3b05fb4](https://github.com/FernaandoJr/fernn/actions/runs/52462166882)                                                                            | Blob, GIF, operação pendente, recarga e deduplicação             | Validada |
+| E       | [a40c008](https://github.com/FernaandoJr/fernn/actions/runs/52462696865)                                                                            | Matriz das 18 seções, três idiomas e desempenho                  | Validada |
+| F       | [a40c008](https://github.com/FernaandoJr/fernn/actions/runs/52462696865) e [diário de execução](fernn-web-execucao.md)                              | Pacote Linux, ensaio de reversão e publicação de desenvolvimento | Validada |
 
 ## Melhorias opcionais depois da entrega
 

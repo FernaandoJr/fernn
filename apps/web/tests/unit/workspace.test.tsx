@@ -22,6 +22,7 @@ import * as csv from "@/features/dashboard/csv";
 import { ApiError } from "@/lib/http/errors";
 import { AuditTable } from "@/features/moderation/history";
 import { Notifications } from "@/features/dashboard/notifications";
+import { ServerPicker } from "@/components/server-picker";
 import { Setup } from "@/features/dashboard/setup";
 import { Summary } from "@/features/dashboard/summary";
 import { usePalette } from "@/features/dashboard/use-palette";
@@ -149,10 +150,36 @@ it("keeps recent destinations in memory and ignores shortcuts while editing", ()
   rerender({ key: "overview", allowed: false });
   expect(result.current.recent).toEqual([]);
 });
-it("uses the selected guild and canonical section and handles navigation", () => {
-  const { result, rerender } = renderHook(() => useDashboardNavigation(useCurrentGuild(guilds)), {
+it("filters a large server list by accent, handles long names and never invites on selection", async () => {
+  const choose = vi.fn();
+  const name = "Árvore " + "Luna ".repeat(16) + "final";
+  const list = Array.from({ length: 48 }, (_, i) => ({
+    id: String(1000 + i),
+    installed: i !== 30,
+    name: i === 30 ? name : "Server " + i,
+  }));
+  const { rerender } = render(<ServerPicker guilds={list} id="1000" choose={choose} />, {
     wrapper,
   });
+  fireEvent.click(screen.getByLabelText(pt.server));
+  const search = await screen.findByPlaceholderText(pt.searchServers);
+  fireEvent.change(search, { target: { value: "arvore" } });
+  await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(1));
+  fireEvent.keyDown(search, { key: "ArrowDown" });
+  fireEvent.keyDown(search, { key: "Enter" });
+  await waitFor(() => expect(choose).toHaveBeenCalledWith("1030"));
+  rerender(<ServerPicker guilds={[]} id="" choose={choose} />);
+  fireEvent.click(screen.getByLabelText(pt.server));
+  expect(await screen.findByText(pt.empty)).toBeDefined();
+  expect(choose).toHaveBeenCalledOnce();
+});
+it("uses the selected guild and canonical section and handles navigation", () => {
+  const { result, rerender } = renderHook(
+    () => useDashboardNavigation(useCurrentGuild(guilds), scope.actorId),
+    {
+      wrapper,
+    },
+  );
   expect(location.pathname).toBe("/pt-BR/dashboard/" + scope.guildId + "/overview");
   expect(document.cookie).toContain("fernn_server=" + scope.guildId);
   act(() => result.current.select("ranking"));
@@ -295,7 +322,7 @@ it("renders server and personal summaries without mixing data", async () => {
   expect(screen.getByRole("table")).toBeDefined();
 });
 it("changes the period on the URL and handles an empty export", async () => {
-  const { rerender } = render(<PeriodPicker values={[]} server />, { wrapper });
+  const { rerender } = render(<PeriodPicker scope={scope} values={[]} server />, { wrapper });
   expect(screen.getByRole("button", { name: pt.downloadCsv }).hasAttribute("disabled")).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: /Período de dados/ }));
   fireEvent.click(await screen.findByText(pt.week));
@@ -304,8 +331,13 @@ it("changes the period on the URL and handles an empty export", async () => {
   expect(
     renderHook(usePeriod).result.current.end - renderHook(usePeriod).result.current.start,
   ).toBe(90);
-  rerender(<PeriodPicker values={data.history} server={false} />);
+  rerender(<PeriodPicker scope={scope} values={data.history} server={false} />);
   expect(screen.getByRole("button", { name: pt.downloadCsv }).hasAttribute("disabled")).toBe(false);
+  const download = vi.spyOn(csv, "downloadCsv").mockImplementation(() => {});
+  const read = vi.spyOn(api, "requestDashboard").mockResolvedValue(data);
+  fireEvent.click(screen.getByRole("button", { name: pt.downloadCsv }));
+  await waitFor(() => expect(download).toHaveBeenCalledOnce());
+  expect(read).toHaveBeenCalledWith(scope, { kind: "read" }, expect.any(AbortSignal));
 });
 it("applies one UTC calendar day", () => {
   const apply = vi.fn();

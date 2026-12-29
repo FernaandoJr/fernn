@@ -91,7 +91,7 @@ export function SectionCards({
         return (
           <Card
             key={title}
-            className="min-h-[115px] min-w-0 justify-between gap-1.5 p-4 shadow-none"
+            className="min-h-[115px] min-w-0 text-sm justify-between gap-1.5 p-4 shadow-none"
           >
             <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
               <span className="truncate" title={title}>

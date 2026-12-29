@@ -51,6 +51,24 @@ export default function Palette({
     close();
     fn();
   }
+  function imageSettings() {
+    finish(() => select("welcome"));
+    const focus = () => {
+      const input = document.querySelector<HTMLElement>('main input[type="file"]');
+      if (!input) return false;
+      input.scrollIntoView({ block: "center" });
+      input.focus({ preventScroll: true });
+      return true;
+    };
+    requestAnimationFrame(() => {
+      if (focus()) return;
+      const observer = new MutationObserver(() => {
+        if (focus()) observer.disconnect();
+      });
+      observer.observe(document.body, { subtree: true, childList: true });
+      setTimeout(() => observer.disconnect(), 3000);
+    });
+  }
   function link(path: string) {
     finish(() => window.location.assign("/" + locale + "/" + path));
   }
@@ -62,12 +80,12 @@ export default function Palette({
       }}
       title={t("findAll")}
       description={t("quickFind")}
-      className="sm:max-w-sm border-border"
+      className="sm:max-w-sm rounded-xl border-border text-sm [@media(min-height:600px)]:top-1/3 [@media(min-height:600px)]:translate-y-0"
       filter={(v, q) => (normalizeSearch(v).includes(normalizeSearch(q)) ? 1 : 0)}
       showCloseButton={false}
     >
       <CommandInput aria-label={t("findAll")} placeholder={t("quickFind")} />
-      <CommandList>
+      <CommandList className="max-h-[min(282px,65dvh)]">
         <CommandEmpty>{t("empty")}</CommandEmpty>
         {last.length > 0 && (
           <CommandGroup heading={t("recentPages")}>
@@ -103,7 +121,7 @@ export default function Palette({
           {sections.includes("welcome") && (
             <CommandItem
               value={"welcome image " + t("welcome") + " " + t("preview")}
-              onSelect={() => finish(() => select("welcome"))}
+              onSelect={imageSettings}
             >
               <Image />
               {t("welcome")} · {t("preview")}

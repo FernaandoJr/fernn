@@ -21,7 +21,7 @@ export function LanguageMenu({ compact = false }: { compact?: boolean } = {}) {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className={compact ? "size-8 p-0 md:size-7" : "max-sm:gap-1 max-sm:px-1 max-sm:text-xs"}
+          className={compact ? "size-7 p-0" : "max-sm:gap-1 max-sm:px-1 max-sm:text-xs"}
           aria-label={locale.slice(0, 2).toUpperCase() + " · " + t("language")}
         >
           <Globe2 size={18} />

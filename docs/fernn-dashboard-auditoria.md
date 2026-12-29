@@ -1,0 +1,24 @@
+# Auditoria visual do painel da Fernn
+
+A verificação usa o site compilado, uma sessão Better Auth de teste, Discord simulado e PostgreSQL descartável. O teste funcional percorre a ponte de pedidos e respostas. A matriz visual controla as respostas da API no Playwright para manter a identidade, as permissões e a quantidade de dados constantes. A landing continua independente.
+
+## Como ler os resultados
+
+Na execução do GitHub Actions, baixe `fernn-dashboard-audit`. O índice `README.md` dá acesso às quatro imagens de cada estado. O relatório `report.json` guarda as diferenças de posição e dimensão em pixels e as frações de pixels divergentes. Por exemplo, 0,005 corresponde a 0,5%. O arquivo `direct.json` registra as aberturas diretas, com tema, idioma, largura e verificação de sobreposição.
+
+O limite de 2 px vale para medidas fixas. A comparação por pixel usa pixelmatch com limiar 0,1 e admite até 0,5% por recorte comparável. O mapa completo inclui as áreas específicas de cada produto. A diferença da página inteira é descritiva. Os tamanhos, ícones, atalhos e interações têm verificações próprias.
+
+| Região    | Comparação                                                                                     | Adaptação                                                                                                                                                                                    |
+| --------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cabeçalho | Tamanho, posição, botão da sidebar, sino, tema, divisor e caixa do avatar                      | A Fernn usa o espaço da paleta para o idioma. Em 320 px o avatar da demonstração começa fora da tela. Os controles da Fernn ficam dentro da tela e mantêm seu tamanho e altura.              |
+| Navegação | Barra de 256 px, faixa compacta, marca, busca, ícone, rótulo de grupo e primeira linha         | O menu apresenta as seções da Fernn. A largura do texto de um tooltip depende do nome. A seta e os segmentos da borda do card acima e abaixo do tooltip são comparados separadamente.        |
+| Menus     | Posição e largura do perfil, seletor, avisos e submenu. Geometria da busca e da gaveta         | A altura acompanha a lista de contas, servidores e alertas. Os testes cobrem estados abertos, foco, Escape e restauração da preferência.                                                     |
+| Conteúdo  | Posição e altura do título e das abas, medidas e contornos do primeiro card, margens do painel | O texto traduzido determina a largura dos títulos e das abas. O conteúdo real determina a altura do documento. Dados, ações e gráficos específicos da Fernn aparecem na comparação completa. |
+
+## Referência congelada
+
+As capturas da [demonstração pública](https://shadcnuikit.com/dashboard/project-management) ficam em `apps/web/tests/reference`. São evidências para testes. O site não as carrega. O manifesto registra a origem, a data de cada captura, Chromium, escala, dimensões, estilos e SHA-256. A captura usou Linux x64, altura de 900 px, escala 1, en-US e dois temas. As repetições em 1440 px reutilizam o mesmo arquivo após confirmar hashes idênticos. A CI confere os hashes sem acessar a demonstração.
+
+Para reproduzir a matriz, use o ambiente isolado da etapa de Playwright em `.github/workflows/ci.yml`. Execute `pnpm run web:test` após preparar os serviços simulados e o artefato compilado. A execução normal aponta para o servidor de teste da CI em localhost. Nunca aponte a suíte autenticada para produção.
+
+Para revisar uma mudança intencional, compare lado a lado, abra a sobreposição e confira o mapa. Verifique separadamente as alterações em rótulos e dados. Uma atualização da referência exige nova captura identificada, três medições e revisão da alteração no PR. O teste não regrava a referência.

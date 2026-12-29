@@ -41,7 +41,7 @@ export function Batches({
     }
   }
   const page = useQuery({
-    queryKey: ["batch", scope.actorId, scope.guildId, source, index],
+    queryKey: ["batch", scope.actorId, scope.guildId, source, index, !!initial?.admin],
     queryFn: ({ signal }) => read(signal),
     enabled: allowed && index > 0,
     gcTime: 0,

@@ -202,7 +202,14 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="w-3/4 max-w-sm bg-sidebar p-0 text-sidebar-foreground motion-reduce:animate-none! motion-reduce:transition-none!"
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            if (!document.querySelector('[role="dialog"]:not([data-mobile])'))
+              document
+                .querySelector<HTMLElement>('header [data-sidebar="trigger"]')
+                ?.focus({ preventScroll: true });
+          }}
+          className="w-3/4 max-w-sm text-sm bg-sidebar p-0 text-sidebar-foreground motion-reduce:animate-none! motion-reduce:transition-none!"
           closeLabel={closeLabel}
           aria-describedby={undefined}
           style={
@@ -253,7 +260,7 @@ function Sidebar({
             : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
           // Adjust the padding for floating and inset variants.
           variant === "floating" || variant === "inset"
-            ? "p-2 group-data-[collapsible=icon]:pl-3 group-data-[collapsible=icon]:pr-1 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"
+            ? "p-2 group-data-[collapsible=icon]:pl-3 group-data-[collapsible=icon]:pr-1 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
             : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",
           className,
         )}

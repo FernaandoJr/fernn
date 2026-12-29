@@ -127,11 +127,11 @@ export function Notifications({
             size="icon-sm"
             variant="ghost"
             aria-label={t("noticeCenter") + " · " + t("noticeUnread", { count: mail.unread })}
-            className="relative md:size-7"
+            className="relative size-7 rounded-md border-[1px] border-transparent bg-clip-padding data-[state=open]:bg-muted"
           >
             <Bell />
             {mail.unread > 0 && (
-              <span className="absolute top-1 right-1 size-1.5 rounded-full bg-red-500 ring-2 ring-background" />
+              <span className="absolute top-px end-px size-1.5 rounded-full bg-red-600 dark:bg-red-400" />
             )}
           </Button>
         </PopoverTrigger>
@@ -141,7 +141,7 @@ export function Notifications({
           onCloseAutoFocus={(e) => {
             if (history) e.preventDefault();
           }}
-          className="max-h-[80dvh] w-80 max-w-[calc(100vw-1rem)] gap-0 overflow-y-auto border-border p-0"
+          className="rounded-xl max-h-[80dvh] w-80 max-w-[calc(100vw-1rem)] gap-0 overflow-y-auto border-border p-0"
         >
           <h2 className="px-3 pt-3 text-sm font-semibold">{t("noticeCenter")}</h2>
           <p className="truncate px-3 text-xs text-muted-foreground">{server}</p>

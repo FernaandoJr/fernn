@@ -59,13 +59,21 @@ export function ChartAreaInteractive({
       },
     ]),
   );
+  const byDay = new Map<number, History | DailyActivity>();
+  for (const row of values) byDay.set(row.day, row);
   const filteredData = Array.from({ length: days }, (_, i) => {
     const day = start + i;
     return {
-      ...values.find((v) => v.day === day),
+      ...byDay.get(day),
       date: dates.format(day * 86400000),
     };
   });
+  const totals = series.map((key) =>
+    values.reduce<number>(
+      (acc, row) => acc + (row.day >= start && row.day < end ? Number(Reflect.get(row, key)) : 0),
+      0,
+    ),
+  );
   return (
     <Card className="@container/card min-w-0 gap-3 py-4 shadow-none">
       <CardHeader className="px-4 text-sm">
@@ -73,13 +81,19 @@ export function ChartAreaInteractive({
         <CardDescription className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
           {filteredData.some((v) => "day" in v)
             ? series.map((key, i) => (
-                <span key={key} className="flex items-center gap-1.5">
+                <span
+                  key={key}
+                  className="grid grid-cols-[auto_auto] items-center gap-x-1.5 [&_strong]:col-span-2"
+                >
                   <span
                     className={
                       i ? "size-2 rounded-full bg-chart-2" : "size-2 rounded-full bg-chart-1"
                     }
                   />
                   {chartConfig[key]?.label}
+                  <strong className="block text-lg text-foreground tabular-nums">
+                    {totals[i]?.toLocaleString(locale)}
+                  </strong>
                 </span>
               ))
             : t("untracked")}
@@ -87,29 +101,35 @@ export function ChartAreaInteractive({
         <CardAction>
           <ToggleGroup
             type="single"
-            value={timeRange === "7d" || timeRange === "30d" ? timeRange : ""}
+            value={
+              timeRange === "7d" || timeRange === "90d" || timeRange === "30d" ? timeRange : ""
+            }
             aria-label={t("range")}
             onValueChange={(value) => {
               if (value) setTimeRange(value);
             }}
             variant="outline"
-            className="hidden *:data-[slot=toggle-group-item]:px-4! @[767px]/card:flex"
+            className="hidden *:data-[slot=toggle-group-item]:px-4! @[560px]/card:flex"
           >
+            <ToggleGroupItem value="90d">{t("quarterDays")}</ToggleGroupItem>
             <ToggleGroupItem value="30d">{t("month")}</ToggleGroupItem>
             <ToggleGroupItem value="7d">{t("week")}</ToggleGroupItem>
           </ToggleGroup>
           <Select
-            value={timeRange === "7d" || timeRange === "30d" ? timeRange : ""}
+            value={
+              timeRange === "7d" || timeRange === "90d" || timeRange === "30d" ? timeRange : ""
+            }
             onValueChange={setTimeRange}
           >
             <SelectTrigger
-              className="flex w-26 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @[767px]/card:hidden"
+              className="flex w-26 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @[560px]/card:hidden"
               size="sm"
               aria-label={t("range")}
             >
               <SelectValue placeholder={t("range")} />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
+              <SelectItem value="90d">{t("quarterDays")}</SelectItem>
               <SelectItem value="30d" className="rounded-lg">
                 {t("month")}
               </SelectItem>

@@ -71,10 +71,10 @@ export function AppSidebar({
           className={
             rail
               ? "size-8"
-              : "mx-2 h-8 justify-start rounded-lg border-border bg-background px-2 font-normal text-muted-foreground shadow-none"
+              : "mx-2 h-8 justify-start rounded-lg border-border bg-background has-[>svg]:px-[7px] font-normal text-muted-foreground shadow-none max-md:text-base"
           }
         >
-          <Search />
+          <Search className={rail ? undefined : "text-foreground opacity-50"} />
           {!rail && (
             <>
               {t("quickFind")}
@@ -87,7 +87,14 @@ export function AppSidebar({
       </SidebarHeader>
       <SidebarContent className="overflow-hidden">
         <ScrollArea className="min-h-0 h-full">
-          <nav aria-label={t("menu")}>
+          <nav
+            aria-label={t("menu")}
+            className={
+              rail
+                ? "[&>[data-slot=sidebar-group]:not(:first-child)]:pt-0 [&>[data-slot=sidebar-group]:not(:last-child)]:pb-0"
+                : undefined
+            }
+          >
             {Array.from(new Set(visible.map((g) => g.label))).map((label) => (
               <SidebarGroup key={label}>
                 {!rail && <SidebarGroupLabel>{t(label)}</SidebarGroupLabel>}

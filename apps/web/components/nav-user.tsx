@@ -135,15 +135,18 @@ export function NavUser({
             e.preventDefault();
             toggle();
           }}
+          role="menuitemcheckbox"
+          aria-checked={night}
           aria-label={t("nightMode")}
         >
           <Moon />
           {t("nightMode")}
           <Switch
             checked={night}
+            disabled
             tabIndex={-1}
             aria-hidden
-            className="ml-auto pointer-events-none"
+            className="ml-auto pointer-events-none disabled:opacity-100"
           />
         </DropdownMenuItem>
         <DropdownMenuSeparator />

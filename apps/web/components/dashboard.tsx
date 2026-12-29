@@ -62,7 +62,7 @@ function Board({
   guilds,
   route,
 }: Pick<Props, "account" | "guilds"> & { route: ReturnType<typeof useCurrentGuild> }) {
-  const { id, section, choose, select, valid } = useDashboardNavigation(route);
+  const { id, section, choose, select, valid } = useDashboardNavigation(route, account.id);
   const { server } = route;
   const t = useTranslations();
   const scope = { actorId: account.id, guildId: id };
@@ -191,6 +191,8 @@ function Board({
                   data &&
                   (section === "overview" || section === "statistics" || section === "profile") && (
                     <PeriodPicker
+                      key={id}
+                      scope={scope}
                       values={
                         section === "profile"
                           ? data.history

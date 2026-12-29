@@ -86,7 +86,7 @@ export function NavMain({
   const row = (
     <SidebarMenuButton
       aria-label={label}
-      className="relative"
+      className="relative data-[active=true]:font-normal"
       tooltip={label}
       isActive={active && (rail || !!single)}
       aria-current={single && active ? "page" : undefined}
@@ -115,7 +115,7 @@ export function NavMain({
             side="right"
             align="start"
             sideOffset={4}
-            className="min-w-36 rounded-xl border-border"
+            className="min-w-36 rounded-lg border-border"
           >
             <DropdownMenuLabel className="text-xs text-muted-foreground">{label}</DropdownMenuLabel>
             {items.map((k) => (

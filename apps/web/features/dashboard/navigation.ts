@@ -26,19 +26,18 @@ export function useCurrentGuild(guilds: Server[]) {
   const server = route.valid ? guilds.find((g) => g.id === route.id) : undefined;
   return { ...route, path, server };
 }
-export function useDashboardNavigation({
-  id,
-  section,
-  valid,
-  path,
-}: ReturnType<typeof useCurrentGuild>) {
+export function useDashboardNavigation(
+  { id, section, valid, path }: ReturnType<typeof useCurrentGuild>,
+  actorId: string,
+) {
   const locale = useLocale();
   const t = useTranslations();
   const dirty = useHasUnsavedChanges();
   useEffect(() => {
-    if (valid && id) document.cookie = "fernn_server=" + id + "; Path=/; SameSite=Lax";
-    else if (!valid) document.cookie = "fernn_server=; Path=/; Max-Age=0";
-  }, [valid, id]);
+    if (valid && id)
+      document.cookie = "fernn_server=" + id + "." + actorId + "; Path=/; SameSite=Lax";
+    else document.cookie = "fernn_server=; Path=/; Max-Age=0";
+  }, [valid, id, actorId]);
   useEffect(() => {
     if (!dirty) return;
     function warn(event: BeforeUnloadEvent) {

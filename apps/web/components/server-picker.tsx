@@ -50,7 +50,7 @@ export function ServerPicker({
           title={current?.name}
           variant="ghost"
           size="sm"
-          className="min-w-0 max-w-60 gap-1 px-2 text-[13px] md:h-7"
+          className="min-w-0 max-w-60 gap-1 px-2 text-[13px] h-7"
         >
           {current && <Picture server={current} small />}
           <span className="truncate max-sm:sr-only">{current?.name ?? t("server")}</span>
@@ -62,6 +62,7 @@ export function ServerPicker({
         className="w-64 max-w-[calc(100vw-1rem)] rounded-xl border-border p-0"
       >
         <Command
+          tabIndex={guilds.length > 6 ? -1 : 0}
           label={t("servers")}
           filter={(value, query) =>
             normalizeSearch(value).includes(normalizeSearch(query)) ? 1 : 0

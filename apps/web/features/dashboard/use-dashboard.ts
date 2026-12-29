@@ -14,6 +14,13 @@ export function revoke(client: ReturnType<typeof useQueryClient>, scope: Scope, 
   if (query && (query.state.data || query.state.error !== error)) {
     query.setState({ data: undefined, dataUpdatedAt: 0, status: "error", error });
   }
+  client.removeQueries({ queryKey: ["batch", scope.actorId, scope.guildId] });
+  if (
+    document.cookie
+      .split("; ")
+      .some((v) => v === "fernn_server=" + scope.guildId + "." + scope.actorId)
+  )
+    document.cookie = "fernn_server=; Path=/; Max-Age=0";
   client.removeQueries({ queryKey: ["case", scope.actorId, scope.guildId] });
 }
 function useDashboardRefresh(scope: Scope, installed: boolean) {

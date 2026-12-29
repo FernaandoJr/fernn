@@ -41,8 +41,9 @@ export default async function Page({
   const error = user === undefined || !!(await searchParams).error || (!!user && !servers);
   const prefs = await cookies();
   if (user && servers && !route) {
-    const last = prefs.get("fernn_server")?.value;
-    if (last) servers.sort((a, b) => Number(b.id === last) - Number(a.id === last));
+    const [last, actor] = prefs.get("fernn_server")?.value.split(".") ?? [];
+    if (last && actor === user.actor)
+      servers.sort((a, b) => Number(b.id === last) - Number(a.id === last));
   }
   if (user && servers)
     return (

@@ -78,7 +78,7 @@ jobs:
       - name: Conferir catálogo do site e contratos
         run: |
           bun run web:catalog
-          git diff --exit-code -- apps/web/lib/commands.json
+          git diff --exit-code -- apps/web/lib/commands.json apps/web/lib/audit-labels.json
           bun run web:check
       - name: Compilar e empacotar site
         run: |

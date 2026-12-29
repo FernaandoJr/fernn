@@ -100,12 +100,23 @@ it("revalidates membership on every request, restricts settings and detects conc
     expect(
       await call({ kind: "roles", revision: 1, humans: [roleId], bots: [], selectable: [] }),
     ).toMatchObject({ ok: true });
+    const simulation = {
+      kind: "protection",
+      mode: "simulate",
+      filters: ["words"],
+      words: "test",
+      domains: "",
+    };
+    expect(await call({ ...simulation, revision: 2 })).toMatchObject({ error: "invalid" });
     expect(await call({ kind: "logs", revision: 2, channel: channelId })).toMatchObject({
       ok: true,
     });
     expect(
       await call({ kind: "events", revision: 3, channel: channelId, groups: ["messages"] }),
     ).toMatchObject({ ok: true });
+    expect(await call({ ...simulation, revision: 4, words: "" })).toMatchObject({
+      error: "invalid",
+    });
     expect(
       await call({
         kind: "protection",

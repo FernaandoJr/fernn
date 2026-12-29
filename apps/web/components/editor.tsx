@@ -1,4 +1,5 @@
 "use client";
+import { Player } from "./player";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
@@ -156,7 +157,18 @@ export function Editor({
     if (kind === "card")
       return (
         <>
-          {select("theme", options(themes))}
+          <Player
+            player={data.player}
+            card={{
+              theme: themes.find((theme) => theme === form.theme) ?? "auto",
+              accent: value("accent") || null,
+              image: value("image"),
+            }}
+          />
+          {select(
+            "theme",
+            options(themes, (key) => t("theme" + key.charAt(0).toUpperCase() + key.slice(1))),
+          )}
           {field("accent", "accent", "color")}
           <Button
             variant="ghost"
@@ -277,6 +289,7 @@ export function Editor({
       case "protection":
         return (
           <>
+            <p>{t("protectionHint")}</p>
             {select("mode", options(["off", "simulate", "delete"], t))}
             {multiple(
               "filters",

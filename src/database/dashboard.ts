@@ -28,7 +28,7 @@ import { raidDefaults } from "../discord/raid.ts";
 import { voicePermissions, canUseHub } from "../discord/voice.ts";
 import { levelDefaults, levelOf, threshold } from "../discord/levels.ts";
 import { withLevelRoles } from "../discord/level-roles.ts";
-import { defaults, parseList, usesContent } from "../discord/filters.ts";
+import { defaults, parseList, protectionIssue } from "../discord/filters.ts";
 import { currentPreferences, rememberLanguage, type Language } from "../i18n/index.ts";
 import type { Services } from "./session.ts";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
@@ -98,13 +98,23 @@ async function adminData(
       .where(and(eq(guildActivity.guildId, id), gte(guildActivity.day, utcDay() - 29)))
       .orderBy(guildActivity.day),
     db
-      .select({ action: cases.action, targetId: cases.targetId, createdAt: cases.createdAt })
+      .select({
+        action: cases.action,
+        targetId: cases.targetId,
+        actorId: cases.moderatorId,
+        createdAt: cases.createdAt,
+      })
       .from(cases)
       .where(and(eq(cases.guildId, id), eq(cases.status, "done")))
       .orderBy(desc(cases.createdAt))
       .limit(20),
     db
-      .select({ action: auditEvents.action, createdAt: auditEvents.createdAt })
+      .select({
+        action: auditEvents.action,
+        actorId: auditEvents.actorId,
+        targetId: auditEvents.targetId,
+        createdAt: auditEvents.createdAt,
+      })
       .from(auditEvents)
       .where(eq(auditEvents.guildId, id))
       .orderBy(desc(auditEvents.createdAt))
@@ -375,22 +385,24 @@ async function change(
     case "protection": {
       const words = parseList("words", request.words),
         domains = parseList("domains", request.domains);
-      if (
-        !words ||
-        !domains ||
-        (request.mode !== "off" &&
-          (!request.filters.length ||
-            (!services.messageContent && request.filters.some(usesContent)) ||
-            (request.mode === "delete" && !guild.members.me?.permissions.has(P.ManageMessages))))
-      )
-        return invalid;
-      draft.protection = {
+      if (!words || !domains) return invalid;
+      const protection = {
         ...(draft.protection ?? defaults()),
         domains,
         words,
         mode: request.mode,
         filters: request.filters,
       };
+      if (
+        protectionIssue(
+          protection,
+          !!services.messageContent,
+          () => !!config.logChannelId && !!privateChannel(guild, config.logChannelId),
+        ) ||
+        (protection.mode === "delete" && !guild.members.me?.permissions.has(P.ManageMessages))
+      )
+        return invalid;
+      draft.protection = protection;
       break;
     }
     case "raid": {
@@ -420,6 +432,7 @@ async function change(
       }
       break;
     case "logs": {
+      if (!request.channel && draft.protection?.mode === "simulate") return invalid;
       if (request.channel && !has(opt.privateChannels, request.channel)) return invalid;
       if (
         draft.raid &&

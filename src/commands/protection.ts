@@ -19,7 +19,7 @@ import {
   inspectText,
   parseList,
   traffic,
-  usesContent,
+  protectionIssue,
   type Filter,
   type Limit,
   type Protection,
@@ -92,15 +92,17 @@ export function protectionPanel(
   const original = snapshot.automation.protection ?? defaults();
   const invalid = i18n.t("invalidPanelInput", { lng });
   function warning(draft: Protection) {
-    if (draft.mode === "off") return;
-    if (!draft.filters.length) return i18n.t("guardChoose", { lng });
-    if (!services.messageContent && draft.filters.some(usesContent)) return noContent;
-    if (
-      (draft.filters.includes("words") && !draft.words.length) ||
-      (draft.filters.includes("domains") && !draft.domains.length)
-    )
-      return i18n.t("guardListMissing", { lng });
-    if (draft.mode === "simulate" && !hasLog()) return noLogs;
+    const issue = protectionIssue(draft, !!services.messageContent, () => !!hasLog());
+    switch (issue) {
+      case "guardNoLogs":
+        return noLogs;
+      case "guardChoose":
+        return i18n.t("guardChoose", { lng });
+      case "guardListMissing":
+        return i18n.t("guardListMissing", { lng });
+      case "guardContent":
+        return noContent;
+    }
   }
   function view(draft: Protection, tab: Tab = "main", report = ""): Panel {
     const label = headings[tab];

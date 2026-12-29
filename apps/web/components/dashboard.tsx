@@ -1,8 +1,10 @@
 "use client";
+import auditLabels from "../lib/audit-labels.json";
+import { Player } from "./player";
 import { Button } from "./ui/button";
 import { NativeSelect } from "./ui/native-select";
 import { Card } from "./ui/card";
-import { Progress } from "./ui/progress";
+
 import { Badge } from "./ui/badge";
 import { useState } from "react";
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -133,7 +135,9 @@ function Board({ id }: { id: string }) {
     queryFn: () =>
       demo ? Promise.resolve({ ok: true, data: sample() }) : call(id, { kind: "read" }),
     retry: false,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: !demo,
+    staleTime: 30000,
+    refetchInterval: demo ? false : 60000,
     gcTime: 0,
   });
   const refresh = (
@@ -157,6 +161,12 @@ function Board({ id }: { id: string }) {
     );
   const data = result.data,
     { player, admin } = data;
+  if (!admin && section in management)
+    return (
+      <p role="alert">
+        {t("denied")} <Button onClick={() => show("overview")}>{t("overview")}</Button>
+      </p>
+    );
   const menus = admin ? { ...personal, ...management } : personal;
   async function save(request: Action) {
     const next = demo ? simulate(data, request) : await call(id, request);
@@ -170,6 +180,7 @@ function Board({ id }: { id: string }) {
       : admin && section in admin.settings
         ? admin.settings[section as keyof typeof admin.settings]
         : undefined;
+  const labels: Record<string, string> = auditLabels[locale as keyof typeof auditLabels];
   const table =
     section === "audit" ? admin?.audit : section === "moderation" ? admin?.cases : undefined;
   const rank = (
@@ -226,24 +237,14 @@ function Board({ id }: { id: string }) {
         )}
         {(section === "overview" || section === "profile") && (
           <>
-            <div className="box player">
-              <h3>{player.name}</h3>
-              <p>
-                {t("level")} {player.level} · {nf.format(player.total)} / {nf.format(player.next)}{" "}
-                {t("unit")}
-              </p>
-              <Progress
-                aria-label={t("unit")}
-                value={(100 * (player.total - player.base)) / (player.next - player.base)}
-              />
-            </div>
+            <Player player={player} card={data.personal.card} />
             <Chart values={data.history} />
           </>
         )}
         {section === "statistics" && admin && (
           <>
             <p>{t("period")}</p>
-            <div className="metrics">
+            <div className="metrics stats">
               {(["messages", "voiceEntries", "joins", "leaves"] as const).map((key) => (
                 <Card className="box" key={key}>
                   <small>{t(key)}</small>
@@ -262,8 +263,17 @@ function Board({ id }: { id: string }) {
             {!table.length && t("empty")}
             {table.map((row, i) => (
               <div className="line" key={i}>
-                <b>{row.action}</b>
-                {"targetId" in row && String(row.targetId)}
+                <b>{labels[row.action] ?? row.action}</b>
+                {row.actorId && (
+                  <small>
+                    {t("actor")} · {row.actorId}
+                  </small>
+                )}
+                {row.targetId && (
+                  <small>
+                    {t("subject")} · {row.targetId}
+                  </small>
+                )}
                 <span>{new Date(row.createdAt).toLocaleString(locale)}</span>
               </div>
             ))}

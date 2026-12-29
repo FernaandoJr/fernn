@@ -1,3 +1,5 @@
+import { auditLabels } from "../src/discord/audit.ts";
+import { languages } from "../src/i18n/index.ts";
 import { commands } from "../src/commands/registry.ts";
 import { writeFileSync } from "node:fs";
 import { locales } from "@fernn/contract";
@@ -30,4 +32,13 @@ function describe(item: Item): Command {
 writeFileSync(
   new URL("../apps/web/lib/commands.json", import.meta.url),
   JSON.stringify(commands.payload.map(describe)) + "\n",
+);
+
+writeFileSync(
+  new URL("../apps/web/lib/audit-labels.json", import.meta.url),
+  JSON.stringify(
+    Object.fromEntries(languages.map((locale) => [locale, auditLabels(locale)])),
+    null,
+    2,
+  ) + "\n",
 );

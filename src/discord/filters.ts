@@ -213,3 +213,15 @@ export function traffic() {
     return hits;
   };
 }
+
+export function protectionIssue(draft: Protection, content: boolean, hasPrivateLog: () => boolean) {
+  if (draft.mode === "off") return;
+  if (!draft.filters.length) return "guardChoose";
+  if (!content && draft.filters.some(usesContent)) return "guardContent";
+  if (
+    (draft.filters.includes("words") && !draft.words.length) ||
+    (draft.filters.includes("domains") && !draft.domains.length)
+  )
+    return "guardListMissing";
+  if (draft.mode === "simulate" && !hasPrivateLog()) return "guardNoLogs";
+}

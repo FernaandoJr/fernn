@@ -16,6 +16,20 @@ test("session boundary and Discord scopes", async ({ request }) => {
       })
     ).status(),
   ).toBe(403);
+  for (const extra of [
+    { scopes: ["email"] },
+    { callbackURL: "https://invalid.example" },
+    { provider: "other" },
+  ]) {
+    expect(
+      (
+        await request.post("/api/auth/sign-in/social", {
+          headers: { origin },
+          data: { provider: "discord", callbackURL: "/pt-BR/dashboard", ...extra },
+        })
+      ).status(),
+    ).toBe(400);
+  }
   const login = await request.post("/api/auth/sign-in/social", {
     headers: { origin },
     data: { provider: "discord", callbackURL: "/pt-BR/dashboard" },

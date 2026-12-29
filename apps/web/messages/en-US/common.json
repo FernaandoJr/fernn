@@ -165,5 +165,16 @@
   "review": "Review action",
   "confirm": "Confirm action",
   "cancel": "Cancel",
-  "moderationDone": "Action recorded"
+  "moderationDone": "Action recorded",
+  "actor": "Actor",
+  "subject": "Target",
+  "themeAuto": "Automatic",
+  "themeMoon": "Moonlight",
+  "themeLagoon": "Lagoon",
+  "themeAzure": "Azure",
+  "themeSakura": "Cherry blossoms",
+  "themeEmber": "Ember",
+  "themeGold": "Gold",
+  "themeMinimal": "Minimal",
+  "protectionHint": "To simulate, set a private moderation channel. Fill in the word and domain lists when you enable those filters."
 }

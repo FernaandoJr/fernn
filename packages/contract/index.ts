@@ -143,6 +143,12 @@ export type History = { day: number; chat: number; voice: number };
 export type Settings = {
   [K in Exclude<Action["kind"], "read" | "moderate">]: Extract<Action, { kind: K }>;
 };
+export type ActivityEntry = {
+  action: string;
+  actorId?: string | null;
+  targetId?: string | null;
+  createdAt: string;
+};
 export type Snapshot = {
   server: Option & { members: number };
   player: Option & { total: number; level: number; place: number; base: number; next: number };
@@ -157,8 +163,8 @@ export type Snapshot = {
     roles: Option[];
     reactions: { channel: string; message: string; pairs: { emoji: string; role: string }[] }[];
     activity: DailyActivity[];
-    cases: { action: string; targetId: string; createdAt: string }[];
-    audit: { action: string; createdAt: string }[];
+    cases: ActivityEntry[];
+    audit: ActivityEntry[];
   };
 };
 export type Reply =

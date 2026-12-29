@@ -48,3 +48,20 @@ test("shadcn keyboard navigation and moderation review", async ({ page }) => {
   await page.getByRole("button", { name: "Confirmar ação" }).click();
   await expect(page.getByRole("status")).toHaveText("Simulado nesta página");
 });
+
+test("profile preview persists the selected theme within the demo", async ({ page }) => {
+  await page.goto("/pt-BR/demo");
+  await page.getByRole("button", { name: "Cartão de rank" }).click();
+  await page.getByLabel("Tema").selectOption("lagoon");
+  await page.getByLabel("Cor de destaque").fill("#ff1122");
+  await expect(page.locator('[data-slot="progress-indicator"]')).toHaveCSS(
+    "background-color",
+    "rgb(255, 17, 34)",
+  );
+  await page.getByRole("button", { name: "Salvar alterações" }).click();
+  await page.getByRole("button", { name: "Meu perfil" }).click();
+  await expect(page.locator('[data-slot="progress-indicator"]')).toHaveCSS(
+    "background-color",
+    "rgb(255, 17, 34)",
+  );
+});

@@ -165,5 +165,16 @@
   "review": "Revisar acción",
   "confirm": "Confirmar acción",
   "cancel": "Cancelar",
-  "moderationDone": "Acción registrada"
+  "moderationDone": "Acción registrada",
+  "actor": "Responsable",
+  "subject": "Objetivo",
+  "themeAuto": "Automático",
+  "themeMoon": "Luz de luna",
+  "themeLagoon": "Laguna",
+  "themeAzure": "Celeste",
+  "themeSakura": "Cerezos",
+  "themeEmber": "Brasas",
+  "themeGold": "Oro",
+  "themeMinimal": "Minimalista",
+  "protectionHint": "Para simular, configura un canal de moderación privado. Completa las listas de palabras y dominios al activar esos filtros."
 }

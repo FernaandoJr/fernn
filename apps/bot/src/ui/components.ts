@@ -40,7 +40,7 @@ export type Card = {
 };
 export type Icons = ReadonlyMap<string, string>;
 export type Choice = { label: string; value: string; description?: string };
-export type Field =
+type Field =
   | { kind: "color"; key: string; label: string; description: string; value: number | null }
   | {
       kind?: "text";

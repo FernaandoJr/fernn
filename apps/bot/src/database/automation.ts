@@ -12,7 +12,6 @@ export {
   type DepartureReason,
   defaultDepartures,
   type Greeting,
-  type RoleGroup,
   type ReactionPost,
 } from "@fernn/contract/settings";
 export type Grant = typeof reactionGrants.$inferInsert;

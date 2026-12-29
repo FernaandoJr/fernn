@@ -5,7 +5,7 @@ import { maxBannerBytes } from "../discord/banners.ts";
 
 export const mediaPrefix = "fernn/dev/media";
 export const stagingPrefix = "fernn/dev/staging";
-export type Stored = { id: string; size: number; private: boolean; created_at: string };
+type Stored = { id: string; size: number; private: boolean; created_at: string };
 export type BlobStore = {
   put: (bytes: Buffer, extension: string, hash: string) => Promise<string>;
   ticket: (id: string) => Promise<string>;

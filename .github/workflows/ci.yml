@@ -49,6 +49,7 @@ jobs:
         run: pnpm run format:check
       - run: pnpm audit --audit-level high
       - run: pnpm exec oxlint --deny-warnings tools
+      - run: pnpm run knip
 
   bot:
     name: Bot e persistência
@@ -160,7 +161,7 @@ jobs:
           pid=$!
           trap 'kill "$pid" || true' EXIT
           curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:3000/pt-BR -o /dev/null
-          (cd apps/web && node_modules/.bin/playwright install --with-deps chromium)
+          pnpm --filter @fernn/web run test:install
           pnpm run web:test
       - name: Guardar site validado
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

@@ -38,7 +38,7 @@ export type CommandDefinition =
       data: ContextMenuCommandBuilder;
     } & Action<MessageContextMenuCommandInteraction>);
 
-export type CommandPayload =
+type CommandPayload =
   ReturnType<SlashData["toJSON"]> | ReturnType<ContextMenuCommandBuilder["toJSON"]>;
 type Options = NonNullable<ReturnType<SlashData["toJSON"]>["options"]>;
 

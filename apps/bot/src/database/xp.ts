@@ -9,7 +9,6 @@ import {
   xpRoles as roles,
 } from "@fernn/database/schema";
 
-export type DailyXp = typeof xpDaily.$inferSelect;
 export const pageSize = 10;
 export const utcDay = (time = Date.now()) => Math.floor(time / 86400000);
 export type LevelRole = typeof roles.$inferSelect;

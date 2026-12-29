@@ -16,7 +16,7 @@ export function revoke(client: ReturnType<typeof useQueryClient>, scope: Scope, 
   }
   client.removeQueries({ queryKey: ["case", scope.actorId, scope.guildId] });
 }
-export function useDashboardRefresh(scope: Scope, installed: boolean) {
+function useDashboardRefresh(scope: Scope, installed: boolean) {
   const uploading = useUploadStatus(scope);
   const busy = useIsMutating({ mutationKey: writeKey(scope) }) > 0 || uploading;
   const query = useQuery({

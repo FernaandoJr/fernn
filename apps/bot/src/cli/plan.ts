@@ -8,7 +8,7 @@ import { commandKey, commands } from "../commands/registry.ts";
 import { guildIds, object, verifyIdentity, type Api } from "../discord/api.ts";
 
 export type Mode = "list" | "diff" | "deploy" | "clear" | "sync";
-export type Remote = { id: string; name: string; type: number; raw: Record<string, unknown> };
+type Remote = { id: string; name: string; type: number; raw: Record<string, unknown> };
 type Scope = { guild: string | null; commands: Remote[] };
 export type Inventory = Scope[];
 type Target = (typeof commands.payload)[number];

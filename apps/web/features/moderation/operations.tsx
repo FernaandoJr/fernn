@@ -13,7 +13,7 @@ export const statusLabels = {
   failed: "operationFailed",
   unknown: "operationUnknown",
 } as const;
-export function usePendingModeration(scope: Scope) {
+function usePendingModeration(scope: Scope) {
   const operations = useMutationState({
     filters: { mutationKey: writeKey(scope), status: "pending" },
     select: ({ state }): CaseEntry | undefined => {

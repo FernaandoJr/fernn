@@ -59,9 +59,10 @@ export function ServerPicker({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="w-64 max-w-[calc(100vw-1rem)] rounded-xl border-border p-0"
+        className="w-64 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border-border p-0"
       >
         <Command
+          className="rounded-none"
           tabIndex={guilds.length > 6 ? -1 : 0}
           label={t("servers")}
           filter={(value, query) =>

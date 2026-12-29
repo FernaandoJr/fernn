@@ -637,6 +637,30 @@ test("Discord callback, server filtering, permission loss and logout in the pack
           .toEqual([{ actor: other.player.id, action: { kind: "read" } }]);
       }
       await answer();
+      await test.step("Server search follows the menu border while the list scrolls", async () => {
+        await selector.click();
+        const search = page.getByPlaceholder(pt.searchServers);
+        const picker = page.getByRole("dialog").filter({ has: search });
+        await expect(search).toBeFocused();
+        await expect(picker).toHaveCSS("overflow", "hidden");
+        const border = await picker.evaluate((el) => getComputedStyle(el).borderTopColor);
+        await expect(picker.locator('[data-slot="command-input-wrapper"]')).toHaveCSS(
+          "border-bottom-color",
+          border,
+        );
+        await expect(picker.locator('[data-slot="command-separator"]')).toHaveCSS(
+          "background-color",
+          border,
+        );
+        const list = picker.getByRole("listbox");
+        await expect(picker.getByRole("option")).toHaveCount(8);
+        expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+        await search.fill("Community 6");
+        await expect(picker.getByRole("option")).toHaveCount(1);
+        await expect(picker.getByRole("link", { name: pt.addServer })).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(selector).toBeFocused();
+      });
       await page
         .getByRole("navigation", { name: pt.menu })
         .getByRole("button", { name: pt.openAccount })

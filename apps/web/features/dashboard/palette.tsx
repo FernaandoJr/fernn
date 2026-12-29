@@ -152,7 +152,7 @@ export default function Palette({
       }}
       title={t("findAll")}
       description={t("palettePlaceholder")}
-      className="rounded-[8px] border-border text-base motion-reduce:animate-none! [&_[cmdk-group-heading]]:text-foreground/70! **:data-[selected=true]:bg-muted **:data-selected:bg-transparent [&_[data-slot=command-input-wrapper]]:border-border [&_[data-slot=command-input-wrapper]]:pr-12 [&_[cmdk-item]]:cursor-pointer [&_[cmdk-root]]:min-w-0"
+      className="rounded-[8px] border-border text-base motion-reduce:animate-none! [&_[cmdk-group-heading]]:text-foreground/70! **:data-[selected=true]:bg-muted **:data-selected:bg-transparent [&_[data-slot=command-input-wrapper]]:pr-12 [&_[cmdk-item]]:cursor-pointer [&_[cmdk-root]]:min-w-0"
       filter={paletteScore}
     >
       <CommandInput

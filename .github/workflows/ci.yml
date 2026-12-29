@@ -98,7 +98,7 @@ jobs:
           psql -h 127.0.0.1 -U fernn_test -d fernn_test -c 'CREATE SCHEMA web'
           node apps/web/scripts/migrate.ts
           node apps/web/scripts/migrate.ts
-          (cd "$RUNNER_TEMP/fernn" && exec node start.mjs) &
+          (cd "$RUNNER_TEMP/fernn" && exec node --import "$GITHUB_WORKSPACE/apps/web/tests/fixtures/discord.ts" start.mjs) &
           pid=$!
           trap 'kill "$pid" || true' EXIT
           curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:3000/pt-BR -o /dev/null

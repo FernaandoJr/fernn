@@ -12,6 +12,10 @@ if find runtime -name '.env*' -o -name '*.pem' -o -name '*.key' | grep -q .; the
  echo "Unexpected credentials in standalone build" >&2
  exit 1
 fi
+if [ -e runtime/apps/web/tests ]; then
+ echo "Unexpected web tests in standalone build" >&2
+ exit 1
+fi
 tar czf runtime.tar.gz runtime
 cp "$root/scripts/start.mjs" "$root/squarecloud.app" .
 printf '%s\n' '{"name":"fernn-web","private":true,"version":"1.0.0","scripts":{"start":"node start.mjs"}}' > package.json

@@ -117,10 +117,14 @@ export function audit(browser: string) {
             errors.push(name + " " + key + "." + style + " " + a[style] + " vs " + b[style]);
       }
     }
+    // The server menu covers the sidebar search. Check its pixels immediately after dismissal.
+    const sidebar = name.endsWith("-stores")
+      ? read(readFileSync(folder + name + "-closed.png"))
+      : actual;
     function region(key: string, x: number, y: number, width: number, height: number, actualX = x) {
       const ratio = compare(
         expected,
-        actual,
+        key.startsWith("search") || key === "sidebarEdge" ? sidebar : actual,
         Math.round(x),
         Math.round(y),
         Math.floor(width),
@@ -253,6 +257,8 @@ export function audit(browser: string) {
       "Em light-commands e dark-commands, a geometria do modal usa @reui/c-command-4. A sobreposição da página inteira mantém a imagem original do Shadcn UI Kit.",
       "",
       "A busca usa a largura dos itens do menu. Os recortes do ícone e das duas extremidades acompanham o alinhamento.",
+      "",
+      "Em light-stores e dark-stores, o seletor cobre a busca. A geometria e a imagem integral usam a lista aberta. A borda lateral e a busca usam as capturas stores-closed após Esc.",
       "",
       "| Estado | Desvio máximo | Pior recorte | Página inteira | Imagens |",
       "| --- | --- | --- | --- | --- |",

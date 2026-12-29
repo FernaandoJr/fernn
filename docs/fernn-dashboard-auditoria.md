@@ -45,7 +45,7 @@ O teste de movimento confere o avatar de 24 px durante o recolhimento. Com a bar
 
 ## Alinhamento da busca na barra
 
-A busca acompanha as bordas dos itens de navegação. Na barra aberta, a largura passa de 208 para 224 px. Na gaveta móvel, a busca também ganha 8 px de cada lado. Na barra compacta, o controle mantém 32 × 32 px. A auditoria usa a posição e a largura do item de navegação da referência como alvo. Para conferir as duas pontas da borda e a lupa, os recortes acompanham o deslocamento horizontal de cada extremidade. A imagem completa preserva a posição anterior para comparação.
+A busca acompanha as bordas dos itens de navegação. Na barra aberta, a largura passa de 208 para 224 px. Na gaveta móvel, a busca também ganha 8 px de cada lado. Na barra compacta, o controle mantém 32 × 32 px. Como o menu de servidores cobre a busca, os recortes dela e da borda lateral nesses dois estados usam as capturas adicionais `light-stores-closed.png` e `dark-stores-closed.png`, feitas após Esc. A comparação integral usa o menu aberto. A auditoria usa a posição e a largura do item de navegação da referência como alvo. Para conferir as duas pontas da borda e a lupa, os recortes acompanham o deslocamento horizontal de cada extremidade. A imagem completa preserva a posição anterior para comparação.
 
 ## Busca por teclado
 

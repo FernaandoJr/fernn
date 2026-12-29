@@ -171,6 +171,14 @@ test("authenticated visual contract", async ({ page, baseURL }) => {
               );
             await page.keyboard.press("Escape");
             await page.waitForTimeout(240);
+            if (name === "stores") {
+              await expect(page.getByRole("dialog")).toBeHidden();
+              await expect(page.locator(selector)).toBeFocused();
+              await page.screenshot({
+                path: folder + theme + "-stores-closed.png",
+                animations: "disabled",
+              });
+            }
           }
           await page.keyboard.press("Control+b");
           await expect(trigger).toHaveAttribute("aria-expanded", "false");

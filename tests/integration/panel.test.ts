@@ -38,7 +38,7 @@ async function fixture() {
   return { dispatch, origin, log };
 }
 
-it("abre o painel pelo cliente, usa os emojis da aplicação e restringe o comando ao servidor de teste", async () => {
+it("abre o painel pelo cliente, ignora o ícone antigo e restringe o comando ao servidor de teste", async () => {
   const log = vi.fn();
   const client = createClient(log, [], "guild");
   const emitter: EventEmitter = client;
@@ -64,7 +64,8 @@ it("abre o painel pelo cliente, usa os emojis da aplicação e restringe o coman
     const { input, reply } = previewRequest();
     emitter.emit(Events.InteractionCreate, input);
     await vi.waitFor(() => expect(reply).toHaveBeenCalledOnce());
-    expect(JSON.stringify(reply.mock.calls)).toContain("<:fernn_info:123456789012345678>");
+    expect(JSON.stringify(reply.mock.calls)).not.toMatch(/fernn_info|ℹ|accent_color|Informação/);
+    expect(JSON.stringify(reply.mock.calls)).toContain("## Prévia · Simples");
   } finally {
     await client.destroy();
   }

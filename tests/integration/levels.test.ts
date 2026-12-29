@@ -664,6 +664,8 @@ it("pagina o ranking e mostra a posição pessoal em cada página", async () => 
   const top = await f.act(page.editReply, "nav-first");
   expect(top.text).toContain("Página 1 de 2");
   expect(top.text).toContain("fernn-xp.png");
+  expect(top.text).toContain("## Ranking de XP");
+  expect(top.text).not.toMatch(/fernn_info|ℹ|accent_color|Informação/);
   expect(f.xp.leaderboard.mock.calls.map((c) => c[1])).toEqual([0, 1, 0]);
 });
 it("separa o ganho do ajuste e consulta dias em UTC sem interpolar períodos vazios", async () => {
@@ -675,6 +677,7 @@ it("separa o ganho do ajuste e consulta dias em UTC sem interpolar períodos vaz
   const first = await f.open("xp-history");
   expect(JSON.stringify(first.mock.calls)).toContain("Nenhuma alteração");
   const next = await f.act(first, "nav-days", ["30"]);
+  expect(next.text).not.toMatch(/Página 1 de 1|accent_color|fernn_info|ℹ/);
   expect(next.text).toContain("+100 XP");
   expect(next.text).toContain("-20 XP");
   expect(next.text).toContain("230 XP");

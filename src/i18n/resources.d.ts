@@ -47,7 +47,7 @@ declare module "i18next" {
         botHierarchy: string;
         cannotTimeoutAdmin: string;
         invalidInterface: string;
-        information: string;
+        plainStyle: string;
         success: string;
         warning: string;
         error: string;
@@ -55,6 +55,7 @@ declare module "i18next" {
         cancel: string;
         previousPage: string;
         nextPage: string;
+        panelExpiry: "{{expiry}}";
         panelFooter: "{{expiry}} {{page, number}} {{total, number}}";
         panelExpired: string;
         panelOwnerOnly: string;

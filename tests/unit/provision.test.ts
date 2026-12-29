@@ -53,7 +53,7 @@ it("publica a prévia apenas no servidor indicado e preserva o ping global", asy
 });
 
 it("prepara os PNGs, preserva emojis existentes e verifica o resultado", async () => {
-  const items = [{ name: "other" }, { name: theme.info.emoji }];
+  const items = [{ name: "other" }, { name: theme.success.emoji }];
   const log = vi.fn();
   const get = vi.fn<Api["get"]>(async (path) =>
     path === Routes.currentApplication() ? { id: appId } : { items },
@@ -61,6 +61,7 @@ it("prepara os PNGs, preserva emojis existentes e verifica o resultado", async (
   const post = vi.fn<Api["post"]>(async (path, options) => {
     expect(path).toBe(Routes.applicationEmojis(appId));
     const body = options?.body as { name: string; image: string };
+    expect(body.name).not.toBe("fernn_info");
     expect(body.image).toMatch(/^data:image\/png;base64,iVBOR/);
     items.push({ name: body.name });
   });
@@ -69,7 +70,7 @@ it("prepara os PNGs, preserva emojis existentes e verifica o resultado", async (
   expect(post).not.toHaveBeenCalled();
   await provisionEmojis(api, appId, true, log);
   await provisionEmojis(api, appId, true, log);
-  expect(post).toHaveBeenCalledTimes(3);
+  expect(post).toHaveBeenCalledTimes(2);
   expect(api.delete).not.toHaveBeenCalled();
   expect(items.map((x) => x.name)).toContain("other");
 });

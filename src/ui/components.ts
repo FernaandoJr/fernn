@@ -26,12 +26,11 @@ import {
 import { i18n, type Language } from "../i18n/index.ts";
 
 export const theme = {
-  info: { accent: 0x51a9ff, emoji: "fernn_info", fallback: "ℹ️" },
   success: { accent: 0x2cd59b, emoji: "fernn_success", fallback: "✅" },
   warning: { accent: 0xffab38, emoji: "fernn_warning", fallback: "⚠️" },
   error: { accent: 0xff5c78, emoji: "fernn_error", fallback: "❌" },
 } as const;
-export type Tone = keyof typeof theme;
+export type Tone = "info" | keyof typeof theme;
 export type Card = { tone: Tone; body: string; title?: string; image?: string };
 export type Icons = ReadonlyMap<string, string>;
 export type Choice = { label: string; value: string; description?: string };
@@ -70,7 +69,7 @@ function text(value: string, max: number) {
 
 export function titles(lng: Language) {
   return {
-    info: i18n.t("information", { lng }),
+    info: i18n.t("plainStyle", { lng }),
     success: i18n.t("success", { lng }),
     warning: i18n.t("warning", { lng }),
     error: i18n.t("error", { lng }),
@@ -84,18 +83,23 @@ export function card(
   rows: Row[] = [],
   footer?: string,
 ) {
-  const style = theme[content.tone];
-  const iconId = icons.get(style.emoji);
-  const icon = iconId ? `<:${style.emoji}:${iconId}>` : style.fallback;
-  const title = text(content.title ?? titles(lng)[content.tone], 120);
-  const header = `## ${icon}  ${title}`;
+  const container = new ContainerBuilder();
   const body = text(content.body, 4000);
-  check(header.length + body.length + (footer?.length ?? 0) + 3 <= 4000);
-  const container = new ContainerBuilder()
-    .setAccentColor(style.accent)
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(header))
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(body));
-  if (content.image) container.addMediaGalleryComponents(gallery(content.image, title));
+  let title = content.title;
+  let prefix = "";
+  if (content.tone !== "info") {
+    const style = theme[content.tone];
+    const iconId = icons.get(style.emoji);
+    prefix = (iconId ? `<:${style.emoji}:${iconId}>` : style.fallback) + "  ";
+    title ??= titles(lng)[content.tone];
+    container.setAccentColor(style.accent);
+  }
+  const header = title === undefined ? "" : "## " + prefix + text(title, 120);
+  check(header.length + body.length + (footer ? footer.length + 3 : 0) <= 4000);
+  if (header) container.addTextDisplayComponents(new TextDisplayBuilder().setContent(header));
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(body));
+  if (content.image)
+    container.addMediaGalleryComponents(gallery(content.image, title ?? body.slice(0, 1024)));
   if (footer)
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent("-# " + footer));
   if (rows.length) container.addSeparatorComponents(new SeparatorBuilder());

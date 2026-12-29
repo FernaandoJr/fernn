@@ -22,22 +22,31 @@ it.each(languages)("gera cartões e controles válidos em %s", (language) => {
   const labels = titles(language);
   expect(spec.pages).toHaveLength(4);
   for (const [index, page] of spec.pages.entries()) {
-    const style = theme[page.tone];
-    const payload = card(language, page, new Map([[style.emoji, "123456789012345678"]]), [
-      pagination(language, "pg:", index, 4),
-      confirmation(language, "ok:"),
-    ]);
+    const style = page.tone === "info" ? undefined : theme[page.tone];
+    const payload = card(
+      language,
+      page,
+      new Map([[style?.emoji ?? "fernn_info", "123456789012345678"]]),
+      [pagination(language, "pg:", index, 4), confirmation(language, "ok:")],
+    );
     expect(payload.flags).toBe(MessageFlags.IsComponentsV2);
     expect(payload).not.toHaveProperty("content");
     expect(payload).not.toHaveProperty("embeds");
     expect(payload.allowedMentions.parse).toEqual([]);
     const [box] = payload.components;
-    expect(box).toMatchObject({ type: Component.Container, accent_color: style.accent });
+    expect(box).toMatchObject({ type: Component.Container });
     expect(box!.components[0]).toMatchObject({
       type: Component.TextDisplay,
     });
     expect(JSON.stringify(box!.components[0])).toContain(labels[page.tone]);
-    expect(JSON.stringify(box)).toContain("<:" + style.emoji + ":123456789012345678>");
+    if (style) {
+      expect(box?.accent_color).toBe(style.accent);
+      expect(JSON.stringify(box)).toContain("<:" + style.emoji + ":123456789012345678>");
+    } else {
+      expect(box).not.toHaveProperty("accent_color");
+      expect(box?.components[0]).toMatchObject({ content: "## " + page.title });
+      expect(JSON.stringify(box)).not.toMatch(/fernn_info|ℹ/);
+    }
     expect(box!.components[3]).toMatchObject({
       type: Component.ActionRow,
       components: [{ disabled: index === 0 }, { disabled: index === 3 }],
@@ -52,10 +61,13 @@ it.each(languages)("gera cartões e controles válidos em %s", (language) => {
     component: { type: Component.TextInput, custom_id: "note", max_length: 500 },
   });
 });
-it("usa um emoji alternativo e rótulos textuais se o Discord não fornecer os ícones", () => {
-  expect(card(lng, example, icons).components[0]?.components[0]).toMatchObject({
-    content: "## ℹ️  Informação",
-  });
+it("exibe só a mensagem quando não existe título e preserva o ícone de aviso", () => {
+  const box = card(lng, example, icons).components[0]!;
+  expect(box.components).toEqual([expect.objectContaining({ content: example.body })]);
+  expect(box).not.toHaveProperty("accent_color");
+  expect(
+    card(lng, { ...example, tone: "warning" }, icons).components[0]?.components[0],
+  ).toMatchObject({ content: "## ⚠️  Aviso" });
 });
 it("aceita os limites dos controles", () => {
   const choices = Array.from({ length: 25 }, (_, i) => ({
@@ -105,7 +117,7 @@ it.each([
   () => modal("id", { ...form, fields: [{ ...field, max: 4001 }] }),
   () => modal("id", { ...form, title: "x".repeat(46) }),
   () => card(lng, { ...example, body: " ".repeat(2) }, icons),
-  () => card(lng, { ...example, body: "x".repeat(4000) }, icons),
+  () => card(lng, { ...example, body: "x".repeat(4001) }, icons),
   () => card(lng, example, icons, [buttons(button("dup", "a")), buttons(button("dup", "b"))]),
   () =>
     card(

@@ -229,14 +229,14 @@ Os testes de [comandos](tests/unit/commands.test.ts) e [interações](tests/unit
 
 ## Painel de teste
 
-Com `FERNN_PREVIEW=true` e `DISCORD_GUILD_ID` definidos, o registro inclui `/painel` apenas nesse servidor. O nome exibido em inglês e espanhol é `/panel`. O comando abre uma mensagem privada com quatro exemplos. Use o seletor ou os botões para navegar entre informação, sucesso, aviso e erro. **Editar texto** abre um formulário. **Confirmar** mostra o resultado e **Cancelar** descarta a prévia. Os exemplos não criam canais nem gravam preferências.
+Com `FERNN_PREVIEW=true` e `DISCORD_GUILD_ID` definidos, o registro inclui `/painel` apenas nesse servidor. O nome exibido em inglês e espanhol é `/panel`. O comando abre uma mensagem privada com quatro exemplos. Use o seletor ou os botões para navegar entre os estilos simples, sucesso, aviso e erro. **Editar texto** abre um formulário. **Confirmar** mostra o resultado e **Cancelar** descarta a prévia. Os exemplos não criam canais nem gravam preferências.
 
 Cada painel aceita ações do autor na mesma mensagem, canal e servidor. O painel expira após cinco minutos. O bot tenta substituir os controles pelo aviso de expiração. As sessões ficam na memória do processo e as interações antigas são recusadas após reiniciar. O texto digitado segue para o Discord como parte da interação privada. Evite incluir dados sigilosos.
 
 - [Componentes](src/ui/components.ts) reúne cartões Components V2, cores, ícones, botões, paginação, seleção e modais com campos rotulados. O cartão usa `IsComponentsV2` e bloqueia menções. O `/ping` preserva o formato curto de texto.
 - [Painéis](src/ui/panels.ts) controla sessões, versões dos controles, validade dos formulários e cliques simultâneos. Reserve a chave `panel` para essas rotas.
 - [Prévia](src/commands/preview.ts) demonstra como compor uma interface com as mensagens dos três catálogos. O texto de exemplo é transitório.
-- [Ícones](assets/emojis) contém os quatro PNGs de 128 × 128. Os emojis pertencem à aplicação. O painel usa símbolos Unicode se os ícones estiverem indisponíveis.
+- [Ícones](assets/emojis) contém os três PNGs de 128 × 128 para sucesso, aviso e erro. Os demais cartões mostram apenas o título da tela, quando houver, e o conteúdo. Os emojis pertencem à aplicação. O painel usa símbolos Unicode se os ícones estiverem indisponíveis.
 
 Para verificar o que falta, rode `bun run emojis:sync` e `bun run commands:diff`. Depois de conferir a aplicação e o servidor, use os comandos abaixo. A sincronização dos emojis só cria os nomes ausentes e mantém os demais. Para desativar a prévia, remova `FERNN_PREVIEW`, reinicie o processo e revise `commands:diff` antes de aplicar `commands:sync`.
 

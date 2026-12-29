@@ -108,12 +108,12 @@ export function panels(log: Log, icons: Icons = new Map()) {
         ...actions.components,
       );
     rows.push(actions);
-    const footer = i18n.t("panelFooter", {
-      lng,
-      page: spec.pagination?.page ?? page + 1,
-      total: spec.pagination?.total ?? spec.pages.length,
-      expiry: `<t:${Math.floor(s.expires / 1000)}:R>`,
-    });
+    const total = spec.pagination?.total ?? spec.pages.length;
+    const expiry = `<t:${Math.floor(s.expires / 1000)}:R>`;
+    const footer =
+      total === 1
+        ? i18n.t("panelExpiry", { lng, expiry })
+        : i18n.t("panelFooter", { lng, page: spec.pagination?.page ?? page + 1, total, expiry });
     const body = spec.form?.preview && fields.size ? spec.form.preview(fields) : current.body;
     if (current.profile) return profileCard(current.profile, current.file, { body, rows, footer });
     const result = card(lng, { ...current, body }, icons, rows, footer);

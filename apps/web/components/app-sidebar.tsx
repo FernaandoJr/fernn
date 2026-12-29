@@ -71,7 +71,7 @@ export function AppSidebar({
           aria-haspopup="dialog"
           aria-keyshortcuts="Control+k Meta+k"
           variant="outline"
-          className={`mx-2 h-8 min-w-0 justify-start overflow-hidden rounded-lg border-border bg-background font-normal text-muted-foreground shadow-none transition-[margin,background-color,border-color] has-[>svg]:px-[7px] max-md:text-base group-data-[collapsible=icon]:ml-0 group-data-[collapsible=icon]:mr-0.5 group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:hover:bg-accent dark:group-data-[collapsible=icon]:bg-transparent dark:group-data-[collapsible=icon]:hover:bg-accent ${sidebarMotion}`}
+          className={`h-8 min-w-0 justify-start overflow-hidden rounded-lg border-border bg-background font-normal text-muted-foreground shadow-none transition-[margin,background-color,border-color] has-[>svg]:px-[7px] max-md:text-base group-data-[collapsible=icon]:mr-0.5 group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:hover:bg-accent dark:group-data-[collapsible=icon]:bg-transparent dark:group-data-[collapsible=icon]:hover:bg-accent ${sidebarMotion}`}
         >
           <Search className="text-foreground opacity-50 transition-opacity group-data-[collapsible=icon]:opacity-100 motion-reduce:transition-none" />
           <span

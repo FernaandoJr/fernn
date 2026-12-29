@@ -37,6 +37,10 @@ A comparação com a referência cobre os estados inicial e final. Em uma verifi
 
 A borda do painel percorre de 256 a 72 px. Os ícones acompanham a mudança de altura dos grupos. A suíte verifica direção, deslocamento por amostra, tamanho da marca, limites da busca e do convite, bloqueio de hover, foco, preservação dos grupos e inversão aos 100 ms. Com redução de movimento, a barra deve trocar de estado sem transição de largura. O teste também confere o retorno ao modo normal de interação.
 
+## Alinhamento da busca na barra
+
+A busca acompanha as bordas dos itens de navegação. Na barra aberta, a largura passa de 208 para 224 px. Na gaveta móvel, a busca também ganha 8 px de cada lado. Na barra compacta, o controle mantém 32 × 32 px. A auditoria usa a posição e a largura do item de navegação da referência como alvo. Para conferir as duas pontas da borda e a lupa, os recortes acompanham o deslocamento horizontal de cada extremidade. A imagem completa preserva a posição anterior para comparação.
+
 ## Busca por teclado
 
 O modal usa o padrão `@reui/c-command-4`. Para reproduzir a referência, rode `pnpm dlx shadcn@latest add @reui/c-command-4` em uma cópia temporária do projeto com a configuração do shadcn. Monte o exemplo em uma rota isolada e clique em Open Command. No Chromium a 1440 × 900, o diálogo aberto mede 512 × 350 px, em x=464 e y=275. O campo ocupa 48 px e a lista admite até 300 px. O tamanho diminui ao filtrar. O exemplo original oferece 23 itens. Uma seta para baixo seleciona Inbox, a busca por Zoom encontra duas opções e Esc fecha o diálogo.

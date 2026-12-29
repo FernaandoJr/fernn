@@ -108,6 +108,9 @@ export async function auditSidebarMotion(page: Page, name: string, reception: st
   await page.keyboard.press("Control+b");
   await expect(toggle).toBeFocused();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  const search = page.locator("button[aria-keyshortcuts]").first();
+  await expect(search).toHaveCSS("width", "32px");
+  await expect(search).toHaveCSS("height", "32px");
   expect(
     await page.locator("[data-slot=sidebar-gap]").evaluate((el) => el.getAnimations().length),
   ).toBe(0);

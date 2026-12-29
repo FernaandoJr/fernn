@@ -24,11 +24,11 @@ const reference = "tests/reference/";
 const dimensions = ["x", "y", "width", "height"] as const;
 const options = { threshold: 0.1 };
 const limit = 0.005;
-function compare(a: PNG, b: PNG, x: number, y: number, w: number, h: number) {
+function compare(a: PNG, b: PNG, x: number, y: number, w: number, h: number, actualX: number) {
   const left = new PNG({ width: w, height: h }),
     right = new PNG({ width: w, height: h });
   a.bitblt(left, x, y, w, h, 0, 0);
-  b.bitblt(right, x, y, w, h, 0, 0);
+  b.bitblt(right, actualX, y, w, h, 0, 0);
   return pixelmatch(left.data, right.data, null, w, h, options) / (w * h);
 }
 function read(buf: Buffer) {
@@ -85,6 +85,10 @@ export function audit(browser: string) {
         weight: "400",
       };
     }
+    // The search button shares the horizontal bounds of the navigation rows.
+    if (boxes.search && boxes.item) {
+      boxes.search = { ...boxes.search, x: boxes.item.x, width: boxes.item.width };
+    }
     const deltas: Record<string, number> = {},
       pixels: Record<string, number> = {};
     function measure(
@@ -109,7 +113,7 @@ export function audit(browser: string) {
             errors.push(name + " " + key + "." + style + " " + a[style] + " vs " + b[style]);
       }
     }
-    function region(key: string, x: number, y: number, width: number, height: number) {
+    function region(key: string, x: number, y: number, width: number, height: number, actualX = x) {
       const ratio = compare(
         expected,
         actual,
@@ -117,6 +121,7 @@ export function audit(browser: string) {
         Math.round(y),
         Math.floor(width),
         Math.floor(height),
+        Math.round(actualX),
       );
       pixels[key] = ratio;
       if (ratio > limit)
@@ -176,9 +181,20 @@ export function audit(browser: string) {
       }
     }
     if (boxes.search && !name.endsWith("commands")) {
-      const s = boxes.search;
-      region("searchIcon", s.x, s.y, 28, s.height);
-      region("searchOutline", s.x, s.y, s.width, 5);
+      const s = ref.boxes.search!;
+      const target = boxes.search;
+      const half = Math.floor(s.width / 2);
+      // Compare both ends at their new positions, retaining the original pixel thresholds.
+      region("searchIcon", s.x, s.y, 28, s.height, target.x);
+      region("searchOutlineLeft", s.x, s.y, half, 5, target.x);
+      region(
+        "searchOutlineRight",
+        s.x + half,
+        s.y,
+        s.width - half,
+        5,
+        target.x + target.width - s.width + half,
+      );
     }
     if (boxes.sidebar && !modal) region("sidebarEdge", 0, 0, 8, expected.height);
     const full = images(name, source, expected, actual);
@@ -231,6 +247,8 @@ export function audit(browser: string) {
       "O limite por recorte é de 0,5% e o limite geométrico é de 2 px. A imagem inteira inclui as diferenças de texto, avatar e dados de cada produto.",
       "",
       "Em light-commands e dark-commands, a geometria do modal usa @reui/c-command-4. A sobreposição da página inteira mantém a imagem original do Shadcn UI Kit.",
+      "",
+      "A busca usa a largura dos itens do menu. Os recortes do ícone e das duas extremidades acompanham o alinhamento.",
       "",
       "| Estado | Desvio máximo | Pior recorte | Página inteira | Imagens |",
       "| --- | --- | --- | --- | --- |",

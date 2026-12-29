@@ -11,7 +11,7 @@ O bot permanece na raiz do workspace Bun. O app Next.js está em `apps/web` e im
 | 3. Site público  | [Início](https://fernn.squareweb.app/pt-BR), guias, novidades, status e privacidade em três idiomas                 | O convite abre o Discord. O teste não instala o bot em outro servidor                      |
 | 4. Identidade    | Better Auth, escopos identify e guilds, retorno HTTPS cadastrado e sessão real confirmada no ambiente de testes     | O endereço local só precisa ser cadastrado para testar o login em localhost                |
 | 5. Servidores    | A lista vem do Discord e o bot busca o membro de novo em cada operação                                              | O servidor aparece para membros da comunidade ou para quem pode instalar a Fernn           |
-| 6. Painel        | [Demonstração](https://fernn.squareweb.app/pt-BR/demo) com 18 seções e estado isolado                               | A visualização administrativa exige permissão de Administrador                             |
+| 6. Painel        | [Painel](https://fernn.squareweb.app/pt-BR/dashboard) com acesso pelo Discord                                       | A visualização administrativa exige permissão de Administrador                             |
 | 7. Integração    | LISTEN, revisões, cache, sinal de atividade e recusa de servidor desconhecido testada no ambiente remoto            | A gravação concorrente foi testada em banco isolado                                        |
 | 8. Administração | Saudações, saídas, cargos, reações, voz, filtros, raids, registros, advertências, silenciamentos e níveis           | As demais ações de moderação continuam nos comandos                                        |
 | 9. Estatísticas  | Totais diários de mensagens, entradas, saídas e conexões de voz separados do XP                                     | A coleta inicia na ativação. Uma queda inesperada pode perder o último intervalo de coleta |
@@ -38,7 +38,7 @@ Para conferir a integração publicada, entre no [painel](https://fernn.squarewe
 2. No banco de testes crie o papel de login `fernn_dev_web` sem privilégios administrativos, com acesso de conexão e uso e criação no schema `web`. Execute `apps/web/scripts/bridge.sql` com o proprietário do banco. A ponte é separada das tabelas do bot.
 3. Rode `node --env-file=apps/web/.env.local apps/web/scripts/migrate.ts`. A migração do Better Auth verifica o schema. O endereço deve apontar para o usuário de web do banco de testes e a cadeia TLS é obrigatória. No CI a única exceção local é o PostgreSQL descartável em 127.0.0.1, banco e usuário fernn_test.
 4. Cadastre o retorno `http://localhost:3000/api/auth/callback/discord` na aplicação Discord. Use o Client Secret do OAuth no servidor. Em produção registre o mesmo caminho no domínio HTTPS da implantação.
-5. Ative `FERNN_WEB=true` no processo do bot depois das migrações. Rode `bun run web:dev`. Acesse [o site](http://localhost:3000/pt-BR) e [a demonstração](http://localhost:3000/pt-BR/demo).
+5. Ative `FERNN_WEB=true` no processo do bot depois das migrações. Rode `bun run web:dev`. Acesse [o site](http://localhost:3000/pt-BR) e [o painel](http://localhost:3000/pt-BR/dashboard).
 6. Execute `bun run check`, `bun run web:check`, `bun run web:build` e, com o site no ar, `bun run web:test`. Atualize o catálogo com `bun run web:catalog` ao mudar comandos.
 
 ## Segurança e operação

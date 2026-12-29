@@ -1,5 +1,5 @@
 import type { Snapshot } from "@fernn/contract";
-export function sample(): Snapshot {
+export function dashboardData(): Snapshot {
   const channels = ["geral", "entrada", "equipe"].map((name, i) => ({
     name,
     id: "12345678901234567" + i,
@@ -11,7 +11,7 @@ export function sample(): Snapshot {
   }));
   const revision = 1;
   return {
-    server: { id: "demo", name: "Sakura Café", members: 1284 },
+    server: { id: "523456789012345678", name: "Installed", members: 1284 },
     player: { id: "luna", name: "Luna", total: 4980, level: 12, base: 4500, next: 5200, place: 3 },
     history,
     personal: {

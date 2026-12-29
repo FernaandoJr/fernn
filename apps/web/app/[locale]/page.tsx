@@ -1,6 +1,4 @@
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { Discord } from "../../components/navigation";
 import { Showcase } from "../../components/showcase";
 import { language, translate, type Params } from "../../lib/locales";
@@ -29,29 +27,16 @@ export default async function Home({ params }: Params) {
           <p className="mt-6 mb-8 max-w-100 text-[clamp(1.125rem,1.5vw,1.375rem)] leading-relaxed text-pretty text-violet-100 lg:max-w-119">
             {t("description")}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3 max-sm:w-full nav:justify-start">
-            <Button
-              size="lg"
-              className="h-13 rounded-xl bg-linear-to-br from-purple-200 to-violet-400 text-base font-semibold shadow-xl shadow-violet-400/10 hover:brightness-110 max-sm:w-full"
-              asChild
-            >
-              <a href={invite}>
-                <Discord />
-                {t("invite")}
-              </a>
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="h-13 rounded-xl border-white/20 text-base font-semibold backdrop-blur-md max-sm:w-full dark:bg-white/5"
-              asChild
-            >
-              <Link href={"/" + locale + "/demo"}>
-                {t("seePanel")}
-                <ArrowRight size={19} />
-              </Link>
-            </Button>
-          </div>
+          <Button
+            size="lg"
+            className="h-13 rounded-xl bg-linear-to-br from-purple-200 to-violet-400 text-base font-semibold shadow-xl shadow-violet-400/10 hover:brightness-110 max-sm:w-full"
+            asChild
+          >
+            <a href={invite}>
+              <Discord />
+              {t("invite")}
+            </a>
+          </Button>
         </div>
       </section>
       <Showcase />

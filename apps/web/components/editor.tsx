@@ -34,12 +34,10 @@ export function Editor({
   initial,
   data,
   save,
-  demo,
 }: {
   initial: Edit;
   data: Snapshot;
   save: (a: Action) => Promise<Reply>;
-  demo: boolean;
 }) {
   const t = useTranslations();
   const { admin } = data;
@@ -69,7 +67,7 @@ export function Editor({
   const purpose = kind === "card" || kind === "welcome" || kind === "farewell" ? kind : undefined;
   const picture =
     localUrl ??
-    (purpose && data.media?.[purpose] && form.image !== null && !demo
+    (purpose && data.media?.[purpose] && form.image !== null
       ? previewUrl(data.server.id, purpose, Number(form.revision))
       : undefined);
   function clearFile() {
@@ -388,11 +386,7 @@ export function Editor({
     pending.current = controller;
     try {
       const body = parsed.data;
-      if (
-        file &&
-        !demo &&
-        (body.kind === "welcome" || body.kind === "farewell" || body.kind === "card")
-      ) {
+      if (file && (body.kind === "welcome" || body.kind === "farewell" || body.kind === "card")) {
         if (body.kind !== "card" && !body.channel) {
           report("invalid");
           return;
@@ -413,9 +407,9 @@ export function Editor({
             ? next.data.personal[kind]
             : next.data.admin?.settings[kind];
         if (latest) set(latest);
-        if (!demo) clearFile();
+        clearFile();
       }
-      report(next.ok ? (demo ? "demoSaved" : "saved") : next.error);
+      report(next.ok ? "saved" : next.error);
     } catch (error) {
       const key = error instanceof Error ? error.message : "";
       report(["limited", "invalid", "conflict", "denied"].includes(key) ? key : "unavailable");

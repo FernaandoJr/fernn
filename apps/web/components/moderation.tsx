@@ -21,13 +21,7 @@ const schema = z.object({
   minutes: z.int().min(1).max(40320),
 });
 type Fields = z.infer<typeof schema>;
-export function Moderation({
-  save,
-  demo,
-}: {
-  save: (request: Action) => Promise<Reply>;
-  demo: boolean;
-}) {
+export function Moderation({ save }: { save: (request: Action) => Promise<Reply> }) {
   const t = useTranslations(),
     reduce = useReducedMotion();
   const [review, setReview] = useState<Fields | null>(null);
@@ -53,7 +47,7 @@ export function Moderation({
     wait(true);
     const result = await save({ kind: "moderate", ...review, confirmed: true });
     if (result.ok) reset();
-    report(result.ok ? (demo ? "demoSaved" : "moderationDone") : result.error);
+    report(result.ok ? "moderationDone" : result.error);
     setReview(null);
     wait(false);
   }

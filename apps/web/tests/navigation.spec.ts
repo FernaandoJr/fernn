@@ -11,6 +11,12 @@ for (const [locale, label] of [
     const response = await page.goto("/" + locale);
     expect(response?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(label);
+    await expect(page.getByRole("banner").locator('a[href$="/dashboard"]')).toHaveAttribute(
+      "href",
+      "/" + locale + "/dashboard",
+    );
+    await expect(page.locator('a[href$="/demo"]')).toHaveCount(0);
+    expect((await page.request.get("/" + locale + "/demo")).status()).toBe(404);
     await page.getByRole("tab").nth(2).click();
     await expect(page.getByRole("tab").nth(2)).toHaveAttribute("aria-selected", "true");
     await page.locator("nav a").nth(1).click();
@@ -40,7 +46,7 @@ test("Fernn uses the same image in navigation, welcome preview, footer and tab",
   ).toHaveAttribute("href", "/pt-BR");
 });
 test("accessibility and page weight", async ({ page }) => {
-  for (const route of ["/pt-BR", "/pt-BR/demo", "/pt-BR/commands"]) {
+  for (const route of ["/pt-BR", "/pt-BR/dashboard", "/pt-BR/commands"]) {
     await page.goto(route);
     await page.waitForLoadState("networkidle");
     const result = await new AxeBuilder({ page })

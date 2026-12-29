@@ -4,7 +4,7 @@ Bot de Discord em TypeScript para Node.js 24. Os 33 comandos globais estão disp
 
 ## Fernn Web
 
-Acesse o [site](https://fernn.squareweb.app/pt-BR), experimente o [painel de demonstração](https://fernn.squareweb.app/pt-BR/demo) ou consulte o [guia de instalação e operação](docs/fernn-web.md).
+Acesse o [site](https://fernn.squareweb.app/pt-BR), entre no [painel](https://fernn.squareweb.app/pt-BR/dashboard) pelo Discord ou consulte o [guia de instalação e operação](docs/fernn-web.md).
 
 ## Idiomas
 

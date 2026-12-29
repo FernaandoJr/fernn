@@ -37,8 +37,7 @@ import {
   Radio,
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import type { Action, Reply, Snapshot } from "@fernn/contract";
-import { sample } from "../lib/demo";
+import type { Action, Reply } from "@fernn/contract";
 import { Login } from "./navigation";
 import { invite } from "../lib/invite";
 import { Moderation } from "./moderation";
@@ -89,31 +88,23 @@ async function call(id: string, body: Action): Promise<Reply> {
     return { ok: false, error: "unavailable" };
   }
 }
-export function Dashboard({ guilds }: { guilds?: Server[] }) {
+export function Dashboard({ guilds }: { guilds: Server[] }) {
   const [client] = useState(() => new QueryClient());
-  const [id, choose] = useState(guilds ? (guilds[0]?.id ?? "") : "demo");
+  const [id, choose] = useState(guilds[0]?.id ?? "");
   const t = useTranslations();
-  const server = guilds?.find((g) => g.id === id);
+  const server = guilds.find((g) => g.id === id);
   return (
     <QueryClientProvider client={client}>
       <main className="mx-auto min-h-svh w-11/12 max-w-295 pt-4 pb-20 board:pt-8">
         <Card className="mb-6 flex-row items-center justify-between gap-3 border-0 p-3 text-muted-foreground board:px-5 board:py-4">
-          {guilds ? (
-            <>
-              {guilds.length > 0 && (
-                <Choice compact label={t("server")} value={id} onChange={choose} options={guilds} />
-              )}
-              <Login logout />
-            </>
-          ) : (
-            <p>
-              <Badge variant="secondary">{t("demo")}</Badge>　{t("demoText")}
-            </p>
+          {guilds.length > 0 && (
+            <Choice compact label={t("server")} value={id} onChange={choose} options={guilds} />
           )}
+          <Login logout />
         </Card>
-        {!id ? (
+        {!server ? (
           <Empty>{t("noServer")}</Empty>
-        ) : server && !server.installed ? (
+        ) : !server.installed ? (
           <Button asChild size="lg">
             <a href={invite + "&guild_id=" + id}>{t("invite")}</a>
           </Button>
@@ -130,7 +121,6 @@ function Board({ id }: { id: string }) {
     cache = useQueryClient();
   const [version, reset] = useState(0);
   const [section, show] = useState<Section>("overview");
-  const demo = id === "demo";
   const key = ["dashboard", id];
   const {
     data: result,
@@ -138,13 +128,10 @@ function Board({ id }: { id: string }) {
     refetch,
   } = useQuery<Reply>({
     queryKey: key,
-    initialData: demo ? () => ({ ok: true as const, data: sample() }) : undefined,
-    queryFn: () =>
-      demo ? Promise.resolve({ ok: true, data: sample() }) : call(id, { kind: "read" }),
+    queryFn: () => call(id, { kind: "read" }),
     retry: false,
-    refetchOnWindowFocus: !demo,
     staleTime: 30000,
-    refetchInterval: demo ? false : 60000,
+    refetchInterval: 60000,
     gcTime: 0,
   });
   const refresh = (
@@ -182,7 +169,7 @@ function Board({ id }: { id: string }) {
     );
   const menus = admin ? { ...personal, ...management } : personal;
   async function save(request: Action) {
-    const next = demo ? simulate(data, request) : await call(id, request);
+    const next = await call(id, request);
     if (next.ok || next.error === "denied") cache.setQueryData(key, next);
     return next;
   }
@@ -266,10 +253,9 @@ function Board({ id }: { id: string }) {
               player={player}
               card={{
                 ...data.personal.card,
-                image:
-                  data.media?.card && !demo
-                    ? previewUrl(id, "card", data.personal.card.revision)
-                    : null,
+                image: data.media?.card
+                  ? previewUrl(id, "card", data.personal.card.revision)
+                  : null,
               }}
             />
             <Chart values={data.history} />
@@ -293,7 +279,7 @@ function Board({ id }: { id: string }) {
           </>
         )}
         {(section === "ranking" || section === "overview") && rank}
-        {section === "moderation" && admin && <Moderation save={save} demo={demo} />}
+        {section === "moderation" && admin && <Moderation save={save} />}
         {table && (
           <Card className="min-w-0 gap-3 p-4 wrap-anywhere board:p-6">
             {!table.length && <Empty>{t("empty")}</Empty>}
@@ -323,24 +309,8 @@ function Board({ id }: { id: string }) {
             </ItemGroup>
           </Card>
         )}
-        {current && (
-          <Editor key={section + version} initial={current} data={data} save={save} demo={demo} />
-        )}
+        {current && <Editor key={section + version} initial={current} data={data} save={save} />}
       </section>
     </div>
   );
-}
-function simulate(data: Snapshot, request: Action): Reply {
-  const copy = structuredClone(data);
-  if (request.kind === "moderate")
-    copy.admin?.cases.unshift({
-      action: request.operation,
-      targetId: request.target,
-      createdAt: new Date().toISOString(),
-    });
-  else if (request.kind === "language" || request.kind === "card")
-    Object.assign(copy.personal, { [request.kind]: request });
-  else if (copy.admin && request.kind !== "read")
-    Object.assign(copy.admin.settings, { [request.kind]: request });
-  return { ok: true, data: copy };
 }

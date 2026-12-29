@@ -36,12 +36,6 @@ Os 65 itens de tipo `registry:ui` do [registro oficial](https://ui.shadcn.com/r/
 | [18](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/dashboard/page.tsx#L18) | `<p>{error ? t("network") : t("signIn")}</p>` | Falha de autenticação | Alert e AlertDescription  |
 | [19](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/dashboard/page.tsx#L19) | `<Login logout={!!user} />`                   | Sessão                | Já usava Login com Button |
 
-## `app/[locale]/demo/page.tsx`
-
-| Linha                                                                                             | Trecho original         | Uso          | Componente ou ação  |
-| ------------------------------------------------------------------------------------------------- | ----------------------- | ------------ | ------------------- |
-| [3](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/demo/page.tsx#L3) | `return <Dashboard />;` | Demonstração | Reutiliza Dashboard |
-
 ## `app/[locale]/layout.tsx`
 
 | Linha                                                                                            | Trecho original                                    | Uso                         | Componente ou ação                |
@@ -51,16 +45,14 @@ Os 65 itens de tipo `registry:ui` do [registro oficial](https://ui.shadcn.com/r/
 
 ## `app/[locale]/page.tsx`
 
-| Linha                                                                                          | Trecho original                                            | Uso                | Componente ou ação      |
-| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------ | ----------------------- |
-| [13](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/page.tsx#L13) | `<section className="hero">`                               | Composição da capa | Tailwind                |
-| [14](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/page.tsx#L14) | `<div className="scene" />`                                | Composição da capa | Tailwind                |
-| [15](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/page.tsx#L15) | `<div className="wrap heroBody">`                          | Composição da capa | Tailwind                |
-| [22](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/page.tsx#L22) | `<div className="ctas">`                                   | Composição da capa | Tailwind                |
-| [23](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/page.tsx#L23) | `<Button className="btn primary" asChild>`                 | Convite            | Já usava Button asChild |
-| [24](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/page.tsx#L24) | `<a href={invite}>`                                        | Convite            | Já usava Button asChild |
-| [29](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/page.tsx#L29) | `<Button variant="outline" className="btn glass" asChild>` | Demonstração       | Já usava Button asChild |
-| [30](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/page.tsx#L30) | `<Link href={"/" + locale + "/demo"}>`                     | Demonstração       | Já usava Button asChild |
+| Linha                                                                                          | Trecho original                            | Uso                | Componente ou ação      |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------ | ----------------------- |
+| [13](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/page.tsx#L13) | `<section className="hero">`               | Composição da capa | Tailwind                |
+| [14](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/page.tsx#L14) | `<div className="scene" />`                | Composição da capa | Tailwind                |
+| [15](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/page.tsx#L15) | `<div className="wrap heroBody">`          | Composição da capa | Tailwind                |
+| [22](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/page.tsx#L22) | `<div className="ctas">`                   | Composição da capa | Tailwind                |
+| [23](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/page.tsx#L23) | `<Button className="btn primary" asChild>` | Convite            | Já usava Button asChild |
+| [24](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/app/%5Blocale%5D/page.tsx#L24) | `<a href={invite}>`                        | Convite            | Já usava Button asChild |
 
 ## `app/[locale]/status/page.tsx`
 
@@ -105,7 +97,6 @@ Os 65 itens de tipo `registry:ui` do [registro oficial](https://ui.shadcn.com/r/
 | [94](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/dashboard.tsx#L94)   | `<div className="row heading">`                                                 | Estrutura e topo       | Tailwind e Card                                       |
 | [97](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/dashboard.tsx#L97)   | `<NativeSelect`                                                                 | Servidor               | Select e SelectItem no lugar de NativeSelect e option |
 | [103](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/dashboard.tsx#L103) | `<option value={g.id} key={g.id}>`                                              | Servidor               | Select e SelectItem no lugar de NativeSelect e option |
-| [111](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/dashboard.tsx#L111) | `<p>`                                                                           | Demonstração           | Badge ou Alert                                        |
 | [117](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/dashboard.tsx#L117) | `<p>{t("noServer")}</p>`                                                        | Nenhum servidor        | Empty                                                 |
 | [119](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/dashboard.tsx#L119) | `<a href={invite + "&guild_id=" + id} className="btn primary">`                 | Convite                | Button asChild                                        |
 | [153](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/dashboard.tsx#L153) | `<Button`                                                                       | Atualização            | Já usava Button com ícone                             |
@@ -232,31 +223,30 @@ Os 65 itens de tipo `registry:ui` do [registro oficial](https://ui.shadcn.com/r/
 
 ## `components/navigation.tsx`
 
-| Linha                                                                                            | Trecho original                                                                 | Uso                    | Componente ou ação                            |
-| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | ---------------------- | --------------------------------------------- |
-| [60](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L60)   | `<Button`                                                                       | Acesso e saída         | Já usava Button                               |
-| [72](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L72)   | `<p role="alert" className="notice">`                                           | Falha de acesso        | Alert                                         |
-| [84](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L84)   | `<Link key={key} href={"/" + locale + "/" + (key === "features" ? "#features"…` | Rotas públicas         | NavigationMenu e NavigationMenuLink           |
-| [89](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L89)   | `<header>`                                                                      | Cabeçalho e marca      | Tailwind e Link                               |
-| [90](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L90)   | `<div className="wrap bar">`                                                    | Cabeçalho e marca      | Tailwind e Link                               |
-| [91](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L91)   | `<Link className="brand" href={"/" + locale}>`                                  | Cabeçalho e marca      | Tailwind e Link                               |
-| [95](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L95)   | `<nav>{links}</nav>`                                                            | Rotas públicas         | NavigationMenu e NavigationMenuLink           |
-| [96](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L96)   | `<div className="actions">`                                                     | Cabeçalho e marca      | Tailwind e Link                               |
-| [97](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L97)   | `<DropdownMenu>`                                                                | Idiomas                | Já usava DropdownMenu com RadioGroup e Button |
-| [98](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L98)   | `<DropdownMenuTrigger asChild>`                                                 | Idiomas                | Já usava DropdownMenu com RadioGroup e Button |
-| [99](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L99)   | `<Button variant="ghost" className="language" aria-label={t("language")}>`      | Idiomas                | Já usava DropdownMenu com RadioGroup e Button |
-| [105](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L105) | `<DropdownMenuContent align="end">`                                             | Idiomas                | Já usava DropdownMenu com RadioGroup e Button |
-| [106](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L106) | `<DropdownMenuRadioGroup`                                                       | Idiomas                | Já usava DropdownMenu com RadioGroup e Button |
-| [115](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L115) | `<DropdownMenuRadioItem key={key} value={key}>`                                 | Idiomas                | Já usava DropdownMenu com RadioGroup e Button |
-| [122](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L122) | `<Button className="btn login" variant="secondary" asChild>`                    | Painel ou demonstração | Já usava Button asChild                       |
-| [124](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L124) | `<Link href={"/" + locale + "/demo"}>{t("demo")}</Link>`                        | Painel ou demonstração | Já usava Button asChild                       |
-| [126](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L126) | `<Link href={"/" + locale + "/dashboard"}>`                                     | Painel ou demonstração | Já usava Button asChild                       |
-| [132](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L132) | `<Sheet>`                                                                       | Menu móvel             | Já usava Sheet e Button                       |
-| [133](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L133) | `<SheetTrigger asChild>`                                                        | Menu móvel             | Já usava Sheet e Button                       |
-| [134](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L134) | `<Button className="mobile" variant="ghost" size="icon" aria-label={t("menu")…` | Menu móvel             | Já usava Sheet e Button                       |
-| [138](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L138) | `<SheetContent closeLabel={t("close")} aria-describedby={undefined}>`           | Menu móvel             | Já usava Sheet e Button                       |
-| [139](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L139) | `<SheetTitle>{t("menu")}</SheetTitle>`                                          | Menu móvel             | Já usava Sheet e Button                       |
-| [141](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L141) | `<SheetClose key={link.key} asChild>`                                           | Menu móvel             | Já usava Sheet e Button                       |
+| Linha                                                                                            | Trecho original                                                                 | Uso               | Componente ou ação                            |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | ----------------- | --------------------------------------------- |
+| [60](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L60)   | `<Button`                                                                       | Acesso e saída    | Já usava Button                               |
+| [72](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L72)   | `<p role="alert" className="notice">`                                           | Falha de acesso   | Alert                                         |
+| [84](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L84)   | `<Link key={key} href={"/" + locale + "/" + (key === "features" ? "#features"…` | Rotas públicas    | NavigationMenu e NavigationMenuLink           |
+| [89](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L89)   | `<header>`                                                                      | Cabeçalho e marca | Tailwind e Link                               |
+| [90](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L90)   | `<div className="wrap bar">`                                                    | Cabeçalho e marca | Tailwind e Link                               |
+| [91](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L91)   | `<Link className="brand" href={"/" + locale}>`                                  | Cabeçalho e marca | Tailwind e Link                               |
+| [95](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L95)   | `<nav>{links}</nav>`                                                            | Rotas públicas    | NavigationMenu e NavigationMenuLink           |
+| [96](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L96)   | `<div className="actions">`                                                     | Cabeçalho e marca | Tailwind e Link                               |
+| [97](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L97)   | `<DropdownMenu>`                                                                | Idiomas           | Já usava DropdownMenu com RadioGroup e Button |
+| [98](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L98)   | `<DropdownMenuTrigger asChild>`                                                 | Idiomas           | Já usava DropdownMenu com RadioGroup e Button |
+| [99](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L99)   | `<Button variant="ghost" className="language" aria-label={t("language")}>`      | Idiomas           | Já usava DropdownMenu com RadioGroup e Button |
+| [105](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L105) | `<DropdownMenuContent align="end">`                                             | Idiomas           | Já usava DropdownMenu com RadioGroup e Button |
+| [106](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L106) | `<DropdownMenuRadioGroup`                                                       | Idiomas           | Já usava DropdownMenu com RadioGroup e Button |
+| [115](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L115) | `<DropdownMenuRadioItem key={key} value={key}>`                                 | Idiomas           | Já usava DropdownMenu com RadioGroup e Button |
+| [122](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L122) | `<Button className="btn login" variant="secondary" asChild>`                    | Painel            | Já usava Button asChild                       |
+| [126](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L126) | `<Link href={"/" + locale + "/dashboard"}>`                                     | Painel            | Já usava Button asChild                       |
+| [132](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L132) | `<Sheet>`                                                                       | Menu móvel        | Já usava Sheet e Button                       |
+| [133](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L133) | `<SheetTrigger asChild>`                                                        | Menu móvel        | Já usava Sheet e Button                       |
+| [134](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L134) | `<Button className="mobile" variant="ghost" size="icon" aria-label={t("menu")…` | Menu móvel        | Já usava Sheet e Button                       |
+| [138](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L138) | `<SheetContent closeLabel={t("close")} aria-describedby={undefined}>`           | Menu móvel        | Já usava Sheet e Button                       |
+| [139](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L139) | `<SheetTitle>{t("menu")}</SheetTitle>`                                          | Menu móvel        | Já usava Sheet e Button                       |
+| [141](https://github.com/FernaandoJr/fernn/blob/ba4dc5c/apps/web/components/navigation.tsx#L141) | `<SheetClose key={link.key} asChild>`                                           | Menu móvel        | Já usava Sheet e Button                       |
 
 ## `components/player.tsx`
 

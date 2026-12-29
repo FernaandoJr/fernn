@@ -144,20 +144,18 @@ export function Navigation() {
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button
-            className="rounded-xl border border-white/15 nav:h-10 nav:px-4"
-            variant="secondary"
-            asChild
-          >
-            {path.endsWith("/dashboard") ? (
-              <Link href={"/" + locale + "/demo"}>{t("demo")}</Link>
-            ) : (
+          {!path.endsWith("/dashboard") && (
+            <Button
+              className="rounded-xl border border-white/15 nav:h-10 nav:px-4"
+              variant="secondary"
+              asChild
+            >
               <Link href={"/" + locale + "/dashboard"}>
                 {t("login")}
                 <ArrowUpRight size={17} />
               </Link>
-            )}
-          </Button>
+            </Button>
+          )}
           <Sheet>
             <SheetTrigger asChild>
               <Button className="nav:hidden" variant="ghost" size="icon" aria-label={t("menu")}>

@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { CompactEncrypt, importSPKI } from "jose";
 import { createHash, randomUUID } from "node:crypto";
 import { mediaEnvelope } from "@fernn/contract";
-import { sample } from "../lib/demo";
+import { dashboardData } from "./fixtures/dashboard";
+import { AxeBuilder } from "@axe-core/playwright";
 import pt from "../messages/pt-BR/common.json" with { type: "json" };
 
 const local = "postgresql://fernn_test:test_only@127.0.0.1:5432/fernn_test";
@@ -16,6 +17,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
   baseURL,
 }) => {
   test.skip(process.env.CI !== "true" || !!process.env.TEST_WEB_URL, "Isolated CI only");
+  test.setTimeout(60000);
   expect(baseURL).toBe(origin);
   if (process.env.WEB_DATABASE_URL !== local) throw Error("Expected disposable PostgreSQL");
   const pool = new Pool({ connectionString: local });
@@ -36,8 +38,8 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       await route.fulfill({ status: 302, headers: { location: callback.href } });
     });
     const respond = async (admin: boolean) => {
-      const data = sample();
-      data.server.id = installed;
+      const data = dashboardData();
+
       if (!admin) delete data.admin;
       await expect
         .poll(async () => {
@@ -49,6 +51,23 @@ test("Discord callback, server filtering, permission loss and logout in the pack
         })
         .toEqual([{ actor: "234567890123456789", guild: installed, action: { kind: "read" } }]);
     };
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.addInitScript(() => {
+      const shifts: number[] = [];
+      Object.assign(window, { shifts });
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) {
+          if (
+            "hadRecentInput" in e &&
+            !e.hadRecentInput &&
+            "value" in e &&
+            typeof e.value === "number"
+          )
+            shifts.push(e.value);
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+
     await page.goto("/pt-BR/dashboard");
     await page.locator("main").getByRole("button", { name: pt.login }).click();
     const selector = page.getByRole("combobox", { name: pt.server });
@@ -57,6 +76,135 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await expect(page.getByRole("option")).toHaveText(["Installed", "Invite only"]);
     await page.keyboard.press("Escape");
     await respond(true);
+    await test.step("Mobile chart stability, accessibility and resource size", async () => {
+      await page.waitForLoadState("networkidle");
+      await expect(page.locator('[data-slot="chart"] svg').first()).toBeVisible();
+      const cls = await page.evaluate(() =>
+        (window as Window & typeof globalThis & { shifts: number[] }).shifts.reduce(
+          (a, b) => a + b,
+          0,
+        ),
+      );
+      expect(cls).toBeLessThan(0.1);
+      const result = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      expect(result.violations.map((v) => v.id)).toEqual([]);
+      const bytes = await page.evaluate(() =>
+        performance
+          .getEntriesByType("resource")
+          .reduce((n, e) => n + (e as PerformanceResourceTiming).transferSize, 0),
+      );
+      expect(bytes).toBeLessThan(1600000);
+    });
+    const replyTo = async (expected: object, data = dashboardData()) => {
+      await expect
+        .poll(
+          async () =>
+            (
+              await pool.query<{ action: unknown }>(
+                "UPDATE bridge.requests SET response=$1 WHERE response IS NULL RETURNING action",
+                [{ ok: true, data }],
+              )
+            ).rows,
+        )
+        .toEqual([{ action: expected }]);
+    };
+    await test.step("Mobile sections, attachment removal and reaction source", async () => {
+      await expect(page.getByTestId("dashboard-section")).toBeVisible();
+      for (const button of await page.locator("aside button").all()) {
+        await button.click();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+          375,
+        );
+      }
+      await page.getByRole("button", { name: "Boas-vindas" }).click();
+      const image = page.getByLabel(pt.image);
+      await image.setInputFiles({
+        name: "invalid.png",
+        mimeType: "image/png",
+        buffer: Buffer.alloc(511),
+      });
+      await expect(page.getByText(pt.invalidImage)).toBeVisible();
+      await image.setInputFiles("public/vale.webp");
+      const preview = page.getByRole("img", { name: pt.preview });
+      await expect(preview).toHaveAttribute("src", /^blob:/);
+      await expect
+        .poll(() => preview.evaluate((el: HTMLImageElement) => el.naturalWidth))
+        .toBeGreaterThan(0);
+      await page.getByRole("button", { name: pt.remove }).click();
+      await expect(preview).toHaveCount(0);
+      await page.locator("textarea").fill("Olá, {user}!");
+      await expect(page.getByTestId("greeting-preview")).toContainText("Olá, @Luna!");
+
+      const updated = dashboardData();
+      const welcome = updated.admin!.settings.welcome;
+      welcome.text = "Olá, {user}!";
+      const request = { ...welcome, image: null };
+      welcome.revision++;
+      await page.getByRole("button", { name: pt.save }).click();
+      await replyTo(request, updated);
+      await expect(page.getByRole("status")).toHaveText(pt.saved);
+      await page.getByRole("button", { name: "Cargos por reação" }).click();
+      await page.getByRole("combobox", { name: "Origem da mensagem" }).click();
+      await page.getByRole("option", { name: "Mensagem existente" }).click();
+      await expect(page.getByLabel("ID da mensagem existente")).toBeVisible();
+      await expect(page.getByLabel("Título da nova mensagem")).toHaveCount(0);
+    });
+    await test.step("Review and cancel before confirming moderation", async () => {
+      await page.getByRole("button", { name: "Moderação", exact: true }).click();
+      const reason = page.getByLabel("Motivo");
+      const target = page.getByLabel("ID do membro");
+      const controlWidth = await page
+        .getByRole("combobox", { name: "Ação" })
+        .evaluate((el) => el.getBoundingClientRect().width);
+      for (const input of [reason, target]) {
+        expect(await input.evaluate((el) => el.getBoundingClientRect().width)).toBe(controlWidth);
+      }
+      await target.fill("123456789012345678");
+      await page.getByLabel("Motivo").fill("Test");
+      await page.getByRole("button", { name: "Revisar ação" }).click();
+      await page.getByRole("button", { name: "Cancelar" }).click();
+      await expect(page.getByLabel("Motivo")).toHaveValue("Test");
+      await page.getByRole("button", { name: "Revisar ação" }).click();
+      await page.getByRole("button", { name: "Confirmar ação" }).click();
+
+      await replyTo({
+        kind: "moderate",
+        target: "123456789012345678",
+        reason: "Test",
+        operation: "warn",
+        minutes: 10,
+        confirmed: true,
+      });
+      await expect(page.getByRole("status")).toHaveText(pt.moderationDone);
+    });
+    await test.step("Rank theme and color returned by the bot", async () => {
+      await page.getByRole("button", { name: "Cartão de rank" }).click();
+      await page.getByRole("combobox", { name: "Tema" }).click();
+      await page.getByRole("option", { name: "Lagoa" }).click();
+      await page.getByLabel("Cor de destaque").fill("#ff1122");
+      await expect(page.locator('[data-slot="progress-indicator"]')).toHaveCSS(
+        "background-color",
+        "rgb(255, 17, 34)",
+      );
+      await page.getByRole("button", { name: "Salvar alterações" }).click();
+
+      const updated = dashboardData();
+      const card = updated.personal.card;
+      card.accent = "#ff1122";
+      card.theme = "lagoon";
+      const request = { ...card };
+      card.revision++;
+      await replyTo(request, updated);
+      await expect(page.getByRole("status")).toHaveText(pt.saved);
+      await page.getByRole("button", { name: "Meu perfil" }).click();
+      await expect(page.locator('[data-slot="progress-indicator"]')).toHaveCSS(
+        "background-color",
+        "rgb(255, 17, 34)",
+      );
+    });
+    await page.setViewportSize({ width: 1280, height: 800 });
     const mediaId = randomUUID();
     const answerMedia = async (operation: string, result: object) => {
       await expect
@@ -112,22 +260,12 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await answerMedia("upload", { id: mediaId, token: "one-use" });
     await answerMedia("status", { ready: true });
     expect(sent).toBe(1);
-    const data = sample();
-    data.server.id = installed;
+    const data = dashboardData();
+
     data.media = { welcome: true };
     const action = { ...data.admin!.settings.welcome, image: mediaId };
     data.admin!.settings.welcome.revision = 2;
-    await expect
-      .poll(
-        async () =>
-          (
-            await pool.query<{ action: unknown }>(
-              "UPDATE bridge.requests SET response=$1 WHERE response IS NULL RETURNING action",
-              [{ ok: true, data }],
-            )
-          ).rows,
-      )
-      .toEqual([{ action }]);
+    await replyTo(action, data);
     const preview = page.waitForResponse(
       (r) => r.url().includes("/api/media/") && r.request().method() === "GET",
     );

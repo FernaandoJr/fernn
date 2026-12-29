@@ -22,6 +22,23 @@ for (const [locale, label] of [
     expect(errors).toEqual([]);
   });
 }
+test("Fernn uses the same image in navigation, welcome preview, footer and tab", async ({
+  page,
+}) => {
+  await page.goto("/pt-BR");
+  const icon = page.locator('link[rel="icon"]');
+  await expect(icon).toHaveAttribute("href", "/fernn.webp");
+  await page.getByRole("tab", { name: "Boas-vindas" }).click();
+  for (const region of ["banner", "tabpanel", "contentinfo"] as const) {
+    const image = page.getByRole(region).locator('img[alt=""]');
+    await expect(image).toBeVisible();
+    await expect(image).toHaveAttribute("src", "/fernn.webp");
+    await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(370);
+  }
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "Fernn", exact: true }),
+  ).toHaveAttribute("href", "/pt-BR");
+});
 test("accessibility and page weight", async ({ page }) => {
   for (const route of ["/pt-BR", "/pt-BR/demo", "/pt-BR/commands"]) {
     await page.goto(route);

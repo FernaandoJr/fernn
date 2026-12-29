@@ -1,4 +1,5 @@
 "use client";
+import { BrandIcon } from "./brand";
 import { Alert, AlertDescription } from "./ui/alert";
 import {
   NavigationMenu,
@@ -99,7 +100,7 @@ export function Navigation() {
           className="flex items-center gap-1.5 text-2xl font-bold tracking-tight nav:gap-2.5 nav:text-3xl"
           href={"/" + locale}
         >
-          <span className="size-8 bg-[url('/fox.svg')] bg-contain bg-center bg-no-repeat nav:size-9" />
+          <BrandIcon className="size-10 nav:size-12" />
           {t("branding")}
         </Link>
         <NavigationMenu className="hidden nav:flex" viewport={false}>

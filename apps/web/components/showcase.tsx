@@ -1,4 +1,5 @@
 "use client";
+import { BrandIcon } from "./brand";
 import { Button } from "./ui/button";
 import { Progress } from "./ui/progress";
 import { useTranslations, useLocale } from "next-intl";
@@ -73,7 +74,10 @@ export function Showcase() {
                   </>
                 ) : active === "welcome" ? (
                   <>
-                    <b>✦ {t("branding")}</b>
+                    <b className="flex items-center gap-2">
+                      <BrandIcon />
+                      {t("branding")}
+                    </b>
                     <p>{t("greet")}</p>
                   </>
                 ) : active === "roles" ? (

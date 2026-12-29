@@ -8,6 +8,11 @@ for (const [locale, label] of [
   test(locale + " navigation and catalog", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
+    const privateCalls: string[] = [];
+    page.on("request", (req) => {
+      if (/^\/api\/(?:dashboard|identity|media|auth)/.test(new URL(req.url()).pathname))
+        privateCalls.push(req.method());
+    });
     const response = await page.goto("/" + locale);
     expect(response?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(label);
@@ -25,6 +30,16 @@ for (const [locale, label] of [
     await expect(page.getByRole("listitem").locator("b")).toHaveCount(1);
     await page.getByRole("textbox").fill("xyzzy");
     await expect(page.getByRole("listitem").locator("b")).toHaveCount(0);
+    for (const route of ["guides", "changes", "privacy", "status", "dashboard"]) {
+      const response = await page.goto("/" + locale + "/" + route);
+      expect(response?.status()).toBe(200);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.locator('[data-slot="sidebar"]')).toHaveCount(0);
+      await expect(page.getByRole("contentinfo")).toHaveCount(route === "dashboard" ? 0 : 1);
+    }
+    await page.getByRole("main").getByRole("link", { name: "Fernn", exact: true }).click();
+    await expect(page).toHaveURL(new RegExp("/" + locale + "$"));
+    expect(privateCalls).toEqual([]);
     expect(errors).toEqual([]);
   });
 }

@@ -1,14 +1,33 @@
 "use client";
 import { LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useAuthAction } from "@/features/auth/use-auth";
+import { useDiscordLogin, useLogout } from "@/features/auth/use-auth";
 import { Discord } from "./discord";
 import { Alert, AlertDescription } from "./ui/alert";
 import { Button } from "./ui/button";
 import { DropdownMenuItem } from "./ui/dropdown-menu";
 export function Login({ logout = false, menu = false }: { logout?: boolean; menu?: boolean }) {
+  return logout ? <Logout menu={menu} /> : <SignIn />;
+}
+function Logout({ menu }: { menu: boolean }) {
+  const action = useLogout();
+  return <AuthButton logout menu={menu} action={action} />;
+}
+function SignIn() {
+  const action = useDiscordLogin();
+  return <AuthButton action={action} />;
+}
+function AuthButton({
+  logout = false,
+  menu = false,
+  action,
+}: {
+  logout?: boolean;
+  menu?: boolean;
+  action: ReturnType<typeof useDiscordLogin>;
+}) {
   const t = useTranslations();
-  const { mutate: enter, isPending, isError } = useAuthAction(logout);
+  const { mutate: enter, isPending, isError } = action;
   return (
     <>
       {menu ? (

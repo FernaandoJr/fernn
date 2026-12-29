@@ -28,13 +28,14 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       CREATE TABLE bridge.requests(id uuid PRIMARY KEY, actor text, guild text, action jsonb, created timestamptz DEFAULT now(), response jsonb);
     `);
     await pool.query("INSERT INTO bridge.heartbeat(guilds) VALUES ($1)", [[installed]]);
+    let alternate = false;
     await page.route("https://discord.com/**", async (route) => {
       const url = new URL(route.request().url());
       expect(url.pathname).toMatch(/^\/(api\/)?oauth2\/authorize$/);
       const callback = new URL(url.searchParams.get("redirect_uri")!);
       expect(callback.href).toBe(origin + "/api/auth/callback/discord");
       callback.searchParams.set("state", url.searchParams.get("state")!);
-      callback.searchParams.set("code", "ci-discord-consent");
+      callback.searchParams.set("code", alternate ? "ci-second-account" : "ci-discord-consent");
       await route.fulfill({ status: 302, headers: { location: callback.href } });
     });
     const requests: string[] = [];
@@ -487,6 +488,49 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     });
     expect(after.status()).toBe(401);
     expect((await pool.query("SELECT id FROM web.session")).rowCount).toBe(0);
+    await test.step("A second login, failed logout and history restoration cannot reveal the previous account", async () => {
+      alternate = true;
+      await pool.query("UPDATE bridge.heartbeat SET seen=now()");
+      await page.goto("/pt-BR/dashboard");
+      await page.getByRole("button", { name: pt.discordLogin }).click();
+      const other = dashboardData();
+      other.player.id = "734567890123456789";
+      other.player.name = "Other test";
+      delete other.admin;
+      other.ranking = [];
+      async function answer() {
+        await expect
+          .poll(async () => {
+            const rows = await pool.query<{ actor: string; action: unknown }>(
+              "UPDATE bridge.requests SET response=$1 WHERE response IS NULL RETURNING actor,action",
+              [{ ok: true, data: other }],
+            );
+            return rows.rows;
+          })
+          .toEqual([{ actor: other.player.id, action: { kind: "read" } }]);
+      }
+      await answer();
+      await page.getByRole("button", { name: pt.profile, exact: true }).click();
+      await expect(page.locator("main")).toContainText(other.player.name);
+      await expect(page.getByRole("button", { name: pt.welcome, exact: true })).toHaveCount(0);
+      await page.route(
+        "**/api/auth/sign-out",
+        (route) => route.fulfill({ status: 503, json: {} }),
+        { times: 1 },
+      );
+      await page.getByRole("button", { name: pt.accountMenu }).click();
+      await page.getByRole("menuitem", { name: pt.logout }).click();
+      await answer();
+      await expect(page.locator("main")).toContainText(other.player.name);
+      await expect(page.locator("main")).not.toContainText("Luna");
+      await page.getByRole("button", { name: pt.accountMenu }).click();
+      await page.getByRole("menuitem", { name: pt.logout }).click();
+      await expect(page).toHaveURL(origin + "/pt-BR");
+      await page.goBack();
+      await expect(page.getByRole("button", { name: pt.discordLogin })).toBeVisible();
+      await expect(page.getByTestId("dashboard-section")).toHaveCount(0);
+      expect((await pool.query("SELECT id FROM web.session")).rowCount).toBe(0);
+    });
   } finally {
     await pool.end();
   }

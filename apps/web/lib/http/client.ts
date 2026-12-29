@@ -7,6 +7,14 @@ const internal = axios.create({
   timeout: 20_000,
   headers: { Accept: "application/json", "Content-Type": "application/json" },
 });
+export async function currentActor(signal: AbortSignal): Promise<unknown> {
+  try {
+    const response = await internal.get<unknown>("identity", { signal, timeout: 6500 });
+    return response.data;
+  } catch (error) {
+    throw apiError(error);
+  }
+}
 type Endpoint = `dashboard/${string}` | `media/${string}` | "auth/sign-in/social" | "auth/sign-out";
 export async function postJSON(
   path: Endpoint,

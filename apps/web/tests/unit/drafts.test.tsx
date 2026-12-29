@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, it, expect, vi } from "vitest";
+import { beforeEach, afterEach, describe, it, expect, vi } from "vitest";
 import {
   act,
   renderHook,
@@ -76,6 +76,86 @@ describe("scope", () => {
     expect(a.getState().drafts.b).toBeUndefined();
     drop();
     expect(a.getState().drafts).toEqual({});
+  });
+});
+describe("domain controls", () => {
+  beforeEach(() =>
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    ),
+  );
+  afterEach(() => vi.unstubAllGlobals());
+  const settings = { ...data.personal, ...data.admin!.settings };
+  it.each(Object.values(settings).map((row) => [row.kind, row] as const))(
+    "mounts %s without a spurious save",
+    (_, initial) => {
+      const save = vi.fn();
+      render(<Editor initial={initial} save={save} data={data} />, { wrapper });
+      expect(screen.queryByText(pt.unsaved)).toBeNull();
+      expect(save).not.toHaveBeenCalled();
+    },
+  );
+  it("checks the level range, explains a field error and accepts a valid value", async () => {
+    const save = vi.fn().mockResolvedValue({ ok: true, data });
+    render(<Editor initial={settings.levels} save={save} data={data} />, { wrapper });
+    const voice = screen.getByLabelText(pt.voiceXp);
+    fireEvent.change(voice, { target: { value: "31" } });
+    fireEvent.click(screen.getByText(pt.save));
+    expect(await screen.findByRole("alert")).toBeDefined();
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.change(voice, { target: { value: "4" } });
+    fireEvent.click(screen.getByText(pt.save));
+    await waitFor(() => expect(save).toHaveBeenCalledWith({ ...settings.levels, voice: 4 }));
+  });
+  it("keeps humans, bots and selectable roles independent", async () => {
+    const save = vi.fn().mockResolvedValue({ ok: true, data });
+    render(<Editor initial={settings.roles} save={save} data={data} />, { wrapper });
+    const roles = data.admin!.roles;
+    const controls = screen.getAllByRole("checkbox");
+    for (const i of [0, 4, 8]) fireEvent.click(controls[i]!);
+    fireEvent.click(screen.getByText(pt.save));
+    await waitFor(() =>
+      expect(save).toHaveBeenCalledWith({
+        ...settings.roles,
+        humans: [roles[0]!.id],
+        bots: [roles[1]!.id],
+        selectable: [roles[2]!.id],
+      }),
+    );
+  });
+  it("keeps a rejected reaction editable", async () => {
+    const save = vi.fn();
+    render(<Editor initial={settings.reaction} save={save} data={data} />, { wrapper });
+    fireEvent.change(screen.getByLabelText(pt.title), { target: { value: "New" } });
+    fireEvent.click(screen.getByText(pt.newReaction));
+    expect(await screen.findByText(pt.invalid)).toBeDefined();
+    expect(save).not.toHaveBeenCalled();
+  });
+  it("drops local URLs when leaving a greeting with an unsaved GIF", async () => {
+    const revoked = vi.fn();
+    vi.stubGlobal(
+      "URL",
+      class extends URL {
+        static override createObjectURL = vi.fn(() => "blob:local");
+        static override revokeObjectURL = revoked;
+      },
+    );
+    try {
+      const save = vi.fn();
+      const { unmount } = render(<Editor initial={first} save={save} data={data} />, { wrapper });
+      const file = new File([new Uint8Array(1200)], "test.gif", { type: "image/gif" });
+      fireEvent.change(screen.getByLabelText(pt.image), { target: { files: [file] } });
+      expect(await screen.findByRole("img")).toBeDefined();
+      unmount();
+      expect(revoked).toHaveBeenCalledWith("blob:local");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 describe("settings", () => {

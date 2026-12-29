@@ -4,14 +4,15 @@ import { useLocale } from "next-intl";
 import { useEffect } from "react";
 import { z } from "zod";
 import { measure } from "@/lib/http/metrics";
-import { postJSON } from "@/lib/http/client";
+import { snowflake } from "@fernn/contract";
+import { currentActor, postJSON } from "@/lib/http/client";
 import { ApiError } from "@/lib/http/errors";
 const logoutEvent = "fernn:logout";
 function protect() {
   document.documentElement.inert = true;
   document.documentElement.style.visibility = "hidden";
 }
-export function useSessionGuard() {
+export function useCurrentUser(actorId: string) {
   const client = useQueryClient();
   useEffect(() => {
     const channel =
@@ -27,14 +28,55 @@ export function useSessionGuard() {
     channel?.addEventListener("message", (event: MessageEvent<unknown>) => {
       if (event.data === "logout" && !document.documentElement.inert) close();
     });
+    let pending: AbortController | undefined;
+    const root = document.documentElement;
+    function verify() {
+      pending?.abort();
+      if (root.inert) return;
+      root.style.visibility = "hidden";
+      if (document.hidden) return;
+      const task = new AbortController();
+      pending = task;
+      void client
+        .fetchQuery({
+          queryKey: ["identity", actorId],
+          gcTime: 0,
+          staleTime: 0,
+          retry: false,
+          networkMode: "always",
+          queryFn: async ({ signal }) => {
+            const data = await currentActor(AbortSignal.any([signal, task.signal]));
+            return z.object({ actor: snowflake }).parse(data).actor;
+          },
+        })
+        .then((id) => {
+          if (task.signal.aborted || root.inert) return;
+          if (id !== actorId) close();
+          else root.style.visibility = "";
+        })
+        .catch(() => {
+          if (!task.signal.aborted && !root.inert) close();
+        });
+    }
+    document.addEventListener("visibilitychange", verify);
     window.addEventListener("pageshow", restore);
     return () => {
+      pending?.abort();
+      document.removeEventListener("visibilitychange", verify);
+      if (!root.inert) root.style.visibility = "";
       channel?.close();
       window.removeEventListener("pageshow", restore);
     };
-  }, [client]);
+  }, [client, actorId]);
+  return actorId;
 }
-export function useAuthAction(logout: boolean) {
+export function useDiscordLogin() {
+  return useAuthAction(false);
+}
+export function useLogout() {
+  return useAuthAction(true);
+}
+function useAuthAction(logout: boolean) {
   const locale = useLocale();
   const client = useQueryClient();
   return useMutation({

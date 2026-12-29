@@ -148,6 +148,46 @@ it("respects Retry-After for manual refresh and writes without discarding the pr
   expect(result.current.query.data).toEqual(data);
   expect(send).toHaveBeenCalledTimes(1);
 });
+it("reconciles one timed-out configuration through a read, never a second write", async () => {
+  const { result, client } = setup();
+  send
+    .mockRejectedValueOnce(new ApiError("timeout"))
+    .mockResolvedValueOnce({ ok: true, data: next });
+  await act(async () => {
+    expect(await result.current.action.save(card)).toEqual({ ok: false, error: "unavailable" });
+  });
+  expect(send.mock.calls.map((row) => row[1])).toEqual([card, { kind: "read" }]);
+  expect(client.getQueryData(key)).toEqual(next);
+  expect(await result.current.action.save(card)).toEqual({ ok: false, error: "conflict" });
+  expect(send).toHaveBeenCalledTimes(2);
+});
+it("blocks writes after losing a reaction response until a successful read", async () => {
+  const { result } = setup();
+  const reaction = {
+    ...data.admin!.settings.reaction,
+    emoji: "💜",
+    title: "Group",
+    role: data.admin!.roles[0]!.id,
+    channel: data.admin!.channels[0]!.id,
+  };
+  send.mockRejectedValue(new ApiError("network"));
+  await act(async () => {
+    await result.current.action.save(reaction);
+  });
+  expect(await result.current.action.save(reaction)).toEqual({ ok: false, error: "conflict" });
+  expect(send.mock.calls.filter((row) => row[1] === reaction)).toHaveLength(1);
+});
+it("prevents a stale revision from another administrator replacing a current setting", async () => {
+  const { result, client } = setup();
+  const latest = dashboardData();
+  latest.admin!.settings.welcome.revision = 8;
+  client.setQueryData(key, latest);
+  expect(await result.current.action.save(data.admin!.settings.welcome)).toEqual({
+    ok: false,
+    error: "conflict",
+  });
+  expect(send).not.toHaveBeenCalled();
+});
 it("does not queue an offline write", async () => {
   const { result } = setup();
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);

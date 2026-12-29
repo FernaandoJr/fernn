@@ -12,6 +12,7 @@ if (
   throw Error("Expected isolated CI environment");
 
 const token = randomBytes(32).toString("hex");
+const alternate = randomBytes(32).toString("hex");
 const network = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : String(input));
@@ -22,20 +23,23 @@ globalThis.fetch = async (input, init) => {
   const path = decodeURIComponent(url.pathname);
   if (path === "/api/oauth2/token") {
     const form = new URLSearchParams(await request.text());
-    if (form.get("code") !== "ci-discord-consent") return new Response(null, { status: 400 });
+    const second = form.get("code") === "ci-second-account";
+    if (!second && form.get("code") !== "ci-discord-consent")
+      return new Response(null, { status: 400 });
     return Response.json({
-      access_token: token,
+      access_token: second ? alternate : token,
       token_type: "Bearer",
       scope: "identify guilds",
       expires_in: 3600,
     });
   }
-  if (request.headers.get("authorization") !== "Bearer " + token)
+  const second = request.headers.get("authorization") === "Bearer " + alternate;
+  if (!second && request.headers.get("authorization") !== "Bearer " + token)
     return new Response(null, { status: 401 });
   if (path === "/api/users/@me")
     return Response.json({
-      id: "234567890123456789",
-      username: "Fernn Test",
+      id: second ? "734567890123456789" : "234567890123456789",
+      username: second ? "Other test" : "Fernn Test",
       avatar: null,
       discriminator: "0",
       verified: false,

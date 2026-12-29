@@ -3,7 +3,7 @@ import { useDashboardNavigation } from "@/features/dashboard/navigation";
 import { useDashboard } from "@/features/dashboard/use-dashboard";
 import { DashboardStoreProvider } from "@/stores/dashboard";
 import { PreferencesProvider } from "@/stores/preferences";
-import { useSessionGuard } from "@/features/auth/use-auth";
+import { useCurrentUser } from "@/features/auth/use-auth";
 import { asFailure } from "@/lib/http/errors";
 import { SectionContent } from "@/features/dashboard/section-content";
 import { useGuildPermissions } from "@/features/dashboard/selectors";
@@ -20,10 +20,10 @@ import { invite } from "../lib/invite";
 
 type Props = { guilds: Server[]; account: Account; defaultOpen: boolean };
 export function Dashboard({ guilds, account, defaultOpen }: Props) {
-  useSessionGuard();
+  const actor = useCurrentUser(account.id);
 
   return (
-    <DashboardStoreProvider key={account.id}>
+    <DashboardStoreProvider key={actor}>
       <PreferencesProvider>
         <SidebarProvider
           defaultOpen={defaultOpen}

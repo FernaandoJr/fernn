@@ -2,6 +2,9 @@ import { test, expect } from "@playwright/test";
 test("session boundary and Discord scopes", async ({ request, baseURL }) => {
   if (!baseURL) throw Error("Missing Playwright baseURL");
   const origin = new URL(baseURL).origin;
+  const identity = await request.get("/api/identity");
+  expect(identity.status()).toBe(401);
+  expect(identity.headers()["cache-control"]).toContain("no-store");
   const api = "/api/dashboard/123456789012345678";
   expect((await request.post(api, { headers: { origin }, data: { kind: "read" } })).status()).toBe(
     401,

@@ -4,7 +4,7 @@
 
 **Objetivo.** Navegar pelas 18 seções sem repetir leituras, editar sem perder trabalho e enxergar imediatamente o que foi enviado, confirmado ou recusado. Cada usuário deve ver apenas os dados e rascunhos que pode acessar no servidor selecionado.
 
-**Estado.** Em execução. 83 de 144 tarefas verificadas. Consulte o [diário técnico](fernn-web-execucao.md) para conferir as evidências. O plano cobre o site público, a dashboard, o contrato e as mudanças necessárias na ponte e no bot. O único banco remoto do projeto é `fernn_dev`. Ensaios automatizados usam bancos descartáveis e provedores simulados.
+**Estado.** Em execução. 97 de 144 tarefas verificadas. Consulte o [diário técnico](fernn-web-execucao.md) para conferir as evidências. O plano cobre o site público, a dashboard, o contrato e as mudanças necessárias na ponte e no bot. O único banco remoto do projeto é `fernn_dev`. Ensaios automatizados usam bancos descartáveis e provedores simulados.
 
 ## Como executar
 
@@ -98,7 +98,7 @@
 - [x] Criar chaves tipadas e `queryOptions`. Uma leitura compartilhada usa `["dashboard", actorId, guildId, "snapshot"]`. Usar identidade validada no servidor e nunca incluir segredos.
 - [x] Passar o `signal` da query ao Axios. Interromper leituras obsoletas ao sair, trocar de conta ou mudar de servidor. Descartar respostas de uma sessão já encerrada.
 - [ ] Evitar duplicação entre temporizador, foco, reconexão e atualização manual. Manter um único responsável pelo polling do snapshot. Suspender atualizações periódicas em segundo plano.
-- [ ] Medir o consumo da ponte em várias abas. Adiar consultas não urgentes durante uploads ou limite de uso. Respeitar `Retry-After` quando fornecido.
+- [x] Medir o consumo da ponte em várias abas. Adiar consultas não urgentes durante uploads ou limite de uso. Respeitar `Retry-After` quando fornecido.
 - [x] Preservar `Cache-Control: no-store` nas rotas privadas. Manter o cache do TanStack somente em memória. Limpar dados restritos quando a autorização mudar.
 
 | Recurso                                                  | `staleTime` inicial    | `gcTime` inicial       | Quando consultar                                                                       |
@@ -114,13 +114,13 @@
 
 ## 05 Identidade e autorização
 
-- [ ] Criar `useCurrentUser`, `useDiscordLogin` e `useLogout`. Aproveitar os dados mínimos validados no servidor. Adicionar um contexto de sessão apenas se houver consumidores que precisem dele.
+- [x] Criar `useCurrentUser`, `useDiscordLogin` e `useLogout`. Aproveitar os dados mínimos validados no servidor. Adicionar um contexto de sessão apenas se houver consumidores que precisem dele.
 - [x] Preservar escopos `identify` e `guilds`, cookies seguros, validação de origem, tokens cifrados e retorno ao idioma correto. Restringir o redirecionamento de autorização à origem esperada do Discord.
 - [x] Diferenciar na API sessão ausente ou expirada de permissão negada. Hoje a dashboard usa `denied` também para sessão ausente. Testar compatibilidade na transição para 401 e 403.
 - [x] No logout, ocultar dados privados, cancelar leituras e impedir novas gravações. Confirmar a saída no Better Auth, limpar queries, mutations e stores e avisar as demais abas sem enviar dados pessoais.
 - [ ] Se a saída falhar, revalidar a sessão antes de voltar a exibir dados. Testar troca de conta no mesmo navegador, retorno pelo histórico e aba reativada.
 - [x] Manter autorização no bot a cada operação. Ao perder administração, remover consultas e rascunhos administrativos, fechar prévias privadas e recuperar apenas os dados ainda permitidos.
-- [ ] Tratar servidor sem bot, usuário sem servidor, Discord indisponível e bot fora do ar. Mostrar convite apenas para quem puder instalar a Fernn.
+- [x] Tratar servidor sem bot, usuário sem servidor, Discord indisponível e bot fora do ar. Mostrar convite apenas para quem puder instalar a Fernn.
 
 **Aceite.** A conta B nunca vê conteúdo da conta A. Acesso direto por URL ou chamada manual continua sujeito à autorização da API e do bot.
 
@@ -188,7 +188,7 @@
 - [x] Exibir barra de alterações apenas enquanto houver diferenças. Disponibilizar Salvar e Descartar com teclado, foco visível, feedback em região acessível e tradução.
 - [x] Atualizar campos intactos quando chegarem dados compatíveis. Manter as alterações locais e a revisão de origem. Se o mesmo campo for alterado remotamente, exibir comparação antes de reaplicar.
 - [x] Preservar edições feitas depois do clique em Salvar. Limpar somente a versão do rascunho que foi confirmada. Restaurar os valores mais recentes do servidor ao descartar.
-- [ ] Tratar conflito entre dois administradores e entre duas abas da mesma conta. Nunca avançar a revisão de um formulário sujo de forma silenciosa.
+- [x] Tratar conflito entre dois administradores e entre duas abas da mesma conta. Nunca avançar a revisão de um formulário sujo de forma silenciosa.
 
 **Aceite.** Digitar enquanto chega uma atualização automática ou manual preserva o texto, a seleção e o foco. Um conflito permite revisar diferenças sem perder a edição nem sobrescrever outra pessoa.
 
@@ -198,7 +198,7 @@
 - [x] Cancelar leituras antigas antes da gravação otimista. Impedir que uma consulta iniciada durante o envio substitua o resultado confirmado. Descartar respostas fora de ordem.
 - [x] Aplicar o snapshot validado com `setQueryData` de forma imutável somente na chave correspondente. Invalidar dados relacionados apenas quando a resposta não for suficiente.
 - [x] Coordenar salvamentos de configurações que usam a mesma revisão de servidor. Bloquear submissões conflitantes e revisar a versão antes do próximo envio. Tratar o cartão e o idioma conforme seus contratos próprios.
-- [ ] Impedir clique duplo. Desativar repetição automática de escrita e envio posterior ao reconectar. Verificar conectividade antes de aceitar uma ação administrativa e testar a queda durante o envio.
+- [x] Impedir clique duplo. Desativar repetição automática de escrita e envio posterior ao reconectar. Verificar conectividade antes de aceitar uma ação administrativa e testar a queda durante o envio.
 - [ ] Centralizar tradução de falhas e distinguir mensagens de campo, avisos de permissão e falha geral. Evitar que o interceptor, o hook e o componente produzam três avisos para o mesmo erro.
 
 | Resposta                | Reação da interface                                        | Política de repetição                                                                    |
@@ -230,7 +230,7 @@
 
 - [x] Preferir `useMutationState` quando a mudança provisória interessar à interface. Usar `onMutate` e cache compartilhado quando vários consumidores precisarem do mesmo valor provisório.
 - [x] Identificar cada alteração provisória. Em erro comprovado, reverter apenas os campos dela, preservando gravações posteriores e edições independentes.
-- [ ] Em resultado incerto, consultar o estado real antes de liberar uma repetição. Evitar tanto o sucesso antecipado quanto o falso aviso de falha.
+- [x] Em resultado incerto, consultar o estado real antes de liberar uma repetição. Evitar tanto o sucesso antecipado quanto o falso aviso de falha.
 - [ ] Testar duas respostas em ordem invertida, troca de servidor durante o envio, revogação de acesso e atualização da página com operação pendente.
 
 **Aceite.** A interface responde ao primeiro clique. Nenhuma ação externa aparece como concluída enquanto houver dúvida sobre o resultado.
@@ -240,12 +240,12 @@
 - [x] Extrair `useImagePreview`, `useImageUpload`, `useUploadStatus` e remoção de imagem. Preservar o fluxo do [guia de mídia](fernn-media.md) e a separação entre banner e imagem pessoal.
 - [x] Validar tipo, tamanho e prévia antes do envio. Manter a validação final no bot, incluindo limites de 512 bytes a 5 MiB, 32 milhões de pixels somados e 150 quadros.
 - [x] Criar intenção somente ao salvar. Manter a chave da Square Cloud exclusiva do bot. Usar o token efêmero apenas na chamada ao host permitido, sem cookies, referenciador ou redirecionamentos.
-- [ ] Validar as garantias do adaptador Axios no navegador com um redirecionamento simulado. Se o adaptador não preservá-las, manter um transporte específico encapsulado e testado.
+- [x] Validar as garantias do adaptador Axios no navegador com um redirecionamento simulado. Se o adaptador não preservá-las, manter um transporte específico encapsulado e testado.
 - [x] Mostrar progresso real quando disponível. Nos outros casos, indicar as fases de autorização, envio, processamento e confirmação sem inventar porcentagens.
 - [x] Substituir o laço manual por consulta limitada por intenção, finalidade, revisão, servidor e conta. Como ponto inicial, preservar até 12 consultas e prazo total de 60 s. Interromper ao concluir, falhar, cancelar ou expirar.
-- [ ] Contabilizar autorização, status, leitura de prévia e salvamento na ponte. Respeitar o limite de seis intenções por minuto por usuário ou servidor. Uma intenção expira em cinco minutos e o token de uso único dura até 120 s.
+- [x] Contabilizar autorização, status, leitura de prévia e salvamento na ponte. Respeitar o limite de seis intenções por minuto por usuário ou servidor. Uma intenção expira em cinco minutos e o token de uso único dura até 120 s.
 - [x] Confirmar vínculo só depois do processamento. Diferenciar omissão da imagem, substituição por UUID e remoção com `null`. Atualizar a URL da prévia com a revisão confirmada.
-- [ ] Revogar URLs locais, cancelar esperas e liberar referências a arquivos e tokens. Garantir que dados sensíveis não fiquem em variáveis de mutations, ferramentas de inspeção ou mensagens de erro após a operação.
+- [x] Revogar URLs locais, cancelar esperas e liberar referências a arquivos e tokens. Garantir que dados sensíveis não fiquem em variáveis de mutations, ferramentas de inspeção ou mensagens de erro após a operação.
 - [ ] Testar GIF animado em entrada e saída, primeiro quadro no cartão, arquivo adulterado, hash incorreto, token vencido, cancelamento e mesmo arquivo em dois usos. Conferir deduplicação e coleta sem remover vínculo ativo.
 
 **Aceite.** A imagem anterior permanece recuperável em caso de falha. Upload cancelado não deixa consultas rodando. Nenhum binário volta ao PostgreSQL e o GIF de saudação continua animado.
@@ -296,7 +296,7 @@ Cada linha é uma entrega verificável. Os identificadores entre parênteses sã
 - [ ] **Despedida (`farewell`)** · Validar saída voluntária, expulsão e banimento, inclusive seleção vazia, imagem e desativação.
 - [x] **Níveis e XP (`levels`)** · Preservar progressão, recompensas por nível, limites e permissões. Conferir que não foram introduzidos multiplicadores ou temporadas.
 - [x] **Cargos (`roles`)** · Separar membros humanos, bots e cargos selecionáveis. Recusar cargos que a Fernn não pode atribuir.
-- [ ] **Cargos por reação (`reaction`)** · Validar criação de mensagem da Fernn e vínculo a mensagem existente como fluxos separados. Testar emoji inválido e publicação sem resposta.
+- [x] **Cargos por reação (`reaction`)** · Validar criação de mensagem da Fernn e vínculo a mensagem existente como fluxos separados. Testar emoji inválido e publicação sem resposta.
 - [ ] **Salas de voz (`voice`)** · Selecionar canal gerador, desativar e simular canal removido durante a edição.
 - [ ] **Moderação (`moderation`)** · Verificar revisão, confirmação, histórico, operação incerta e deduplicação nos três tipos de ação.
 - [ ] **AutoMod (`protection`)** · Testar filtros, listas de palavras e domínios, modo de simulação, exclusão e exigências do canal privado.
@@ -309,9 +309,9 @@ Cada linha é uma entrega verificável. Os identificadores entre parênteses sã
 
 ## 17 Site público, acessibilidade e idiomas
 
-- [ ] Testar a landing, guias, comandos, novidades, privacidade, status, login e retorno ao site em `pt-BR`, `en-US` e `es-ES`. Preservar links existentes e a nova marca. Manter a demonstração removida.
-- [ ] Verificar que o site público continua independente da sidebar e que a página de login tem layout próprio. Conferir catálogo, busca local e ausência de requisições privadas desnecessárias.
-- [ ] Manter a página pública de status funcional quando o bot ou banco estiver indisponível. Verificar o corpo de `/api/health` inclusive com 503. Preservar a consulta independente do monitor de processo.
+- [x] Testar a landing, guias, comandos, novidades, privacidade, status, login e retorno ao site em `pt-BR`, `en-US` e `es-ES`. Preservar links existentes e a nova marca. Manter a demonstração removida.
+- [x] Verificar que o site público continua independente da sidebar e que a página de login tem layout próprio. Conferir catálogo, busca local e ausência de requisições privadas desnecessárias.
+- [x] Manter a página pública de status funcional quando o bot ou banco estiver indisponível. Verificar o corpo de `/api/health` inclusive com 503. Preservar a consulta independente do monitor de processo.
 - [ ] Conferir 320, 375, 800 e 1390 px, textos longos, zoom e rolagem. Verificar que menu recolhido sai da ordem de foco e da árvore de acessibilidade.
 - [ ] Rodar axe nas páginas públicas, login e painel autenticado, inclusive sidebar desktop. Fazer uma passagem manual por teclado e leitor de tela, registrando o que foi efetivamente verificado.
 
@@ -349,7 +349,7 @@ Medir com uma aba visível, sessão válida, respostas estáveis e relógio cont
 - [x] Usar uma instância nova de QueryClient e de cada store por teste. Isolar relógio, armazenamento, rede e sessão. Simular lentidão, respostas invertidas, timeout, 429 e perda de acesso sem atingir serviços reais.
 - [x] Testar contratos válidos e inválidos, chaves, seletores, expiração, cancelamento, revalidação, isolamento SSR e reset. Verificar que respostas inválidas não viram sucesso e que mensagens nunca expõem dados confidenciais.
 - [ ] Validar revisões, operação repetida, limites, permissões e vinculação de mídias em PostgreSQL descartável. Executar duas vezes a migração que deva ser repetível. Preservar privilégios mínimos do papel web.
-- [ ] Estender o [teste autenticado](../apps/web/tests/dashboard.spec.ts) com cenários independentes de navegação, edição, concorrência, moderação e mídia. Contar pedidos na rede e registros da ponte. Manter Discord e Blob simulados.
+- [x] Estender o [teste autenticado](../apps/web/tests/dashboard.spec.ts) com cenários independentes de navegação, edição, concorrência, moderação e mídia. Contar pedidos na rede e registros da ponte. Manter Discord e Blob simulados.
 - [ ] Testar React em modo estrito no desenvolvimento, pacote final da CI, armazenamento indisponível, hidratação, duas abas, troca rápida de conta e remoção de permissões.
 - [ ] Verificar que nenhum cenário da base foi excluído, enfraquecido ou ignorado para fazer a CI passar. Registrar testes dependentes de ambiente separadamente dos que passaram.
 - [ ] Revisar o diff por etapa, tipos, dependências, traduções, duplicação de código, acessibilidade, logs e fronteiras cliente/servidor. Reexecutar os cenários após cada correção.

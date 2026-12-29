@@ -30,12 +30,12 @@ function describe(item: Item): Command {
   };
 }
 writeFileSync(
-  new URL("../apps/web/lib/commands.json", import.meta.url),
+  new URL("../../web/lib/commands.json", import.meta.url),
   JSON.stringify(commands.payload.map(describe)) + "\n",
 );
 
 writeFileSync(
-  new URL("../apps/web/lib/audit-labels.json", import.meta.url),
+  new URL("../../web/lib/audit-labels.json", import.meta.url),
   JSON.stringify(
     Object.fromEntries(languages.map((locale) => [locale, auditLabels(locale)])),
     null,

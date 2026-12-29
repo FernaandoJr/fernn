@@ -1,6 +1,6 @@
 # Fernn Web
 
-O bot permanece na raiz do workspace pnpm. O app Next.js está em `apps/web` e importa o contrato Zod de `packages/contract`. Ambos usam Node 24. O único banco remoto autorizado é `fernn_dev`.
+O bot fica em `apps/bot` no workspace pnpm. O app Next.js está em `apps/web` e importa o contrato Zod de `packages/contract`. Ambos usam Node 24. O único banco remoto autorizado é `fernn_dev`.
 
 Consulte o [plano de implementação da dashboard](fernn-web-plano.md) para consultar as 20 etapas da migração de consultas, formulários, rascunhos, mídia e moderação. O [diário técnico](fernn-web-execucao.md) registra medições e validações por versão.
 
@@ -12,7 +12,7 @@ Em 29/12/2026, publicamos o pacote Linux de [a40c008](https://github.com/Fernaan
 
 | Etapa            | Evidências                                                                                                           | O que ainda depende do ambiente                                                            |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| 1. Estrutura     | pnpm workspaces, contratos e builds separados no [CI](https://github.com/FernaandoJr/fernn/actions/runs/52432796676) | O bot segue na raiz e só inicia a ponte por opção                                          |
+| 1. Estrutura     | pnpm workspaces, contratos e builds separados no [CI](https://github.com/FernaandoJr/fernn/actions/runs/52432796676) | O bot fica em `apps/bot` e só inicia a ponte por opção                                     |
 | 2. Interface     | 65 componentes shadcn/ui instalados, Tailwind, Outfit local, Lucide, navegação por teclado e teste em 375 px         | A verificação automática de acessibilidade não substitui testes com leitores de tela       |
 | 3. Site público  | [Início](https://fernn.squareweb.app/pt-BR), guias, novidades, status e privacidade em três idiomas                  | O convite abre o Discord. O teste não instala o bot em outro servidor                      |
 | 4. Identidade    | Better Auth, escopos identify e guilds, retorno HTTPS cadastrado e sessão real confirmada no ambiente de testes      | O endereço local só precisa ser cadastrado para testar o login em localhost                |

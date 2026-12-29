@@ -345,3 +345,37 @@ export const guildActivity = pgTable(
   },
   (t) => [primaryKey({ columns: [t.guildId, t.day] })],
 );
+
+export const dashboardNotices = pgTable(
+  "dashboard_notices",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    guildId: text("guild_id")
+      .notNull()
+      .references(() => guilds.id, { onDelete: "cascade" }),
+    key: text("event_key").notNull(),
+    section: text("section").notNull(),
+    code: text("code").notNull(),
+    createdAt: instant("created_at").defaultNow().notNull(),
+    lastSeen: instant("last_seen").defaultNow().notNull(),
+    resolvedAt: instant("resolved_at"),
+  },
+  (t) => [
+    uniqueIndex("dashboard_open_event")
+      .on(t.guildId, t.key)
+      .where(sql`${t.resolvedAt} is null`),
+    index("dashboard_notice_history").on(t.guildId, t.createdAt, t.id),
+    index("dashboard_notice_expiry").on(t.lastSeen),
+  ],
+);
+export const dashboardReads = pgTable(
+  "dashboard_notice_reads",
+  {
+    noticeId: uuid("notice_id")
+      .notNull()
+      .references(() => dashboardNotices.id, { onDelete: "cascade" }),
+    actorId: text("actor_id").notNull(),
+    readAt: instant("read_at").defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.noticeId, t.actorId] })],
+);

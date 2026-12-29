@@ -75,7 +75,7 @@ export function useDashboardMutation(scope: Scope, operation: string) {
     },
     onMutate: async (request) => {
       const draft =
-        request.kind !== "moderate"
+        request.kind !== "moderate" && request.kind !== "notice"
           ? store.getState().drafts[scope.guildId]?.[request.kind]
           : undefined;
       await client.cancelQueries({ queryKey: key, exact: true });
@@ -89,6 +89,7 @@ export function useDashboardMutation(scope: Scope, operation: string) {
         if (!data.admin) state.dropAdmin(scope.guildId);
         if (
           request.kind !== "moderate" &&
+          request.kind !== "notice" &&
           draft &&
           draft === state.drafts[scope.guildId]?.[request.kind]
         ) {

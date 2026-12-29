@@ -21,6 +21,7 @@ import * as api from "@/features/dashboard/api";
 import * as csv from "@/features/dashboard/csv";
 import { ApiError } from "@/lib/http/errors";
 import { AuditTable } from "@/features/moderation/history";
+import { Notifications } from "@/features/dashboard/notifications";
 import { Setup } from "@/features/dashboard/setup";
 import { Summary } from "@/features/dashboard/summary";
 import { usePalette } from "@/features/dashboard/use-palette";
@@ -205,6 +206,33 @@ it("filters the same routes by permissions, accents and keywords", async () => {
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "Second" } });
   fireEvent.click(await screen.findByRole("option", { name: "Second" }));
   expect(props.choose).toHaveBeenCalledWith(guilds[1]!.id);
+});
+it("opens only authorized notices without implicit reads and keeps an unsuccessful write visible", async () => {
+  const mail = {
+    more: false,
+    unread: 1,
+    items: [
+      {
+        id: crypto.randomUUID(),
+        section: "raid" as const,
+        code: "raidAlert" as const,
+        read: false,
+        resolved: false,
+        createdAt: new Date().toISOString(),
+      },
+    ],
+  };
+  const select = vi.fn();
+  const request = vi.spyOn(api, "requestDashboard").mockRejectedValueOnce(new ApiError("invalid"));
+  render(<Notifications scope={scope} server="Test" select={select} mail={mail} />, { wrapper });
+  fireEvent.click(screen.getByLabelText(pt.noticeCenter, { exact: false }));
+  expect(await screen.findByText(pt.raidAlert)).toBeDefined();
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText(pt.noticeAll));
+  expect(await screen.findByText(pt.noticeFailure)).toBeDefined();
+  expect(request).toHaveBeenCalledWith(scope, { kind: "notice", id: mail.items[0]!.id, all: true });
+  fireEvent.click(screen.getByText(pt.raidAlert));
+  expect(select).toHaveBeenCalledWith("raid");
 });
 it("scopes setup dismissal by server and distinguishes stale diagnostics, permissions and fixes", () => {
   const select = vi.fn(),

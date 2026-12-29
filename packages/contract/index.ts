@@ -138,6 +138,7 @@ export const settings = {
   logs: z.strictObject({ kind: z.literal("logs"), revision, channel }),
 };
 export const action = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("notice"), id: z.uuid(), all: z.boolean() }),
   z.strictObject({
     kind: z.literal("read"),
     page: z
@@ -207,6 +208,14 @@ const diagnosticCode = z.enum([
   "timeoutAccess",
   "lockAccess",
 ]);
+export const noticeItem = z.object({
+  id: z.uuid(),
+  section: diagnosticSection,
+  code: diagnosticCode.or(z.enum(["raidAlert", "deliveryFailure"])),
+  createdAt: z.iso.datetime(),
+  read: z.boolean(),
+  resolved: z.boolean(),
+});
 const diagnostics = z.object({
   checkedAt: z.iso.datetime(),
   language: z.enum(locales).nullable(),
@@ -244,6 +253,7 @@ export const snapshot = z.object({
     .object({
       settings: z.object(adminSettings),
       diagnostics: diagnostics.optional(),
+      inbox: z.object({ items: z.array(noticeItem), unread: count, more: z.boolean() }).optional(),
       channels: z.array(option),
       privateChannels: z.array(option),
       hubs: z.array(option),

@@ -11,6 +11,7 @@ import { SectionContent } from "@/features/dashboard/section-content";
 import { useGuildPermissions } from "@/features/dashboard/selectors";
 import { useFormatter, useTranslations } from "next-intl";
 import { PanelTheme } from "@/features/dashboard/theme";
+import { Notifications } from "@/features/dashboard/notifications";
 import { PeriodPicker } from "@/features/dashboard/period-picker";
 import { AppSidebar } from "./app-sidebar";
 import { canShow } from "@/features/dashboard/sections";
@@ -157,6 +158,18 @@ function Board({
       )}
       <SidebarInset className="min-w-0 md:border md:border-border md:shadow-none!">
         <SiteHeader
+          notices={
+            admin &&
+            data?.admin?.inbox && (
+              <Notifications
+                key={id}
+                server={data.server.name}
+                scope={scope}
+                select={select}
+                mail={data.admin.inbox}
+              />
+            )
+          }
           guilds={guilds}
           id={id}
           choose={choose}

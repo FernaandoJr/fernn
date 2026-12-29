@@ -305,5 +305,15 @@
   "logAccess": "Elige un canal de registros privado para las alertas.",
   "deleteAccess": "Permite Gestionar mensajes para eliminar contenido.",
   "timeoutAccess": "Permite Moderar miembros para aplicar restricciones.",
-  "lockAccess": "Permite Gestionar roles para bloquear el canal."
+  "lockAccess": "Permite Gestionar roles para bloquear el canal.",
+  "raidAlert": "Evento de protección antirraid",
+  "deliveryFailure": "Un envío falló. Revisa permisos y registros.",
+  "noticeCenter": "Notificaciones",
+  "noticeRead": "Marcar como leída",
+  "noticeAll": "Marcar todas como leídas",
+  "noticeList": "Historial de notificaciones",
+  "noticeEmpty": "Sin avisos en los últimos 30 días.",
+  "noticeSolved": "Resuelto",
+  "noticeUnread": "{count} sin leer",
+  "noticeFailure": "No se pudo confirmar la lectura. Actualiza el panel."
 }

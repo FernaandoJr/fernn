@@ -425,7 +425,7 @@ Acompanhe [as nove etapas, critérios e evidências](https://github.com/Fernaand
 - [x] Registrar referência em dois temas e 13 larguras. Isolar a tipografia Geist, os temas e os portais da área autenticada.
 - [x] Implantar sidebar em três estados, busca por teclado, seletor de servidores e menu da conta. Rodar a navegação das 18 seções e a perda de acesso com Discord simulado.
 - [x] Integrar períodos, indicadores e tabelas.
-- [ ] Validar configuração, diagnóstico e notificações.
+- [x] Validar configuração, diagnóstico e notificações.
 - [ ] Conferir acessibilidade, performance e comparação visual final.
 
 A primeira passagem local com o site compilado verificou 96 testes unitários, lint e tipos. O teste do painel autenticado conferiu os 18 destinos em celular, busca por “welcome”, menu de ícones, temas, acessibilidade, troca de servidor, rascunhos, anexos, duas sessões e oito leituras concorrentes. O acesso às seções usou uma única leitura inicial. O cookie de tema e o da sidebar só guardam a preferência visual. A seleção do servidor dura a sessão do navegador e é conferida contra a lista autorizada.
@@ -443,3 +443,9 @@ O histórico mostrado em logs e eventos é a auditoria disponível. O painel de 
 ### Diagnóstico administrativo
 
 Cada leitura autorizada confere os recursos configurados no cache do Discord. Nenhuma consulta adicional por cargo ou canal. O painel indica problemas por seção e deixa de tratar como atual uma verificação com mais de dois minutos. Falta de resposta deixa o diagnóstico desconhecido. A latência usa exclusivamente o ping medido pelo Gateway. Ocultar o guia afeta apenas o servidor e a conta na sessão atual. O idioma do servidor continua sendo configurado pelo comando de configurações do Discord.
+
+### Notificações administrativas
+
+A migração aditiva 0017 cria os avisos e os recibos individuais com exclusão em cascata. Os alertas de antirraid e as falhas de entrega vêm dos eventos do bot. Uma leitura administrativa verifica a configuração e encerra problemas corrigidos. Leituras repetidas do mesmo problema renovam a ocorrência. A janela é de 30 dias desde o último sinal e a limpeza roda com a manutenção do bot. Uma ocorrência nova após a correção volta a aparecer como não lida. Abrir o sino não altera recibos.
+
+Aplicar as migrações antes de atualizar o bot e só então publicar o site. Uma versão anterior do site pode ignorar os campos novos. Em uma reversão, restaurar primeiro o site e depois o bot, mantendo as tabelas e os recibos. Executar o teste de integração em banco descartável antes da publicação.

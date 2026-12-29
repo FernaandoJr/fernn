@@ -178,6 +178,7 @@ export async function record(
     body: (event.body || "<@" + event.target + ">").slice(0, 1800),
   };
   if (services.audit && !(await services.audit.insert(row))) return;
+  if (row.action === "raid") await services.reportNotice?.(guild.id, "raidAlert", row.id);
   if (event.quiet || !privateChannel(guild, dest.id)) return;
   if (related && group === "moderation") matches(guild, key, true);
   const avatar =
@@ -185,7 +186,12 @@ export async function record(
     (event.actor
       ? guild.members.cache?.get(event.actor)?.displayAvatarURL({ size: 128 })
       : undefined);
-  await dest.send(auditMessage(row, lng, avatar));
+  try {
+    await dest.send(auditMessage(row, lng, avatar));
+  } catch (error) {
+    if (group !== "moderation") await services.reportNotice?.(guild.id, "deliveryFailure", row.id);
+    throw error;
+  }
 }
 
 export async function destination(services: Services, guild: Guild, group: Category) {

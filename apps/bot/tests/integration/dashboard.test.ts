@@ -326,6 +326,9 @@ it("revalidates membership on every request, restricts settings and detects conc
       data: { admin: { cases: [], moreCases: false } },
     });
     member.permissions = none;
+    expect(await call({ kind: "notice", id: randomUUID(), all: true })).toMatchObject({
+      error: "denied",
+    });
     for (const source of ["cases", "audit", "notices"])
       expect(await call({ ...read, page: { source, index: 1 } })).toMatchObject({
         error: "denied",

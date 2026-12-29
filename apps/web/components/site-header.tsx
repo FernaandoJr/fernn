@@ -16,9 +16,10 @@ type Props = {
   choose: (id: string) => void;
   user: Account;
   available: boolean;
+  notices?: React.ReactNode;
   onSelect: (s: Section) => void;
 };
-export function SiteHeader({ guilds, id, choose, user, available, onSelect }: Props) {
+export function SiteHeader({ guilds, id, choose, user, available, onSelect, notices }: Props) {
   const t = useTranslations(),
     { isMobile, open, openMobile } = useSidebar(),
     { night, toggle } = usePanelTheme();
@@ -42,6 +43,7 @@ export function SiteHeader({ guilds, id, choose, user, available, onSelect }: Pr
         >
           {night ? <Sun /> : <Moon />}
         </Button>
+        {notices}
         <Separator
           orientation="vertical"
           className="mx-1 data-[orientation=vertical]:h-4 sm:mx-2"

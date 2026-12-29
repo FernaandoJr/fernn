@@ -305,5 +305,15 @@
   "logAccess": "Choose a private log channel for alerts.",
   "deleteAccess": "Allow Manage Messages to remove content.",
   "timeoutAccess": "Allow Moderate Members to apply timeouts.",
-  "lockAccess": "Allow Manage Roles to lock the channel."
+  "lockAccess": "Allow Manage Roles to lock the channel.",
+  "raidAlert": "Raid protection event",
+  "deliveryFailure": "Delivery failed. Check send permissions and logs.",
+  "noticeCenter": "Notifications",
+  "noticeRead": "Mark as read",
+  "noticeAll": "Mark all as read",
+  "noticeList": "Notification history",
+  "noticeEmpty": "No notices in the last 30 days.",
+  "noticeSolved": "Resolved",
+  "noticeUnread": "{count} unread",
+  "noticeFailure": "Could not confirm read status. Refresh the dashboard."
 }

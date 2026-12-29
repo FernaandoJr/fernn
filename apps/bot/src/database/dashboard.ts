@@ -1,3 +1,4 @@
+import { reconcile, inbox, markNotices } from "./notices.ts";
 import { diagnose } from "./diagnostics.ts";
 import { resolveUpload } from "../media/bridge.ts";
 import { canAccess } from "./access.ts";
@@ -113,7 +114,9 @@ async function adminData(
 ): Promise<NonNullable<Snapshot["admin"]>> {
   const id = guild.id,
     { automation: a, revision } = config;
-  const [activity, history, audit] = await Promise.all([
+  const diagnostics = diagnose(guild, config);
+  await reconcile(db, id, revision, diagnostics);
+  const [activity, history, audit, mail] = await Promise.all([
     db
       .select({
         day: guildActivity.day,
@@ -152,12 +155,14 @@ async function adminData(
       .orderBy(desc(auditEvents.createdAt), desc(auditEvents.id))
       .limit(21)
       .offset(page?.source === "audit" ? page.index * 20 : 0),
+    inbox(db, id, actor.id, page?.source === "notices" ? page.index : 0),
   ]);
   const levels = a.levels ?? levelDefaults(),
     protection = a.protection ?? defaults();
   return {
     ...options(guild, actor),
-    diagnostics: diagnose(guild, config),
+    diagnostics,
+    inbox: mail,
     activity,
     moreCases: history.length > 20,
     moreAudit: audit.length > 20,
@@ -242,6 +247,8 @@ async function change(
   const guild = actor.guild,
     id = guild.id,
     uid = actor.id;
+  if (request.kind === "notice")
+    return (await markNotices(db, id, uid, request)) ? undefined : invalid;
   if (request.kind === "moderate") {
     const store = services.moderation;
     if (!store || !guild.members.me?.permissions.has(P.ModerateMembers)) return denied;

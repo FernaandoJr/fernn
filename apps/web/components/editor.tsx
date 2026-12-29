@@ -91,6 +91,7 @@ export function Editor({
     if (
       !parsed.success ||
       parsed.data.kind === "read" ||
+      parsed.data.kind === "notice" ||
       parsed.data.kind === "moderate" ||
       (kind === "reaction" &&
         (!value("role") ||

@@ -56,7 +56,9 @@ export function Batches({
         ? data?.admin?.moreCases
         : source === "audit"
           ? data?.admin?.moreAudit
-          : false;
+          : source === "notices"
+            ? data?.admin?.inbox?.more
+            : false;
   async function authorize() {
     if (!navigator.onLine || !data) return false;
     const fresh = await read();

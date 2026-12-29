@@ -337,6 +337,21 @@ it("scopes setup dismissal by server and distinguishes stale diagnostics, permis
   expect(screen.getByText(pt.setupGuide)).toBeDefined();
   expect(screen.getByText(pt.checkUnknown)).toBeDefined();
   expect(screen.queryByText(pt.logAccess, { exact: false })).toBeNull();
+  rerender(
+    <Setup
+      guild="b"
+      select={select}
+      refresh={refresh}
+      admin={{ ...admin, diagnostics: { ...info, status: "healthy", issues: [] } }}
+    />,
+  );
+  const health = screen.getByRole("button", { name: new RegExp(pt.checkGood) });
+  expect(health.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(health);
+  expect(health.getAttribute("aria-expanded")).toBe("true");
+  expect(screen.getByText(/Discord Gateway/)).toBeDefined();
+  fireEvent.click(screen.getByText(pt.checkAgain));
+  expect(refresh).toHaveBeenCalledTimes(2);
   rerender(view("a"));
   expect(screen.queryByText(pt.setupGuide)).toBeNull();
 });

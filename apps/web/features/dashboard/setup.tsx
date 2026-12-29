@@ -5,6 +5,7 @@ import { useTranslations, useLocale } from "next-intl";
 import {
   TriangleAlert,
   ChevronRight,
+  ChevronDown,
   Circle,
   CheckCircle2,
   ArrowUpRight,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import type { Diagnostics, Snapshot } from "@fernn/contract";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useDashboardStore } from "@/stores/dashboard";
@@ -94,6 +96,48 @@ export function Setup({
   const steps = setupSteps(admin, known);
   const count = steps.filter((row) => row[2]).length,
     percent = Math.round((count / steps.length) * 100);
+  const details = (
+    <>
+      {(state !== "healthy" || info?.ping !== undefined) && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          {state !== "healthy" && <Activity className="size-4" />}
+          {state !== "healthy" && t(states[state])}
+          {known && info?.ping !== undefined && (
+            <span className="text-xs text-muted-foreground">Discord Gateway · {info.ping} ms</span>
+          )}
+        </div>
+      )}
+      {info && (
+        <p className="text-xs text-muted-foreground">
+          {t("checkWhen")} ·{" "}
+          <time dateTime={info.checkedAt}>{new Date(info.checkedAt).toLocaleString(locale)}</time>
+        </p>
+      )}
+      {known &&
+        info?.issues.slice(promoted ? 1 : 0).map(({ section, code }) => (
+          <Button
+            key={section + code}
+            variant="outline"
+            className="h-auto justify-between py-2 text-left whitespace-normal"
+            onClick={() => select(code === "logAccess" ? "logs" : section)}
+          >
+            <span>
+              {t(section)} · {t(code)}
+            </span>
+            <ArrowUpRight />
+          </Button>
+        ))}
+      <Button
+        size="sm"
+        className="mt-auto self-start max-md:min-h-12"
+        variant="outline"
+        disabled={!refresh}
+        onClick={refresh}
+      >
+        {t("checkAgain")}
+      </Button>
+    </>
+  );
   const hidden = preference ?? count === steps.length;
   return (
     <div className="grid gap-4 lg:grid-cols-2">
@@ -127,12 +171,12 @@ export function Setup({
                   key={key}
                   variant="ghost"
                   size="sm"
-                  className="h-auto max-md:min-h-12 flex-wrap justify-start px-0 py-2 text-left whitespace-normal"
+                  className="h-auto max-md:min-h-12 justify-start px-0 py-2 text-left whitespace-normal"
                   onClick={() => (target === "overview" ? refresh?.() : select(target))}
                 >
                   <Icon className={ok ? "text-(--success)" : "text-muted-foreground"} />
-                  <span>{t(key)}</span>
-                  <span className="ml-auto text-xs text-muted-foreground">
+                  <span className="min-w-0 wrap-anywhere">{t(key)}</span>
+                  <span className="ml-auto shrink-0 text-xs text-muted-foreground">
                     {ok ? "" : i === 1 ? t("checkAuto") : i > 1 ? t("setupOptional") : ""}
                   </span>
                   <ArrowUpRight />
@@ -145,43 +189,31 @@ export function Setup({
       <Card
         className={"min-w-0 self-start gap-3 p-4 shadow-none" + (hidden ? " lg:col-span-2" : "")}
       >
-        <h2 className="text-base font-semibold">{t("checkHealth")}</h2>
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <Activity className="size-4" />
-          {t(states[state])}
-          {known && info?.ping !== undefined && (
-            <span className="text-xs text-muted-foreground">Discord Gateway · {info.ping} ms</span>
-          )}
-        </div>
-        {info && state !== "healthy" && (
-          <p className="text-xs text-muted-foreground">
-            {t("checkWhen")} ·{" "}
-            <time dateTime={info.checkedAt}>{new Date(info.checkedAt).toLocaleString(locale)}</time>
-          </p>
+        {state === "healthy" ? (
+          <Collapsible>
+            <h2>
+              <CollapsibleTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="h-auto w-full flex-wrap justify-start px-0 text-left whitespace-normal max-md:min-h-12 [&[data-state=open]>svg:last-child]:rotate-180"
+                >
+                  <span className="text-base font-semibold">{t("checkHealth")}</span>
+                  <span className="inline-flex items-center gap-1 text-(--success)">
+                    <CheckCircle2 />
+                    {t("checkGood")}
+                  </span>
+                  <ChevronDown className="ml-auto" />
+                </Button>
+              </CollapsibleTrigger>
+            </h2>
+            <CollapsibleContent className="flex flex-col gap-3 pt-3">{details}</CollapsibleContent>
+          </Collapsible>
+        ) : (
+          <>
+            <h2 className="text-base font-semibold">{t("checkHealth")}</h2>
+            {details}
+          </>
         )}
-        {known &&
-          info?.issues.slice(promoted ? 1 : 0).map(({ section, code }) => (
-            <Button
-              key={section + code}
-              variant="outline"
-              className="h-auto justify-between py-2 text-left whitespace-normal"
-              onClick={() => select(code === "logAccess" ? "logs" : section)}
-            >
-              <span>
-                {t(section)} · {t(code)}
-              </span>
-              <ArrowUpRight />
-            </Button>
-          ))}
-        <Button
-          size="sm"
-          className="mt-auto self-start max-md:min-h-12"
-          variant="outline"
-          disabled={!refresh}
-          onClick={refresh}
-        >
-          {t("checkAgain")}
-        </Button>
       </Card>
     </div>
   );

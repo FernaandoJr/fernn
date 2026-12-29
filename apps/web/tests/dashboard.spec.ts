@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { Pool } from "pg";
 import { sample } from "../lib/demo";
-import pt from "../messages/pt-BR/common.json";
+import pt from "../messages/pt-BR/common.json" with { type: "json" };
 
 const local = "postgresql://fernn_test:test_only@127.0.0.1:5432/fernn_test";
 const origin = "http://localhost:3000";

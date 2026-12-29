@@ -9,6 +9,7 @@ import { recoverEmergencies } from "../discord/emergency.ts";
 import { raidStore, type RaidStore } from "./raids.ts";
 import { iconStore, type IconStore } from "./icons.ts";
 import { startRotations } from "../discord/icon-rotation.ts";
+import { purgeNotices, recordNotice } from "./notices.ts";
 import { auditStore } from "./audit.ts";
 import { roomStore } from "./rooms.ts";
 import { automationStore, type AutomationStore } from "./automation.ts";
@@ -101,6 +102,11 @@ export type Services = {
   raids?: RaidStore;
   icons?: IconStore;
   audit?: ReturnType<typeof auditStore>;
+  reportNotice?: (
+    guild: string,
+    code: "raidAlert" | "deliveryFailure",
+    event: string,
+  ) => Promise<void>;
   rooms?: ReturnType<typeof roomStore>;
   moderation?: ModerationStore;
   automation?: AutomationStore;
@@ -118,6 +124,10 @@ export function attachDatabase(
   const store = repository(connection.db);
   const audit = auditStore(connection.db);
   services.audit = audit;
+  services.reportNotice = async (guild, code, event) =>
+    recordNotice(connection.db, guild, code, event).catch((e: unknown) =>
+      log("notice.save_failed", failure(e)),
+    );
   const strikes = strikeStore(connection.db);
   services.strikes = strikes;
   if (options.database === "fernn_dev" && process.env.SQUARE_BLOB_KEY)
@@ -135,6 +145,7 @@ export function attachDatabase(
           collecting = undefined;
         });
     void strikes.purge().catch((e: unknown) => log("strikes.cleanup_failed", failure(e)));
+    void purgeNotices(connection.db).catch((e: unknown) => log("notice.purge_failed", failure(e)));
     void audit.purge().catch((e: unknown) => log("audit.cleanup_failed", failure(e)));
   };
   const timer = setInterval(clean, 3600000).unref();
@@ -162,6 +173,7 @@ export function attachDatabase(
     delete services.strikes;
     delete services.raids;
     delete services.icons;
+    delete services.reportNotice;
     delete services.audit;
     delete services.store;
     delete services.rooms;

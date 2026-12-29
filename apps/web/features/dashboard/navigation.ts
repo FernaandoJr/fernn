@@ -26,15 +26,18 @@ export function useCurrentGuild(guilds: Server[]) {
   const server = route.valid ? guilds.find((g) => g.id === route.id) : undefined;
   return { ...route, path, server };
 }
-export function useDashboardNavigation({
-  id,
-  section,
-  valid,
-  path,
-}: ReturnType<typeof useCurrentGuild>) {
+export function useDashboardNavigation(
+  { id, section, valid, path }: ReturnType<typeof useCurrentGuild>,
+  actorId: string,
+) {
   const locale = useLocale();
   const t = useTranslations();
   const dirty = useHasUnsavedChanges();
+  useEffect(() => {
+    if (valid && id)
+      document.cookie = "fernn_server=" + id + "." + actorId + "; Path=/; SameSite=Lax";
+    else document.cookie = "fernn_server=; Path=/; Max-Age=0";
+  }, [valid, id, actorId]);
   useEffect(() => {
     if (!dirty) return;
     function warn(event: BeforeUnloadEvent) {
@@ -48,17 +51,27 @@ export function useDashboardNavigation({
   useEffect(() => {
     if (!valid || !id) return;
     const canonical = dashboardPath(locale, id, section);
-    if (path !== canonical) window.history.replaceState(null, "", canonical);
+    if (path !== canonical)
+      window.history.replaceState(null, "", canonical + window.location.search);
     document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true });
     const frame = window.requestAnimationFrame(() => {
       document.title = t(section) + " · " + t("branding");
     });
     return () => window.cancelAnimationFrame(frame);
   }, [valid, id, section, path, locale, t]);
+  const routeId = id;
   function navigate(id: string, section: Section) {
     const next = dashboardPath(locale, id, section);
     if (path === next) return;
-    window.history.pushState(null, "", next);
+    const range = new URLSearchParams(window.location.search).get("range");
+    window.history.pushState(
+      null,
+      "",
+      next +
+        (range && id === routeId && ["overview", "statistics", "profile"].includes(section)
+          ? "?range=" + encodeURIComponent(range)
+          : ""),
+    );
     window.scrollTo({ top: 0, behavior: "instant" });
     document.querySelector("main h1")?.scrollIntoView({ block: "nearest" });
   }

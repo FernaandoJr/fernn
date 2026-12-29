@@ -1,8 +1,9 @@
 import { options, useControls, type Props } from "../settings/controls";
-import { Button } from "@/components/ui/button";
+import dynamic from "next/dynamic";
 import { languages } from "@/lib/locales";
 import { themes } from "@fernn/contract";
-import { Player } from "@/components/player";
+import { cardPalette, Player } from "@/components/player";
+const AccentField = dynamic(() => import("./accent-field"));
 export function ProfileFields({
   kind,
   edit,
@@ -12,7 +13,7 @@ export function ProfileFields({
 }: Props & { picture: string | undefined; upload: React.ReactNode } & {
   kind: "language" | "card";
 }) {
-  const { t, form, field, value, select } = useControls<"language" | "card">(edit);
+  const { t, form, value, select } = useControls<"language" | "card">(edit);
   if (kind === "language")
     return select(
       "locale",
@@ -20,31 +21,28 @@ export function ProfileFields({
       true,
       "language",
     );
-  if (kind === "card")
-    return (
-      <>
-        <Player
-          player={data.player}
-          card={{
-            theme: themes.find((theme) => theme === form.theme) ?? "auto",
-            accent: value("accent") || null,
-            image: picture,
-          }}
-        />
-        {select(
-          "theme",
-          options(themes, (key) => t("theme" + key.charAt(0).toUpperCase() + key.slice(1))),
-        )}
-        {field("accent", "accent", "color")}
-        <Button
-          variant="ghost"
-          type="button"
-          className="self-start text-primary"
-          onClick={() => edit("accent", null)}
-        >
-          {t("auto")}
-        </Button>
-        {upload}
-      </>
-    );
+  const currentTheme = themes.find((theme) => theme === form.theme) ?? "auto";
+  const accent = value("accent") || null;
+  return (
+    <>
+      <Player
+        player={data.player}
+        card={{
+          theme: currentTheme,
+          accent,
+          image: picture,
+        }}
+      />
+      {select(
+        "theme",
+        options(themes, (key) => t("theme" + key.charAt(0).toUpperCase() + key.slice(1))),
+      )}
+      <AccentField
+        value={accent}
+        fallback={cardPalette[currentTheme][1]}
+        onChange={(next) => edit("accent", next)}
+      />
+      {upload}
+    </>
+  );
 }

@@ -36,6 +36,11 @@ const servers = z.array(
     name: z.string(),
     permissions: z.string().regex(/^\d+$/),
     owner: z.boolean(),
+    icon: z
+      .string()
+      .regex(/^(?:a_)?[\da-f]{32}$/)
+      .nullish()
+      .catch(null),
   }),
 );
 export async function listGuilds(user: NonNullable<Awaited<ReturnType<typeof identity>>>) {
@@ -51,9 +56,12 @@ export async function listGuilds(user: NonNullable<Awaited<ReturnType<typeof ide
   if (!heartbeat.rows[0]) throw Error("bot.offline");
   const installed = new Set(heartbeat.rows[0].guilds);
   return guilds
-    .map(({ id, name, permissions, owner }) => ({
+    .map(({ id, name, permissions, owner, icon }) => ({
       id,
       name,
+      ...(icon
+        ? { icon: "https://cdn.discordapp.com/icons/" + id + "/" + icon + ".webp?size=64" }
+        : {}),
       installed: installed.has(id),
       invite: owner || (BigInt(permissions) & 40n) !== 0n,
     }))

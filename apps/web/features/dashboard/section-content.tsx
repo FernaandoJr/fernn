@@ -1,4 +1,6 @@
 "use client";
+import { useTranslations } from "next-intl";
+import { Summary } from "./summary";
 import { memo } from "react";
 import dynamic from "next/dynamic";
 import { useSlice } from "./selectors";
@@ -18,7 +20,11 @@ const ModerationHistory = dynamic(
   () => import("@/features/moderation/history").then((m) => m.ModerationHistory),
   { loading },
 );
-const History = dynamic(() => import("@/features/moderation/history").then((m) => m.History), {
+const ReactionTable = dynamic(
+  () => import("@/features/moderation/history").then((m) => m.ReactionTable),
+  { loading },
+);
+const History = dynamic(() => import("@/features/moderation/history").then((m) => m.AuditTable), {
   loading,
 });
 
@@ -54,7 +60,7 @@ function HistorySection({ scope, section }: { scope: Scope; section: "moderation
   const admin = useSlice(scope, (s) => s.admin);
   if (!admin) return null;
   return section === "audit" ? (
-    <History rows={admin.audit} />
+    <History scope={scope} />
   ) : (
     <>
       <Moderation scope={scope} tracking={!!admin.moderationTracking} />
@@ -66,19 +72,24 @@ export const SectionContent = memo(function SectionContent({
   section,
   actorId,
   guildId,
-}: Scope & { section: Section }) {
+  select,
+  refresh,
+}: Scope & { refresh?: () => void; section: Section; select: (s: Section) => void }) {
+  const t = useTranslations();
+  const diagnostic = useSlice({ actorId, guildId }, (s) => s.admin?.diagnostics);
   const scope = { actorId, guildId };
   const overview = section === "overview";
   const stats = section === "statistics";
   return (
     <section
       data-testid="dashboard-section"
-      className="flex min-w-0 flex-col gap-4 md:gap-6 [&_small]:text-muted-foreground"
+      className="flex min-w-0 flex-col gap-4 [&_small]:text-muted-foreground"
     >
       {(overview || stats) && <Totals scope={scope} stats={stats} />}
-      <div className="flex min-w-0 flex-col gap-4 px-4 md:gap-6 lg:px-6">
+      <div className="flex min-w-0 flex-col gap-4 px-4">
         {section === "profile" && <Profile scope={scope} />}
-        {(overview || section === "profile") && <ExperienceChart scope={scope} />}
+        {overview && <Summary scope={scope} select={select} refresh={refresh} />}
+        {section === "profile" && <ExperienceChart scope={scope} />}
         {stats && <ServerCharts scope={scope} />}
         {(overview || section === "ranking") && <Ranking scope={scope} />}
         {!overview &&
@@ -88,7 +99,17 @@ export const SectionContent = memo(function SectionContent({
           (section === "audit" || section === "moderation" ? (
             <HistorySection scope={scope} section={section} />
           ) : (
-            <ConfigForm key={section} scope={scope} section={section} />
+            <>
+              {section === "language" && diagnostic && (
+                <p className="text-sm text-muted-foreground">
+                  {t("checkLanguage")} · {diagnostic.language ?? t("checkAuto")} ·{" "}
+                  {t("setupLanguage")}
+                </p>
+              )}
+              <ConfigForm key={section} scope={scope} section={section} />
+              {section === "reaction" && <ReactionTable scope={scope} />}
+              {(section === "logs" || section === "events") && <History scope={scope} />}
+            </>
           ))}
       </div>
     </section>

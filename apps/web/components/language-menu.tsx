@@ -12,7 +12,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 
-export function LanguageMenu() {
+export function LanguageMenu({ compact = false }: { compact?: boolean } = {}) {
   const locale = useLocale(),
     t = useTranslations(),
     path = usePathname();
@@ -21,12 +21,16 @@ export function LanguageMenu() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className="max-sm:gap-1 max-sm:px-1 max-sm:text-xs"
+          className={compact ? "size-7 p-0" : "max-sm:gap-1 max-sm:px-1 max-sm:text-xs"}
           aria-label={locale.slice(0, 2).toUpperCase() + " · " + t("language")}
         >
           <Globe2 size={18} />
-          {locale.slice(0, 2).toUpperCase()}
-          <ChevronDown className="max-sm:hidden" size={14} />
+          {!compact && (
+            <>
+              {locale.slice(0, 2).toUpperCase()}
+              <ChevronDown className="max-sm:hidden" size={14} />
+            </>
+          )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-40 p-1.5" align="end">

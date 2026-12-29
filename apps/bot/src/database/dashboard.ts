@@ -1,3 +1,5 @@
+import { reconcile, inbox, markNotices } from "./notices.ts";
+import { diagnose } from "./diagnostics.ts";
 import { resolveUpload } from "../media/bridge.ts";
 import { canAccess } from "./access.ts";
 import { checkedTarget } from "../interactions/permissions.ts";
@@ -36,7 +38,7 @@ import { currentPreferences, rememberLanguage } from "../i18n/index.ts";
 import type { Services } from "./session.ts";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import type { BannerWrite, Snapshot as Config } from "./automation.ts";
-import { utcDay } from "./xp.ts";
+import { pageSize, utcDay } from "./xp.ts";
 import { guildActivity, auditEvents, cases, guildSettings } from "@fernn/database/schema";
 type DB = PgDatabase<PgQueryResultHKT>;
 const denied = { ok: false, error: "denied" } as const;
@@ -102,15 +104,19 @@ function caseView(
 function operationFilter(guild: string, actor: string, id: string) {
   return and(eq(cases.guildId, guild), eq(cases.moderatorId, actor), eq(cases.operationId, id));
 }
+type Page = Extract<Action, { kind: "read" }>["page"];
 async function adminData(
   db: DB,
   guild: Guild,
   actor: GuildMember,
   config: Config,
+  page: Page,
 ): Promise<NonNullable<Snapshot["admin"]>> {
   const id = guild.id,
     { automation: a, revision } = config;
-  const [activity, history, audit] = await Promise.all([
+  const diagnostics = diagnose(guild, config);
+  await reconcile(db, id, revision, diagnostics);
+  const [activity, history, audit, mail] = await Promise.all([
     db
       .select({
         day: guildActivity.day,
@@ -120,7 +126,7 @@ async function adminData(
         voiceEntries: guildActivity.voiceEntries,
       })
       .from(guildActivity)
-      .where(and(eq(guildActivity.guildId, id), gte(guildActivity.day, utcDay() - 29)))
+      .where(and(eq(guildActivity.guildId, id), gte(guildActivity.day, utcDay() - 179)))
       .orderBy(guildActivity.day),
     db
       .select(caseFields)
@@ -134,8 +140,9 @@ async function adminData(
           ),
         ),
       )
-      .orderBy(desc(cases.createdAt))
-      .limit(20),
+      .orderBy(desc(cases.createdAt), desc(cases.id))
+      .limit(21)
+      .offset(page?.source === "cases" ? page.index * 20 : 0),
     db
       .select({
         action: auditEvents.action,
@@ -145,17 +152,23 @@ async function adminData(
       })
       .from(auditEvents)
       .where(eq(auditEvents.guildId, id))
-      .orderBy(desc(auditEvents.createdAt))
-      .limit(20),
+      .orderBy(desc(auditEvents.createdAt), desc(auditEvents.id))
+      .limit(21)
+      .offset(page?.source === "audit" ? page.index * 20 : 0),
+    inbox(db, id, actor.id, page?.source === "notices" ? page.index : 0),
   ]);
   const levels = a.levels ?? levelDefaults(),
     protection = a.protection ?? defaults();
   return {
     ...options(guild, actor),
+    diagnostics,
+    inbox: mail,
     activity,
-    cases: history.map((row) => caseView(row, actor.id)),
+    moreCases: history.length > 20,
+    moreAudit: audit.length > 20,
+    cases: history.slice(0, 20).map((row) => caseView(row, actor.id)),
     moderationTracking: true,
-    audit: audit.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })),
+    audit: audit.slice(0, 20).map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })),
     reactions: (a.reactions ?? []).map(({ channel, message, pairs }) => ({
       channel,
       message,
@@ -234,6 +247,8 @@ async function change(
   const guild = actor.guild,
     id = guild.id,
     uid = actor.id;
+  if (request.kind === "notice")
+    return (await markNotices(db, id, uid, request)) ? undefined : invalid;
   if (request.kind === "moderate") {
     const store = services.moderation;
     if (!store || !guild.members.me?.permissions.has(P.ModerateMembers)) return denied;
@@ -497,6 +512,8 @@ export async function dashboard(
   if (!guild?.available) return denied;
   const actor = await guild.members.fetch({ user: actorId, force: true }).catch(() => undefined);
   if (!actor || !canAccess(actor, parsed.data.kind)) return denied;
+  const page = parsed.data.kind === "read" ? parsed.data.page : undefined;
+  if (page && page.source !== "ranking" && !actor.permissions.has(P.Administrator)) return denied;
   const operationId = "operationId" in parsed.data ? parsed.data.operationId : undefined;
   if (operationId && !actor.permissions.has(P.Administrator)) return denied;
   const { xp, automation, cards } = services;
@@ -512,7 +529,7 @@ export async function dashboard(
   const [member, history, top, card] = await Promise.all([
     xp.get(guildId, actorId),
     xp.history(guildId, actorId),
-    xp.leaderboard(guildId, 0),
+    xp.leaderboard(guildId, page?.source === "ranking" ? page.index : 0),
     cards.metadata(guildId, actorId),
   ]);
   const total = member?.total ?? 0,
@@ -523,6 +540,7 @@ export async function dashboard(
     player: {
       id: actor.id,
       name: actor.displayName,
+      earned: member?.grants.flatMap((id) => actor.roles.cache.get(id)?.name ?? []) ?? [],
       total,
       level,
       base: threshold(level),
@@ -539,8 +557,12 @@ export async function dashboard(
       },
     },
     history: history.map(({ day, chat, voice }) => ({ day, chat, voice })),
+    rankingSize:
+      top[0]?.size ?? (page?.source === "ranking" && page.index * pageSize > 0 ? undefined : 0),
     ranking: top.map(({ userId, total, place }) => ({
       id: userId,
+      level: levelOf(total),
+      avatar: guild.members.cache.get(userId)?.displayAvatarURL?.({ size: 128 }),
       total,
       place,
       name: guild.members.cache.get(userId)?.displayName ?? userId,
@@ -552,7 +574,7 @@ export async function dashboard(
       welcome: !!config.automation.welcome?.image.startsWith("attachment://"),
       farewell: !!config.automation.farewell?.image.startsWith("attachment://"),
     };
-    data.admin = await adminData(db, guild, actor, config);
+    data.admin = await adminData(db, guild, actor, config, page);
     if (operationId) {
       const [row] = await db
         .select(caseFields)

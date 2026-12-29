@@ -6,7 +6,7 @@ import { Item, ItemGroup } from "./ui/item";
 import { ChevronDown } from "lucide-react";
 import { Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Locale } from "../lib/locales";
 type Command = {
   name: Record<Locale, string>;
@@ -17,6 +17,12 @@ export function Catalog({ commands }: { commands: Command[] }) {
   const locale = useLocale() as Locale,
     t = useTranslations();
   const [q, set] = useState("");
+  useEffect(() => {
+    const cmd = commands.find(
+      (c) => encodeURIComponent(c.name[locale]) === window.location.hash.slice(1),
+    );
+    if (cmd) set("/" + cmd.name[locale]);
+  }, [commands, locale]);
   const normalize = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   function matches(cmd: Command): boolean {
     return (

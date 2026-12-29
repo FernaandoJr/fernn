@@ -4,7 +4,7 @@ import type { Snapshot, Settings } from "@fernn/contract";
 import { Card } from "./ui/card";
 import { Progress } from "./ui/progress";
 import type { CSSProperties } from "react";
-const palette = {
+export const cardPalette = {
   auto: ["#241039", "#c4a0ff"],
   moon: ["#281760", "#d4afff"],
   lagoon: ["#064d52", "#7ff7cd"],
@@ -23,7 +23,7 @@ export function Player({
 }) {
   const t = useTranslations(),
     nf = new Intl.NumberFormat(useLocale());
-  const [shade, accent] = palette[card.theme];
+  const [shade, accent] = cardPalette[card.theme];
   const picture = card.image
     ? 'url("' + card.image + '")'
     : card.theme === "minimal"
@@ -34,7 +34,10 @@ export function Player({
     backgroundImage: "linear-gradient(90deg,#0b0719ed," + shade + "94)," + picture,
   };
   return (
-    <Card className="min-w-0 gap-2 bg-cover bg-center p-5 wrap-anywhere board:p-9" style={style}>
+    <Card
+      className="min-w-0 gap-2 text-white bg-cover bg-center p-5 wrap-anywhere board:p-9"
+      style={style}
+    >
       <h3 className="text-3xl font-semibold tracking-tight">{player.name}</h3>
       <p>
         {t("level")} {player.level} · {nf.format(player.total)} / {nf.format(player.next)}{" "}

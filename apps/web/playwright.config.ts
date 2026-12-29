@@ -5,7 +5,11 @@ export default defineConfig({
   workers: 1,
   timeout: 30000,
   use: {
-    baseURL: process.env.TEST_WEB_URL ?? "http://localhost:3000",
-    channel: process.env.CI ? "chromium" : "chrome",
+    baseURL:
+      process.env.TEST_WEB_URL ??
+      (process.env.FERNN_TEST_LOCAL === "true" ? "http://localhost:3100" : "http://localhost:3000"),
+    ...(process.env.FERNN_TEST_LOCAL === "true"
+      ? {}
+      : { channel: process.env.CI ? "chromium" : "chrome" }),
   },
 });

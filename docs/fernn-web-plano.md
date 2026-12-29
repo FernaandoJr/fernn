@@ -417,3 +417,51 @@ Estas ideias dependem de decisão de produto ou de medições. Não bloqueiam a 
 - **Formulários e interface** — [FormProvider](https://react-hook-form.com/docs/formprovider), [useFormState](https://react-hook-form.com/docs/useformstate), [reset](https://react-hook-form.com/docs/useform/reset) e [sidebar do shadcn](https://ui.shadcn.com/docs/components/radix/sidebar).
 - **Axios** — [instâncias](https://axios-http.com/docs/instance), [configuração](https://axios-http.com/docs/req_config), [cancelamento](https://axios-http.com/docs/cancellation) e [erros](https://axios-http.com/docs/handling_errors).
 - **Integrações** — [Better Auth no Next.js](https://www.better-auth.com/docs/integrations/next), [sessões](https://www.better-auth.com/docs/concepts/session-management), [modificação de membros no Discord](https://docs.discord.com/developers/resources/guild#modify-guild-member) e [tokens do Square Cloud Blob](https://docs.squarecloud.app/pt-br/blob-reference/endpoint/upload-tokens).
+
+## Redesenho do painel · PR 12
+
+Acompanhe [as nove etapas, critérios e evidências](https://github.com/FernaandoJr/fernn/pull/12) na descrição do único PR. A implementação usa uma worktree dedicada e serviços de teste isolados.
+
+- [x] Registrar referência em dois temas e 13 larguras. Isolar a tipografia Geist, os temas e os portais da área autenticada.
+- [x] Implantar sidebar em três estados, busca por teclado, seletor de servidores e menu da conta. Rodar a navegação das 18 seções e a perda de acesso com Discord simulado.
+- [x] Integrar períodos, indicadores e tabelas.
+- [x] Validar configuração, diagnóstico e notificações.
+- [x] Conferir acessibilidade, performance e comparação visual final. Ver [método e resultados](fernn-dashboard-auditoria.md) e [PR #12](https://github.com/FernaandoJr/fernn/pull/12).
+
+A primeira passagem local com o site compilado verificou 96 testes unitários, lint e tipos. O teste do painel autenticado conferiu os 18 destinos em celular, busca por “welcome”, menu de ícones, temas, acessibilidade, troca de servidor, rascunhos, anexos, duas sessões e oito leituras concorrentes. O acesso às seções usou uma única leitura inicial. O cookie de tema e o da sidebar só guardam a preferência visual. A seleção do servidor dura a sessão do navegador e é conferida contra a lista autorizada.
+
+### Períodos no painel
+
+A URL guarda o intervalo UTC. Um intervalo inválido volta a 30 dias no servidor. A exportação confirma a autorização com uma nova leitura e separa o resultado por usuário, servidor, métrica, início inclusivo, fim exclusivo e fuso UTC. Essa consulta tem tempo de coleta zero, é cancelada quando a seleção muda e é removida ao revogar o acesso. O navegador atualiza os indicadores, os gráficos e a atividade recente sobre uma única leitura por usuário e servidor. Cada intervalo inclui o primeiro dia e exclui o início do dia seguinte ao último. Os totais diários do servidor passam a ter retenção de 180 dias, suficiente para duas janelas de até 90 dias. A mudança é prospectiva. XP pessoal mantém a retenção de 90 dias. A interface informa quantos dias têm registros.
+
+### Tabelas e privacidade
+
+A primeira página compartilha a leitura do painel. Lotes adicionais de ranking, moderação e auditoria passam pelo bot com autorização renovada. A chave separa usuário, servidor, coleção e página e os dados saem do cache ao desmontar. Busca, filtros e exportação cobrem somente o lote carregado. Antes do download, outra leitura confirma a permissão e o conteúdo. A exportação em lote é indivisível e protege células de texto contra fórmulas.
+
+O histórico mostrado em logs e eventos é a auditoria disponível. O painel de um membro mostra o seu cartão, histórico e cargos de nível confirmados somente na própria conta. Outras linhas apresentam dados públicos do ranking.
+
+### Diagnóstico administrativo
+
+Cada leitura autorizada confere os recursos configurados no cache do Discord. Nenhuma consulta adicional por cargo ou canal. O painel indica problemas por seção e deixa de tratar como atual uma verificação com mais de dois minutos. Falta de resposta deixa o diagnóstico desconhecido. A latência usa exclusivamente o ping medido pelo Gateway. Ocultar o guia afeta apenas o servidor e a conta na sessão atual. O idioma do servidor continua sendo configurado pelo comando de configurações do Discord.
+
+### Notificações administrativas
+
+A migração aditiva 0017 cria os avisos e os recibos individuais com exclusão em cascata. Os alertas de antirraid e as falhas de entrega vêm dos eventos do bot. Uma leitura administrativa verifica a configuração e encerra problemas corrigidos. Leituras repetidas do mesmo problema renovam a ocorrência. A janela é de 30 dias desde o último sinal e a limpeza roda com a manutenção do bot. Uma ocorrência nova após a correção volta a aparecer como não lida. Abrir o sino não altera recibos.
+
+Aplicar as migrações antes de atualizar o bot e só então publicar o site. Uma versão anterior do site pode ignorar os campos novos. Em uma reversão, restaurar primeiro o site e depois o bot, mantendo as tabelas e os recibos. Executar o teste de integração em banco descartável antes da publicação.
+
+### Movimento da barra lateral
+
+- [x] Reproduzir o salto com dois grupos abertos. Alinhar largura, espaçamento e altura em 240 ms e manter a marca com 24 px.
+- [x] Conferir as posições intermediárias, o foco, a inversão e o modo de movimento reduzido. Ver [auditoria do movimento](fernn-dashboard-auditoria.md#transição-da-barra-lateral).
+
+### Cor do cartão de ranking
+
+- [x] Integrar o campo do `@reui/c-color-picker-3` com Radix, shadcn, React Hook Form e as traduções do painel. Carregar o seletor apenas no cartão.
+- [x] Preservar a cor do tema no modo automático. Confirmar a digitação com Enter ou ao sair do campo. Esc cancela a edição do texto.
+- [x] Converter as cores em `#rrggbb` sem transparência. A opção Automático restaura `null`. As alterações ficam no rascunho até o usuário salvar.
+
+### Busca do painel
+
+- [x] Instalar e executar `@reui/c-command-4` em ambiente temporário. Adaptar o modal a páginas, servidores, ações e comandos da Fernn.
+- [x] Cobrir permissões e atalhos, conferir a geometria do diálogo e incluir a análise de acessibilidade na [auditoria da busca](fernn-dashboard-auditoria.md#busca-por-teclado).

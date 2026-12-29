@@ -1,3 +1,4 @@
+import { groups } from "../features/dashboard/sections";
 import { test, expect } from "@playwright/test";
 import { Pool } from "pg";
 import { readFileSync } from "node:fs";
@@ -8,8 +9,11 @@ import { dashboardData } from "./fixtures/dashboard";
 import { AxeBuilder } from "@axe-core/playwright";
 import pt from "../messages/pt-BR/common.json" with { type: "json" };
 
-const local = "postgresql://fernn_test:test_only@127.0.0.1:5432/fernn_test";
-const origin = "http://localhost:3000";
+const isolated = process.env.FERNN_TEST_LOCAL === "true";
+const local = isolated
+  ? "postgresql://fernn_test:test_only@127.0.0.1:55432/fernn_test"
+  : "postgresql://fernn_test:test_only@127.0.0.1:5432/fernn_test";
+const origin = isolated ? "http://localhost:3100" : "http://localhost:3000";
 const installed = "523456789012345678";
 
 test("Discord callback, server filtering, permission loss and logout in the packaged site", async ({
@@ -88,18 +92,30 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await page.goto("/pt-BR/dashboard");
     await page.locator("main").getByRole("button", { name: pt.discordLogin }).click();
     const selector = page.getByRole("combobox", { name: pt.server });
-    await expect(selector).toHaveText("Installed");
-    await selector.click();
-    await expect(page.getByRole("option")).toHaveText(["Installed", "Invite only"]);
-    await page.keyboard.press("Escape");
+    await expect(selector).toHaveAttribute("title", "Installed");
     await respond(true);
+    await selector.click();
+    await expect(page.getByRole("option")).toHaveCount(2);
+    for (const name of ["Installed", "Invite only"])
+      await expect(page.getByRole("option", { name, exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
     const toggle = page.getByRole("button", { name: pt.toggleSidebar });
     const menu = page.getByRole("dialog", { name: pt.menu });
     await expect(page.getByRole("contentinfo")).toHaveCount(0);
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     async function openSection(name: string) {
       await toggle.click();
-      await menu.getByRole("button", { name, exact: true }).click();
+      const group = groups.find((g) => g.items.some((k) => pt[k] === name))!;
+      const nav = menu.getByRole("navigation");
+      if (group.items.length > 1) {
+        const parent = nav.getByRole("button", {
+          name: pt[group.title],
+          exact: true,
+          expanded: false,
+        });
+        if (await parent.count()) await parent.click();
+      }
+      await nav.getByRole("button", { name, exact: true }).last().click();
       await expect(menu).toHaveCount(0);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
     }
@@ -110,6 +126,12 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       const range = page.getByRole("combobox", { name: pt.range });
       await range.click();
       await page.getByRole("option", { name: pt.week }).click();
+      await expect(range).toHaveText(pt.week);
+      await expect(page).toHaveURL(/range=7d$/);
+      await page.goBack();
+      await expect(page).not.toHaveURL(/range=7d$/);
+      await expect(range).toHaveText(pt.month);
+      await page.goForward();
       await expect(range).toHaveText(pt.week);
       const cls = await page.evaluate(() =>
         (window as Window & typeof globalThis & { shifts: number[] }).shifts.reduce(
@@ -129,6 +151,18 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       );
       console.log("dashboard.resources", { bytes, cls });
       expect(bytes).toBeLessThan(1600000);
+      const table = page.getByRole("table", { name: pt.ranking });
+      const search = page.getByRole("textbox", { name: pt.searchTable });
+      await search.fill("amelie");
+      const row = table.getByRole("button", { name: /Amélie/ });
+      await row.focus();
+      await page.keyboard.press("Enter");
+      const sheet = page.getByRole("dialog", { name: pt.ranking });
+      await expect(sheet.getByText(pt.detailsSelf)).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(row).toBeFocused();
+      await expect(search).toHaveValue("amelie");
+      await search.clear();
       await measure("entry");
       expect(requests).toEqual(["read"]);
     });
@@ -149,9 +183,11 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       await expect(page.getByTestId("dashboard-section")).toBeVisible();
       await page.emulateMedia({ reducedMotion: "reduce" });
       await toggle.click();
-      const buttons = menu.getByRole("navigation").getByRole("button");
-      await expect(buttons).toHaveCount(18);
-      const titles = await buttons.allTextContents();
+      const titles = groups.flatMap((g) => g.items.map((k) => pt[k]));
+      expect(new Set(titles).size).toBe(18);
+      await expect(
+        menu.getByRole("navigation").getByRole("button", { expanded: false }).first(),
+      ).toBeVisible();
       await menu.getByRole("button", { name: pt.close, exact: true }).click();
       await expect(menu).toHaveCount(0);
       for (const title of titles) {
@@ -276,7 +312,29 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       await openSection(pt.card);
       await page.getByRole("combobox", { name: "Tema" }).click();
       await page.getByRole("option", { name: "Lagoa" }).click();
-      await page.getByLabel("Cor de destaque").fill("#ff1122");
+      const accent = page.getByLabel(pt.accent, { exact: true });
+      await expect(accent).toHaveValue("#7FF7CD");
+      await accent.fill("tomato");
+      await accent.press("Escape");
+      await expect(accent).toHaveValue("#7FF7CD");
+      await page.getByRole("button", { name: pt.pickerOpenPicker }).click();
+      const picker = page.getByRole("dialog", { name: pt.pickerPanelLabel });
+      await expect(picker).toBeInViewport({ ratio: 1 });
+      const area = picker.getByRole("slider", { name: pt.pickerArea, exact: true });
+      await area.click({ position: { x: 80, y: 60 } });
+      const selected = await accent.inputValue();
+      const hue = picker.getByRole("slider", { name: pt.pickerHue });
+      const before = await hue.getAttribute("aria-valuenow");
+      await hue.press("Shift+ArrowLeft");
+      await expect(hue).not.toHaveAttribute("aria-valuenow", before!);
+      await expect(accent).not.toHaveValue(selected);
+      await page.keyboard.press("Escape");
+      await expect(picker).toBeHidden();
+      await page.getByRole("button", { name: pt.auto, exact: true }).click();
+      await expect(accent).toHaveValue("#7FF7CD");
+      await accent.fill("rgb(255, 17, 34)");
+      await accent.press("Enter");
+      await expect(accent).toHaveValue("#FF1122");
       await expect(page.locator('[data-slot="progress-indicator"]')).toHaveCSS(
         "background-color",
         "rgb(255, 17, 34)",
@@ -301,15 +359,31 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await expect(page.getByRole("navigation", { name: pt.menu })).toHaveCount(0);
+    const navigation = page.getByRole("navigation", { name: pt.menu });
+    await expect(navigation).toBeVisible();
+    await navigation.getByRole("button", { name: pt.reception }).click();
+    await expect(page.getByRole("menuitem", { name: pt.welcome })).toBeVisible();
+    await page.keyboard.press("Escape");
     await page.keyboard.press("Control+b");
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByRole("navigation", { name: pt.menu })).toBeVisible();
+    await page.keyboard.press("Control+k");
+    const search = page.getByRole("dialog", { name: pt.findAll });
+    await search.getByRole("combobox").fill("welcome");
+    await expect(
+      search.getByRole("option", { name: pt.welcome, exact: true }).first(),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(search).toHaveCount(0);
+    const theme = page.getByRole("button", { name: pt.nightMode });
+    await theme.click();
+    await expect(theme).toHaveAttribute("aria-pressed", "true");
+    await theme.click();
     const sidebar = await new AxeBuilder({ page })
       .include('[data-slot="sidebar"]')
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();
-    expect(sidebar.violations.map((v) => v.id)).toEqual([]);
+    expect(sidebar.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
     const mediaId = randomUUID();
     const answerMedia = async (operation: string, result: object) => {
       await expect
@@ -376,6 +450,9 @@ test("Discord callback, server filtering, permission loss and logout in the pack
         json: { status: "success" },
       });
     });
+    const reception = page.getByRole("button", { name: pt.reception, exact: true });
+    await expect(reception).toBeVisible();
+    if ((await reception.getAttribute("aria-expanded")) === "false") await reception.click();
     await page.getByRole("button", { name: pt.welcome, exact: true }).click();
     await page.getByLabel(pt.image).setInputFiles("public/vale.webp");
     await expect(page.getByRole("img", { name: pt.preview })).toHaveAttribute("src", /^blob:/);
@@ -421,7 +498,13 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await expect(page.getByRole("status")).toContainText(pt.saved);
     await measure("upload");
     expect(requests.slice(-4)).toEqual(["media", "media", "welcome", "media"]);
-    const stats = page.getByRole("button", { name: pt.statistics, exact: true });
+    const panel = page
+      .getByRole("navigation", { name: pt.menu })
+      .getByRole("button", { name: pt.panel, exact: true, expanded: false });
+    if (await panel.count()) await panel.click();
+    const stats = page
+      .getByRole("navigation", { name: pt.menu })
+      .getByRole("button", { name: pt.statistics, exact: true });
     await stats.click();
     await page.getByRole("button", { name: pt.refresh }).click();
     await respond(false);
@@ -449,6 +532,9 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       await tab.locator("textarea").fill("Texto local");
       await page.getByRole("button", { name: pt.refresh }).click();
       await respond(true);
+      const reception = page.getByRole("button", { name: pt.reception, exact: true });
+      await expect(reception).toBeVisible();
+      if ((await reception.getAttribute("aria-expanded")) === "false") await reception.click();
       await page.getByRole("button", { name: pt.welcome, exact: true }).click();
       const latest = dashboardData();
       const initial = latest.admin!.settings.welcome;
@@ -517,7 +603,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
           .rowCount,
       ).toBe(1);
     });
-    await page.getByRole("button", { name: pt.accountMenu }).click();
+    await page.getByRole("button", { name: pt.accountMenu, exact: true }).click();
     await page.getByRole("menuitem", { name: pt.logout }).click();
     await expect(page).toHaveURL(origin + "/pt-BR");
     await expect(tab.getByRole("button", { name: pt.discordLogin })).toBeVisible();
@@ -551,6 +637,10 @@ test("Discord callback, server filtering, permission loss and logout in the pack
           .toEqual([{ actor: other.player.id, action: { kind: "read" } }]);
       }
       await answer();
+      await page
+        .getByRole("navigation", { name: pt.menu })
+        .getByRole("button", { name: pt.openAccount })
+        .click();
       await page.getByRole("button", { name: pt.profile, exact: true }).click();
       await expect(page.locator("main")).toContainText(other.player.name);
       await expect(page.getByRole("button", { name: pt.welcome, exact: true })).toHaveCount(0);
@@ -559,7 +649,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
         (route) => route.fulfill({ status: 503, json: {} }),
         { times: 1 },
       );
-      await page.getByRole("button", { name: pt.accountMenu }).click();
+      await page.getByRole("button", { name: pt.accountMenu, exact: true }).click();
       await page.getByRole("menuitem", { name: pt.logout }).click();
       await answer();
       await expect(page.locator("main")).toContainText(other.player.name);
@@ -616,7 +706,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
         console.log("dashboard.concurrentReads", responses.length, elapsed);
         expect(elapsed).toBeLessThan(20000);
       });
-      await page.getByRole("button", { name: pt.accountMenu }).click();
+      await page.getByRole("button", { name: pt.accountMenu, exact: true }).click();
       await page.getByRole("menuitem", { name: pt.logout }).click();
       await expect(page).toHaveURL(origin + "/pt-BR");
       await page.goBack();

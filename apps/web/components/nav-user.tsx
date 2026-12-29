@@ -1,96 +1,157 @@
 "use client";
-
-import { IconDotsVertical, IconHome, IconHelp, IconUser } from "@tabler/icons-react";
+import {
+  BookOpen,
+  ChevronRight,
+  CircleQuestionMark,
+  LayoutGrid,
+  Moon,
+  UserRound,
+  Languages,
+  IdCard,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Login } from "./login";
-
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { Button } from "./ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar";
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+} from "./ui/dropdown-menu";
+import { Switch } from "./ui/switch";
+import { useSidebar } from "./ui/sidebar";
+import { usePanelTheme } from "@/features/dashboard/theme";
+import type { Section } from "@/features/dashboard/sections";
 
 export type Account = { id: string; name: string; avatar: string | null };
-export function NavUser({ user }: { user: Account }) {
-  const { isMobile } = useSidebar();
-  const t = useTranslations(),
-    locale = useLocale();
-
+function Picture({ user, large = false }: { user: Account; large?: boolean }) {
   return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <SidebarMenuButton
-              size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-            >
-              <Avatar aria-hidden className="h-8 w-8 rounded-lg">
-                <AvatarImage src={user.avatar ?? undefined} alt="" />
-                <AvatarFallback className="rounded-lg">
-                  <IconUser className="size-4" />
-                </AvatarFallback>
-              </Avatar>
-              <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{user.name}</span>
-                <span className="truncate text-xs text-muted-foreground">Discord</span>
-              </div>
-              <span className="sr-only">{t("accountMenu")}</span>
-              <IconDotsVertical className="ml-auto size-4" />
-            </SidebarMenuButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
-            side={isMobile ? "bottom" : "right"}
-            align="end"
-            sideOffset={4}
-          >
-            <DropdownMenuLabel className="p-0 font-normal">
-              <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                <Avatar aria-hidden className="h-8 w-8 rounded-lg">
-                  <AvatarImage src={user.avatar ?? undefined} alt="" />
-                  <AvatarFallback className="rounded-lg">
-                    <IconUser className="size-4" />
-                  </AvatarFallback>
-                </Avatar>
-                <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">{user.name}</span>
-                  <span className="truncate text-xs text-muted-foreground">Discord</span>
-                </div>
-              </div>
-            </DropdownMenuLabel>
+    <Avatar aria-hidden className={large ? "size-9" : "size-8 ring-1 ring-inset ring-border"}>
+      <AvatarImage src={user.avatar ?? undefined} alt="" />
+      <AvatarFallback>{user.name.trim().slice(0, 2).toUpperCase() || <UserRound />}</AvatarFallback>
+    </Avatar>
+  );
+}
+export function NavUser({
+  user,
+  onSelect,
+  available,
+}: {
+  user: Account;
+  onSelect: (s: Section) => void;
+  available: boolean;
+}) {
+  const { isMobile } = useSidebar(),
+    t = useTranslations(),
+    locale = useLocale(),
+    { night, toggle } = usePanelTheme();
+  const options = (["profile", "card", "language"] as const).map((key, i) => {
+    const Icon = [UserRound, IdCard, Languages][i]!;
+    return (
+      <DropdownMenuItem key={key} onSelect={() => onSelect(key)}>
+        <Icon />
+        {t(key)}
+      </DropdownMenuItem>
+    );
+  });
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="rounded-full"
+          aria-label={t("accountMenu")}
+        >
+          <Picture user={user} />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        className="w-64 rounded-xl border-border [&_[role=menuitem]]:min-h-7 [&_[role=menuitem]]:py-1"
+      >
+        <DropdownMenuLabel className="flex items-center gap-3 py-2">
+          <Picture user={user} large />
+          <span className="truncate">
+            {user.name}
+            <span className="block text-xs font-normal text-muted-foreground">Discord</span>
+          </span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {available && (
+          <>
+            {isMobile ? (
+              <>
+                <DropdownMenuLabel className="text-xs text-muted-foreground">
+                  {t("openAccount")}
+                </DropdownMenuLabel>
+                {options}
+              </>
+            ) : (
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger className="gap-2 py-1">
+                  <UserRound className="size-4 text-muted-foreground" />
+                  {t("openAccount")}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="w-60 border-border">
+                  {options}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            )}
+            <DropdownMenuItem onSelect={() => onSelect("overview")}>
+              <LayoutGrid />
+              {t("overview")}
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem asChild>
-                <Link href={"/" + locale}>
-                  <IconHome />
-                  {t("backSite")}
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href={"/" + locale + "/guides"}>
-                  <IconHelp />
-                  {t("guides")}
-                </Link>
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <Login logout menu />
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </SidebarMenuItem>
-    </SidebarMenu>
+          </>
+        )}
+        <DropdownMenuItem asChild>
+          <Link href={"/" + locale}>
+            <ChevronRight />
+            {t("backSite")}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href={"/" + locale + "/commands"}>
+            <CircleQuestionMark />
+            {t("commands")}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href={"/" + locale + "/guides"}>
+            <BookOpen />
+            {t("guides")}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onSelect={(e) => {
+            e.preventDefault();
+            toggle();
+          }}
+          role="menuitemcheckbox"
+          aria-checked={night}
+          aria-label={t("nightMode")}
+        >
+          <Moon />
+          {t("nightMode")}
+          <Switch
+            checked={night}
+            disabled
+            tabIndex={-1}
+            aria-hidden
+            className="ml-auto pointer-events-none disabled:opacity-100"
+          />
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <Login logout menu />
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

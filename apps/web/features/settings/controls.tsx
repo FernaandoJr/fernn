@@ -34,8 +34,8 @@ export function useControls<K extends keyof Settings>(edit: EditField) {
         {t(label)}
         <Input
           type={type}
-          className={type === "color" ? "h-11 max-w-36 cursor-pointer p-1" : "h-11 text-foreground"}
-          value={value(key) || (type === "color" ? "#c19bff" : "")}
+          className="h-11 text-foreground"
+          value={value(key)}
           onChange={(e) =>
             edit(key, type === "number" && e.target.value ? e.target.valueAsNumber : e.target.value)
           }

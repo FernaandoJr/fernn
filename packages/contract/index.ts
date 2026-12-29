@@ -138,7 +138,17 @@ export const settings = {
   logs: z.strictObject({ kind: z.literal("logs"), revision, channel }),
 };
 export const action = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("read"), operationId: z.uuid().optional() }),
+  z.strictObject({ kind: z.literal("notice"), id: z.uuid(), all: z.boolean() }),
+  z.strictObject({
+    kind: z.literal("read"),
+    page: z
+      .strictObject({
+        source: z.enum(["ranking", "cases", "audit", "notices"]),
+        index: range(0, 9999),
+      })
+      .optional(),
+    operationId: z.uuid().optional(),
+  }),
   z.strictObject({
     kind: z.literal("moderate"),
     operationId: z.uuid().optional(),
@@ -176,16 +186,74 @@ const caseEntry = entry.extend({
 });
 export type CaseEntry = z.infer<typeof caseEntry>;
 const { language, card, ...adminSettings } = settings;
+const diagnosticSection = z.enum([
+  "welcome",
+  "farewell",
+  "roles",
+  "logs",
+  "reaction",
+  "events",
+  "levels",
+  "voice",
+  "protection",
+  "raid",
+]);
+const diagnosticCode = z.enum([
+  "channelMissing",
+  "channelAccess",
+  "roleMissing",
+  "roleAccess",
+  "logAccess",
+  "deleteAccess",
+  "timeoutAccess",
+  "lockAccess",
+]);
+export const noticeItem = z.object({
+  id: z.uuid(),
+  section: diagnosticSection,
+  code: diagnosticCode.or(z.enum(["raidAlert", "deliveryFailure"])),
+  createdAt: z.iso.datetime(),
+  read: z.boolean(),
+  resolved: z.boolean(),
+});
+const diagnostics = z.object({
+  checkedAt: z.iso.datetime(),
+  language: z.enum(locales).nullable(),
+  ping: count.optional(),
+  status: z.enum(["healthy", "attention", "offline", "unknown"]),
+  issues: z.array(z.object({ section: diagnosticSection, code: diagnosticCode })),
+});
+export type Diagnostics = z.infer<typeof diagnostics>;
 export const snapshot = z.object({
   media: z.partialRecord(mediaPurpose, z.boolean()).optional(),
   server: option.extend({ members: count }),
-  player: option.extend({ total: count, level: count, place: count, base: count, next: count }),
+  player: option.extend({
+    earned: z.array(z.string()).optional(),
+    total: count,
+    level: count,
+    place: count,
+    base: count,
+    next: count,
+  }),
   history: z.array(history),
-  ranking: z.array(option.extend({ total: count, place: count })),
+  ranking: z.array(
+    option.extend({
+      total: count,
+      place: count,
+      level: count.optional(),
+      avatar: z
+        .string()
+        .regex(/^https:\/\/cdn\.discordapp\.com\//)
+        .optional(),
+    }),
+  ),
+  rankingSize: count.optional(),
   personal: z.object({ language, card }),
   admin: z
     .object({
       settings: z.object(adminSettings),
+      diagnostics: diagnostics.optional(),
+      inbox: z.object({ items: z.array(noticeItem), unread: count, more: z.boolean() }).optional(),
       channels: z.array(option),
       privateChannels: z.array(option),
       hubs: z.array(option),
@@ -202,6 +270,8 @@ export const snapshot = z.object({
       moderationTracking: z.literal(true).optional(),
       operation: caseEntry.optional(),
       audit: z.array(entry),
+      moreCases: z.boolean().optional(),
+      moreAudit: z.boolean().optional(),
     })
     .optional(),
 });

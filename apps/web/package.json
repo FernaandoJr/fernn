@@ -19,7 +19,6 @@
     "@fernn/contract": "workspace:*",
     "@hookform/resolvers": "7.0.37",
     "@shadcn/react": "0.3.1",
-    "@tabler/icons-react": "3.63.0",
     "@tanstack/react-query": "5.109.0",
     "@tanstack/react-table": "9.3.8",
     "axios": "1.23.0",
@@ -29,6 +28,7 @@
     "cmdk": "1.1.1",
     "date-fns": "4.4.0",
     "embla-carousel-react": "8.6.0",
+    "geist": "1.10.0",
     "input-otp": "1.5.0",
     "jose": "catalog:",
     "lucide-react": "1.96.0",
@@ -53,20 +53,23 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@fernn/typescript-config": "workspace:*",
     "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
     "@tanstack/react-query-devtools": "5.109.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
+    "@types/node": "catalog:",
     "@types/pg": "catalog:",
+    "@types/pngjs": "^6.0.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "catalog:",
     "jsdom": "31.3.0",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
     "tailwindcss": "4.3.5",
-    "vitest": "catalog:",
-    "@fernn/typescript-config": "workspace:*",
-    "@types/node": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

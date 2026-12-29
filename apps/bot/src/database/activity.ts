@@ -43,11 +43,11 @@ export function trackActivity(client: Client, db: PgDatabase<PgQueryResultHKT>, 
   async function flush() {
     const day = utcDay();
     if (lastCleanup !== day) {
-      await db.delete(table).where(lt(table.day, day - 29));
+      await db.delete(table).where(lt(table.day, day - 179));
       lastCleanup = day;
     }
     for (const [key, counts] of totals) {
-      if (counts.day < day - 29) {
+      if (counts.day < day - 179) {
         totals.delete(key);
         continue;
       }

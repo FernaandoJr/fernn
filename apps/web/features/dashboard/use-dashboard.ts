@@ -14,6 +14,14 @@ export function revoke(client: ReturnType<typeof useQueryClient>, scope: Scope, 
   if (query && (query.state.data || query.state.error !== error)) {
     query.setState({ data: undefined, dataUpdatedAt: 0, status: "error", error });
   }
+  client.removeQueries({ queryKey: ["batch", scope.actorId, scope.guildId] });
+  client.removeQueries({ queryKey: ["export", scope.actorId, scope.guildId] });
+  if (
+    document.cookie
+      .split("; ")
+      .some((v) => v === "fernn_server=" + scope.guildId + "." + scope.actorId)
+  )
+    document.cookie = "fernn_server=; Path=/; Max-Age=0";
   client.removeQueries({ queryKey: ["case", scope.actorId, scope.guildId] });
 }
 function useDashboardRefresh(scope: Scope, installed: boolean) {
@@ -75,7 +83,7 @@ export function useDashboardMutation(scope: Scope, operation: string) {
     },
     onMutate: async (request) => {
       const draft =
-        request.kind !== "moderate"
+        request.kind !== "moderate" && request.kind !== "notice"
           ? store.getState().drafts[scope.guildId]?.[request.kind]
           : undefined;
       await client.cancelQueries({ queryKey: key, exact: true });
@@ -89,6 +97,7 @@ export function useDashboardMutation(scope: Scope, operation: string) {
         if (!data.admin) state.dropAdmin(scope.guildId);
         if (
           request.kind !== "moderate" &&
+          request.kind !== "notice" &&
           draft &&
           draft === state.drafts[scope.guildId]?.[request.kind]
         ) {

@@ -176,5 +176,6 @@ export async function notify(
       warnings.push(i18n.t("dmFailed", { lng }));
     }
   }
+  if (warnings.length) await services.reportNotice?.(guildId, "deliveryFailure", row.id);
   return warnings;
 }

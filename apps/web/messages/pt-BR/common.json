@@ -251,7 +251,7 @@
   "lastMonth": "Mês anterior",
   "customPeriod": "Intervalo personalizado",
   "applyPeriod": "Aplicar período",
-  "missingDays": "{days} de {total} dias com registros",
+  "missingDays": "{days} de {total, plural, =1 {# dia} other {# dias}} com registros",
   "compareDates": "Comparado com {dates}",
   "asOfNow": "Agora",
   "topPeople": "Destaques do ranking",
@@ -267,8 +267,8 @@
   "searchTable": "Pesquisar na tabela",
   "rowActions": "Ações da linha",
   "selectRows": "Selecionar linhas",
-  "selectedRows": "{count} selecionados",
-  "loadedRows": "{count} registros carregados",
+  "selectedRows": "{count, plural, =1 {# selecionado} other {# selecionados}}",
+  "loadedRows": "{count, plural, =1 {# registro carregado} other {# registros carregados}}",
   "limitedHistory": "Últimos 20 registros disponíveis",
   "detailsSelf": "Dados pessoais disponíveis apenas para a própria conta.",
   "toProfile": "Abrir meu perfil",
@@ -314,6 +314,6 @@
   "noticeList": "Histórico de notificações",
   "noticeEmpty": "Nenhum aviso nos últimos 30 dias.",
   "noticeSolved": "Resolvido",
-  "noticeUnread": "{count} não lidas",
+  "noticeUnread": "{count, plural, =1 {# não lida} other {# não lidas}}",
   "noticeFailure": "Não foi possível confirmar a leitura. Atualize o painel."
 }

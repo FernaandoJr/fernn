@@ -46,3 +46,15 @@ Chrome a 1390 × 927, movimento reduzido, React em modo profiling, 16 linhas, du
 Em `ef1b5f9`, o contrato passa a validar snapshots, conta e guilda. O cliente web usa Axios 1.23.0 para autenticação e dashboard. O cache fica no layout da dashboard. O Vitest do web tem configuração e relatório separados. Os 24 testes iniciais passaram localmente. A suíte atual cobre a base, com testes de UI, lojas e falhas concorrentes ainda em expansão.
 
 A equipe mantém Oxlint com verificação de tipos. Não há segundo linter nesta entrega. Playwright já intercepta os serviços externos, portanto não foi adicionado MSW. A leitura do Discord continua no servidor com prazo e cache explícitos. O monitor de processo e a leitura de prévias por fluxo permanecem independentes da aplicação React.
+
+## 03 · Navegação, cache e edição
+
+No [CI de 97550b7](https://github.com/FernaandoJr/fernn/actions/runs/52455514299) passaram 721 testes Vitest da raiz, 30 do web e os nove testes de navegador. O Playwright agora coleta apenas arquivos `*.spec.ts`. O teste autenticado mede o caminho de ida e volta no histórico, restauração e descarte do rascunho de Boas-vindas, perda de permissão, login e saída.
+
+O trecho completo caiu de dez para nove trabalhos na ponte. A leitura que ocorria ao voltar do servidor com convite desapareceu. A navegação pelas 18 seções manteve uma única leitura inicial. O painel móvel transferiu 683.148 bytes, 73.086 a mais que a referência, e teve CLS zero nessa execução. O custo adicional ainda precisa ser avaliado com o pacote completo.
+
+Os testes locais cobrem ainda conflito por revisão, rascunhos entre servidores e isolamento entre instâncias. Um alerta de saída protege edições em memória. Por causa do ciclo de vida dos componentes, a seleção de arquivo é local. O usuário precisa selecionar o arquivo de novo depois de sair da seção.
+
+## 04 · Imagens e preferências
+
+O envio usa uma instância Axios exclusiva do Blob com adaptador fetch, credenciais omitidas e redirecionamentos recusados. O status é observado por intenção até 12 vezes dentro dos 60 segundos do fluxo. A interface descreve as fases reais em três idiomas. Testes locais cobrem expiração do limite de tentativas, cancelamento e a requisição construída pelo adaptador. A preferência de tabela compacta é o único campo de Zustand persistido. A suíte local passou com 41 testes. Falta validar este conjunto no pacote Linux.

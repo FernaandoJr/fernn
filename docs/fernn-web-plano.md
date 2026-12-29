@@ -4,7 +4,7 @@
 
 **Objetivo.** Navegar pelas 18 seções sem repetir leituras, editar sem perder trabalho e enxergar imediatamente o que foi enviado, confirmado ou recusado. Cada usuário deve ver apenas os dados e rascunhos que pode acessar no servidor selecionado.
 
-**Estado.** Em execução. 19 de 144 tarefas verificadas. Consulte o [diário técnico](fernn-web-execucao.md) para conferir as evidências. O plano cobre o site público, a dashboard, o contrato e as mudanças necessárias na ponte e no bot. O único banco remoto do projeto é `fernn_dev`. Ensaios automatizados usam bancos descartáveis e provedores simulados.
+**Estado.** Em execução. 44 de 144 tarefas verificadas. Consulte o [diário técnico](fernn-web-execucao.md) para conferir as evidências. O plano cobre o site público, a dashboard, o contrato e as mudanças necessárias na ponte e no bot. O único banco remoto do projeto é `fernn_dev`. Ensaios automatizados usam bancos descartáveis e provedores simulados.
 
 ## Como executar
 
@@ -66,7 +66,7 @@
 - [x] Adicionar Axios e Zustand ao workspace `apps/web` com Bun. Reaproveitar TanStack Query v5, React Hook Form, Zod, next-intl, Sonner e shadcn já instalados.
 - [x] Adicionar React Query Devtools somente ao desenvolvimento. Avaliar MSW para testes que exijam interceptação de rede. Reaproveitar as simulações de Playwright onde forem suficientes.
 - [ ] Verificar compatibilidade das regras do TanStack com Oxlint. Preferir verificações já suportadas e registrar eventuais regras ausentes, sem criar uma segunda cadeia de lint por padrão.
-- [ ] Separar `lib/http`, `lib/query`, `features/<domínio>`, `stores`, `components/providers` e `hooks` comuns. Criar arquivos conforme surgirem consumidores.
+- [x] Separar `lib/http`, `lib/query`, `features/<domínio>`, `stores`, `components/providers` e `hooks` comuns. Criar arquivos conforme surgirem consumidores.
 - [x] Atualizar [AGENTS.md do web](../apps/web/AGENTS.md) com regras de estado, dados, erros e testes. Preservar shadcn, Tailwind, componentes acessíveis e as rotas públicas separadas.
 - [ ] Verificar instalação limpa, auditoria de dependências, tipos e diferença de tamanho do pacote.
 
@@ -96,7 +96,7 @@
 
 - [x] Criar `QueryProvider` com cliente estável no navegador e isolamento por requisição no servidor. Montá-lo no layout que usa as consultas. Compartilhar a fábrica com as páginas públicas que precisarem dela.
 - [x] Criar chaves tipadas e `queryOptions`. Uma leitura compartilhada usa `["dashboard", actorId, guildId, "snapshot"]`. Usar identidade validada no servidor e nunca incluir segredos.
-- [ ] Passar o `signal` da query ao Axios. Interromper leituras obsoletas ao sair, trocar de conta ou mudar de servidor. Descartar respostas de uma sessão já encerrada.
+- [x] Passar o `signal` da query ao Axios. Interromper leituras obsoletas ao sair, trocar de conta ou mudar de servidor. Descartar respostas de uma sessão já encerrada.
 - [ ] Evitar duplicação entre temporizador, foco, reconexão e atualização manual. Manter um único responsável pelo polling do snapshot. Suspender atualizações periódicas em segundo plano.
 - [ ] Medir o consumo da ponte em várias abas. Adiar consultas não urgentes durante uploads ou limite de uso. Respeitar `Retry-After` quando fornecido.
 - [ ] Preservar `Cache-Control: no-store` nas rotas privadas. Manter o cache do TanStack somente em memória. Limpar dados restritos quando a autorização mudar.
@@ -115,9 +115,9 @@
 ## 05 Identidade e autorização
 
 - [ ] Criar `useCurrentUser`, `useDiscordLogin` e `useLogout`. Aproveitar os dados mínimos validados no servidor. Adicionar um contexto de sessão apenas se houver consumidores que precisem dele.
-- [ ] Preservar escopos `identify` e `guilds`, cookies seguros, validação de origem, tokens cifrados e retorno ao idioma correto. Restringir o redirecionamento de autorização à origem esperada do Discord.
+- [x] Preservar escopos `identify` e `guilds`, cookies seguros, validação de origem, tokens cifrados e retorno ao idioma correto. Restringir o redirecionamento de autorização à origem esperada do Discord.
 - [x] Diferenciar na API sessão ausente ou expirada de permissão negada. Hoje a dashboard usa `denied` também para sessão ausente. Testar compatibilidade na transição para 401 e 403.
-- [ ] No logout, ocultar dados privados, cancelar leituras e impedir novas gravações. Confirmar a saída no Better Auth, limpar queries, mutations e stores e avisar as demais abas sem enviar dados pessoais.
+- [x] No logout, ocultar dados privados, cancelar leituras e impedir novas gravações. Confirmar a saída no Better Auth, limpar queries, mutations e stores e avisar as demais abas sem enviar dados pessoais.
 - [ ] Se a saída falhar, revalidar a sessão antes de voltar a exibir dados. Testar troca de conta no mesmo navegador, retorno pelo histórico e aba reativada.
 - [ ] Manter autorização no bot a cada operação. Ao perder administração, remover consultas e rascunhos administrativos, fechar prévias privadas e recuperar apenas os dados ainda permitidos.
 - [ ] Tratar servidor sem bot, usuário sem servidor, Discord indisponível e bot fora do ar. Mostrar convite apenas para quem puder instalar a Fernn.
@@ -126,11 +126,11 @@
 
 ## 06 Rotas e navegação
 
-- [ ] Preservar `/[locale]/dashboard` como entrada. Encaminhar para um servidor acessível ou mostrar seleção, convite ou login conforme a sessão.
-- [ ] Criar `/[locale]/dashboard/[guildId]/[section]`. Usar a matriz da etapa 16 como registro tipado de seções, tradução, ícone e acesso.
-- [ ] Mover o layout persistente para cima do segmento que muda na navegação. Conservar a separação do grupo `(site)`, sem cabeçalho ou rodapé público na dashboard.
-- [ ] Ler servidor e seção diretamente da rota em `useCurrentGuild` e `useDashboardNavigation`. Remover estados concorrentes. Validar IDs, seções inexistentes e links sem permissão.
-- [ ] Preservar filtros que possam ser compartilhados ao copiar a URL. Excluir termos sensíveis, motivos de moderação e conteúdo de formulários.
+- [x] Preservar `/[locale]/dashboard` como entrada. Encaminhar para um servidor acessível ou mostrar seleção, convite ou login conforme a sessão.
+- [x] Criar `/[locale]/dashboard/[guildId]/[section]`. Usar a matriz da etapa 16 como registro tipado de seções, tradução, ícone e acesso.
+- [x] Mover o layout persistente para cima do segmento que muda na navegação. Conservar a separação do grupo `(site)`, sem cabeçalho ou rodapé público na dashboard.
+- [x] Ler servidor e seção diretamente da rota em `useCurrentGuild` e `useDashboardNavigation`. Remover estados concorrentes. Validar IDs, seções inexistentes e links sem permissão.
+- [x] Preservar filtros que possam ser compartilhados ao copiar a URL. Excluir termos sensíveis, motivos de moderação e conteúdo de formulários.
 - [ ] Testar F5, links diretos, voltar e avançar, mudança de idioma, alternância de servidor, Ctrl/Cmd+B e fechamento do menu móvel. Manter foco e título coerentes após a navegação.
 
 **Aceite.** Abrir `/pt-BR/dashboard/{guildId}/welcome` restaura a tela autorizada. O botão Voltar do navegador percorre as seções e a navegação não reinicia o cache da conta.
@@ -141,10 +141,10 @@
 - [x] Usar React Context para distribuir a instância estável. Consumir seletores estreitos com `useStore` e `useShallow` quando necessário. Manter `SidebarProvider` e `NextIntlClientProvider` existentes.
 - [ ] Criar `useSectionDraft`, `useHasUnsavedChanges` e `useDiscardDraft`. Usar chaves por conta, servidor e seção. Guardar somente campos alterados e revisão de origem em memória.
 - [ ] Registrar o estado de edição quando o formulário ficar alterado. Capturar os valores antes de trocar de tela. Evitar duplicar todos os campos no Zustand a cada tecla.
-- [ ] Mostrar na sidebar quais seções têm alterações, com indicação acessível. Restaurar rascunhos ao retornar ao servidor correto. Remover ao confirmar o salvamento, descartar, sair ou perder acesso.
-- [ ] Manter credenciais, arquivos, URLs temporárias e motivos de punição fora das stores. Antes de sair de uma tela com arquivo local, avisar que será necessário selecioná-lo de novo.
-- [ ] Criar store separada de preferências quando a densidade da tabela estiver disponível. Usar `persist` com `partialize`, versão e validação dos valores. Testar armazenamento indisponível, dado antigo, dado corrompido e hidratação.
-- [ ] Advertir antes de recarregar ou fechar uma aba com edições pendentes quando o navegador permitir. Explicar que os rascunhos em memória não sobrevivem a um recarregamento completo.
+- [x] Mostrar na sidebar quais seções têm alterações, com indicação acessível. Restaurar rascunhos ao retornar ao servidor correto. Remover ao confirmar o salvamento, descartar, sair ou perder acesso.
+- [x] Manter credenciais, arquivos, URLs temporárias e motivos de punição fora das stores. Antes de sair de uma tela com arquivo local, avisar que será necessário selecioná-lo de novo.
+- [x] Criar store separada de preferências quando a densidade da tabela estiver disponível. Usar `persist` com `partialize`, versão e validação dos valores. Testar armazenamento indisponível, dado antigo, dado corrompido e hidratação.
+- [x] Advertir antes de recarregar ou fechar uma aba com edições pendentes quando o navegador permitir. Explicar que os rascunhos em memória não sobrevivem a um recarregamento completo.
 
 **Aceite.** Editar Boas-vindas em A, abrir Cargos, visitar B e retornar a A restaura somente o rascunho de A. Digitar no editor não redesenha toda a sidebar. O armazenamento persistente contém somente preferências permitidas.
 
@@ -164,7 +164,7 @@
 - [ ] Reduzir `dashboard.tsx` à composição de layout e estados da página. Separar seleção, autorização, comunicação e renderização de cada seção.
 - [ ] Substituir o editor único por formulários tipados por domínio. Compartilhar apenas controles, prévias e regras comuns. Preservar os dois modos de cargos por reação.
 - [ ] Remover parâmetros intermediários como `save` e `data` completos onde um hook especializado puder ler o recorte necessário.
-- [ ] Manter `useState` para interações isoladas, como revisão de uma punição. Criar contexto de diálogo somente quando o mesmo diálogo precisar ser aberto por vários componentes.
+- [x] Manter `useState` para interações isoladas, como revisão de uma punição. Criar contexto de diálogo somente quando o mesmo diálogo precisar ser aberto por vários componentes.
 - [ ] Evitar criar duas abstrações para a mesma tarefa. Remover tipos, imports e funções órfãos a cada migração.
 
 **Aceite.** A primeira funcionalidade migrada pode ser testada separadamente. Componentes de interface não precisam conhecer Axios, credenciais, SQL ou detalhes da ponte.
@@ -173,10 +173,10 @@
 
 - [x] Criar `dashboardOptions(actorId, guildId)` e `useDashboard`. Usar `useQuery` para a leitura via POST e habilitá-la somente para sessão válida e bot instalado.
 - [ ] Implementar seletores para `useProfile`, `useExperience`, `useRanking`, `useStatistics`, `useActivityHistory`, `useGuildPermissions` e configurações de cada módulo.
-- [ ] Validar as respostas na função de consulta antes dos seletores. Manter referências estáveis quando os dados não mudarem.
+- [x] Validar as respostas na função de consulta antes dos seletores. Manter referências estáveis quando os dados não mudarem.
 - [ ] Distinguir carregamento inicial, atualização em segundo plano, erro com dados anteriores, acesso revogado e ausência de dados. Mostrar a hora da última confirmação quando houver falha temporária.
 - [x] Criar `useDashboardRefresh`. Remover o incremento de `version` e a remontagem do editor por atualização manual. Atualizar os dados sem perder campos em edição.
-- [ ] Manter filtros de 7 e 30 dias e paginação do ranking locais enquanto os dados necessários vierem no snapshot. Medir volume antes de considerar novos endpoints.
+- [x] Manter filtros de 7 e 30 dias e paginação do ranking locais enquanto os dados necessários vierem no snapshot. Medir volume antes de considerar novos endpoints.
 - [ ] Comparar carregamento atual com prefetch e hidratação por requisição. Adotar `HydrationBoundary` apenas se reduzir o tempo inicial sem repetir a leitura nem serializar informações privadas indevidas.
 
 **Aceite.** Abrir visão geral, ranking e perfil com dados válidos gera uma leitura total do snapshot. Uma resposta atrasada de A nunca ocupa a tela de B.
@@ -185,7 +185,7 @@
 
 - [ ] Usar Boas-vindas como primeiro formulário completo. Extrair campos, prévia, envio, validação e ações. Ligar `useForm` ao schema Zod e usar `FormProvider` quando houver campos profundos.
 - [ ] Usar `useFormState` para `isDirty` e erros, `useWatch` para prévias e `useFieldArray` em listas dinâmicas. Fornecer valores iniciais completos para que o descarte seja previsível.
-- [ ] Exibir barra de alterações apenas enquanto houver diferenças. Disponibilizar Salvar e Descartar com teclado, foco visível, feedback em região acessível e tradução.
+- [x] Exibir barra de alterações apenas enquanto houver diferenças. Disponibilizar Salvar e Descartar com teclado, foco visível, feedback em região acessível e tradução.
 - [ ] Atualizar campos intactos quando chegarem dados compatíveis. Manter as alterações locais e a revisão de origem. Se o mesmo campo for alterado remotamente, exibir comparação antes de reaplicar.
 - [ ] Preservar edições feitas depois do clique em Salvar. Limpar somente a versão do rascunho que foi confirmada. Restaurar os valores mais recentes do servidor ao descartar.
 - [ ] Tratar conflito entre dois administradores e entre duas abas da mesma conta. Nunca avançar a revisão de um formulário sujo de forma silenciosa.
@@ -238,13 +238,13 @@
 ## 13 Imagens e Square Cloud Blob
 
 - [ ] Extrair `useImagePreview`, `useImageUpload`, `useUploadStatus` e remoção de imagem. Preservar o fluxo do [guia de mídia](fernn-media.md) e a separação entre banner e imagem pessoal.
-- [ ] Validar tipo, tamanho e prévia antes do envio. Manter a validação final no bot, incluindo limites de 512 bytes a 5 MiB, 32 milhões de pixels somados e 150 quadros.
-- [ ] Criar intenção somente ao salvar. Manter a chave da Square Cloud exclusiva do bot. Usar o token efêmero apenas na chamada ao host permitido, sem cookies, referenciador ou redirecionamentos.
+- [x] Validar tipo, tamanho e prévia antes do envio. Manter a validação final no bot, incluindo limites de 512 bytes a 5 MiB, 32 milhões de pixels somados e 150 quadros.
+- [x] Criar intenção somente ao salvar. Manter a chave da Square Cloud exclusiva do bot. Usar o token efêmero apenas na chamada ao host permitido, sem cookies, referenciador ou redirecionamentos.
 - [ ] Validar as garantias do adaptador Axios no navegador com um redirecionamento simulado. Se o adaptador não preservá-las, manter um transporte específico encapsulado e testado.
-- [ ] Mostrar progresso real quando disponível. Nos outros casos, indicar as fases de autorização, envio, processamento e confirmação sem inventar porcentagens.
-- [ ] Substituir o laço manual por consulta limitada por intenção, finalidade, revisão, servidor e conta. Como ponto inicial, preservar até 12 consultas e prazo total de 60 s. Interromper ao concluir, falhar, cancelar ou expirar.
+- [x] Mostrar progresso real quando disponível. Nos outros casos, indicar as fases de autorização, envio, processamento e confirmação sem inventar porcentagens.
+- [x] Substituir o laço manual por consulta limitada por intenção, finalidade, revisão, servidor e conta. Como ponto inicial, preservar até 12 consultas e prazo total de 60 s. Interromper ao concluir, falhar, cancelar ou expirar.
 - [ ] Contabilizar autorização, status, leitura de prévia e salvamento na ponte. Respeitar o limite de seis intenções por minuto por usuário ou servidor. Uma intenção expira em cinco minutos e o token de uso único dura até 120 s.
-- [ ] Confirmar vínculo só depois do processamento. Diferenciar omissão da imagem, substituição por UUID e remoção com `null`. Atualizar a URL da prévia com a revisão confirmada.
+- [x] Confirmar vínculo só depois do processamento. Diferenciar omissão da imagem, substituição por UUID e remoção com `null`. Atualizar a URL da prévia com a revisão confirmada.
 - [ ] Revogar URLs locais, cancelar esperas e liberar referências a arquivos e tokens. Garantir que dados sensíveis não fiquem em variáveis de mutations, ferramentas de inspeção ou mensagens de erro após a operação.
 - [ ] Testar GIF animado em entrada e saída, primeiro quadro no cartão, arquivo adulterado, hash incorreto, token vencido, cancelamento e mesmo arquivo em dois usos. Conferir deduplicação e coleta sem remover vínculo ativo.
 
@@ -270,8 +270,8 @@
 
 - [ ] Usar Skeleton no primeiro carregamento, indicador discreto no refetch, Spinner nos envios, Progress em uploads mensuráveis, Empty em listas vazias e Alert em falhas que exigem atenção.
 - [ ] Exibir erros de campo com FieldError, conflitos com AlertDialog e confirmações breves com Sonner. Evitar o aviso informativo azul genérico.
-- [ ] Manter a sidebar baseada em `dashboard-01`, identificação da Fernn, conta com e sem avatar, idioma, seleção de servidor e navegação de volta ao site.
-- [ ] Usar os componentes de `components/ui` e utilitários Tailwind. Preservar o seletor de cor, os controles de teclado e o estilo atual do painel. Não criar regras CSS manuais por tela.
+- [x] Manter a sidebar baseada em `dashboard-01`, identificação da Fernn, conta com e sem avatar, idioma, seleção de servidor e navegação de volta ao site.
+- [x] Usar os componentes de `components/ui` e utilitários Tailwind. Preservar o seletor de cor, os controles de teclado e o estilo atual do painel. Não criar regras CSS manuais por tela.
 - [ ] Usar nomes acessíveis, foco após diálogos, `aria-live` quando adequado e texto além da cor em alterações, erros e progresso. Respeitar redução de movimento.
 - [ ] Traduzir feedback, conflitos, navegação e erros nos três catálogos JSON. Conferir pluralização, datas, números e fallback em português brasileiro, inglês americano e espanhol.
 
@@ -346,7 +346,7 @@ Medir com uma aba visível, sessão válida, respostas estáveis e relógio cont
 
 - [ ] Criar suíte Vitest específica do web para arquivos `.ts` e `.tsx`. Incluir hooks e componentes que precisarem de DOM, configurar aliases e incorporar a suíte à CI. Manter os limites atuais do bot em 90% para linhas, funções e instruções e 85% para desvios.
 - [ ] Medir cobertura do web separadamente, publicar relatório e estabelecer limites a partir da primeira medição. Cobrir as decisões de permissão, concorrência e erro explicitamente.
-- [ ] Usar uma instância nova de QueryClient e de cada store por teste. Isolar relógio, armazenamento, rede e sessão. Simular lentidão, respostas invertidas, timeout, 429 e perda de acesso sem atingir serviços reais.
+- [x] Usar uma instância nova de QueryClient e de cada store por teste. Isolar relógio, armazenamento, rede e sessão. Simular lentidão, respostas invertidas, timeout, 429 e perda de acesso sem atingir serviços reais.
 - [ ] Testar contratos válidos e inválidos, chaves, seletores, expiração, cancelamento, revalidação, isolamento SSR e reset. Verificar que respostas inválidas não viram sucesso e que mensagens nunca expõem dados confidenciais.
 - [ ] Validar revisões, operação repetida, limites, permissões e vinculação de mídias em PostgreSQL descartável. Executar duas vezes a migração que deva ser repetível. Preservar privilégios mínimos do papel web.
 - [ ] Estender o [teste autenticado](../apps/web/tests/dashboard.spec.ts) com cenários independentes de navegação, edição, concorrência, moderação e mídia. Contar pedidos na rede e registros da ponte. Manter Discord e Blob simulados.
@@ -388,14 +388,14 @@ Executar os comandos aplicáveis em ambiente configurado para testes. O [workflo
 
 Preencher a cada entrega. Incluir no relatório os ambientes usados e os cenários que ainda faltam. A conclusão do plano exige todas as etapas obrigatórias aceitas.
 
-| Entrega | Commit e CI                                                              | Evidência esperada                                   | Situação inicial |
-| ------- | ------------------------------------------------------------------------ | ---------------------------------------------------- | ---------------- |
-| A       | [15eae5b](https://github.com/FernaandoJr/fernn/actions/runs/52453550831) | Medições iniciais, contratos e testes HTTP           | Em execução      |
-| B       | —                                                                        | Duas contas, dois servidores, rotas e rascunhos      | Planejada        |
-| C       | —                                                                        | Boas-vindas, concorrência e conflito entre revisões  | Planejada        |
-| D       | —                                                                        | GIF, integridade, duplicidade e resultado incerto    | Planejada        |
-| E       | —                                                                        | Matriz das 18 seções, idiomas e desempenho comparado | Planejada        |
-| F       | —                                                                        | Pacote, validação publicada e ensaio de reversão     | Planejada        |
+| Entrega | Commit e CI                                                              | Evidência esperada                                               | Situação inicial |
+| ------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------- | ---------------- |
+| A       | [15eae5b](https://github.com/FernaandoJr/fernn/actions/runs/52453550831) | Medições iniciais, contratos e testes HTTP                       | Em execução      |
+| B       | [97550b7](https://github.com/FernaandoJr/fernn/actions/runs/52455514299) | Rotas e testes de rascunho. Sessão entre abas ainda em validação | Em execução      |
+| C       | [97550b7](https://github.com/FernaandoJr/fernn/actions/runs/52455514299) | Primeira edição e restauração de Boas-vindas                     | Em execução      |
+| D       | —                                                                        | GIF, integridade, duplicidade e resultado incerto                | Planejada        |
+| E       | —                                                                        | Matriz das 18 seções, idiomas e desempenho comparado             | Planejada        |
+| F       | —                                                                        | Pacote, validação publicada e ensaio de reversão                 | Planejada        |
 
 ## Melhorias opcionais depois da entrega
 

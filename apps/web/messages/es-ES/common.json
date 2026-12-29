@@ -199,5 +199,8 @@
   "fileReminder": "Si sales de esta sección, tendrás que volver a seleccionar el archivo.",
   "savingChanges": "Guardando cambios…",
   "viewCompact": "Tabla compacta",
-  "lastSync": "Última actualización a las {time}"
+  "lastSync": "Última actualización a las {time}",
+  "authorizingImage": "Autorizando imagen…",
+  "sendingImage": "Subiendo imagen…",
+  "processingImage": "Procesando imagen…"
 }

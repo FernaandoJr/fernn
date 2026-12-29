@@ -2,6 +2,7 @@
 import { useDashboardNavigation } from "@/features/dashboard/navigation";
 import { useDashboard, useDashboardMutation } from "@/features/dashboard/use-dashboard";
 import { DashboardStoreProvider } from "@/stores/dashboard";
+import { PreferencesProvider } from "@/stores/preferences";
 import { useSessionGuard } from "@/features/auth/use-auth";
 import { asFailure } from "@/lib/http/errors";
 import type { WriteAction } from "@/features/dashboard/api";
@@ -44,12 +45,14 @@ export function Dashboard({ guilds, account, defaultOpen }: Props) {
 
   return (
     <DashboardStoreProvider key={account.id}>
-      <SidebarProvider
-        defaultOpen={defaultOpen}
-        className="[--sidebar-width:18rem]! [--header-height:3.5rem]"
-      >
-        <Board account={account} guilds={guilds} />
-      </SidebarProvider>
+      <PreferencesProvider>
+        <SidebarProvider
+          defaultOpen={defaultOpen}
+          className="[--sidebar-width:18rem]! [--header-height:3.5rem]"
+        >
+          <Board account={account} guilds={guilds} />
+        </SidebarProvider>
+      </PreferencesProvider>
     </DashboardStoreProvider>
   );
 }

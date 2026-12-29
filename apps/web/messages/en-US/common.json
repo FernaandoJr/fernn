@@ -199,5 +199,8 @@
   "fileReminder": "If you leave this section, you’ll need to select the file again.",
   "savingChanges": "Saving changes…",
   "viewCompact": "Compact table",
-  "lastSync": "Last updated at {time}"
+  "lastSync": "Last updated at {time}",
+  "authorizingImage": "Authorizing image…",
+  "sendingImage": "Uploading image…",
+  "processingImage": "Processing image…"
 }

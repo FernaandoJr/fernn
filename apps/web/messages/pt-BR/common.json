@@ -199,5 +199,8 @@
   "fileReminder": "Ao sair da seção, você precisará selecionar o arquivo novamente.",
   "savingChanges": "Salvando alterações…",
   "viewCompact": "Tabela compacta",
-  "lastSync": "Última atualização em {time}"
+  "lastSync": "Última atualização em {time}",
+  "authorizingImage": "Autorizando imagem…",
+  "sendingImage": "Enviando imagem…",
+  "processingImage": "Processando imagem…"
 }

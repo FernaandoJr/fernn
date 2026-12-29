@@ -12,6 +12,9 @@ import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
+import { useTablePreferences } from "@/stores/preferences";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -31,6 +34,7 @@ const columnHelper = createColumnHelper<typeof features, Snapshot["ranking"][num
 export function DataTable({ data }: { data: Snapshot["ranking"] }) {
   const t = useTranslations(),
     locale = useLocale();
+  const { compact, setCompact } = useTablePreferences();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
   const columns = useMemo(
     () =>
@@ -62,7 +66,13 @@ export function DataTable({ data }: { data: Snapshot["ranking"] }) {
   });
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <h2 className="font-semibold">{t("ranking")}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">{t("ranking")}</h2>
+        <Label className="text-xs text-muted-foreground">
+          {t("viewCompact")}
+          <Switch checked={compact} onCheckedChange={setCompact} />
+        </Label>
+      </div>
       <div className="overflow-hidden rounded-lg border border-border">
         <Table
           className="table-fixed [&_tr]:border-border [&_tr>:first-child]:w-22 [&_tr>:last-child]:w-24 [&_tr>:last-child]:text-right"
@@ -86,7 +96,7 @@ export function DataTable({ data }: { data: Snapshot["ranking"] }) {
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id}>
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell className="py-3" key={cell.id}>
+                    <TableCell className={compact ? "py-1" : "py-3"} key={cell.id}>
                       <FlexRender cell={cell} />
                     </TableCell>
                   ))}

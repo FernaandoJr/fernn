@@ -11,7 +11,9 @@ import { Card, CardDescription } from "./ui/card";
 
 import { Label } from "./ui/label";
 import { useState, useEffect, useRef } from "react";
-import { previewUrl, uploadImage } from "../lib/media";
+import { previewUrl } from "../lib/media";
+import { useImagePreview, useImageUpload } from "@/features/media/use-image";
+import { validFile } from "@/features/media/upload";
 import { FormProvider } from "react-hook-form";
 import { FormActions } from "@/features/settings/form-actions";
 import { useSettingsForm, type Edit } from "@/features/settings/use-settings-form";
@@ -50,19 +52,12 @@ export function Editor({
   }
   const kind = initial.kind;
   const [file, chooseFile] = useState<File>();
-  const [localUrl, showLocal] = useState<string>();
+  const scope = { actorId: data.player.id, guildId: data.server.id };
+  const localUrl = useImagePreview(file);
+  const uploadTask = useImageUpload(scope);
   const input = useRef<HTMLInputElement>(null);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
-  useEffect(() => {
-    if (!file) {
-      showLocal(undefined);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    showLocal(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
   const purpose = kind === "card" || kind === "welcome" || kind === "farewell" ? kind : undefined;
   const picture =
     localUrl ??
@@ -159,12 +154,7 @@ export function Editor({
           onChange={(e) => {
             const file = e.target.files?.[0];
             if (!file) return;
-            if (
-              file.size < 512 ||
-              file.size > 5242880 ||
-              !/\.(jpe?g|png|webp|gif)$/i.test(file.name) ||
-              !/^image\/(jpeg|png|gif|webp)$/.test(file.type)
-            ) {
+            if (!validFile(file)) {
               clearFile();
               report("invalidImage");
               return;
@@ -388,11 +378,9 @@ export function Editor({
           report("invalid");
           return;
         }
-        body.image = await uploadImage(
-          data.server.id,
-          body.kind,
-          body.revision,
+        body.image = await uploadTask.send(
           file,
+          { ...scope, purpose: body.kind, revision: body.revision },
           AbortSignal.any([controller.signal, AbortSignal.timeout(60000)]),
         );
       }
@@ -431,7 +419,7 @@ export function Editor({
               conflict={state.conflict}
               reapply={state.reapply}
               hasFile={!!file}
-              notice={notice}
+              notice={uploadTask.phase ?? notice}
               discard={() => {
                 discard();
                 clearFile();

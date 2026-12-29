@@ -10,7 +10,8 @@ import { canRead, dashboardKey, dashboardOptions, writeKey } from "./queries";
 export function useDashboard(scope: Scope, installed: boolean) {
   const store = useDashboardStore();
   const client = useQueryClient();
-  const busy = useIsMutating({ mutationKey: writeKey(scope) }) > 0;
+  const uploading = useIsMutating({ mutationKey: ["media", scope.actorId, scope.guildId] });
+  const busy = useIsMutating({ mutationKey: writeKey(scope) }) + uploading > 0;
   const { guildId, actorId } = scope;
   const query = useQuery({
     ...dashboardOptions(scope),

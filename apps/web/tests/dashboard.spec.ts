@@ -311,6 +311,8 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       if (route.request().method() === "POST") {
         sent++;
         expect(route.request().headers().authorization).toBe("one-use");
+        expect(route.request().headers().cookie).toBeUndefined();
+        expect(route.request().headers().referer).toBeUndefined();
         expect(route.request().headers()["content-type"]).toContain("multipart/form-data");
       }
       await route.fulfill({

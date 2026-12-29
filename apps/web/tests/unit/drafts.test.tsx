@@ -19,6 +19,7 @@ import {
 } from "@/stores/dashboard";
 import { dashboardPath, resolveLocation } from "@/features/dashboard/navigation";
 import { groups, canShow, isSection } from "@/features/dashboard/sections";
+import { QueryProvider } from "@/components/providers/query-provider";
 import { Editor } from "@/components/editor";
 import { dashboardData } from "../fixtures/dashboard";
 import pt from "@/messages/pt-BR/common.json";
@@ -29,7 +30,9 @@ afterEach(cleanup);
 function wrapper({ children }: { children: ReactNode }) {
   return (
     <NextIntlClientProvider messages={pt} locale="pt-BR" timeZone="UTC">
-      <DashboardStoreProvider>{children}</DashboardStoreProvider>
+      <QueryProvider>
+        <DashboardStoreProvider>{children}</DashboardStoreProvider>
+      </QueryProvider>
     </NextIntlClientProvider>
   );
 }

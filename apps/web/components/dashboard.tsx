@@ -1,8 +1,7 @@
 "use client";
 import { usePrefetchQuery } from "@tanstack/react-query";
-import { usePathname } from "next/navigation";
 import { dashboardOptions } from "@/features/dashboard/queries";
-import { resolveLocation, useDashboardNavigation } from "@/features/dashboard/navigation";
+import { useCurrentGuild, useDashboardNavigation } from "@/features/dashboard/navigation";
 import { useDashboard } from "@/features/dashboard/use-dashboard";
 import { DashboardStoreProvider } from "@/stores/dashboard";
 import { PreferencesProvider } from "@/stores/preferences";
@@ -28,27 +27,32 @@ function Prefetch({ actorId, guildId }: { actorId: string; guildId: string }) {
 }
 export function Dashboard({ guilds, account, defaultOpen }: Props) {
   const actor = useCurrentUser(account.id);
-  const { valid, id } = resolveLocation(usePathname(), guilds);
-  const installed = valid && guilds.some((g) => g.id === id && g.installed);
+  const route = useCurrentGuild(guilds);
 
   return (
     <DashboardStoreProvider key={actor}>
-      {typeof window !== "undefined" && installed && <Prefetch actorId={actor} guildId={id} />}
+      {typeof window !== "undefined" && route.server?.installed && (
+        <Prefetch actorId={actor} guildId={route.id} />
+      )}
       <PreferencesProvider>
         <SidebarProvider
           defaultOpen={defaultOpen}
           className="[--sidebar-width:18rem]! [--header-height:3.5rem]"
         >
-          <Board account={account} guilds={guilds} />
+          <Board account={account} guilds={guilds} route={route} />
           <Toaster />
         </SidebarProvider>
       </PreferencesProvider>
     </DashboardStoreProvider>
   );
 }
-function Board({ account, guilds }: Pick<Props, "account" | "guilds">) {
-  const { id, section, choose, select, valid } = useDashboardNavigation(guilds);
-  const server = valid ? guilds.find((g) => g.id === id) : undefined;
+function Board({
+  account,
+  guilds,
+  route,
+}: Pick<Props, "account" | "guilds"> & { route: ReturnType<typeof useCurrentGuild> }) {
+  const { id, section, choose, select, valid } = useDashboardNavigation(route);
+  const { server } = route;
   const t = useTranslations();
   const scope = { actorId: account.id, guildId: id };
   const format = useFormatter();

@@ -564,6 +564,22 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       await answer();
       await expect(page.locator("main")).toContainText(other.player.name);
       await expect(page.locator("main")).not.toContainText("Luna");
+      await test.step("Reject stale account hints before queuing work", async () => {
+        const headers = { origin, "X-Fernn-Actor": dashboardData().player.id };
+        const before = (await pool.query("SELECT id FROM bridge.requests")).rowCount;
+        for (const [path, body] of [
+          ["dashboard", { kind: "language", locale: null }],
+          ["media", { operation: "upload", purpose: "card", revision: 1 }],
+        ] as const) {
+          const reply = await page.request.post("/api/" + path + "/" + installed, {
+            headers,
+            data: body,
+          });
+          expect(reply.status()).toBe(401);
+          expect(reply.headers()["cache-control"]).toContain("no-store");
+        }
+        expect((await pool.query("SELECT id FROM bridge.requests")).rowCount).toBe(before);
+      });
       await test.step("Measure eight simultaneous private reads on the isolated bridge", async () => {
         const started = Date.now();
         const batch = Promise.all(

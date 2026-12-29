@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { uploadImage, type Phase, type Upload } from "./upload";
 import type { Scope } from "@/features/dashboard/api";
 import { revoke } from "../dashboard/use-dashboard";
 import { useDashboardStore } from "@/stores/dashboard";
 import { apiError, ApiError } from "@/lib/http/errors";
-import { useRef } from "react";
+import { uploadKey } from "./use-upload-status";
 
 export function useImagePreview(file?: File) {
   const [url, setUrl] = useState<string>();
@@ -25,7 +25,7 @@ export function useImageUpload(scope: Scope) {
   const [phase, setPhase] = useState<Phase>();
   const task = useRef<{ file: File; input: Upload; signal: AbortSignal } | null>(null);
   const { mutateAsync, reset } = useMutation({
-    mutationKey: ["media", scope.actorId, scope.guildId],
+    mutationKey: uploadKey(scope),
     gcTime: 0,
     retry: false,
     networkMode: "always",

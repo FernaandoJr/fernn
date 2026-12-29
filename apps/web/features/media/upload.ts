@@ -45,6 +45,7 @@ export async function waitForUpload(
           `media/${guildId}`,
           { operation: "status", id, purpose, revision },
           AbortSignal.any([inner, signal]),
+          actorId,
         ),
       );
       return status.parse(response).ready;
@@ -94,7 +95,12 @@ export async function uploadImage(
   phase("authorizingImage");
   const { id, token } = authorization.parse(
     await measure("upload", () =>
-      postJSON(`media/${guildId}`, { operation: "upload", purpose, revision }, signal),
+      postJSON(
+        `media/${guildId}`,
+        { operation: "upload", purpose, revision },
+        signal,
+        input.actorId,
+      ),
     ),
   );
   phase("sendingImage");

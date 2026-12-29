@@ -1,7 +1,7 @@
 import { vi, afterEach, it, expect } from "vitest";
 import { GET as health } from "@/app/api/health/route";
 import { GET as identity } from "@/app/api/identity/route";
-import { listGuilds } from "@/lib/session";
+import { requestIdentity, listGuilds } from "@/lib/session";
 import { currentGuilds } from "@/lib/http/discord.server";
 const { query, getSession, getAccessToken } = vi.hoisted(() => ({
   query: vi.fn(),
@@ -28,6 +28,18 @@ it.each([
   expect(response.status).toBe(code);
   expect(await response.json()).toEqual({ database, bot });
   expect(response.headers.get("cache-control")).toBe("no-store");
+});
+it("checks a stale account before the bridge and never trusts the account hint as a session", async () => {
+  const request = (expected?: string) =>
+    new Request("https://test.invalid/api/dashboard", {
+      headers: expected ? { "X-Fernn-Actor": expected } : {},
+    });
+  getSession.mockResolvedValueOnce(null).mockResolvedValue({ user: { name: "Name", id: "id" } });
+  query.mockResolvedValue({ rows: [{ account: "private", id: actor }] });
+  expect(await requestIdentity(request(actor))).toBeNull();
+  expect(await requestIdentity(request("734567890123456789"))).toBeNull();
+  expect((await requestIdentity(request(actor)))?.actor).toBe(actor);
+  expect((await requestIdentity(request()))?.actor).toBe(actor);
 });
 it("exposes only the Discord id for a restored tab and fails closed", async () => {
   getSession

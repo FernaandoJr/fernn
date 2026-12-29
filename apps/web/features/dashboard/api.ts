@@ -12,7 +12,9 @@ export async function requestDashboard(
   return measure(
     action.kind,
     async () => {
-      const parsed = reply.safeParse(await postJSON(`dashboard/${guildId}`, action, signal));
+      const parsed = reply.safeParse(
+        await postJSON(`dashboard/${guildId}`, action, signal, actorId),
+      );
       if (!parsed.success) throw new ApiError("malformed");
       const value = parsed.data;
       if (!value.ok) throw new ApiError(value.error);

@@ -1,6 +1,7 @@
 "use client";
 import { useMutation, useQuery, useQueryClient, useIsMutating } from "@tanstack/react-query";
 import type { Reply, Snapshot } from "@fernn/contract";
+import { useUploadStatus } from "@/features/media/use-upload-status";
 import { useEffect } from "react";
 import { ApiError, apiError, asFailure } from "@/lib/http/errors";
 import { useDashboardStore } from "@/stores/dashboard";
@@ -15,23 +16,31 @@ export function revoke(client: ReturnType<typeof useQueryClient>, scope: Scope, 
   }
   client.removeQueries({ queryKey: ["case", scope.actorId, scope.guildId] });
 }
-export function useDashboard(scope: Scope, installed: boolean) {
-  const store = useDashboardStore();
-  const client = useQueryClient();
-  const uploading = useIsMutating({ mutationKey: ["media", scope.actorId, scope.guildId] });
-  const busy = useIsMutating({ mutationKey: writeKey(scope) }) + uploading > 0;
-  const { guildId, actorId } = scope;
+export function useDashboardRefresh(scope: Scope, installed: boolean) {
+  const uploading = useUploadStatus(scope);
+  const busy = useIsMutating({ mutationKey: writeKey(scope) }) > 0 || uploading;
   const query = useQuery({
     ...dashboardOptions(scope),
-    enabled: (query) => {
-      const error = query.state.error;
+    enabled: (q) => {
+      const error = q.state.error;
       if (!installed || busy) return false;
-      if (error instanceof ApiError && (error.code === "unauthorized" || error.code === "denied"))
-        return false;
-      return true;
+      return !(
+        error instanceof ApiError &&
+        (error.code === "unauthorized" || error.code === "denied")
+      );
     },
   });
   const error = query.error ? apiError(query.error) : null;
+  function refresh() {
+    if (installed && !busy && !deferred(error)) void query.refetch({ cancelRefetch: false });
+  }
+  return { query, error, busy, refresh };
+}
+export function useDashboard(scope: Scope, installed: boolean) {
+  const store = useDashboardStore();
+  const client = useQueryClient();
+  const { query, error, busy, refresh } = useDashboardRefresh(scope, installed);
+  const { guildId, actorId } = scope;
   const revoked = error?.code === "denied" || error?.code === "unauthorized";
   const data = revoked ? undefined : query.data;
   useEffect(() => {
@@ -49,9 +58,7 @@ export function useDashboard(scope: Scope, installed: boolean) {
     error,
     busy,
     loading: query.isFetching,
-    refresh: () => {
-      if (!busy && !deferred(error) && installed) void query.refetch({ cancelRefetch: false });
-    },
+    refresh,
     updatedAt: query.dataUpdatedAt,
   };
 }

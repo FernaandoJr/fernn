@@ -23,6 +23,13 @@ export async function identity() {
     headers: requestHeaders,
   };
 }
+// A stale tab may have a different account from the shared browser cookie.
+// Only Better Auth establishes identity. This optional guard can only reject a request.
+export async function requestIdentity(request: Request) {
+  const user = await identity();
+  const expected = request.headers.get("X-Fernn-Actor");
+  return expected === null || expected === user?.actor ? user : null;
+}
 const servers = z.array(
   z.object({
     id: snowflake,

@@ -20,11 +20,20 @@ export function resolveLocation(path: string, guilds: Server[]) {
     (!tab || isSection(tab));
   return { id, section, valid } as const;
 }
-export function useDashboardNavigation(guilds: Server[]) {
+export function useCurrentGuild(guilds: Server[]) {
   const path = usePathname();
+  const route = resolveLocation(path, guilds);
+  const server = route.valid ? guilds.find((g) => g.id === route.id) : undefined;
+  return { ...route, path, server };
+}
+export function useDashboardNavigation({
+  id,
+  section,
+  valid,
+  path,
+}: ReturnType<typeof useCurrentGuild>) {
   const locale = useLocale();
   const t = useTranslations();
-  const { id, section, valid } = resolveLocation(path, guilds);
   const dirty = useHasUnsavedChanges();
   useEffect(() => {
     if (!dirty) return;

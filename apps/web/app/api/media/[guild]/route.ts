@@ -2,7 +2,7 @@ import { compactDecrypt, generateKeyPair, exportSPKI } from "jose";
 import { mediaRequest, snowflake } from "@fernn/contract";
 import { z } from "zod";
 import { backend } from "../../../../lib/auth";
-import { identity } from "../../../../lib/session";
+import { requestIdentity } from "../../../../lib/session";
 import { dispatch } from "../../../../lib/bridge";
 
 const codes = { invalid: 400, denied: 403, conflict: 409, limited: 429, unavailable: 503 };
@@ -45,7 +45,7 @@ async function handle(request: Request, { params }: { params: Promise<{ guild: s
         : await request.json().catch(() => null),
     );
     if (!parsed.success || get !== (parsed.data.operation === "preview")) return reject("invalid");
-    const user = await identity();
+    const user = await requestIdentity(request);
     if (!user) return Response.json({ error: "denied" }, { status: 401, headers });
     const { publicKey, privateKey } = await generateKeyPair("ECDH-ES", { crv: "P-256" });
     const recipient = (await exportSPKI(publicKey))

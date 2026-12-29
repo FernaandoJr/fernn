@@ -1,6 +1,6 @@
 import { action, snowflake, type Reply } from "@fernn/contract";
 import { backend } from "../../../../lib/auth";
-import { identity } from "../../../../lib/session";
+import { requestIdentity } from "../../../../lib/session";
 import { dispatch } from "../../../../lib/bridge";
 const codes = { invalid: 400, denied: 403, limited: 429, unavailable: 503, conflict: 409 };
 function respond(value: Reply) {
@@ -24,7 +24,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ gui
     const { pool, options } = backend();
     if (request.headers.get("origin") !== options.baseURL)
       return respond({ ok: false, error: "denied" });
-    const user = await identity();
+    const user = await requestIdentity(request);
     if (!user)
       return Response.json(
         { ok: false, error: "denied" },

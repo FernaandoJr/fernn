@@ -20,11 +20,17 @@ export async function postJSON(
   path: Endpoint,
   body: unknown,
   signal?: AbortSignal,
+  actorId?: string,
 ): Promise<unknown> {
   if (!/^(?:(?:dashboard|media)\/[1-9]\d{16,19}|auth\/(?:sign-in\/social|sign-out))$/.test(path))
     throw new ApiError("invalid");
   try {
-    const response = await internal.post<unknown>(path, body, { signal });
+    if (actorId && typeof document !== "undefined" && document.documentElement.inert)
+      throw new ApiError("cancelled");
+    const response = await internal.post<unknown>(path, body, {
+      signal,
+      headers: actorId ? { "X-Fernn-Actor": actorId } : undefined,
+    });
     return response.data;
   } catch (error) {
     throw apiError(error);

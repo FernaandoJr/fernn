@@ -4,7 +4,7 @@
 
 **Objetivo.** Navegar pelas 18 seções sem repetir leituras, editar sem perder trabalho e enxergar imediatamente o que foi enviado, confirmado ou recusado. Cada usuário deve ver apenas os dados e rascunhos que pode acessar no servidor selecionado.
 
-**Estado.** Em execução. 127 de 144 tarefas verificadas. Consulte o [diário técnico](fernn-web-execucao.md) para conferir as evidências. O plano cobre o site público, a dashboard, o contrato e as mudanças necessárias na ponte e no bot. O único banco remoto do projeto é `fernn_dev`. Ensaios automatizados usam bancos descartáveis e provedores simulados.
+**Estado.** Em execução. 134 de 144 tarefas verificadas. Consulte o [diário técnico](fernn-web-execucao.md) para conferir as evidências. O plano cobre o site público, a dashboard, o contrato e as mudanças necessárias na ponte e no bot. O único banco remoto do projeto é `fernn_dev`. Ensaios automatizados usam bancos descartáveis e provedores simulados.
 
 ## Como executar
 
@@ -84,7 +84,7 @@
 | [Saúde](../apps/web/scripts/start.mjs)                             | Manter a verificação de processo independente do React. Preservar o diagnóstico em respostas 503.        |
 
 - [x] Criar `apiClient` para caminhos internos, cliente exclusivo do servidor para destinos permitidos e `blobClient` para o envio externo. Nunca compartilhar cabeçalhos de autorização entre eles.
-- [ ] Definir tempo limite inicial de 20 s para a ponte e medir sob carga. Combinar timeout com `AbortSignal`. Diferenciar cancelamento voluntário, falha de rede e resposta tardia.
+- [x] Definir tempo limite inicial de 20 s para a ponte e medir sob carga. Combinar timeout com `AbortSignal`. Diferenciar cancelamento voluntário, falha de rede e resposta tardia.
 - [x] Garantir `Content-Type: application/json` exato nas rotas internas que o exigem. Deixar o navegador criar o delimitador de `FormData`. Preservar os limites de 65.536 bytes da dashboard e 1.024 bytes do POST de mídia.
 - [x] Adicionar schemas de resposta em `packages/contract` para `Snapshot`, sucesso e erro. Conferir identidade, servidor, opcionais e compatibilidade com as respostas atuais antes de gravar no cache.
 - [x] Converter erros HTTP, `ok: false`, JSON inválido e falhas de validação em erros tipados. Nunca lançar para a interface o objeto Axios bruto com configuração, corpo ou credenciais.
@@ -131,7 +131,7 @@
 - [x] Mover o layout persistente para cima do segmento que muda na navegação. Conservar a separação do grupo `(site)`, sem cabeçalho ou rodapé público na dashboard.
 - [x] Ler servidor e seção diretamente da rota em `useCurrentGuild` e `useDashboardNavigation`. Remover estados concorrentes. Validar IDs, seções inexistentes e links sem permissão.
 - [x] Preservar filtros que possam ser compartilhados ao copiar a URL. Excluir termos sensíveis, motivos de moderação e conteúdo de formulários.
-- [ ] Testar F5, links diretos, voltar e avançar, mudança de idioma, alternância de servidor, Ctrl/Cmd+B e fechamento do menu móvel. Manter foco e título coerentes após a navegação.
+- [x] Testar F5, links diretos, voltar e avançar, mudança de idioma, alternância de servidor, Ctrl/Cmd+B e fechamento do menu móvel. Manter foco e título coerentes após a navegação.
 
 **Aceite.** Abrir `/pt-BR/dashboard/{guildId}/welcome` restaura a tela autorizada. O botão Voltar do navegador percorre as seções e a navegação não reinicia o cache da conta.
 
@@ -231,7 +231,7 @@
 - [x] Preferir `useMutationState` quando a mudança provisória interessar à interface. Usar `onMutate` e cache compartilhado quando vários consumidores precisarem do mesmo valor provisório.
 - [x] Identificar cada alteração provisória. Em erro comprovado, reverter apenas os campos dela, preservando gravações posteriores e edições independentes.
 - [x] Em resultado incerto, consultar o estado real antes de liberar uma repetição. Evitar tanto o sucesso antecipado quanto o falso aviso de falha.
-- [ ] Testar duas respostas em ordem invertida, troca de servidor durante o envio, revogação de acesso e atualização da página com operação pendente.
+- [x] Testar duas respostas em ordem invertida, troca de servidor durante o envio, revogação de acesso e atualização da página com operação pendente.
 
 **Aceite.** A interface responde ao primeiro clique. Nenhuma ação externa aparece como concluída enquanto houver dúvida sobre o resultado.
 
@@ -260,7 +260,7 @@
 - [x] Garantir que a associação sobreviva à limpeza de `bridge.requests`. Avaliar coluna ou tabela própria junto aos casos e definir retenção. Testar migração aditiva e compatibilidade com o cliente anterior.
 - [x] Criar consulta autorizada por operação, sem expor casos de outras guildas. Usar prazos e quantidade limitada de consultas. Revalidar o acesso em cada leitura.
 - [x] Mapear `pending`, `done`, `failed` e `unknown`. Diferenciar uma ação recusada antes de criar o caso de um efeito cuja resposta foi perdida depois do envio.
-- [ ] Unir linha temporária e caso confirmado por identificador. Não inferir correspondência por nome ou horário. Impedir reenvio automático, inclusive após F5, reconexão ou troca de aba.
+- [x] Unir linha temporária e caso confirmado por identificador. Não inferir correspondência por nome ou horário. Impedir reenvio automático, inclusive após F5, reconexão ou troca de aba.
 - [x] Manter estado incerto quando não houver evidência. Oferecer consulta do caso e orientação para conferir no Discord. Registrar separadamente falha de notificação e resultado da ação.
 - [x] Ensaiar falta de permissão, hierarquia, alvo inválido, clique duplo, dois pedidos concorrentes com a mesma chave, falha do Discord e queda após o efeito externo. Usar alvos simulados.
 
@@ -351,7 +351,7 @@ Medir com uma aba visível, sessão válida, respostas estáveis e relógio cont
 - [x] Validar revisões, operação repetida, limites, permissões e vinculação de mídias em PostgreSQL descartável. Executar duas vezes a migração que deva ser repetível. Preservar privilégios mínimos do papel web.
 - [x] Estender o [teste autenticado](../apps/web/tests/dashboard.spec.ts) com cenários independentes de navegação, edição, concorrência, moderação e mídia. Contar pedidos na rede e registros da ponte. Manter Discord e Blob simulados.
 - [x] Testar React em modo estrito no desenvolvimento, pacote final da CI, armazenamento indisponível, hidratação, duas abas, troca rápida de conta e remoção de permissões.
-- [ ] Verificar que nenhum cenário da base foi excluído, enfraquecido ou ignorado para fazer a CI passar. Registrar testes dependentes de ambiente separadamente dos que passaram.
+- [x] Verificar que nenhum cenário da base foi excluído, enfraquecido ou ignorado para fazer a CI passar. Registrar testes dependentes de ambiente separadamente dos que passaram.
 - [ ] Revisar o diff por etapa, tipos, dependências, traduções, duplicação de código, acessibilidade, logs e fronteiras cliente/servidor. Reexecutar os cenários após cada correção.
 
 ### Comandos existentes na raiz
@@ -373,8 +373,8 @@ Executar os comandos aplicáveis em ambiente configurado para testes. O [workflo
 ## 20 Publicação e reversão
 
 - [ ] Conferir SHA aprovado, artefato `fernn-web.zip` e versão compatível do bot. Registrar pacote anterior validado e procedimento de recuperação. Preservar variáveis de ambiente fora dos artefatos.
-- [ ] Ensaiar primeiro a sequência de atualização em ambiente isolado. Quando houver alteração em casos de moderação, aplicar extensão de schema compatível, atualizar o bot leitor dos dois formatos e só depois habilitar o novo cliente.
-- [ ] Validar o site contra o bot atual antes de publicar mudanças só de interface. Para mudanças de contrato, testar cliente antigo com bot novo e bloquear recursos que dependam de capacidade ausente.
+- [x] Ensaiar primeiro a sequência de atualização em ambiente isolado. Quando houver alteração em casos de moderação, aplicar extensão de schema compatível, atualizar o bot leitor dos dois formatos e só depois habilitar o novo cliente.
+- [x] Validar o site contra o bot atual antes de publicar mudanças só de interface. Para mudanças de contrato, testar cliente antigo com bot novo e bloquear recursos que dependam de capacidade ausente.
 - [ ] Publicar exclusivamente no ambiente de desenvolvimento da Square Cloud conectado a `fernn_dev`. Manter uma única instância do bot por token. Evitar reinício do bot em entregas exclusivamente web.
 - [ ] Verificar [saúde](https://fernn.squareweb.app/api/health), [site](https://fernn.squareweb.app/pt-BR), [painel](https://fernn.squareweb.app/pt-BR/dashboard) e os três idiomas. Conferir erros, latência, 429, login e cache após a troca de versão.
 - [ ] Executar os testes públicos com `TEST_WEB_URL` definido para o site de desenvolvimento e `bun run web:test navigation.spec.ts mobile.spec.ts session.spec.ts`. Reservar alterações de dados e punições simuladas à suíte isolada.
@@ -388,14 +388,14 @@ Executar os comandos aplicáveis em ambiente configurado para testes. O [workflo
 
 Preencher a cada entrega. Incluir no relatório os ambientes usados e os cenários que ainda faltam. A conclusão do plano exige todas as etapas obrigatórias aceitas.
 
-| Entrega | Commit e CI                                                              | Evidência esperada                                               | Situação inicial |
-| ------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------- | ---------------- |
-| A       | [15eae5b](https://github.com/FernaandoJr/fernn/actions/runs/52453550831) | Medições iniciais, contratos e testes HTTP                       | Em execução      |
-| B       | [97550b7](https://github.com/FernaandoJr/fernn/actions/runs/52455514299) | Rotas e testes de rascunho. Sessão entre abas ainda em validação | Em execução      |
-| C       | [97550b7](https://github.com/FernaandoJr/fernn/actions/runs/52455514299) | Primeira edição e restauração de Boas-vindas                     | Em execução      |
-| D       | —                                                                        | GIF, integridade, duplicidade e resultado incerto                | Planejada        |
-| E       | —                                                                        | Matriz das 18 seções, idiomas e desempenho comparado             | Planejada        |
-| F       | —                                                                        | Pacote, validação publicada e ensaio de reversão                 | Planejada        |
+| Entrega | Commit e CI                                                                                                                                         | Evidência                                                        | Situação     |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------ |
+| A       | [15eae5b](https://github.com/FernaandoJr/fernn/actions/runs/52453550831) e [3b05fb4](https://github.com/FernaandoJr/fernn/actions/runs/52462166882) | Referência, contratos e oito leituras concorrentes               | Validada     |
+| B       | [87322d3](https://github.com/FernaandoJr/fernn/actions/runs/52459616600)                                                                            | Rotas, duas contas, rascunhos e sessão                           | Validada     |
+| C       | [2476e75](https://github.com/FernaandoJr/fernn/actions/runs/52458925570)                                                                            | Edição e revisão concorrente entre abas                          | Validada     |
+| D       | [3b05fb4](https://github.com/FernaandoJr/fernn/actions/runs/52462166882)                                                                            | Blob, GIF, operação pendente, recarga e deduplicação             | Validada     |
+| E       | [3b05fb4](https://github.com/FernaandoJr/fernn/actions/runs/52462166882)                                                                            | Matriz das 18 seções, três idiomas e desempenho                  | Em auditoria |
+| F       | [Diário de execução](fernn-web-execucao.md)                                                                                                         | Pacote Linux, ensaio de reversão e publicação de desenvolvimento | Em execução  |
 
 ## Melhorias opcionais depois da entrega
 

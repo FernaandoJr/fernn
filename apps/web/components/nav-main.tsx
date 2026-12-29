@@ -35,7 +35,7 @@ export function NavMain({
     { setOpenMobile } = useSidebar();
   return (
     <SidebarGroup className="py-1">
-      <SidebarGroupContent className="flex flex-col gap-2">
+      <SidebarGroupContent className="flex flex-col gap-0.5">
         {quick && (
           <SidebarMenu>
             <SidebarMenuItem className="flex items-center gap-2">

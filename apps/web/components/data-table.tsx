@@ -63,12 +63,12 @@ export function DataTable({ data }: { data: Snapshot["ranking"] }) {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <h2 className="font-semibold">{t("ranking")}</h2>
-      <div className="overflow-hidden rounded-lg border">
+      <div className="overflow-hidden rounded-lg border border-border">
         <Table
-          className="table-fixed [&_tr>:first-child]:w-22 [&_tr>:last-child]:w-24 [&_tr>:last-child]:text-right"
+          className="table-fixed [&_tr]:border-border [&_tr>:first-child]:w-22 [&_tr>:last-child]:w-24 [&_tr>:last-child]:text-right"
           aria-label={t("ranking")}
         >
-          <TableHeader className="sticky top-0 z-10 bg-muted">
+          <TableHeader className="bg-muted">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {

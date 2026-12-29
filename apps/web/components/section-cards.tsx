@@ -63,11 +63,11 @@ export function SectionCards({ data, stats = false }: { data: Snapshot; stats?: 
       {metrics.map(({ title, value, icon: Icon, detail }) => (
         <Card key={title} className="@container/card min-w-0 gap-4 py-5">
           <CardHeader className="px-4 @[220px]/card:px-6">
-            <CardDescription>{title}</CardDescription>
-            <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+            <CardDescription className="col-start-1">{title}</CardDescription>
+            <CardTitle className="col-span-full min-w-0 wrap-anywhere text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
               {value}
             </CardTitle>
-            <CardAction className="hidden @[200px]/card:block">
+            <CardAction className="row-span-1 hidden @[200px]/card:block">
               <Badge variant="outline">
                 <Icon aria-hidden />
               </Badge>

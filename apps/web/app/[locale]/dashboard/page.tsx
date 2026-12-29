@@ -35,7 +35,7 @@ export default async function Page({
         <div className="flex items-center justify-between">
           <Link
             href={"/" + locale}
-            aria-label={t("backSite")}
+            title={t("backSite")}
             className="flex items-center gap-2 text-xl font-bold tracking-tight"
           >
             <BrandIcon className="size-10" />

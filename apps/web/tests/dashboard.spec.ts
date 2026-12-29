@@ -233,6 +233,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await expect(page.getByRole("navigation", { name: pt.menu })).toHaveCount(0);
     await page.keyboard.press("Control+b");
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("navigation", { name: pt.menu })).toBeVisible();
     const mediaId = randomUUID();
     const answerMedia = async (operation: string, result: object) => {
       await expect
@@ -326,7 +327,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await selector.click();
     await page.getByRole("option", { name: "Invite only" }).click();
     await expect(page.locator("main a")).toHaveAttribute("href", /guild_id=323456789012345678/);
-    await page.getByRole("button", { name: pt.accountMenu, exact: true }).click();
+    await page.getByRole("button", { name: pt.accountMenu }).click();
     await page.getByRole("menuitem", { name: pt.logout }).click();
     await expect(page).toHaveURL(origin + "/pt-BR");
     const after = await page.request.post("/api/dashboard/" + installed, {

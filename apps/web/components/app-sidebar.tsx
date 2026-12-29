@@ -99,7 +99,7 @@ export function AppSidebar({
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild className="h-10 data-[slot=sidebar-menu-button]:p-1.5!">
-              <Link href={"/" + locale} aria-label={t("backSite")}>
+              <Link href={"/" + locale} title={t("backSite")}>
                 <BrandIcon className="size-8" />
                 <span className="text-base font-semibold">{t("branding")}</span>
               </Link>

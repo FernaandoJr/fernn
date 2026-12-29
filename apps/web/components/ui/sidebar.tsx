@@ -177,7 +177,7 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="w-(--sidebar-width) max-w-[90vw] bg-sidebar p-0 text-sidebar-foreground"
+          className="w-(--sidebar-width) max-w-[90vw] bg-sidebar p-0 text-sidebar-foreground motion-reduce:animate-none! motion-reduce:transition-none!"
           closeLabel={closeLabel}
           aria-describedby={undefined}
           style={
@@ -220,6 +220,7 @@ function Sidebar({
       <div
         data-slot="sidebar-container"
         inert={state === "collapsed" && collapsible === "offcanvas"}
+        aria-hidden={state === "collapsed" && collapsible === "offcanvas"}
         className={cn(
           "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex",
           side === "left"

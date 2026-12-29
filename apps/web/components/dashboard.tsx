@@ -111,7 +111,7 @@ function Board({
       );
     if (!result)
       return (
-        <div role="status" className="grid gap-4">
+        <div role="status" className="grid gap-4 px-4 lg:px-6">
           <span className="sr-only">{t("loading")}</span>
           <div className="grid grid-cols-2 gap-4 @5xl/main:grid-cols-4">
             {Array.from({ length: 4 }, (_, i) => (
@@ -123,7 +123,7 @@ function Board({
       );
     if (!result.ok || !canShow(section, admin))
       return (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="mx-4 w-auto lg:mx-6">
           <AlertDescription>
             {t(result.ok ? "denied" : result.error)}
             {result.ok && <Button onClick={() => select("overview")}>{t("overview")}</Button>}

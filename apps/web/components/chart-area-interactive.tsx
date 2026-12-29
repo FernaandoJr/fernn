@@ -55,7 +55,7 @@ export function ChartAreaInteractive({
       key,
       {
         label: t(key === "voice" ? "audio" : key),
-        color: i ? "var(--chart-secondary, var(--color-chart-2))" : "var(--color-chart-1)",
+        color: i ? "var(--color-chart-2)" : "var(--color-chart-1)",
       },
     ]),
   );
@@ -137,6 +137,7 @@ export function ChartAreaInteractive({
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="date"
+              stroke="var(--color-muted-foreground)"
               tickLine={false}
               axisLine={false}
               tickMargin={8}

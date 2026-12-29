@@ -1,3 +1,4 @@
+import { diagnose } from "./diagnostics.ts";
 import { resolveUpload } from "../media/bridge.ts";
 import { canAccess } from "./access.ts";
 import { checkedTarget } from "../interactions/permissions.ts";
@@ -156,6 +157,7 @@ async function adminData(
     protection = a.protection ?? defaults();
   return {
     ...options(guild, actor),
+    diagnostics: diagnose(guild, config),
     activity,
     moreCases: history.length > 20,
     moreAudit: audit.length > 20,

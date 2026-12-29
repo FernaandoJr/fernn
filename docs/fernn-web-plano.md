@@ -439,3 +439,7 @@ A URL guarda o intervalo UTC. O navegador atualiza os indicadores, os gráficos 
 A primeira página compartilha a leitura do painel. Lotes adicionais de ranking, moderação e auditoria passam pelo bot com autorização renovada. A chave separa usuário, servidor, coleção e página e os dados saem do cache ao desmontar. Busca, filtros e exportação cobrem somente o lote carregado. Antes do download, outra leitura confirma a permissão e o conteúdo. A exportação em lote é indivisível e protege células de texto contra fórmulas.
 
 O histórico mostrado em logs e eventos é a auditoria disponível. O painel de um membro mostra o seu cartão, histórico e cargos de nível confirmados somente na própria conta. Outras linhas apresentam dados públicos do ranking.
+
+### Diagnóstico administrativo
+
+Cada leitura autorizada confere os recursos configurados no cache do Discord. Nenhuma consulta adicional por cargo ou canal. O painel indica problemas por seção e deixa de tratar como atual uma verificação com mais de dois minutos. Falta de resposta deixa o diagnóstico desconhecido. A latência usa exclusivamente o ping medido pelo Gateway. Ocultar o guia afeta apenas o servidor e a conta na sessão atual. O idioma do servidor continua sendo configurado pelo comando de configurações do Discord.

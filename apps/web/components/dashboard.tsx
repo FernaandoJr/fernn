@@ -3,7 +3,7 @@ import { usePrefetchQuery } from "@tanstack/react-query";
 import { dashboardOptions } from "@/features/dashboard/queries";
 import { useCurrentGuild, useDashboardNavigation } from "@/features/dashboard/navigation";
 import { useDashboard } from "@/features/dashboard/use-dashboard";
-import { DashboardStoreProvider } from "@/stores/dashboard";
+import { DashboardStoreProvider, useDashboardStore } from "@/stores/dashboard";
 import { PreferencesProvider } from "@/stores/preferences";
 import { useCurrentUser } from "@/features/auth/use-auth";
 import { readMessage } from "@/lib/http/errors";
@@ -73,6 +73,7 @@ function Board({
   const permissions = useGuildPermissions(scope);
   const admin = valid && !!data && !!permissions;
   const available = valid && !!data && canShow(section, admin);
+  const store = useDashboardStore();
   const { search, setSearch, recent } = usePalette(section, available);
   function content() {
     if (!valid)
@@ -115,7 +116,15 @@ function Board({
           </AlertDescription>
         </Alert>
       );
-    return <SectionContent select={select} key={id} section={section} {...scope} />;
+    return (
+      <SectionContent
+        refresh={busy || loading ? undefined : refresh}
+        select={select}
+        key={id}
+        section={section}
+        {...scope}
+      />
+    );
   }
   return (
     <>
@@ -129,6 +138,13 @@ function Board({
       />
       {search && (
         <Palette
+          showGuide={() => {
+            store.getState().showGuide(id, true);
+            select("overview");
+            requestAnimationFrame(() =>
+              document.getElementById("setup-guide")?.scrollIntoView({ block: "center" }),
+            );
+          }}
           admin={admin}
           available={available}
           recent={recent}

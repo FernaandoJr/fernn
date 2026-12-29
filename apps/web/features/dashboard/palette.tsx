@@ -30,6 +30,7 @@ type Props = {
   select: (key: Section) => void;
   close: () => void;
   refresh?: () => void;
+  showGuide?: () => void;
 };
 export default function Palette({
   admin,
@@ -40,6 +41,7 @@ export default function Palette({
   select,
   close,
   refresh,
+  showGuide,
 }: Props) {
   const t = useTranslations(),
     locale = useLocale() as Locale;
@@ -92,6 +94,12 @@ export default function Palette({
               {t(k)}
             </CommandItem>
           ))}
+          {admin && available && showGuide && (
+            <CommandItem value={"setup " + t("setupGuide")} onSelect={() => finish(showGuide)}>
+              <ServerIcon />
+              {t("setupGuide")}
+            </CommandItem>
+          )}
           {sections.includes("welcome") && (
             <CommandItem
               value={"welcome image " + t("welcome") + " " + t("preview")}

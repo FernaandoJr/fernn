@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Summary } from "./summary";
 import { memo } from "react";
 import dynamic from "next/dynamic";
@@ -72,7 +73,10 @@ export const SectionContent = memo(function SectionContent({
   actorId,
   guildId,
   select,
-}: Scope & { section: Section; select: (s: Section) => void }) {
+  refresh,
+}: Scope & { refresh?: () => void; section: Section; select: (s: Section) => void }) {
+  const t = useTranslations();
+  const diagnostic = useSlice({ actorId, guildId }, (s) => s.admin?.diagnostics);
   const scope = { actorId, guildId };
   const overview = section === "overview";
   const stats = section === "statistics";
@@ -84,7 +88,7 @@ export const SectionContent = memo(function SectionContent({
       {(overview || stats) && <Totals scope={scope} stats={stats} />}
       <div className="flex min-w-0 flex-col gap-4 px-4">
         {section === "profile" && <Profile scope={scope} />}
-        {overview && <Summary scope={scope} select={select} />}
+        {overview && <Summary scope={scope} select={select} refresh={refresh} />}
         {section === "profile" && <ExperienceChart scope={scope} />}
         {stats && <ServerCharts scope={scope} />}
         {(overview || section === "ranking") && <Ranking scope={scope} />}
@@ -96,6 +100,12 @@ export const SectionContent = memo(function SectionContent({
             <HistorySection scope={scope} section={section} />
           ) : (
             <>
+              {section === "language" && diagnostic && (
+                <p className="text-sm text-muted-foreground">
+                  {t("checkLanguage")} · {diagnostic.language ?? t("checkAuto")} ·{" "}
+                  {t("setupLanguage")}
+                </p>
+              )}
               <ConfigForm key={section} scope={scope} section={section} />
               {section === "reaction" && <ReactionTable scope={scope} />}
               {(section === "logs" || section === "events") && <History scope={scope} />}

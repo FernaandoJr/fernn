@@ -12,7 +12,16 @@ import { dayMs } from "./period";
 import auditLabels from "@/lib/audit-labels.json";
 import { ExperienceChart, Traffic } from "./overview";
 
-export function Summary({ scope, select }: { scope: Scope; select: (s: Section) => void }) {
+import { Setup } from "./setup";
+export function Summary({
+  scope,
+  select,
+  refresh,
+}: {
+  scope: Scope;
+  select: (s: Section) => void;
+  refresh?: () => void;
+}) {
   const t = useTranslations(),
     locale = useLocale(),
     p = usePeriod();
@@ -76,6 +85,7 @@ export function Summary({ scope, select }: { scope: Scope; select: (s: Section) 
           </Button>
         </Card>
       </div>
+      {admin && <Setup guild={scope.guildId} admin={admin} select={select} refresh={refresh} />}
       {recent && (
         <Card className="gap-2 p-4 shadow-none">
           <div className="flex items-center justify-between gap-2">

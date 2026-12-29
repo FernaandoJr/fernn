@@ -10,6 +10,8 @@ export type Draft = {
   post: string;
 };
 type State = {
+  hidden: Record<string, boolean>;
+  showGuide: (guild: string, visible: boolean) => void;
   drafts: Readonly<Record<string, Readonly<Partial<Record<DraftKey, Draft>>>>>;
   mark: (guild: string, key: DraftKey, draft: Draft | undefined) => void;
   drop: (guild?: string) => void;
@@ -18,6 +20,9 @@ type State = {
 export function createDashboardStore() {
   return createStore<State>((set) => ({
     drafts: {},
+    hidden: {},
+    showGuide: (guild, visible) =>
+      set((state) => ({ hidden: { ...state.hidden, [guild]: !visible } })),
     mark: (guild, key, draft) =>
       set((state) => {
         if (state.drafts[guild]?.[key] === draft) return state;

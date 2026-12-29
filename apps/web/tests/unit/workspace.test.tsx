@@ -21,6 +21,7 @@ import * as api from "@/features/dashboard/api";
 import * as csv from "@/features/dashboard/csv";
 import { ApiError } from "@/lib/http/errors";
 import { AuditTable } from "@/features/moderation/history";
+import { Setup } from "@/features/dashboard/setup";
 import { Summary } from "@/features/dashboard/summary";
 import { usePalette } from "@/features/dashboard/use-palette";
 import { PanelTheme, usePanelTheme } from "@/features/dashboard/theme";
@@ -204,6 +205,40 @@ it("filters the same routes by permissions, accents and keywords", async () => {
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "Second" } });
   fireEvent.click(await screen.findByRole("option", { name: "Second" }));
   expect(props.choose).toHaveBeenCalledWith(guilds[1]!.id);
+});
+it("scopes setup dismissal by server and distinguishes stale diagnostics, permissions and fixes", () => {
+  const select = vi.fn(),
+    refresh = vi.fn(),
+    admin = data.admin!;
+  const info = {
+    checkedAt: new Date().toISOString(),
+    language: "pt-BR" as const,
+    status: "attention" as const,
+    ping: 31,
+    issues: [{ section: "raid" as const, code: "logAccess" as const }],
+  };
+  const view = (guild: string, checkedAt = info.checkedAt) => (
+    <Setup
+      guild={guild}
+      select={select}
+      refresh={refresh}
+      admin={{ ...admin, diagnostics: { ...info, checkedAt } }}
+    />
+  );
+  const { rerender } = render(view("a"), { wrapper });
+  expect(screen.getByText(pt.checkWarn)).toBeDefined();
+  fireEvent.click(screen.getByText(pt.logAccess, { exact: false }));
+  expect(select).toHaveBeenCalledWith("logs");
+  fireEvent.click(screen.getByText(pt.checkAgain));
+  expect(refresh).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByLabelText(pt.hideGuide));
+  expect(screen.queryByText(pt.setupGuide)).toBeNull();
+  rerender(view("b", new Date(Date.now() - 150000).toISOString()));
+  expect(screen.getByText(pt.setupGuide)).toBeDefined();
+  expect(screen.getByText(pt.checkUnknown)).toBeDefined();
+  expect(screen.queryByText(pt.logAccess, { exact: false })).toBeNull();
+  rerender(view("a"));
+  expect(screen.queryByText(pt.setupGuide)).toBeNull();
 });
 it("renders server and personal summaries without mixing data", async () => {
   const select = vi.fn();

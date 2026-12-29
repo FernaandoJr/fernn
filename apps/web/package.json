@@ -19,7 +19,6 @@
     "@fernn/contract": "workspace:*",
     "@hookform/resolvers": "7.0.37",
     "@shadcn/react": "0.3.1",
-    "@tabler/icons-react": "3.63.0",
     "@tanstack/react-query": "5.109.0",
     "@tanstack/react-table": "9.3.8",
     "axios": "1.23.0",

@@ -185,6 +185,36 @@ const caseEntry = entry.extend({
 });
 export type CaseEntry = z.infer<typeof caseEntry>;
 const { language, card, ...adminSettings } = settings;
+const diagnosticSection = z.enum([
+  "welcome",
+  "farewell",
+  "roles",
+  "logs",
+  "reaction",
+  "events",
+  "levels",
+  "voice",
+  "protection",
+  "raid",
+]);
+const diagnosticCode = z.enum([
+  "channelMissing",
+  "channelAccess",
+  "roleMissing",
+  "roleAccess",
+  "logAccess",
+  "deleteAccess",
+  "timeoutAccess",
+  "lockAccess",
+]);
+const diagnostics = z.object({
+  checkedAt: z.iso.datetime(),
+  language: z.enum(locales).nullable(),
+  ping: count.optional(),
+  status: z.enum(["healthy", "attention", "offline", "unknown"]),
+  issues: z.array(z.object({ section: diagnosticSection, code: diagnosticCode })),
+});
+export type Diagnostics = z.infer<typeof diagnostics>;
 export const snapshot = z.object({
   media: z.partialRecord(mediaPurpose, z.boolean()).optional(),
   server: option.extend({ members: count }),
@@ -213,6 +243,7 @@ export const snapshot = z.object({
   admin: z
     .object({
       settings: z.object(adminSettings),
+      diagnostics: diagnostics.optional(),
       channels: z.array(option),
       privateChannels: z.array(option),
       hubs: z.array(option),

@@ -270,6 +270,7 @@ it("revalidates membership on every request, restricts settings and detects conc
     expect(timeout).toHaveBeenCalledTimes(1);
     for (const item of simultaneous)
       expect(item).toMatchObject({ ok: true, data: { admin: { operation: { operationId } } } });
+    vi.useFakeTimers({ toFake: ["Date"] });
     const completed = await call({ ...read, operationId });
     expect(completed).toMatchObject({
       ok: true,
@@ -277,6 +278,7 @@ it("revalidates membership on every request, restricts settings and detects conc
     });
     expect(reply.safeParse(completed).success).toBe(true);
     expect(await call(tracked)).toEqual(completed);
+    vi.useRealTimers();
     expect(await call({ ...tracked, reason: "Different" })).toEqual({
       ok: false,
       error: "conflict",
@@ -356,6 +358,7 @@ it("revalidates membership on every request, restricts settings and detects conc
       automation: {},
     });
   } finally {
+    vi.useRealTimers();
     await pg.close();
   }
 }, 30000);

@@ -44,6 +44,19 @@ it("limits images before decoding and emits webp", async () => {
     .png({ compressionLevel: 0 })
     .toBuffer();
   const result = await webImage(png, true);
+  const staticImage = await webImage(png, false);
+  expect(staticImage).toEqual(png);
+  const large = await sharp({
+    create: { width: 1600, height: 900, channels: 3, background: "#8844ee" },
+  })
+    .png()
+    .toBuffer();
+  const normalized = await webImage(large, false);
+  expect(await sharp(normalized).metadata()).toMatchObject({
+    width: 1200,
+    height: 675,
+    format: "webp",
+  });
   expect(await sharp(result).metadata()).toMatchObject({
     format: "webp",
     width: 1200,

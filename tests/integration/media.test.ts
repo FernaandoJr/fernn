@@ -106,7 +106,12 @@ it("retains shared references across deletes and retries orphan cleanup in its o
     await repository(db).synchronize([guildId, other]);
     const { media, files, add, blob, log } = fakeMedia(db);
     const bytes = await fixtureImage();
-    const asset = await media.put(guildId, "guild", bytes);
+    const [asset, duplicate] = await Promise.all([
+      media.put(guildId, "guild", bytes),
+      media.put(guildId, "guild", Buffer.from(bytes)),
+    ]);
+    expect(duplicate.id).toBe(asset.id);
+    expect(blob.put).toHaveBeenCalledTimes(1);
     const banner = { image: "attachment://banner.png", channel: channelId, text: "Hi" };
     const store = automationStore(db, media);
     await store.save(guildId, 0, { welcome: banner }, { kind: "welcome", bytes });
@@ -157,7 +162,18 @@ it("retains shared references across deletes and retries orphan cleanup in its o
     await expect(
       store.save(guildId, 4, { welcome: banner }, { kind: "welcome", bytes }),
     ).rejects.toThrow(/quota/);
+    vi.mocked(blob.load).mockResolvedValueOnce(Buffer.alloc(bytes.length));
+    await expect(
+      store.save(guildId, 4, { welcome: banner }, { kind: "welcome", bytes }),
+    ).rejects.toThrow(/integrity/);
+    expect(await db.select().from(mediaAssets)).toHaveLength(0);
     expect((await store.read(guildId, true))?.revision).toBe(4);
+    const recovered = await media.put(guildId, "guild", bytes);
+    expect(await media.read(guildId, "guild", recovered.id)).toEqual(bytes);
+    expect(
+      await store.save(guildId, 3, { welcome: banner }, { kind: "welcome", asset: recovered }),
+    ).toBe(false);
+    expect(await store.banner(guildId, "welcome", 4)).toBeNull();
   } finally {
     await pg.close();
   }
@@ -280,6 +296,21 @@ it("uses sealed one-shot uploads and preserves a GIF while checking tenant, priv
     await send(poll);
     await rpc.drain();
     expect(await send(poll)).toMatchObject({ error: "invalid" });
+    const issue = async () =>
+      z.object({ id: z.uuid() }).parse(await send({ ...more, operation: "upload" })).id;
+    const missing = await issue();
+    const empty = { ...more, operation: "status", id: missing } as const;
+    await send(empty);
+    await rpc.drain();
+    expect(await send(empty)).toMatchObject({ error: "unavailable" });
+    const multiple = await issue();
+    add(stagingPrefix + "/" + multiple, gif);
+    add(stagingPrefix + "/" + multiple, gif);
+    const ambiguous = { ...empty, id: multiple };
+    await send(ambiguous);
+    await rpc.drain();
+    expect(await send(ambiguous)).toMatchObject({ error: "unavailable" });
+    expect(await send({ ...more, operation: "upload" })).toMatchObject({ error: "limited" });
     await db.update(mediaUploads).set({ expiresAt: sql`now() - interval '1 second'` });
     await media.collect();
     expect(await db.select().from(mediaUploads)).toHaveLength(0);

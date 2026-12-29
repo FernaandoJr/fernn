@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { Pool } from "pg";
+import { readFileSync } from "node:fs";
 import { CompactEncrypt, importSPKI } from "jose";
 import { createHash, randomUUID } from "node:crypto";
 import { mediaEnvelope } from "@fernn/contract";
@@ -130,13 +131,24 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     const preview = page.waitForResponse(
       (r) => r.url().includes("/api/media/") && r.request().method() === "GET",
     );
+    const original = readFileSync("public/vale.webp");
     await answerMedia("preview", {
       url: "https://files.squarecloud.dev/ci-preview",
       mime: "image/webp",
-      size: 1024,
-      sha256: createHash("sha256").update(Buffer.alloc(1024)).digest("hex"),
+      size: original.length,
+      sha256: createHash("sha256").update(original).digest("hex"),
     });
-    expect((await preview).status()).toBe(200);
+    const response = await preview;
+    expect(response.status()).toBe(200);
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    expect((await response.body()).equals(original)).toBe(true);
+    await expect
+      .poll(() =>
+        page
+          .getByRole("img", { name: pt.preview })
+          .evaluate((el: HTMLImageElement) => el.naturalWidth),
+      )
+      .toBeGreaterThan(0);
     await expect(page.getByRole("status")).toContainText(pt.saved);
     const stats = page.getByRole("button", { name: pt.statistics, exact: true });
     await stats.click();

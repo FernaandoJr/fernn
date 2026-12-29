@@ -1,5 +1,6 @@
 // Loaded only by the disposable CI server through node --import, outside the package.
 import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 if (
   process.env.CI !== "true" ||
   process.env.WEB_DATABASE_URL !== "postgresql://fernn_test:test_only@127.0.0.1:5432/fernn_test" ||
@@ -15,7 +16,7 @@ const network = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : String(input));
   if (url.href === "https://files.squarecloud.dev/ci-preview")
-    return new Response(new Uint8Array(1024));
+    return new Response(readFileSync(new URL("../../public/vale.webp", import.meta.url)));
   if (url.origin !== "https://discord.com") return network(input, init);
   const request = new Request(input, init);
   const path = decodeURIComponent(url.pathname);

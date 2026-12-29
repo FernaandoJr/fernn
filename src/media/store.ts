@@ -67,8 +67,18 @@ export function mediaStore(db: Database, blob: BlobStore, log: Log) {
       throw err;
     }
   }
-  async function put(guildId: string, scope: string, bytes: Buffer) {
+  // Share uploads inside the process. The unique index handles races across processes.
+  const writing = new Map<string, Promise<Asset>>();
+  function put(guildId: string, scope: string, bytes: Buffer) {
     const sha256 = digest(bytes);
+    const key = [guildId, scope, sha256].join("/");
+    const active = writing.get(key);
+    if (active) return active;
+    const task = persist(guildId, scope, bytes, sha256).finally(() => writing.delete(key));
+    writing.set(key, task);
+    return task;
+  }
+  async function persist(guildId: string, scope: string, bytes: Buffer, sha256: string) {
     if (scope.startsWith("rank:") && bytes.length > 1048576) throw Error("rank image size");
     const lookup = () =>
       db

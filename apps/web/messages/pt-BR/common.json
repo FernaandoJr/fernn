@@ -218,5 +218,12 @@
   "valueEnabled": "Ativado",
   "densityCompact": "Tabela compacta ativada",
   "densityNormal": "Espaçamento padrão restaurado",
-  "retryRefresh": "Atualize o painel para conferir o resultado."
+  "retryRefresh": "Atualize o painel para conferir o resultado.",
+  "breadcrumb": "Caminho de navegação",
+  "more": "Mais",
+  "previousSlide": "Slide anterior",
+  "nextSlide": "Próximo slide",
+  "pagination": "Paginação",
+  "morePages": "Mais páginas",
+  "closeToast": "Fechar aviso"
 }

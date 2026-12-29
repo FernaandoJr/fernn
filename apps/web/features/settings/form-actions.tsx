@@ -34,7 +34,11 @@ export function FormActions({
       {hasFile && <p className="text-sm text-muted-foreground">{t("fileReminder")}</p>}
       {Object.keys(errors).map((key) => (
         <FieldError key={key}>
-          {t.has(key) ? t(key) + " · " : ""}
+          {key === "voice" && current.kind === "levels"
+            ? t("voiceXp") + " · "
+            : t.has(key)
+              ? t(key) + " · "
+              : ""}
           {t("invalid")}
         </FieldError>
       ))}

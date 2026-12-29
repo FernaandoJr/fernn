@@ -22,43 +22,45 @@ const History = dynamic(() => import("@/features/moderation/history").then((m) =
   loading,
 });
 
-const configuration = ({ admin, media, personal, player, server }: Snapshot) => ({
-  media,
-  personal,
-  player,
-  server,
-  admin: admin && {
-    channels: admin.channels,
-    privateChannels: admin.privateChannels,
-    roles: admin.roles,
-    hubs: admin.hubs,
-    reactions: admin.reactions,
-    settings: admin.settings,
-  },
-});
-function Configuration({ scope, section }: { scope: Scope; section: Section }) {
-  const data = useSlice(scope, configuration);
-  const history = useSlice(scope, (snapshot) =>
-    section === "moderation" || section === "audit" ? snapshot.admin : undefined,
-  );
+function ConfigForm({ scope, section }: { scope: Scope; section: Section }) {
+  const selected = useSlice(scope, ({ admin, player, server, media, personal }: Snapshot) => {
+    const current =
+      section === "card" || section === "language"
+        ? personal[section]
+        : admin && Object.hasOwn(admin.settings, section)
+          ? admin.settings[section as keyof typeof admin.settings]
+          : undefined;
+    if (!current) return;
+    return {
+      current,
+      data: {
+        server,
+        player,
+        media,
+        admin: admin && {
+          channels: admin.channels,
+          privateChannels: admin.privateChannels,
+          roles: admin.roles,
+          hubs: admin.hubs,
+          reactions: admin.reactions,
+        },
+      },
+    };
+  });
   const { save } = useDashboardMutation(scope, section);
-  if (!data) return null;
-  const admin = data.admin;
-  if (section === "moderation" && history)
-    return (
-      <>
-        <Moderation scope={scope} tracking={!!history.moderationTracking} />
-        <ModerationHistory scope={scope} admin={history} />
-      </>
-    );
-  if (section === "audit" && history) return <History rows={history.audit} />;
-  const current =
-    section === "card" || section === "language"
-      ? data.personal[section]
-      : admin && Object.hasOwn(admin.settings, section)
-        ? admin.settings[section as keyof typeof admin.settings]
-        : undefined;
-  return current ? <Editor key={section} initial={current} data={data} save={save} /> : null;
+  return selected ? <Editor initial={selected.current} data={selected.data} save={save} /> : null;
+}
+function HistorySection({ scope, section }: { scope: Scope; section: "moderation" | "audit" }) {
+  const admin = useSlice(scope, (s) => s.admin);
+  if (!admin) return null;
+  return section === "audit" ? (
+    <History rows={admin.audit} />
+  ) : (
+    <>
+      <Moderation scope={scope} tracking={!!admin.moderationTracking} />
+      <ModerationHistory scope={scope} admin={admin} />
+    </>
+  );
 }
 export const SectionContent = memo(function SectionContent({
   section,
@@ -79,9 +81,15 @@ export const SectionContent = memo(function SectionContent({
         {(overview || section === "profile") && <ExperienceChart scope={scope} />}
         {stats && <ServerCharts scope={scope} />}
         {(overview || section === "ranking") && <Ranking scope={scope} />}
-        {!overview && !stats && section !== "ranking" && section !== "profile" && (
-          <Configuration scope={scope} section={section} />
-        )}
+        {!overview &&
+          !stats &&
+          section !== "ranking" &&
+          section !== "profile" &&
+          (section === "audit" || section === "moderation" ? (
+            <HistorySection scope={scope} section={section} />
+          ) : (
+            <ConfigForm key={section} scope={scope} section={section} />
+          ))}
       </div>
     </section>
   );

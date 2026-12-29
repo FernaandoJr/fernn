@@ -37,6 +37,8 @@ export function DataTable({ data }: { data: Snapshot["ranking"] }) {
     locale = useLocale();
   const { compact, setCompact } = useTablePreferences();
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+  const lastPage = Math.max(0, Math.ceil(data.length / pagination.pageSize) - 1);
+  if (pagination.pageIndex > lastPage) setPagination({ ...pagination, pageIndex: lastPage });
   const columns = useMemo(
     () =>
       columnHelper.columns([
@@ -47,7 +49,9 @@ export function DataTable({ data }: { data: Snapshot["ranking"] }) {
         columnHelper.accessor("name", {
           header: t("memberName"),
           cell: ({ row }) => (
-            <span className="block truncate font-medium">{row.original.name}</span>
+            <span className="block truncate font-medium" title={row.original.name}>
+              {row.original.name}
+            </span>
           ),
         }),
         columnHelper.accessor("total", {

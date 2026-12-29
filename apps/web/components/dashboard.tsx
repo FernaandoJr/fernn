@@ -1,5 +1,8 @@
 "use client";
-import { useDashboardNavigation } from "@/features/dashboard/navigation";
+import { usePrefetchQuery } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
+import { dashboardOptions } from "@/features/dashboard/queries";
+import { resolveLocation, useDashboardNavigation } from "@/features/dashboard/navigation";
 import { useDashboard } from "@/features/dashboard/use-dashboard";
 import { DashboardStoreProvider } from "@/stores/dashboard";
 import { PreferencesProvider } from "@/stores/preferences";
@@ -19,11 +22,18 @@ import { Alert, AlertDescription } from "./ui/alert";
 import { invite } from "../lib/invite";
 
 type Props = { guilds: Server[]; account: Account; defaultOpen: boolean };
+function Prefetch({ actorId, guildId }: { actorId: string; guildId: string }) {
+  usePrefetchQuery(dashboardOptions({ actorId, guildId }));
+  return null;
+}
 export function Dashboard({ guilds, account, defaultOpen }: Props) {
   const actor = useCurrentUser(account.id);
+  const { valid, id } = resolveLocation(usePathname(), guilds);
+  const installed = valid && guilds.some((g) => g.id === id && g.installed);
 
   return (
     <DashboardStoreProvider key={actor}>
+      {typeof window !== "undefined" && installed && <Prefetch actorId={actor} guildId={id} />}
       <PreferencesProvider>
         <SidebarProvider
           defaultOpen={defaultOpen}

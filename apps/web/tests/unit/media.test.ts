@@ -83,6 +83,17 @@ it("caps polling at twelve attempts", async () => {
   await result;
   expect(request).toHaveBeenCalledTimes(12);
 });
+it("rejects expiry during transfer and never sends the file twice", async () => {
+  const client = createQueryClient();
+  request.mockResolvedValueOnce({ id, token: "expired" });
+  vi.mocked(sendToBlob).mockRejectedValueOnce(new ApiError("denied", 403));
+  await expect(
+    uploadImage(client, scope, file, new AbortController().signal, vi.fn()),
+  ).rejects.toMatchObject({ code: "denied" });
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(sendToBlob).toHaveBeenCalledTimes(1);
+  client.clear();
+});
 it("does not retry the authorization after a rejection", async () => {
   request.mockRejectedValue(new ApiError("limited"));
   await expect(

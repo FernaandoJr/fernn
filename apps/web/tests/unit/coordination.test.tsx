@@ -2,7 +2,7 @@
 import { StrictMode, type ReactNode } from "react";
 import { afterEach, it, expect, vi } from "vitest";
 import { renderHook, act, cleanup, waitFor } from "@testing-library/react";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { focusManager, onlineManager, QueryClientProvider } from "@tanstack/react-query";
 import { createQueryClient } from "@/lib/query/client";
 import { ApiError } from "@/lib/http/errors";
 import { postJSON } from "@/lib/http/client";
@@ -58,6 +58,8 @@ function setup() {
 }
 afterEach(() => {
   cleanup();
+  focusManager.setFocused(undefined);
+  onlineManager.setOnline(true);
   for (const c of clients) c.clear();
   clients.clear();
   vi.useRealTimers();
@@ -188,6 +190,62 @@ it("prevents a stale revision from another administrator replacing a current set
   });
   expect(send).not.toHaveBeenCalled();
 });
+it("deduplicates focus, reconnect and refresh, then suspends polling in the background", async () => {
+  vi.useFakeTimers();
+  const { result } = setup();
+  const promise = Promise.withResolvers<unknown>();
+  send.mockReturnValueOnce(promise.promise).mockResolvedValue({ ok: true, data });
+  await act(async () => {
+    focusManager.setFocused(false);
+    onlineManager.setOnline(false);
+    await vi.advanceTimersByTimeAsync(65000);
+  });
+  expect(send).toHaveBeenCalledTimes(0);
+  await act(async () => {
+    onlineManager.setOnline(true);
+    focusManager.setFocused(true);
+    result.current.query.refresh();
+    await vi.advanceTimersByTimeAsync(10);
+  });
+  expect(send).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    promise.resolve({ ok: true, data });
+    await vi.advanceTimersByTimeAsync(100);
+  });
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(60001);
+  });
+  expect(send).toHaveBeenCalledTimes(2);
+});
+it.each(["warn", "timeout", "untimeout"] as const)(
+  "retains uncertain %s intent without replay after remount or reconnect",
+  async (operation) => {
+    const { result, client, unmount } = setup();
+    const request = {
+      kind: "moderate" as const,
+      operation,
+      minutes: 10,
+      confirmed: true as const,
+      operationId: crypto.randomUUID(),
+      reason: "Sensitive",
+      target: data.ranking[0]!.id,
+    };
+    send.mockRejectedValueOnce(new ApiError("timeout"));
+    await act(async () => {
+      await result.current.action.save(request);
+    });
+    expect(client.getQueryData(key)).toMatchObject({
+      admin: { operation: { status: "unknown", operationId: request.operationId } },
+    });
+    expect(JSON.stringify(client.getQueryData(key))).not.toContain("Sensitive");
+    unmount();
+    onlineManager.setOnline(false);
+    onlineManager.setOnline(true);
+    const fresh = setup();
+    expect(fresh.result.current.query.data).toEqual(data);
+    expect(send).toHaveBeenCalledTimes(1);
+  },
+);
 it("does not queue an offline write", async () => {
   const { result } = setup();
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);

@@ -20,6 +20,11 @@ import {
 import { dashboardPath, resolveLocation } from "@/features/dashboard/navigation";
 import { groups, canShow, isSection } from "@/features/dashboard/sections";
 import { QueryProvider } from "@/components/providers/query-provider";
+import { DataTable } from "@/components/data-table";
+import { SectionCards } from "@/components/section-cards";
+import { PreferencesProvider } from "@/stores/preferences";
+import { History } from "@/features/moderation/history";
+import { mergeCases } from "@/features/moderation/operations";
 import { Editor } from "@/components/editor";
 import { dashboardData } from "../fixtures/dashboard";
 import pt from "@/messages/pt-BR/common.json";
@@ -90,6 +95,78 @@ describe("domain controls", () => {
     ),
   );
   afterEach(() => vi.unstubAllGlobals());
+  it("keeps ranking ties, density, long names and the last available page after a refresh", async () => {
+    const longName = "Ranking ".repeat(25) + "end";
+    const ranking = Array.from({ length: 11 }, (_, index) => ({
+      id: String(index),
+      name: index === 10 ? longName : "Number " + index,
+      total: 42,
+      place: 1,
+    }));
+    function table(rows: typeof ranking) {
+      return (
+        <PreferencesProvider>
+          <DataTable data={rows} />
+        </PreferencesProvider>
+      );
+    }
+    const { rerender } = render(table(ranking), { wrapper });
+    expect(screen.getAllByText("#1")).toHaveLength(10);
+    const compact = screen.getByRole("switch");
+    fireEvent.click(compact);
+    expect(compact.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: pt.nextPage }));
+    expect(screen.getByTitle(longName)).toBeDefined();
+    expect(screen.getByText("2 / 2")).toBeDefined();
+    rerender(table(ranking.slice(0, 2)));
+    expect(screen.getByText("Number 1")).toBeDefined();
+    rerender(table([]));
+    expect(screen.getByText(pt.empty)).toBeDefined();
+  });
+  it("keeps activity totals separate from XP on first access and after refresh", () => {
+    const { rerender } = render(<SectionCards data={data} />, { wrapper });
+    expect(screen.getByText(pt.totalXp)).toBeDefined();
+    expect(screen.getByText(pt.members)).toBeDefined();
+    expect(screen.getByText(data.player.total.toLocaleString("pt-BR"))).toBeDefined();
+    rerender(<SectionCards data={data} activity={[]} />);
+    expect(screen.getAllByText("0")).toHaveLength(4);
+    expect(screen.queryByText(pt.totalXp)).toBeNull();
+    const activity = data.admin!.activity;
+    rerender(<SectionCards data={data} activity={activity} />);
+    for (const key of ["messages", "joins", "leaves", "voiceEntries"] as const) {
+      expect(screen.getByText(pt[key])).toBeDefined();
+      const total = activity.reduce((sum, entry) => sum + entry[key], 0);
+      expect(screen.getAllByText(total.toLocaleString("pt-BR")).length).toBeGreaterThan(0);
+    }
+  });
+  it("shows actor, target and date in audit rows", () => {
+    const entry = {
+      ...data.admin!.audit[0]!,
+      actorId: data.player.id,
+      targetId: data.ranking[0]!.id,
+    };
+    render(<History rows={[entry]} />, { wrapper });
+    expect(screen.getByText(pt.actor + " · " + entry.actorId)).toBeDefined();
+    expect(screen.getByText(pt.subject + " · " + entry.targetId)).toBeDefined();
+    expect(screen.getByText(new Date(entry.createdAt).toLocaleString("pt-BR"))).toBeDefined();
+  });
+  it.each(["timeout", "untimeout", "warn"])(
+    "matches only a confirmed %s operation with the same ID",
+    (action) => {
+      const pending = {
+        ...data.admin!.cases[0]!,
+        operationId: crypto.randomUUID(),
+        action,
+        status: "pending" as const,
+      };
+      const confirmed = { ...pending, status: "done" as const };
+      const separate = { ...pending, operationId: crypto.randomUUID() };
+      expect(mergeCases([confirmed], [pending, separate], confirmed)).toEqual([
+        separate,
+        confirmed,
+      ]);
+    },
+  );
   const settings = { ...data.personal, ...data.admin!.settings };
   it.each(Object.values(settings).map((row) => [row.kind, row] as const))(
     "mounts %s without a spurious save",

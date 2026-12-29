@@ -476,6 +476,46 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       console.log("dashboard.twoTabs", jobs.rows[0]!.count);
       expect(jobs.rows[0]!.count).toBeLessThan(24);
     });
+    await test.step("A pending operation survives reload and language changes without replay", async () => {
+      const moderationURL = origin + "/pt-BR/dashboard/" + installed + "/moderation";
+      const snapshot = dashboardData();
+      const pending = {
+        id: "123456789012345674",
+        operationId: randomUUID(),
+        status: "pending" as const,
+        action: "timeout",
+        actorId: snapshot.player.id,
+        targetId: snapshot.ranking[0]!.id,
+        createdAt: new Date().toISOString(),
+      };
+      snapshot.admin!.cases.unshift(pending);
+      await tab.goto(moderationURL);
+      await replyTo({ kind: "read" }, snapshot);
+      await expect(tab.getByText(pt.operationPending)).toHaveCount(1);
+      await tab.reload();
+      await replyTo({ kind: "read" }, snapshot);
+      await expect(tab.getByText(pt.operationPending)).toHaveCount(1);
+      await tab.getByRole("button", { name: pt.checkOperation }).click();
+      const resolved = { ...pending, status: "done" as const };
+      snapshot.admin!.operation = resolved;
+      snapshot.admin!.cases[0] = resolved;
+      await replyTo({ kind: "read", operationId: pending.operationId }, snapshot);
+      await expect(tab.getByText(pt.operationDone, { exact: true })).toHaveCount(1);
+      await expect(tab.getByText(pt.operationPending)).toHaveCount(0);
+      await tab.getByRole("button", { name: "PT · " + pt.language }).click();
+      await tab.getByRole("menuitemradio", { name: "English" }).click();
+      await expect(tab).toHaveURL(moderationURL.replace("pt-BR", "en-US"));
+      await replyTo({ kind: "read" }, snapshot);
+      await expect(tab.getByRole("heading", { level: 1 })).toHaveText("Moderation");
+      await expect(tab).toHaveTitle(/Moderation/);
+      await tab.goto(url);
+      await replyTo({ kind: "read" }, snapshot);
+      await expect(tab.locator("textarea")).toBeVisible();
+      expect(
+        (await pool.query("SELECT id FROM bridge.requests WHERE action->>'kind'='moderate'"))
+          .rowCount,
+      ).toBe(1);
+    });
     await page.getByRole("button", { name: pt.accountMenu }).click();
     await page.getByRole("menuitem", { name: pt.logout }).click();
     await expect(page).toHaveURL(origin + "/pt-BR");
@@ -523,6 +563,42 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       await answer();
       await expect(page.locator("main")).toContainText(other.player.name);
       await expect(page.locator("main")).not.toContainText("Luna");
+      await test.step("Measure eight simultaneous private reads on the isolated bridge", async () => {
+        const started = Date.now();
+        const batch = Promise.all(
+          Array.from({ length: 8 }, () =>
+            page.request.post("/api/dashboard/" + installed, {
+              headers: { origin },
+              data: { kind: "read" },
+            }),
+          ),
+        );
+        await expect
+          .poll(
+            async () =>
+              (
+                await pool.query(
+                  "SELECT id FROM bridge.requests WHERE response IS NULL AND actor=$1",
+                  [other.player.id],
+                )
+              ).rowCount,
+          )
+          .toBe(8);
+        const updated = await pool.query(
+          "UPDATE bridge.requests SET response=$1 WHERE actor=$2 AND response IS NULL AND action->>'kind'='read'",
+          [{ ok: true, data: other }, other.player.id],
+        );
+        expect(updated.rowCount).toBe(8);
+        const responses = await batch;
+        for (const response of responses) {
+          expect(response.status()).toBe(200);
+          expect(response.headers()["cache-control"]).toContain("no-store");
+          expect(await response.json()).toEqual({ ok: true, data: other });
+        }
+        const elapsed = Date.now() - started;
+        console.log("dashboard.concurrentReads", responses.length, elapsed);
+        expect(elapsed).toBeLessThan(20000);
+      });
       await page.getByRole("button", { name: pt.accountMenu }).click();
       await page.getByRole("menuitem", { name: pt.logout }).click();
       await expect(page).toHaveURL(origin + "/pt-BR");

@@ -218,5 +218,12 @@
   "valueEnabled": "Enabled",
   "densityCompact": "Compact table enabled",
   "densityNormal": "Default spacing restored",
-  "retryRefresh": "Refresh the dashboard to check the result."
+  "retryRefresh": "Refresh the dashboard to check the result.",
+  "breadcrumb": "Breadcrumb",
+  "more": "More",
+  "previousSlide": "Previous slide",
+  "nextSlide": "Next slide",
+  "pagination": "Pagination",
+  "morePages": "More pages",
+  "closeToast": "Close notification"
 }

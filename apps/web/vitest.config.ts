@@ -10,6 +10,7 @@ export default defineConfig({
     clearMocks: true,
     coverage: {
       provider: "v8",
+      thresholds: { statements: 60, branches: 54, functions: 60, lines: 63 },
       reporter: ["text", "html", "lcov"],
       include: [
         "lib/http/**/*.ts",

@@ -86,3 +86,26 @@ O [CI de 2476e75](https://github.com/FernaandoJr/fernn/actions/runs/52458925570)
 A suíte local passou com 78 testes. Ela verificou os 12 editores, o limite de XP, os três grupos de cargos, revogação de uma URL temporária de GIF, perda de resposta antes da reconciliação, revisão antiga de outro administrador e respostas de saúde 200 e 503. Os oito testes locais de navegador passaram nas páginas públicas, catálogo, identidade visual, sessão, teclado e OAuth isolado. O teste autenticado do pacote roda apenas na CI. A troca completa de conta e a indisponibilidade ao sair entram na próxima execução.
 
 O painel recebe a identidade mínima da página de servidor. Ao voltar à aba, a interface permanece oculta até confirmar o ID pelo endpoint privado `/api/identity`, sem leitura extra pela ponte. Uma sessão diferente, inválida ou indisponível exige nova renderização pelo servidor. A sessão continua sob responsabilidade do Better Auth.
+
+## 09 · Medição e acessibilidade
+
+O [CI de 87322d3](https://github.com/FernaandoJr/fernn/actions/runs/52459616600) completou o fluxo com uma segunda conta no mesmo navegador, erro simulado no logout, nova verificação da sessão e retorno pelo histórico. Transferência móvel de 634.771 bytes com CLS de 0,00032. A diferença de 24.709 bytes frente à base inclui bibliotecas de transporte, estado e formulários. O carregamento sob demanda reduziu o custo observado na primeira migração. A landing continuou sem chamadas privadas.
+
+Com a mesma configuração de profiling da referência, os tempos mediano e p95 em ms e a soma dos commits React do painel foram os seguintes. O ensaio separa o primeiro carregamento do editor e a interação já pronta. Houve uma leitura de entrada e dez atualizações solicitadas, sem pedidos extras ao editar ou paginar.
+
+| Ação, dez amostras | Base em ms | Atual em ms | Commits antes e depois |
+| ------------------ | ---------- | ----------- | ---------------------- |
+| Paginar            | 28 / 181   | 41 / 55     | 10 → 10                |
+| Menu               | 90 / 108   | 97 / 135    | 416 → 259              |
+| Digitar            | 9 / 17     | 15 / 43     | 11 → 10                |
+| Atualizar          | 104 / 122  | 115 / 142   | 59 → 20                |
+
+A primeira abertura do editor levou 463 ms no ensaio local com módulos assíncronos. A digitação inclui a validação e a atualização do rascunho. O primeiro caractere alterou a indicação da sidebar uma vez. Dez atualizações de dados idênticos geraram zero commits do editor. Os tempos de menu e edição subiram nessa amostra pequena, mesmo com menos renderizações. Mantivemos o orçamento original e os testes de estabilidade.
+
+No comparativo local com atraso simulado de 300 ms, a consulta após montagem levou 665 a 1.081 ms em seis entradas. A antecipação no navegador com as mesmas opções de consulta levou 448 a 1.602 ms em seis entradas, cinco abaixo de 600 ms. A hidratação simulada levou 491 a 597 ms em três entradas e serializou 6.650 caracteres com o snapshot administrativo. Adotamos `usePrefetchQuery` no navegador para a guilda instalada e autorizada. A hidratação de dados privados não foi adotada. O teste com relógio controlado confirmou zero consultas periódicas com a aba oculta, uma única chamada ao combinar foco, reconexão e atualização manual, e uma leitura após outros 60 segundos.
+
+Em Chrome com dados simulados, as larguras de 320, 375, 800 e 1.390 px e o zoom de 200% mantiveram a largura do documento dentro da janela. Inspecionamos o foco no título, Ctrl+B, o menu recolhido pela árvore AX e a ordem de Tab. O leitor virtual Guidepup 0.36.0 anunciou o canal, a mensagem, variáveis, estado pendente e os controles de descarte e salvamento. Não foi realizada uma sessão de áudio com NVDA ou VoiceOver. O axe do pacote validou login, página pública, catálogo, painel móvel e sidebar desktop.
+
+O roteiro local também conferiu ranking, filtros de 7 e 30 dias nas estatísticas, auditoria, idioma pessoal e padrão automático, substituição das três variáveis de saudação, mudança de canal, desativação, despedida com imagem, voz, listas de AutoMod, raids e conflito de cor no cartão. As verificações de saída gravaram somente em respostas simuladas. Quatro testes de mídia em PGlite incluíram GIF com dois quadros, primeiro quadro no cartão e integridade dos vínculos compartilhados.
+
+Após a expansão passaram 89 testes web. Cobertura Vitest dos módulos configurados de 62,93% em instruções, 57,92% em desvios, 64,31% em funções e 65,63% em linhas. Pisos de 60%, 54%, 60% e 63%, respectivamente. Os pisos do bot permanecem intactos. O i18ninja passou em `app` e `features` para os três catálogos. Em `components` sobraram nove apontamentos revisados, três atributos decorativos `alt=""`, quatro valores de protocolo `7d` e `30d` e duas referências ao nome Discord.

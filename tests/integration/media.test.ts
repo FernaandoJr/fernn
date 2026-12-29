@@ -22,6 +22,7 @@ import { dashboard } from "../../src/database/dashboard.ts";
 import { mediaBridge, resolveUpload } from "../../src/media/bridge.ts";
 import { stagingPrefix, mediaPrefix } from "../../src/media/blob.ts";
 import { transfer, verifyLinks } from "../../src/media/transfer.ts";
+import { webImage } from "../../src/media/images.ts";
 import { mediaStore } from "../../src/media/store.ts";
 
 const migrations = { migrationsFolder: "drizzle/migrations" };
@@ -32,6 +33,17 @@ async function animated() {
     .gif()
     .toBuffer();
 }
+
+it("keeps both GIF frames in greetings and uses only the first frame for rank backgrounds", async () => {
+  const gif = await animated();
+  expect((await sharp(gif, { animated: true }).metadata()).pages).toBe(2);
+  expect(await webImage(gif, false)).toEqual(gif);
+  const first = await sharp(gif, { pages: 1 }).png().toBuffer();
+  const card = await webImage(gif, true);
+  expect(card).toBeDefined();
+  expect(card).toEqual(await webImage(first, true));
+  expect((await sharp(card).metadata()).pages ?? 1).toBe(1);
+});
 
 it("transfers all four legacy columns, checks every download, and refuses early cleanup", async () => {
   const pg = new PGlite();

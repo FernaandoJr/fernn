@@ -27,13 +27,13 @@
     "date-fns": "4.4.0",
     "embla-carousel-react": "8.6.0",
     "input-otp": "1.5.0",
-    "jose": "6.3.1",
+    "jose": "catalog:",
     "lucide-react": "1.96.0",
     "motion": "15.0.3",
     "next": "16.5.3",
     "next-intl": "4.17.5",
     "next-themes": "0.4.6",
-    "pg": "8.23.1",
+    "pg": "catalog:",
     "radix-ui": "1.10.1",
     "react": "19.3.1",
     "react-day-picker": "10.0.3",
@@ -46,7 +46,7 @@
     "tailwind-merge": "3.7.3",
     "tw-animate-css": "1.5.0",
     "vaul": "1.1.2",
-    "zod": "4.6.7",
+    "zod": "catalog:",
     "zustand": "5.1.1"
   },
   "devDependencies": {
@@ -56,12 +56,15 @@
     "@tanstack/react-query-devtools": "5.109.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
-    "@types/pg": "8.23.1",
+    "@types/pg": "catalog:",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitest/coverage-v8": "5.1.2",
+    "@vitest/coverage-v8": "catalog:",
     "jsdom": "31.3.0",
     "tailwindcss": "4.3.5",
-    "vitest": "5.1.2"
+    "vitest": "catalog:",
+    "@fernn/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
   }
 }

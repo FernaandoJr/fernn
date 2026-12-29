@@ -4,6 +4,14 @@
   "type": "module",
   "exports": "./index.ts",
   "dependencies": {
-    "zod": "4.6.7"
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@fernn/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
   }
 }

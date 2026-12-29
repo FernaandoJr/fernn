@@ -1,22 +1,5 @@
 {
-  "compilerOptions": {
-    "target": "ES2024",
-    "module": "NodeNext",
-    "resolveJsonModule": true,
-    "verbatimModuleSyntax": true,
-    "types": ["node"],
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "exactOptionalPropertyTypes": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "erasableSyntaxOnly": true,
-    "rewriteRelativeImportExtensions": true,
-    "noEmit": true
-  },
+  "extends": "@fernn/typescript-config/node.json",
+  "compilerOptions": {},
   "include": ["scripts", "src", "tests", "vitest.config.ts", "drizzle.config.ts"]
 }

@@ -14,12 +14,13 @@ import {
   type GuildMember,
   type Client,
 } from "discord.js";
-import { and, desc, eq, gte } from "drizzle-orm";
+import { and, desc, eq, gte, or, isNotNull } from "drizzle-orm";
 import {
   action,
   formats,
   snowflake,
   type Action,
+  type CaseEntry,
   type Reply,
   type Snapshot,
 } from "@fernn/contract";
@@ -73,6 +74,35 @@ function options(guild: Guild, actor: GuildMember) {
       .map(({ id, name }) => ({ id, name })),
   };
 }
+const caseFields = {
+  id: cases.id,
+  operationId: cases.operationId,
+  status: cases.status,
+  action: cases.action,
+  targetId: cases.targetId,
+  actorId: cases.moderatorId,
+  createdAt: cases.createdAt,
+  notificationFailed: cases.notificationFailed,
+};
+function caseView(
+  row: Pick<
+    typeof cases.$inferSelect,
+    "id" | "operationId" | "status" | "action" | "targetId" | "createdAt" | "notificationFailed"
+  > & { actorId: string },
+  actor: string,
+): CaseEntry {
+  const { operationId, notificationFailed, createdAt, ...fields } = row;
+  return {
+    ...fields,
+    createdAt: createdAt.toISOString(),
+    ...(row.actorId === actor && operationId
+      ? { operationId, notificationFailed: notificationFailed ?? undefined }
+      : {}),
+  };
+}
+function operationFilter(guild: string, actor: string, id: string) {
+  return and(eq(cases.guildId, guild), eq(cases.moderatorId, actor), eq(cases.operationId, id));
+}
 async function adminData(
   db: DB,
   guild: Guild,
@@ -94,14 +124,17 @@ async function adminData(
       .where(and(eq(guildActivity.guildId, id), gte(guildActivity.day, utcDay() - 29)))
       .orderBy(guildActivity.day),
     db
-      .select({
-        action: cases.action,
-        targetId: cases.targetId,
-        actorId: cases.moderatorId,
-        createdAt: cases.createdAt,
-      })
+      .select(caseFields)
       .from(cases)
-      .where(and(eq(cases.guildId, id), eq(cases.status, "done")))
+      .where(
+        and(
+          eq(cases.guildId, id),
+          or(
+            eq(cases.status, "done"),
+            and(eq(cases.moderatorId, actor.id), isNotNull(cases.operationId)),
+          ),
+        ),
+      )
       .orderBy(desc(cases.createdAt))
       .limit(20),
     db
@@ -121,7 +154,8 @@ async function adminData(
   return {
     ...options(guild, actor),
     activity,
-    cases: history.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })),
+    cases: history.map((row) => caseView(row, actor.id)),
+    moderationTracking: true,
     audit: audit.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })),
     reactions: (a.reactions ?? []).map(({ channel, message, pairs }) => ({
       channel,
@@ -204,7 +238,25 @@ async function change(
   if (request.kind === "moderate") {
     const store = services.moderation;
     if (!store || !guild.members.me?.permissions.has(P.ModerateMembers)) return denied;
-    const { target, operation, reason } = request;
+    const { target, operation, reason, operationId, minutes } = request;
+    async function existing() {
+      if (!operationId) return "missing";
+      const [prior] = await db
+        .select()
+        .from(cases)
+        .where(operationFilter(id, uid, operationId));
+      if (!prior) return "missing";
+      return prior.targetId === target &&
+        prior.action === operation &&
+        prior.reason === reason &&
+        prior.requestedMinutes === minutes
+        ? "same"
+        : "different";
+    }
+    const prior = await existing();
+    if (prior === "different") return conflict;
+    if (prior === "same") return;
+
     const locale = serverLanguage(id);
     const member = await checkedTarget(
       actor,
@@ -224,6 +276,8 @@ async function change(
       id: SnowflakeUtil.generate().toString(),
       guildId: id,
       moderatorId: uid,
+      operationId: operationId ?? null,
+      requestedMinutes: operationId ? request.minutes : null,
       targetId: target,
       action: operation,
       reason,
@@ -231,7 +285,8 @@ async function change(
       detail: null,
     };
     const cutoff = new Date();
-    if (!(await store.begin(entry))) return conflict;
+    // Only the transaction that reserved this operation may contact Discord.
+    if (!(await store.begin(entry))) return (await existing()) === "same" ? undefined : conflict;
     try {
       if (operation !== "warn")
         await member.timeout(
@@ -244,15 +299,21 @@ async function change(
         error instanceof DiscordAPIError && error.status < 500 ? "failed" : "unknown",
         cutoff,
       );
-      throw error;
+      if (!operationId) throw error;
+      return;
     }
     const row = await store.finish(entry, "done", cutoff);
-    await notify(
+    const warnings = await notify(
       { guild, guildId: id, client: guild.client, user: actor.user, locale },
       row,
       store,
       services,
-    );
+    ).catch(() => ["notification"]);
+    if (operationId)
+      await db
+        .update(cases)
+        .set({ notificationFailed: warnings.length > 0 })
+        .where(eq(cases.id, entry.id));
     return;
   }
   if (request.kind === "language") {
@@ -437,6 +498,8 @@ export async function dashboard(
   if (!guild?.available) return denied;
   const actor = await guild.members.fetch({ user: actorId, force: true }).catch(() => undefined);
   if (!actor || !canAccess(actor, parsed.data.kind)) return denied;
+  const operationId = "operationId" in parsed.data ? parsed.data.operationId : undefined;
+  if (operationId && !actor.permissions.has(P.Administrator)) return denied;
   const { xp, automation, cards } = services;
   if (!xp || !automation || !cards) return invalid;
   let config = await automation.read(guildId, true);
@@ -491,6 +554,13 @@ export async function dashboard(
       farewell: !!config.automation.farewell?.image.startsWith("attachment://"),
     };
     data.admin = await adminData(db, guild, actor, config);
+    if (operationId) {
+      const [row] = await db
+        .select(caseFields)
+        .from(cases)
+        .where(operationFilter(guildId, actorId, operationId));
+      if (row) data.admin.operation = caseView(row, actorId);
+    }
   }
   return { ok: true, data };
 }

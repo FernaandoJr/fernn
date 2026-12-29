@@ -202,5 +202,13 @@
   "lastSync": "Last updated at {time}",
   "authorizingImage": "Authorizing image…",
   "sendingImage": "Uploading image…",
-  "processingImage": "Processing image…"
+  "processingImage": "Processing image…",
+  "operationPending": "Applying…",
+  "operationFailed": "Not applied",
+  "operationDone": "Completed",
+  "operationUnknown": "Awaiting confirmation",
+  "checkOperation": "Check case",
+  "verifyDiscord": "Check the result in Discord before repeating this action.",
+  "notificationFailed": "The action succeeded, but a notification failed.",
+  "trackingRequired": "Update Fernn to track moderation actions."
 }

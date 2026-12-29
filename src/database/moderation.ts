@@ -3,9 +3,14 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { cases, guildSettings } from "./schema.ts";
 
 export type Case = typeof cases.$inferSelect;
-export type RecordAction = Omit<Case, "createdAt" | "status" | "reversedBy" | "expiresAt"> & {
-  expiresAt?: Date | null;
-};
+type WebFields = "operationId" | "requestedMinutes" | "notificationFailed";
+export type RecordAction = Omit<
+  Case,
+  WebFields | "createdAt" | "status" | "reversedBy" | "expiresAt"
+> &
+  Partial<Pick<Case, WebFields>> & {
+    expiresAt?: Date | null;
+  };
 export type ActionName = Case["action"];
 export const pageSize = 4;
 

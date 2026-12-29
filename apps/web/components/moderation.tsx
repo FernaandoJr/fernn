@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, useReducedMotion } from "motion/react";
 import { z } from "zod";
 import { snowflake, type Action, type Reply } from "@fernn/contract";
+import { statusLabels } from "@/features/moderation/operations";
 import { Choice } from "./choice";
 import { Card } from "./ui/card";
 import { FieldError, FieldLabel } from "./ui/field";
@@ -23,13 +24,16 @@ const schema = z.object({
 type Fields = z.infer<typeof schema>;
 export function Moderation({
   save,
+  tracking,
 }: {
+  tracking: boolean;
   save: (request: Extract<Action, { kind: "moderate" }>) => Promise<Reply>;
 }) {
   const t = useTranslations(),
     reduce = useReducedMotion();
   const [review, setReview] = useState<Fields | null>(null);
   const [notice, report] = useState("");
+  const lock = useRef(false);
   const [busy, wait] = useState(false);
   const {
     register,
@@ -47,14 +51,35 @@ export function Moderation({
     setReview(values);
   });
   async function apply() {
-    if (!review || busy) return;
+    if (!review || lock.current || !tracking) return;
+    lock.current = true;
     wait(true);
-    const result = await save({ kind: "moderate", ...review, confirmed: true });
-    if (result.ok) reset();
-    report(result.ok ? "moderationDone" : result.error);
-    setReview(null);
-    wait(false);
+    try {
+      const operationId = crypto.randomUUID();
+      const result = await save({ kind: "moderate", ...review, confirmed: true, operationId });
+      const entry = result.ok ? result.data.admin?.operation : undefined;
+      const state = entry?.operationId === operationId ? entry?.status : undefined;
+      if (
+        state === "done" ||
+        state === "unknown" ||
+        state === "pending" ||
+        (!result.ok && result.error === "unavailable")
+      )
+        reset();
+      if (result.ok) report(state === "done" ? "moderationDone" : statusLabels[state ?? "unknown"]);
+      else report(result.error === "unavailable" ? "verifyDiscord" : result.error);
+      setReview(null);
+    } finally {
+      lock.current = false;
+      wait(false);
+    }
   }
+  if (!tracking)
+    return (
+      <Alert>
+        <AlertDescription>{t("trackingRequired")}</AlertDescription>
+      </Alert>
+    );
   return (
     <Card className="min-w-0 wrap-anywhere p-4 board:p-6">
       {review ? (

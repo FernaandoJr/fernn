@@ -138,9 +138,10 @@ export const settings = {
   logs: z.strictObject({ kind: z.literal("logs"), revision, channel }),
 };
 export const action = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("read") }),
+  z.strictObject({ kind: z.literal("read"), operationId: z.uuid().optional() }),
   z.strictObject({
     kind: z.literal("moderate"),
+    operationId: z.uuid().optional(),
     target: snowflake,
     operation: z.enum(["warn", "timeout", "untimeout"]),
     reason: z.string().trim().min(1).max(300),
@@ -166,6 +167,14 @@ const entry = z.object({
   targetId: snowflake.nullish(),
   createdAt: z.iso.datetime({ offset: true }),
 });
+export const moderationStatus = z.enum(["pending", "done", "failed", "unknown"]);
+const caseEntry = entry.extend({
+  id: snowflake.optional(),
+  operationId: z.uuid().optional(),
+  status: moderationStatus.optional(),
+  notificationFailed: z.boolean().optional(),
+});
+export type CaseEntry = z.infer<typeof caseEntry>;
 const { language, card, ...adminSettings } = settings;
 export const snapshot = z.object({
   media: z.partialRecord(mediaPurpose, z.boolean()).optional(),
@@ -189,7 +198,9 @@ export const snapshot = z.object({
         }),
       ),
       activity: z.array(dailyActivity),
-      cases: z.array(entry),
+      cases: z.array(caseEntry),
+      moderationTracking: z.literal(true).optional(),
+      operation: caseEntry.optional(),
       audit: z.array(entry),
     })
     .optional(),

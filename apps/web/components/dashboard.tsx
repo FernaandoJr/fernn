@@ -6,7 +6,7 @@ import { PreferencesProvider } from "@/stores/preferences";
 import { useSessionGuard } from "@/features/auth/use-auth";
 import { asFailure } from "@/lib/http/errors";
 import type { WriteAction } from "@/features/dashboard/api";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import type { Reply, Snapshot } from "@fernn/contract";
 import { AppSidebar, canShow, type Section, type Account } from "./app-sidebar";
@@ -16,14 +16,14 @@ import { SectionCards } from "./section-cards";
 import { DataTable } from "./data-table";
 import { Button } from "./ui/button";
 import { Empty } from "./ui/empty";
-import { Item, ItemGroup } from "./ui/item";
+import { History, ModerationHistory } from "@/features/moderation/history";
 import { Skeleton } from "./ui/skeleton";
 import { Alert, AlertDescription } from "./ui/alert";
 import { Card } from "./ui/card";
 import { Player } from "./player";
 import { Editor } from "./editor";
 import { Moderation } from "./moderation";
-import auditLabels from "../lib/audit-labels.json";
+
 import { previewUrl } from "../lib/media";
 import { invite } from "../lib/invite";
 
@@ -145,8 +145,6 @@ function SectionContent({
   section: Section;
   save: (request: WriteAction) => Promise<Reply>;
 }) {
-  const t = useTranslations(),
-    locale = useLocale();
   const {
     admin,
     player,
@@ -159,10 +157,7 @@ function SectionContent({
       : admin && section in admin.settings
         ? admin.settings[section as keyof typeof admin.settings]
         : undefined;
-  const labels: Record<string, string> = auditLabels[locale as keyof typeof auditLabels];
-  const table =
-    section === "audit" ? admin?.audit : section === "moderation" ? admin?.cases : undefined;
-
+  const scope = { actorId: player.id, guildId: id };
   return (
     <section
       data-testid="dashboard-section"
@@ -190,36 +185,13 @@ function SectionContent({
           </>
         )}
         {(section === "overview" || section === "ranking") && <DataTable data={data.ranking} />}
-        {section === "moderation" && admin && <Moderation save={save} />}
-        {table && (
-          <Card className="min-w-0 gap-3 p-4 wrap-anywhere board:p-6">
-            {!table.length && <Empty>{t("empty")}</Empty>}
-            <ItemGroup className="divide-y divide-border">
-              {table.map((row, i) => (
-                <Item
-                  role="listitem"
-                  className="gap-3 rounded-none px-0 py-3 text-sm board:text-base"
-                  key={i}
-                >
-                  <b>{labels[row.action] ?? row.action}</b>
-                  {row.actorId && (
-                    <small>
-                      {t("actor")} · {row.actorId}
-                    </small>
-                  )}
-                  {row.targetId && (
-                    <small>
-                      {t("subject")} · {row.targetId}
-                    </small>
-                  )}
-                  <span className="ml-auto text-primary">
-                    {new Date(row.createdAt).toLocaleString(locale)}
-                  </span>
-                </Item>
-              ))}
-            </ItemGroup>
-          </Card>
+        {section === "moderation" && admin && (
+          <>
+            <Moderation save={save} tracking={!!admin.moderationTracking} />
+            <ModerationHistory scope={scope} admin={admin} />
+          </>
         )}
+        {section === "audit" && admin && <History rows={admin.audit} />}
         {current && <Editor key={section} initial={current} data={data} save={save} />}
       </div>
     </section>

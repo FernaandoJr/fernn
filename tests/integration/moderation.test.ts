@@ -35,6 +35,9 @@ function member(id: string, rank: number) {
   };
 }
 const row: Case = {
+  operationId: null,
+  notificationFailed: null,
+  requestedMinutes: null,
   expiresAt: null,
   id,
   guildId,

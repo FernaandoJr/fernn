@@ -33,6 +33,7 @@ export function dashboardData(): Snapshot {
       total: [7800, 6500, 4980, 4010, 3350, 2820][i]!,
     })),
     admin: {
+      moderationTracking: true,
       channels,
       privateChannels: channels.slice(2),
       hubs: [{ name: "Café", id: "123456789012345678" }],

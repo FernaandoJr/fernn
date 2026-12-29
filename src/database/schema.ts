@@ -191,10 +191,14 @@ export const cases = pgTable(
     detail: text("detail"),
     expiresAt: instant("expires_at"),
     reversedBy: text("reversed_by"),
+    operationId: uuid("operation_id"),
+    requestedMinutes: integer("requested_minutes"),
+    notificationFailed: boolean("notification_failed"),
     status: caseStatus("status").default("pending").notNull(),
     createdAt: instant("created_at").notNull().defaultNow(),
   },
   (t) => [
+    uniqueIndex("moderation_web_operation").on(t.guildId, t.moderatorId, t.operationId),
     index("moderation_history").on(t.guildId, t.createdAt),
     index("moderation_target").on(t.guildId, t.targetId, t.action),
     uniqueIndex("moderation_active_lock")

@@ -1,13 +1,14 @@
 import { moderationStore } from "../../src/database/moderation.ts";
 import { trackActivity } from "../../src/database/activity.ts";
 import { Events } from "discord.js";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { Collection, type Client } from "discord.js";
 import sharp from "sharp";
-import { action } from "@fernn/contract";
+import { randomUUID } from "node:crypto";
+import { action, reply } from "@fernn/contract";
 import { webImage } from "../../src/media/images.ts";
 import { dashboard } from "../../src/database/dashboard.ts";
 import { automationStore } from "../../src/database/automation.ts";
@@ -181,7 +182,57 @@ it("revalidates membership on every request, restricts settings and detects conc
     };
     expect(await call(warning)).toMatchObject({ error: "denied" });
     expect(await call({ ...warning, confirmed: false })).toMatchObject({ error: "invalid" });
+    const operationId = randomUUID();
+    const tracked = { ...warning, target: other, operation: "timeout", operationId };
+    const timeout = vi.fn().mockResolvedValue(undefined);
+    const target = {
+      ...member,
+      id: other,
+      permissions: none,
+      user: { id: other, bot: false },
+      moderatable: true,
+      timeout,
+    };
+    guild.members.fetch.mockImplementation(({ user }: { user: string }) =>
+      Promise.resolve(user === other ? target : member),
+    );
+    Object.assign(guild.members, { fetchMe: vi.fn().mockResolvedValue({ ...member, id: "bot" }) });
+    const simultaneous = await Promise.all([call(tracked), call(tracked)]);
+    expect(timeout).toHaveBeenCalledTimes(1);
+    for (const item of simultaneous)
+      expect(item).toMatchObject({ ok: true, data: { admin: { operation: { operationId } } } });
+    const completed = await call({ ...read, operationId });
+    expect(completed).toMatchObject({
+      ok: true,
+      data: { admin: { operation: { operationId, status: "done", notificationFailed: true } } },
+    });
+    expect(reply.safeParse(completed).success).toBe(true);
+    expect(await call(tracked)).toEqual(completed);
+    expect(await call({ ...tracked, reason: "Different" })).toEqual({
+      ok: false,
+      error: "conflict",
+    });
+    expect(await call({ ...tracked, minutes: 7 })).toEqual({ ok: false, error: "conflict" });
+    expect(timeout).toHaveBeenCalledTimes(1);
+    const uncertain = { ...tracked, operationId: randomUUID(), operation: "untimeout" };
+    timeout.mockRejectedValueOnce(new Error("Lost response"));
+    expect(await call(uncertain)).toMatchObject({
+      ok: true,
+      data: { admin: { operation: { status: "unknown" } } },
+    });
+    expect(await call(uncertain)).toMatchObject({
+      ok: true,
+      data: { admin: { operation: { status: "unknown" } } },
+    });
+    expect(timeout).toHaveBeenCalledTimes(2);
+    const missing = await call({ ...read, operationId: randomUUID() });
+    expect(missing.ok && missing.data.admin?.operation).toBeUndefined();
+    expect(await call({ ...warning, operationId: randomUUID(), target: other })).toMatchObject({
+      ok: true,
+      data: { admin: { operation: { status: "done" } } },
+    });
     member.permissions = none;
+    expect(await call({ ...read, operationId })).toMatchObject({ error: "denied" });
     expect(await call({ ...warning, target: other })).toMatchObject({ error: "denied" });
     expect(await call({ ...welcome, revision: 7 })).toEqual({ ok: false, error: "denied" });
     const regular = await call(read);

@@ -227,14 +227,48 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       await page.getByRole("button", { name: "Revisar ação" }).click();
       await page.getByRole("button", { name: "Confirmar ação" }).click();
 
-      await replyTo({
-        kind: "moderate",
-        target: "123456789012345678",
-        reason: "Test",
-        operation: "warn",
-        minutes: 10,
-        confirmed: true,
-      });
+      await expect(page.getByText(pt.operationPending)).toBeVisible();
+      await expect
+        .poll(
+          async () =>
+            (
+              await pool.query(
+                "SELECT id FROM bridge.requests WHERE action->>'kind'='moderate' AND response IS NULL",
+              )
+            ).rowCount,
+        )
+        .toBe(1);
+      const { rows } = await pool.query<{ operation: string }>(
+        "SELECT action->>'operationId' AS operation FROM bridge.requests WHERE action->>'kind'='moderate' AND response IS NULL",
+      );
+      const operationId = rows[0]!.operation;
+      expect(operationId).toMatch(/^[a-f0-9-]{36}$/);
+      const moderated = dashboardData();
+      const entry = {
+        id: "123456789012345675",
+        operationId,
+        status: "done" as const,
+        action: "warn",
+        actorId: "234567890123456789",
+        targetId: "123456789012345678",
+        createdAt: new Date().toISOString(),
+      };
+      moderated.admin!.cases.unshift(entry);
+      moderated.admin!.operation = entry;
+      await replyTo(
+        {
+          kind: "moderate",
+          operationId,
+          target: "123456789012345678",
+          reason: "Test",
+          operation: "warn",
+          minutes: 10,
+          confirmed: true,
+        },
+        moderated,
+      );
+      await expect(page.getByText(pt.operationDone, { exact: true })).toHaveCount(1);
+      await expect(page.getByText(pt.operationPending)).toHaveCount(0);
       await expect(page.getByRole("status")).toHaveText(pt.moderationDone);
     });
     await test.step("Rank theme and color returned by the bot", async () => {

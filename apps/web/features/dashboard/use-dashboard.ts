@@ -63,7 +63,7 @@ export function useDashboardMutation(scope: Scope) {
       await client.cancelQueries({ queryKey: key, exact: true });
       if (client.getQueryState(key)) client.setQueryData(key, data);
     },
-    onError: async (error) => {
+    onError: async (error, request) => {
       const { code } = apiError(error);
       if (code === "denied" || code === "unauthorized") {
         store.getState().drop(scope.guildId);
@@ -75,7 +75,25 @@ export function useDashboardMutation(scope: Scope) {
         code === "network" ||
         code === "unavailable"
       ) {
-        await client.invalidateQueries({ queryKey: key, refetchType: "none" });
+        if (request.kind === "moderate" && request.operationId && code !== "conflict") {
+          client.setQueryData<Snapshot>(key, (old) => {
+            if (!old?.admin) return old;
+            return {
+              ...old,
+              admin: {
+                ...old.admin,
+                operation: {
+                  operationId: request.operationId,
+                  action: request.operation,
+                  targetId: request.target,
+                  status: "unknown",
+                  actorId: scope.actorId,
+                  createdAt: new Date().toISOString(),
+                },
+              },
+            };
+          });
+        } else await client.invalidateQueries({ queryKey: key, refetchType: "none" });
       }
     },
   });
@@ -85,6 +103,8 @@ export function useDashboardMutation(scope: Scope) {
       return { ok: true, data: await mutation.mutateAsync(request) };
     } catch (error) {
       return { ok: false, error: asFailure(error) };
+    } finally {
+      mutation.reset();
     }
   }
   return { save, pending: mutation.isPending };

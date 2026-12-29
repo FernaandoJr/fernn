@@ -41,6 +41,8 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
+import { groups, canShow, type Section } from "@/features/dashboard/sections";
+export { canShow, type Section } from "@/features/dashboard/sections";
 const sections = {
   overview: IconDashboard,
   profile: IconUser,
@@ -60,19 +62,7 @@ const sections = {
   moderation: IconHistory,
   events: IconBroadcast,
   audit: IconListDetails,
-};
-export type Section = keyof typeof sections;
-const groups = [
-  { title: "panel", items: ["overview", "ranking", "statistics"] },
-  { title: "accountMenu", items: ["profile", "card", "language"] },
-  { title: "community", items: ["welcome", "farewell", "levels", "roles", "reaction", "voice"] },
-  { title: "safety", items: ["moderation", "protection", "raid", "logs", "events", "audit"] },
-] as const satisfies readonly { title: string; items: readonly Section[] }[];
-const personal = new Set<Section>(["overview", "ranking", "profile", "card", "language"]);
-export function canShow(section: Section, admin: boolean) {
-  return admin || personal.has(section);
-}
-
+} satisfies Record<Section, typeof IconUser>;
 export function AppSidebar({
   account,
   section,

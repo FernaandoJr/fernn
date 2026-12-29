@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useDashboardNavigation } from "@/features/dashboard/navigation";
 import { useDashboard, useDashboardMutation } from "@/features/dashboard/use-dashboard";
 import { DashboardStoreProvider } from "@/stores/dashboard";
 import { useSessionGuard } from "@/features/auth/use-auth";
@@ -41,36 +41,36 @@ const ChartAreaInteractive = dynamic(
 type Props = { guilds: Server[]; account: Account; defaultOpen: boolean };
 export function Dashboard({ guilds, account, defaultOpen }: Props) {
   useSessionGuard();
-  const [id, choose] = useState(guilds[0]?.id ?? "");
+
   return (
     <DashboardStoreProvider key={account.id}>
       <SidebarProvider
         defaultOpen={defaultOpen}
         className="[--sidebar-width:18rem]! [--header-height:3.5rem]"
       >
-        <Board key={id} id={id} account={account} guilds={guilds} choose={choose} />
+        <Board account={account} guilds={guilds} />
       </SidebarProvider>
     </DashboardStoreProvider>
   );
 }
-function Board({
-  id,
-  account,
-  guilds,
-  choose,
-}: Omit<Props, "defaultOpen"> & { id: string; choose: (id: string) => void }) {
-  const server = guilds.find((g) => g.id === id);
+function Board({ account, guilds }: Pick<Props, "account" | "guilds">) {
+  const { id, section, choose, select, valid } = useDashboardNavigation(guilds);
+  const server = valid ? guilds.find((g) => g.id === id) : undefined;
   const t = useTranslations();
-  const [section, show] = useState<Section>("overview");
   const scope = { actorId: account.id, guildId: id };
   const { data, error, busy, loading, refresh } = useDashboard(scope, !!server?.installed);
   const { save } = useDashboardMutation(scope);
-  const admin = !!data?.admin;
-  function select(next: Section) {
-    show(next);
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }
+  const admin = valid && !!data?.admin;
   function content() {
+    if (!valid)
+      return (
+        <Alert variant="destructive" className="mx-4 w-auto lg:mx-6">
+          <AlertDescription>
+            {t("denied")}
+            {guilds[0] && <Button onClick={() => choose(guilds[0]!.id)}>{t("overview")}</Button>}
+          </AlertDescription>
+        </Alert>
+      );
     if (!server) return <Empty>{t("noServer")}</Empty>;
     if (!server.installed)
       return (
@@ -102,7 +102,7 @@ function Board({
           </AlertDescription>
         </Alert>
       );
-    return <SectionContent section={section} data={data} save={save} />;
+    return <SectionContent key={id} section={section} data={data} save={save} />;
   }
   return (
     <>
@@ -110,7 +110,7 @@ function Board({
         variant="inset"
         section={section}
         admin={admin}
-        available={!!data && canShow(section, admin)}
+        available={valid && !!data && canShow(section, admin)}
         account={account}
         onSelect={select}
       />

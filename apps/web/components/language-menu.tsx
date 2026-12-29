@@ -33,7 +33,9 @@ export function LanguageMenu() {
         <DropdownMenuRadioGroup
           value={locale}
           onValueChange={(key) =>
-            window.location.assign(path.replace("/" + locale, "/" + key) + window.location.hash)
+            window.location.assign(
+              path.replace("/" + locale, "/" + key) + window.location.search + window.location.hash,
+            )
           }
         >
           {Object.entries(languages).map(([key, name]) => (

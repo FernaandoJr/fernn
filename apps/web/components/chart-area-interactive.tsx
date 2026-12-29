@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import * as React from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 
@@ -33,7 +34,14 @@ export function ChartAreaInteractive({
   stats,
 }:
   { values: History[]; stats?: never } | { values: DailyActivity[]; stats: "traffic" | "growth" }) {
-  const [timeRange, setTimeRange] = React.useState("30d");
+  const key = stats ?? "range";
+  const timeRange = useSearchParams().get(key) === "7d" ? "7d" : "30d";
+  function setTimeRange(value: string) {
+    const url = new URL(window.location.href);
+    if (value === "7d") url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+    window.history.replaceState(null, "", url);
+  }
   const t = useTranslations(),
     locale = useLocale(),
     uid = React.useId();

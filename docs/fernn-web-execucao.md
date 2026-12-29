@@ -1,0 +1,48 @@
+# Fernn Web • Diário técnico
+
+Acompanhe as caixas no [plano](fernn-web-plano.md). Este registro separa medições da versão anterior, trabalho em validação e resultado publicado.
+
+## 01 · Referência da dashboard
+
+Base da aplicação `dda2b06`. Medição [15eae5b na CI](https://github.com/FernaandoJr/fernn/actions/runs/52453550831) em Node 24.18.1 e Bun 1.3.14, Next.js 16.5.3, React 19.3.1 e TanStack Query 5.109.0. A branch `rewrite` continha apenas o plano e o índice de documentação antes da instrumentação. Teste com Discord simulado, PostgreSQL descartável e pacote Linux. A contagem compara POSTs/GETs do navegador com os registros da ponte na mesma ordem.
+
+| Cenário                                              | Pedidos adicionais no navegador | Trabalhos adicionais na ponte |
+| ---------------------------------------------------- | ------------------------------- | ----------------------------- |
+| Entrada                                              | 1 leitura                       | 1                             |
+| Visitar as 18 seções                                 | 0                               | 0                             |
+| Salvar saudação sem upload                           | 1 gravação                      | 1                             |
+| Advertência e cartão                                 | 2 gravações                     | 2                             |
+| Enviar imagem, consultar status, salvar e ler prévia | 4 internas + 1 envio direto     | 4                             |
+| Revalidar após perda de permissão                    | 1 leitura                       | 1                             |
+| A → servidor com convite → A                         | 1 leitura                       | 1                             |
+
+Na medição inicial a 375 × 812, o teste registrou 610.062 bytes em recursos e CLS de 0,00032. No retorno a A o objetivo é eliminar a última leitura. O servidor de convite não recebe consulta.
+
+### Medição local de interação
+
+Chrome a 1390 × 927, movimento reduzido, React em modo profiling, 16 linhas, duas guildas simuladas e resposta com atraso de 65 ms. Foram feitas dez interações por linha. O tempo inclui a espera do Playwright pela ação. O p95 é o elemento de ordem 10 nesta amostra pequena. Contagens de commits do React Profiler incluem descendentes, não equivalem a chamadas da função pai. Esta simulação local não mede latência real do Discord.
+
+| Interação       | Mediana inferior | p95    | Commits observados                                  |
+| --------------- | ---------------- | ------ | --------------------------------------------------- |
+| Paginar         | 28 ms            | 181 ms | 10 na tabela                                        |
+| Alternar menu   | 90 ms            | 108 ms | 10 na barra lateral, 10 no cabeçalho                |
+| Editar mensagem | 9 ms             | 17 ms  | 11 no editor, 0 na barra lateral                    |
+| Atualizar       | 104 ms           | 122 ms | 59 no editor, 20 no cabeçalho e 20 na barra lateral |
+
+### Inventário HTTP
+
+| Consumidor          | Destino e autorização                                      | Prazo de referência                    | Resultado                                                     |
+| ------------------- | ---------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------- |
+| Login e saída       | Better Auth, origem e cookies de sessão                    | Sem limite explícito do cliente antigo | URL do Discord ou confirmação                                 |
+| Lista de servidores | Servidor → Discord, credencial de acesso                   | 6,5 s                                  | Servidores filtrados pelo sinal do bot e permissão de convite |
+| Painel              | POST interno, sessão, origem e autorização do bot          | Espera da ponte de 14,5 s              | Snapshot ou erro de negócio                                   |
+| Intenção e status   | POST interno de mídia, sessão e origem                     | Fluxo de até 60 s no editor            | Autorização temporária ou processamento                       |
+| Envio               | Blob, token para um único envio                            | Mesmo prazo do editor                  | Confirmação HTTP                                              |
+| Prévia              | GET autenticado, servidor confere hash e origem do arquivo | 10 s no download externo               | Binário privado validado                                      |
+| Monitor             | GET local em saúde, sem dados privados                     | 8 s                                    | Estado do bot e do banco                                      |
+
+## 02 · Primeira integração
+
+Em `ef1b5f9`, o contrato passa a validar snapshots, conta e guilda. O cliente web usa Axios 1.23.0 para autenticação e dashboard. O cache fica no layout da dashboard. O Vitest do web tem configuração e relatório separados. Os 24 testes iniciais passaram localmente. A suíte atual cobre a base, com testes de UI, lojas e falhas concorrentes ainda em expansão.
+
+A equipe mantém Oxlint com verificação de tipos. Não há segundo linter nesta entrega. Playwright já intercepta os serviços externos, portanto não foi adicionado MSW. A leitura do Discord continua no servidor com prazo e cache explícitos. O monitor de processo e a leitura de prévias por fluxo permanecem independentes da aplicação React.

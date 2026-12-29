@@ -1,3 +1,6 @@
+import { notFound } from "next/navigation";
+import { snowflake } from "@fernn/contract";
+import { isSection } from "@/features/dashboard/sections";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -15,7 +18,18 @@ export async function generateMetadata({ params }: Params) {
 export default async function Page({
   params,
   searchParams,
-}: Params & { searchParams: Promise<{ error?: string }> }) {
+}: {
+  params: Promise<{ locale: string; route?: string[] }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { route } = await params;
+  if (
+    route &&
+    (!snowflake.safeParse(route[0]).success ||
+      route.length > 2 ||
+      (route[1] && !isSection(route[1])))
+  )
+    notFound();
   const locale = language((await params).locale),
     t = translate(locale);
   const user = await identity().catch(() => undefined);

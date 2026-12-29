@@ -6,12 +6,12 @@ O bot permanece na raiz do workspace Bun. O app Next.js está em `apps/web` e im
 
 | Etapa            | Evidências                                                                                                          | O que ainda depende do ambiente                                                            |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| 1. Estrutura     | Bun workspaces, contratos e builds separados no [CI](https://github.com/FernaandoJr/fernn/actions/runs/52430808093) | O bot segue na raiz e só inicia a ponte por opção                                          |
+| 1. Estrutura     | Bun workspaces, contratos e builds separados no [CI](https://github.com/FernaandoJr/fernn/actions/runs/52432796676) | O bot segue na raiz e só inicia a ponte por opção                                          |
 | 2. Interface     | 12 componentes shadcn/ui, Tailwind, Outfit local, Lucide, navegação por teclado e teste em 375 px                   | A verificação automática de acessibilidade não substitui testes com leitores de tela       |
 | 3. Site público  | [Início](https://fernn.squareweb.app/pt-BR), guias, novidades, status e privacidade em três idiomas                 | O convite abre o Discord. O teste não instala o bot em outro servidor                      |
-| 4. Identidade    | Better Auth, escopos identify e guilds, credenciais OAuth validadas e ciclo de sessão com provedor simulado         | Uma conta real exige o cadastro do retorno e o consentimento no Discord                    |
-| 5. Servidores    | A lista vem do Discord e o bot busca o membro de novo em cada operação                                              | Conferir a seleção com a conta real                                                        |
-| 6. Painel        | [Demonstração](https://fernn.squareweb.app/pt-BR/demo) com 18 seções e estado isolado                               | As telas com dados reais exigem sessão                                                     |
+| 4. Identidade    | Better Auth, escopos identify e guilds, retorno HTTPS cadastrado e sessão real confirmada no ambiente de testes     | O endereço local só precisa ser cadastrado para testar o login em localhost                |
+| 5. Servidores    | A lista vem do Discord e o bot busca o membro de novo em cada operação                                              | O servidor aparece para membros da comunidade ou para quem pode instalar a Fernn           |
+| 6. Painel        | [Demonstração](https://fernn.squareweb.app/pt-BR/demo) com 18 seções e estado isolado                               | A visualização administrativa exige permissão de Administrador                             |
 | 7. Integração    | LISTEN, revisões, cache, sinal de atividade e recusa de servidor desconhecido testada no ambiente remoto            | A gravação concorrente foi testada em banco isolado                                        |
 | 8. Administração | Saudações, saídas, cargos, reações, voz, filtros, raids, registros, advertências, silenciamentos e níveis           | As demais ações de moderação continuam nos comandos                                        |
 | 9. Estatísticas  | Totais diários de mensagens, entradas, saídas e conexões de voz separados do XP                                     | A coleta inicia na ativação. Uma queda inesperada pode perder o último intervalo de coleta |
@@ -24,7 +24,11 @@ A interface usa TanStack Query para o estado remoto e Zod no cliente, servidor e
 
 ## Versão publicada para testes
 
-O [CI da versão 7ea0c6c](https://github.com/FernaandoJr/fernn/actions/runs/52430808093) executou 714 testes do bot com PostgreSQL e 9 testes da web. Sete testes de navegação, acessibilidade e interface foram repetidos via HTTPS após a implantação. O início do login pela página pública foi conferido até o redirecionamento ao Discord. O teste com provedor simulado cobre o retorno, a associação com a conta, a sessão, a criptografia do token OAuth e a saída.
+O [CI da versão d48db52](https://github.com/FernaandoJr/fernn/actions/runs/52432796676) executou 714 testes do bot com PostgreSQL e 11 testes da web. A versão publicada, `b2d8a3f`, tem o mesmo código de execução. Oito testes de navegação, acessibilidade e interface também passaram via HTTPS após a implantação.
+
+O teste do [painel autenticado](../apps/web/tests/dashboard.spec.ts) usa o pacote Linux, um PostgreSQL descartável e respostas simuladas do Discord e do bot. Ele cobre o retorno do OAuth, a associação da conta, a seleção de servidores, a perda de privilégios administrativos com a tela aberta e o encerramento da sessão. O provedor simulado é carregado apenas no CI e fica fora do pacote distribuído.
+
+Para conferir a integração publicada, entre no [painel](https://fernn.squareweb.app/pt-BR/dashboard) pelo Discord e selecione um servidor que já tenha a Fernn. Confira os dados do perfil e a disponibilidade das abas de administração de acordo com suas permissões. Se o servidor ainda não tiver o bot, o painel oferece o convite a quem puder instalá-lo. Use **Sair** para encerrar a sessão.
 
 ## Execução local
 

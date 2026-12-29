@@ -429,3 +429,7 @@ Acompanhe [as nove etapas, critérios e evidências](https://github.com/Fernaand
 - [ ] Conferir acessibilidade, performance e comparação visual final.
 
 A primeira passagem local com o site compilado verificou 96 testes unitários, lint e tipos. O teste do painel autenticado conferiu os 18 destinos em celular, busca por “welcome”, menu de ícones, temas, acessibilidade, troca de servidor, rascunhos, anexos, duas sessões e oito leituras concorrentes. O acesso às seções usou uma única leitura inicial. O cookie de tema e o da sidebar só guardam a preferência visual. A seleção do servidor dura a sessão do navegador e é conferida contra a lista autorizada.
+
+### Períodos no painel
+
+A URL guarda o intervalo UTC. O navegador atualiza os indicadores, os gráficos e a atividade recente sobre uma única leitura por usuário e servidor. Cada intervalo inclui o primeiro dia e exclui o início do dia seguinte ao último. Os totais diários do servidor passam a ter retenção de 180 dias, suficiente para duas janelas de até 90 dias. A mudança é prospectiva. XP pessoal mantém a retenção de 90 dias. A interface informa quantos dias têm registros.

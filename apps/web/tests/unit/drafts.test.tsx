@@ -129,6 +129,21 @@ describe("domain controls", () => {
     expect(screen.getByText(pt.members)).toBeDefined();
     expect(screen.getByText(data.player.total.toLocaleString("pt-BR"))).toBeDefined();
     rerender(<SectionCards data={data} activity={[]} />);
+    expect(screen.getAllByText("—")).toHaveLength(4);
+    rerender(
+      <SectionCards
+        data={data}
+        activity={[
+          {
+            day: Math.floor(Date.now() / 86400000),
+            messages: 0,
+            voiceEntries: 0,
+            joins: 0,
+            leaves: 0,
+          },
+        ]}
+      />,
+    );
     expect(screen.getAllByText("0")).toHaveLength(4);
     expect(screen.queryByText(pt.totalXp)).toBeNull();
     const activity = data.admin!.activity;

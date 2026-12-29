@@ -1,4 +1,5 @@
 "use client";
+import { Summary } from "./summary";
 import { memo } from "react";
 import dynamic from "next/dynamic";
 import { useSlice } from "./selectors";
@@ -66,19 +67,21 @@ export const SectionContent = memo(function SectionContent({
   section,
   actorId,
   guildId,
-}: Scope & { section: Section }) {
+  select,
+}: Scope & { section: Section; select: (s: Section) => void }) {
   const scope = { actorId, guildId };
   const overview = section === "overview";
   const stats = section === "statistics";
   return (
     <section
       data-testid="dashboard-section"
-      className="flex min-w-0 flex-col gap-4 md:gap-6 [&_small]:text-muted-foreground"
+      className="flex min-w-0 flex-col gap-4 [&_small]:text-muted-foreground"
     >
       {(overview || stats) && <Totals scope={scope} stats={stats} />}
-      <div className="flex min-w-0 flex-col gap-4 px-4 md:gap-6 lg:px-6">
+      <div className="flex min-w-0 flex-col gap-4 px-4">
         {section === "profile" && <Profile scope={scope} />}
-        {(overview || section === "profile") && <ExperienceChart scope={scope} />}
+        {overview && <Summary scope={scope} select={select} />}
+        {section === "profile" && <ExperienceChart scope={scope} />}
         {stats && <ServerCharts scope={scope} />}
         {(overview || section === "ranking") && <Ranking scope={scope} />}
         {!overview &&

@@ -20,9 +20,9 @@ const ChartAreaInteractive = dynamic(
   {
     ssr: false,
     loading: () => (
-      <Card className="h-[374px] min-w-0 px-6" aria-busy="true">
+      <Card className="h-[274px] min-w-0 px-6" aria-busy="true">
         <Skeleton className="h-9 w-40" />
-        <Skeleton className="h-[250px] w-full" />
+        <Skeleton className="h-[160px] w-full" />
       </Card>
     ),
   },
@@ -31,7 +31,7 @@ type Props = { scope: Scope };
 export function Totals({ scope, stats }: { scope: Scope; stats: boolean }) {
   const data = useExperience(scope);
   const activity = useStatistics(scope);
-  return data ? <SectionCards data={data} activity={stats ? activity : undefined} /> : null;
+  return data ? <SectionCards data={data} activity={activity} summary={!stats} /> : null;
 }
 export function Ranking({ scope }: Props) {
   const rows = useRanking(scope);
@@ -53,6 +53,10 @@ export function Profile({ scope }: Props) {
 export function ExperienceChart({ scope }: Props) {
   const history = useActivityHistory(scope);
   return history ? <ChartAreaInteractive values={history} /> : null;
+}
+export function Traffic({ scope }: Props) {
+  const activity = useStatistics(scope);
+  return activity ? <ChartAreaInteractive stats="traffic" values={activity} /> : null;
 }
 export function ServerCharts({ scope }: Props) {
   const activity = useStatistics(scope);

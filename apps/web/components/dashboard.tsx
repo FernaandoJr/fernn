@@ -11,6 +11,7 @@ import { SectionContent } from "@/features/dashboard/section-content";
 import { useGuildPermissions } from "@/features/dashboard/selectors";
 import { useFormatter, useTranslations } from "next-intl";
 import { PanelTheme } from "@/features/dashboard/theme";
+import { PeriodPicker } from "@/features/dashboard/period-picker";
 import { AppSidebar } from "./app-sidebar";
 import { canShow } from "@/features/dashboard/sections";
 import type { Account } from "./nav-user";
@@ -114,7 +115,7 @@ function Board({
           </AlertDescription>
         </Alert>
       );
-    return <SectionContent key={id} section={section} {...scope} />;
+    return <SectionContent select={select} key={id} section={section} {...scope} />;
   }
   return (
     <>
@@ -157,6 +158,18 @@ function Board({
                 >
                   {data ? t(section) : t("panel")}
                 </h1>
+                {available &&
+                  data &&
+                  (section === "overview" || section === "statistics" || section === "profile") && (
+                    <PeriodPicker
+                      values={
+                        section === "profile"
+                          ? data.history
+                          : (data.admin?.activity ?? data.history)
+                      }
+                      server={section !== "profile" && !!data.admin}
+                    />
+                  )}
                 {server?.installed && (
                   <Button
                     variant="outline"
@@ -180,6 +193,27 @@ function Board({
                     })}
                   </AlertDescription>
                 </Alert>
+              )}
+              {available && ["overview", "statistics", "ranking"].includes(section) && (
+                <nav
+                  aria-label={t("panel")}
+                  className="mx-4 mb-2 flex h-8 w-fit max-w-[calc(100%-2rem)] gap-0.5 rounded-lg bg-muted p-[3px]"
+                >
+                  {(["overview", "statistics", "ranking"] as const)
+                    .filter((k) => canShow(k, admin))
+                    .map((k) => (
+                      <Button
+                        key={k}
+                        size="sm"
+                        variant="ghost"
+                        aria-current={section === k ? "page" : undefined}
+                        onClick={() => select(k)}
+                        className="h-full min-w-0 rounded-md px-2 text-sm font-normal text-muted-foreground aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm max-sm:px-1 max-sm:text-xs dark:aria-[current=page]:bg-card"
+                      >
+                        {t(k)}
+                      </Button>
+                    ))}
+                </nav>
               )}
               {content()}
             </div>

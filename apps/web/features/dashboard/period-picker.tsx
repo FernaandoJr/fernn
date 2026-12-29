@@ -1,0 +1,113 @@
+"use client";
+import dynamic from "next/dynamic";
+import { CalendarDays, Check, FolderUp } from "lucide-react";
+import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { DailyActivity, History } from "@fernn/contract";
+import { downloadCsv } from "./csv";
+import { presets, inPeriod, dateKey, label } from "./period";
+import { usePeriod, changePeriod } from "./use-period";
+const CalendarRange = dynamic(() => import("./calendar-range"), {
+  loading: () => <Skeleton className="h-72" />,
+});
+export function PeriodPicker({
+  values,
+  server,
+}: {
+  values: DailyActivity[] | History[];
+  server: boolean;
+}) {
+  const [custom, setCustom] = useState(false),
+    [open, setOpen] = useState(false);
+  const t = useTranslations(),
+    locale = useLocale(),
+    p = usePeriod();
+  const dates = label(p, locale) + " · UTC";
+  const filtered = inPeriod<DailyActivity | History>(values, p);
+  function apply(value: string) {
+    changePeriod(value);
+    setOpen(false);
+  }
+  function exportDays() {
+    const fields = server
+      ? [t("messages"), t("voiceEntries"), t("joins"), t("leaves")]
+      : [t("chat"), t("audio")];
+    downloadCsv((server ? "activity-" : "xp-") + dateKey(p.start) + "-" + dateKey(p.end - 1), [
+      [t("dayDate"), ...fields],
+      ...filtered.map((d) => [
+        dateKey(d.day),
+        ...("messages" in d ? [d.messages, d.voiceEntries, d.joins, d.leaves] : [d.chat, d.voice]),
+      ]),
+    ]);
+  }
+  return (
+    <>
+      <Popover
+        open={open}
+        onOpenChange={(v) => {
+          setCustom(false);
+          setOpen(v);
+        }}
+      >
+        <PopoverTrigger asChild>
+          <Button
+            size="sm"
+            variant="outline"
+            aria-label={t("dataWindow") + " · " + dates}
+            title={dates}
+            className="max-lg:size-8 max-lg:p-0"
+          >
+            <CalendarDays />
+            <span className="max-lg:hidden">{dates}</span>
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="end"
+          className="max-h-[80dvh] max-w-[calc(100vw-16px)] overflow-auto border-border p-2"
+        >
+          <p className="px-2 py-1 text-xs text-muted-foreground">{dates}</p>
+          {custom ? (
+            <CalendarRange apply={apply} />
+          ) : (
+            <>
+              {Object.entries(presets).map(([value, key]) => (
+                <Button
+                  key={key}
+                  variant="ghost"
+                  size="sm"
+                  className="w-full justify-start"
+                  onClick={() => apply(value)}
+                >
+                  {t(key)}
+                  {p.key === value && <Check className="ml-auto" />}
+                </Button>
+              ))}
+              <Button
+                size="sm"
+                variant="ghost"
+                className="w-full justify-start"
+                onClick={() => setCustom(true)}
+              >
+                {t("customPeriod")}
+              </Button>
+            </>
+          )}
+        </PopoverContent>
+      </Popover>
+      <Button
+        aria-label={t("downloadCsv")}
+        variant="outline"
+        size="sm"
+        className="max-lg:size-8 max-lg:p-0"
+        disabled={!filtered.length}
+        onClick={exportDays}
+      >
+        <FolderUp />
+        <span className="max-lg:hidden">{t("downloadCsv")}</span>
+      </Button>
+    </>
+  );
+}

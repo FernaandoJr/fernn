@@ -1,88 +1,124 @@
 import {
-  IconUsers,
-  IconTrophy,
-  IconSparkles,
-  IconStar,
-  IconMessages,
-  IconMicrophone,
-  IconUserPlus,
-  IconUserMinus,
-} from "@tabler/icons-react";
+  Users,
+  Trophy,
+  Sparkles,
+  Star,
+  MessageSquare,
+  Mic,
+  UserPlus,
+  UserMinus,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import type { Snapshot } from "@fernn/contract";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-
+import type { Snapshot, DailyActivity } from "@fernn/contract";
+import { Card } from "./ui/card";
+import { usePeriod } from "@/features/dashboard/use-period";
+import { delta, inPeriod, label, previous } from "@/features/dashboard/period";
 export function SectionCards({
   data,
   activity,
+  summary = false,
 }: {
   data: Pick<Snapshot, "player" | "server">;
-  activity?: NonNullable<Snapshot["admin"]>["activity"];
+  activity?: DailyActivity[] | undefined;
+  summary?: boolean;
 }) {
   const t = useTranslations(),
-    nf = new Intl.NumberFormat(useLocale());
-  const { player, server } = data;
+    locale = useLocale(),
+    nf = new Intl.NumberFormat(locale);
+  const { player, server } = data,
+    p = usePeriod();
+  const members = {
+    title: t("members"),
+    icon: Users,
+    value: nf.format(server.members),
+    detail: t("asOfNow") + " · " + server.name,
+  };
   const metrics = activity
-    ? (["messages", "voiceEntries", "joins", "leaves"] as const).map((key, i) => ({
-        title: t(key),
-        value: nf.format(activity.reduce((sum, day) => sum + day[key], 0)),
-        icon: [IconMessages, IconMicrophone, IconUserPlus, IconUserMinus][i]!,
-        detail: t("period"),
-      }))
+    ? (["messages", "voiceEntries", "joins", "leaves"] as const).map((key, i) => {
+        const current = inPeriod(activity, p),
+          prev = inPeriod(activity, previous(p)),
+          total = (rows: DailyActivity[]) => rows.reduce((sum, d) => sum + d[key], 0);
+        const a = total(current),
+          b = total(prev);
+        const complete = current.length === p.end - p.start,
+          comparable = complete && prev.length === current.length;
+        return {
+          title: t(key),
+          icon: [MessageSquare, Mic, UserPlus, UserMinus][i]!,
+          value: current.length ? nf.format(a) : "—",
+          detail: comparable
+            ? t("compareDates", { dates: label(previous(p), locale) })
+            : complete
+              ? label(p, locale)
+              : t("missingDays", { days: current.length, total: p.end - p.start }),
+          difference: comparable ? delta(a, b, locale) : null,
+          positive: key === "leaves" ? a < b : a > b,
+        };
+      })
     : [
-        {
-          title: t("members"),
-          value: nf.format(server.members),
-          icon: IconUsers,
-          detail: server.name,
-        },
+        members,
         {
           title: t("totalXp"),
+          icon: Sparkles,
           value: nf.format(player.total),
-          icon: IconSparkles,
           detail: player.name,
         },
         {
           title: t("level"),
+          icon: Star,
           value: nf.format(player.level),
-          icon: IconStar,
           detail: nf.format(player.total) + " / " + nf.format(player.next) + " " + t("unit"),
         },
         {
           title: t("position"),
+          icon: Trophy,
           value: player.place ? "#" + nf.format(player.place) : "—",
-          icon: IconTrophy,
           detail: t("ranking"),
         },
       ];
+  const cards: {
+    title: string;
+    icon: typeof Users;
+    value: string;
+    detail: string;
+    difference?: string | null;
+    positive?: boolean;
+  }[] = summary && activity ? [members, metrics[0]!, metrics[2]!, metrics[3]!] : metrics;
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 px-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
-      {metrics.map(({ title, value, icon: Icon, detail }) => (
-        <Card key={title} className="@container/card min-w-0 gap-4 py-5">
-          <CardHeader className="px-4 @[220px]/card:px-6">
-            <CardDescription className="col-start-1">{title}</CardDescription>
-            <CardTitle className="col-span-full min-w-0 wrap-anywhere text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+    <div className="grid gap-4 px-4 sm:grid-cols-2 lg:grid-cols-4">
+      {cards.map((metric) => {
+        const { title, icon: Icon, value, detail } = metric;
+        return (
+          <Card
+            key={title}
+            className="min-h-[115px] min-w-0 justify-between gap-1.5 p-4 shadow-none"
+          >
+            <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
+              <span className="truncate" title={title}>
+                {title}
+              </span>
+              <Icon className="size-4 shrink-0" />
+            </div>
+            <p className="text-2xl font-semibold tracking-tight tabular-nums wrap-anywhere">
               {value}
-            </CardTitle>
-            <CardAction className="row-span-1 hidden @[200px]/card:block">
-              <Badge variant="outline">
-                <Icon aria-hidden />
-              </Badge>
-            </CardAction>
-          </CardHeader>
-          <CardFooter className="px-4 text-sm text-muted-foreground @[220px]/card:px-6">
-            <span className="truncate">{detail}</span>
-          </CardFooter>
-        </Card>
-      ))}
+            </p>
+            <div className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+              {metric.difference && (
+                <span
+                  className={
+                    metric.positive ? "text-emerald-700 dark:text-emerald-400" : "text-foreground"
+                  }
+                >
+                  {metric.difference}
+                </span>
+              )}
+              <span className="truncate" title={detail}>
+                {detail}
+              </span>
+            </div>
+          </Card>
+        );
+      })}
     </div>
   );
 }

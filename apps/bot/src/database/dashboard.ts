@@ -120,7 +120,7 @@ async function adminData(
         voiceEntries: guildActivity.voiceEntries,
       })
       .from(guildActivity)
-      .where(and(eq(guildActivity.guildId, id), gte(guildActivity.day, utcDay() - 29)))
+      .where(and(eq(guildActivity.guildId, id), gte(guildActivity.day, utcDay() - 179)))
       .orderBy(guildActivity.day),
     db
       .select(caseFields)

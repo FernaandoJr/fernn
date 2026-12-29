@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { usePeriod, changePeriod as setTimeRange } from "@/features/dashboard/use-period";
 import * as React from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 
@@ -34,19 +34,11 @@ export function ChartAreaInteractive({
   stats,
 }:
   { values: History[]; stats?: never } | { values: DailyActivity[]; stats: "traffic" | "growth" }) {
-  const key = stats ?? "range";
-  const timeRange = useSearchParams().get(key) === "7d" ? "7d" : "30d";
-  function setTimeRange(value: string) {
-    const url = new URL(window.location.href);
-    if (value === "7d") url.searchParams.set(key, value);
-    else url.searchParams.delete(key);
-    window.history.replaceState(null, "", url);
-  }
+  const { key: timeRange, start, end } = usePeriod();
   const t = useTranslations(),
     locale = useLocale(),
     uid = React.useId();
-  const days = timeRange === "7d" ? 7 : 30;
-  const today = Math.floor(Date.now() / 86400000);
+  const days = end - start;
   const dates = new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "numeric",
@@ -68,24 +60,18 @@ export function ChartAreaInteractive({
     ]),
   );
   const filteredData = Array.from({ length: days }, (_, i) => {
-    const day = today - days + 1 + i;
+    const day = start + i;
     return {
-      chat: 0,
-      voice: 0,
-      messages: 0,
-      voiceEntries: 0,
-      joins: 0,
-      leaves: 0,
       ...values.find((v) => v.day === day),
       date: dates.format(day * 86400000),
     };
   });
   return (
-    <Card className="@container/card min-w-0">
-      <CardHeader>
+    <Card className="@container/card min-w-0 gap-3 py-4 shadow-none">
+      <CardHeader className="px-4 text-sm">
         <CardTitle>{stats ? t(stats) : t("activity")}</CardTitle>
         <CardDescription className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
-          {values.length
+          {filteredData.some((v) => "day" in v)
             ? series.map((key, i) => (
                 <span key={key} className="flex items-center gap-1.5">
                   <span
@@ -101,7 +87,7 @@ export function ChartAreaInteractive({
         <CardAction>
           <ToggleGroup
             type="single"
-            value={timeRange}
+            value={timeRange === "7d" || timeRange === "30d" ? timeRange : ""}
             aria-label={t("range")}
             onValueChange={(value) => {
               if (value) setTimeRange(value);
@@ -112,13 +98,16 @@ export function ChartAreaInteractive({
             <ToggleGroupItem value="30d">{t("month")}</ToggleGroupItem>
             <ToggleGroupItem value="7d">{t("week")}</ToggleGroupItem>
           </ToggleGroup>
-          <Select value={timeRange} onValueChange={setTimeRange}>
+          <Select
+            value={timeRange === "7d" || timeRange === "30d" ? timeRange : ""}
+            onValueChange={setTimeRange}
+          >
             <SelectTrigger
               className="flex w-26 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @[767px]/card:hidden"
               size="sm"
               aria-label={t("range")}
             >
-              <SelectValue />
+              <SelectValue placeholder={t("range")} />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
               <SelectItem value="30d" className="rounded-lg">
@@ -132,17 +121,17 @@ export function ChartAreaInteractive({
         </CardAction>
       </CardHeader>
       <CardContent className="min-w-0 px-2 sm:px-6">
-        <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
+        <ChartContainer config={chartConfig} className="aspect-auto h-[176px] w-full">
           <AreaChart data={filteredData}>
             <defs>
               {series.map((key) => (
                 <linearGradient key={key} id={uid + key} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor={"var(--color-" + key + ")"} stopOpacity={0.72} />
-                  <stop offset="95%" stopColor={"var(--color-" + key + ")"} stopOpacity={0.06} />
+                  <stop offset="5%" stopColor={"var(--color-" + key + ")"} stopOpacity={0.12} />
+                  <stop offset="95%" stopColor={"var(--color-" + key + ")"} stopOpacity={0.02} />
                 </linearGradient>
               ))}
             </defs>
-            <CartesianGrid vertical={false} />
+            <CartesianGrid vertical={false} strokeDasharray="2 4" />
             <XAxis
               dataKey="date"
               stroke="var(--color-muted-foreground)"
@@ -159,7 +148,9 @@ export function ChartAreaInteractive({
                 type="monotone"
                 fill={"url(#" + uid + key + ")"}
                 stroke={"var(--color-" + key + ")"}
-                stackId={stats ? undefined : "xp"}
+                isAnimationActive={false}
+                dot={days === 1}
+                strokeDasharray={key === series[1] ? "6 2" : undefined}
               />
             ))}
           </AreaChart>

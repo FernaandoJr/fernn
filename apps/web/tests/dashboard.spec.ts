@@ -127,6 +127,12 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       await range.click();
       await page.getByRole("option", { name: pt.week }).click();
       await expect(range).toHaveText(pt.week);
+      await expect(page).toHaveURL(/range=7d$/);
+      await page.goBack();
+      await expect(page).not.toHaveURL(/range=7d$/);
+      await expect(range).toHaveText(pt.month);
+      await page.goForward();
+      await expect(range).toHaveText(pt.week);
       const cls = await page.evaluate(() =>
         (window as Window & typeof globalThis & { shifts: number[] }).shifts.reduce(
           (a, b) => a + b,
@@ -462,7 +468,9 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       .getByRole("navigation", { name: pt.menu })
       .getByRole("button", { name: pt.panel, exact: true, expanded: false });
     if (await panel.count()) await panel.click();
-    const stats = page.getByRole("button", { name: pt.statistics, exact: true });
+    const stats = page
+      .getByRole("navigation", { name: pt.menu })
+      .getByRole("button", { name: pt.statistics, exact: true });
     await stats.click();
     await page.getByRole("button", { name: pt.refresh }).click();
     await respond(false);

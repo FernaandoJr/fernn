@@ -15,7 +15,8 @@ import { dashboard } from "../../src/database/dashboard.ts";
 import { automationStore } from "../../src/database/automation.ts";
 import { rankStore } from "../../src/database/rank.ts";
 import { repository } from "@fernn/database/repository";
-import { xpStore } from "../../src/database/xp.ts";
+import { guildActivity } from "@fernn/database/schema";
+import { utcDay, xpStore } from "../../src/database/xp.ts";
 import {
   fixture,
   actorId,
@@ -82,6 +83,10 @@ it("revalidates membership on every request, restricts settings and detects conc
       messageContent: true,
     };
     const { guild, member, emitter, log, channel } = fixture();
+    const today = utcDay();
+    await db
+      .insert(guildActivity)
+      .values([179, 180].map((age) => ({ guildId, day: today - age, messages: age })));
     const stop = trackActivity(emitter as Client, db, log);
     emitter.emit(Events.MessageCreate, { guildId, author: { bot: false } });
     emitter.emit(Events.MessageCreate, { guildId, author: { bot: true } });
@@ -89,6 +94,7 @@ it("revalidates membership on every request, restricts settings and detects conc
     emitter.emit(Events.GuildMemberRemove, member);
     emitter.emit(Events.VoiceStateUpdate, { channelId: null }, { guild, channelId, member });
     await stop();
+    expect(await db.select().from(guildActivity)).toHaveLength(2);
     Object.assign(guild, { available: true });
     guild.roles.cache = new Collection(guild.roles.cache);
     Object.assign(member, { displayName: "Luna" });
@@ -98,7 +104,14 @@ it("revalidates membership on every request, restricts settings and detects conc
     const read = { kind: "read" };
     expect(await call(read)).toMatchObject({
       ok: true,
-      data: { admin: { activity: [{ messages: 1, voiceEntries: 1, joins: 1, leaves: 1 }] } },
+      data: {
+        admin: {
+          activity: [
+            { messages: 179, day: today - 179 },
+            { messages: 1, voiceEntries: 1, joins: 1, leaves: 1 },
+          ],
+        },
+      },
     });
     const welcome = { kind: "welcome", revision: 0, channel: channelId, text: "Hi {user}" };
     expect(await call(read, other)).toEqual({ ok: false, error: "denied" });

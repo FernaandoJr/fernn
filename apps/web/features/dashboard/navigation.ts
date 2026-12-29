@@ -52,17 +52,27 @@ export function useDashboardNavigation({
   useEffect(() => {
     if (!valid || !id) return;
     const canonical = dashboardPath(locale, id, section);
-    if (path !== canonical) window.history.replaceState(null, "", canonical);
+    if (path !== canonical)
+      window.history.replaceState(null, "", canonical + window.location.search);
     document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true });
     const frame = window.requestAnimationFrame(() => {
       document.title = t(section) + " · " + t("branding");
     });
     return () => window.cancelAnimationFrame(frame);
   }, [valid, id, section, path, locale, t]);
+  const routeId = id;
   function navigate(id: string, section: Section) {
     const next = dashboardPath(locale, id, section);
     if (path === next) return;
-    window.history.pushState(null, "", next);
+    const range = new URLSearchParams(window.location.search).get("range");
+    window.history.pushState(
+      null,
+      "",
+      next +
+        (range && id === routeId && ["overview", "statistics", "profile"].includes(section)
+          ? "?range=" + encodeURIComponent(range)
+          : ""),
+    );
     window.scrollTo({ top: 0, behavior: "instant" });
     document.querySelector("main h1")?.scrollIntoView({ block: "nearest" });
   }

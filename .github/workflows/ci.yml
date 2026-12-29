@@ -101,6 +101,7 @@ jobs:
           pnpm run bot:build
           node --check apps/bot/dist/index.js
           node --check apps/bot/dist/cli/commands.js
+          pnpm run verify:build
 
   web:
     name: Site e pacote Linux

@@ -33,7 +33,7 @@ A web mantém o acesso mínimo à sessão e à fila. Ela não importa o cliente 
 | `pnpm db:generate`                                         | Geração local de SQL após mudança de schema. Confira o diff em `packages/database/drizzle/migrations`                                 |
 | `pnpm exec turbo run lint typecheck --affected --dry=json` | Inspeção das tarefas afetadas com histórico Git suficiente. Em PRs encadeados, defina `TURBO_SCM_BASE` com a referência da base do PR |
 
-A versão do catálogo de dependências compartilhadas fica em [pnpm-workspace.yaml](../pnpm-workspace.yaml). Use `catalog:` para versões comuns e `workspace:*` para os pacotes internos. Revise alterações de lockfile, idade mínima e scripts de instalação. O override do esbuild está restrito ao loader transitivo do Drizzle Kit. Reavalie-o ao atualizar o Kit. Knip trata os componentes shadcn instalados como entradas da biblioteca local, além do teste de tipos de tradução, inicializador do pacote e provedor simulado da CI.
+As versões compartilhadas ficam no catálogo em [pnpm-workspace.yaml](../pnpm-workspace.yaml). Use `catalog:` para versões comuns e `workspace:*` para os pacotes internos. Revise alterações de lockfile, idade mínima e scripts de instalação. O override do esbuild está restrito ao loader transitivo do Drizzle Kit. Reavalie-o ao atualizar o Kit. Knip trata os componentes shadcn instalados como entradas da biblioteca local, além do teste de tipos de tradução, inicializador do pacote e provedor simulado da CI.
 
 ## Cache e CI
 
@@ -45,8 +45,14 @@ A [CI](../.github/workflows/ci.yml) roda em PRs, na main e por disparo manual. O
 
 ## Publicar e reverter
 
-Para o bot, execute `pnpm bot:build` e `pnpm start` na raiz do checkout com as dependências e pacotes internos disponíveis. Verifique a fila, encerre a instância antiga e aguarde `client.ready` e um novo sinal da ponte. O diretório `dist` sozinho não contém os recursos, o contrato ou as migrações.
+Para o bot, execute `pnpm bot:build` e `pnpm start` na raiz do checkout com as dependências e pacotes internos disponíveis. Verifique a fila, encerre a instância antiga e aguarde `client.ready` e um novo sinal da ponte. Use `pnpm verify:build` para carregar o registro compilado, conferir o comando de ping, os emojis, a fonte e a leitura das migrações sem conectar ao Discord ou ao banco. O diretório `dist` sozinho não contém os recursos, o contrato ou as migrações.
 
 Para o site, escolha uma execução com o trabalho de pacote Linux aprovado no commit desejado. Uma alteração exclusiva de documentação não gera ZIP. Confira as variáveis fora do artefato e siga a [ordem de implantação](fernn-web.md#atualizar-e-recuperar-o-ambiente-de-desenvolvimento). Um merge não publica automaticamente.
 
 Se necessário, restaure primeiro o ZIP anterior e depois o checkout compatível do bot, com seu próprio lockfile, gerenciador e configuração local. Preserve o histórico do banco e as operações pendentes, confirme a saúde e confira a entrada do painel antes de reabrir o fluxo.
+
+## Medições da implantação inicial do workspace
+
+No Windows com Node 24.18.1 e pnpm 12.31.0, o Turbo executou 12 tarefas de lint, tipos, testes unitários, traduções e catálogo em 20,06 s. A repetição imediata teve 12 acertos em 126 ms. São tempos internos do Turbo. O build do bot caiu de 1,122 s para 102 ms. Editei temporariamente entradas e comparei os hashes antes e depois da restauração. A mudança do contrato atingiu os quatro projetos de código. A do cliente PostgreSQL atingiu banco e bot. A do JSON de comandos atingiu o site e o verificador de catálogo.
+
+O [ensaio de documentação](https://github.com/FernaandoJr/fernn/actions/runs/52473286675) terminou em 66 s incluindo espera. A [execução completa](https://github.com/FernaandoJr/fernn/actions/runs/52473013994) levou 219 s incluindo fila. O trabalho do bot durou 66 s em paralelo com os 158 s do site. Cada medição é uma amostra. A [CI anterior](https://github.com/FernaandoJr/fernn/actions/runs/52468441410) levou 169 s em uma alteração de dependências. O ganho medido está nas repetições locais e na seleção de tarefas. O tempo total de uma execução completa ainda depende das filas e da preparação dos navegadores.

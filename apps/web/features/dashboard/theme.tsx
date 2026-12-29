@@ -12,7 +12,7 @@ const panel = [
   "[--color-card-foreground:var(--color-foreground)] [--color-popover-foreground:var(--color-foreground)] [--color-secondary-foreground:var(--color-foreground)] [--color-accent-foreground:var(--color-foreground)]",
   "[--color-chart-1:var(--color-foreground)] [--color-chart-2:var(--color-muted-foreground)] [--color-chart-3:#747474] [--color-chart-4:#606060] [--color-chart-5:#444444]",
   "[&_[data-slot=button]]:shadow-none",
-  "[&_[data-slot=button][data-size=default]]:min-h-10 max-md:[&_[data-slot=button][data-size=default]]:min-h-12 [&_[data-slot=button][data-size=icon]]:min-h-10 [&_[data-slot=button][data-size=icon]]:min-w-10",
+  "[&_form_[data-slot=button][data-size=default]]:min-h-10 max-md:[&_form_[data-slot=button][data-size=default]]:min-h-12 [&_[data-slot=button][data-size=icon]]:min-h-10 [&_[data-slot=button][data-size=icon]]:min-w-10",
   "[&_:is([data-slot=button],[data-slot=badge])[data-variant=destructive]]:bg-destructive [&_:is([data-slot=button],[data-slot=badge])[data-variant=destructive]]:text-background [&_[data-slot=button][data-variant=destructive]:hover]:bg-destructive/90",
   "[&_:is([data-slot=popover-content],[data-slot=dropdown-menu-content],[data-slot=select-content])]:rounded-xl [&_:is([data-slot=popover-content],[data-slot=dropdown-menu-content],[data-slot=select-content])]:shadow-[0_4px_16px_var(--floating)]",
   "[&_:is([data-slot=dialog-content],[data-slot=alert-dialog-content])]:rounded-xl [&_:is([data-slot=dialog-content],[data-slot=alert-dialog-content])]:shadow-[0_8px_32px_var(--modal)]",

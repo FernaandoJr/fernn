@@ -180,6 +180,10 @@ async function auditWorkspace(page: Page, db: Pool, id: string) {
   try {
     await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
     for (let i = 0; i < 3; i++) {
+      // Wait for Radix to release the overlay and separate taps from double-tap gestures.
+      await expect(page.locator("[data-slot=sheet-overlay]")).toHaveCount(0);
+      await toggle.click({ trial: true });
+      if (i > 0) await page.waitForTimeout(500);
       const rect = (await toggle.boundingBox())!;
       const start = Date.now();
       await cdp.send("Input.dispatchTouchEvent", {
@@ -192,10 +196,11 @@ async function auditWorkspace(page: Page, db: Pool, id: string) {
       await expect(drawer.getByRole("navigation", { name: en.menu })).toHaveCount(1);
       const tree = await drawer.ariaSnapshot();
       expect(tree).toContain(en.overview);
-      writeFileSync(
-        "test-results/audit/interactions.json",
-        JSON.stringify({ touchToVisibleMs: times, tree }, null, 2),
-      );
+      if (times.length === 3)
+        writeFileSync(
+          "test-results/audit/interactions.json",
+          JSON.stringify({ touchToVisibleMs: times, tree }, null, 2),
+        );
       await page.keyboard.press("Escape");
       await expect(toggle).toBeFocused();
     }

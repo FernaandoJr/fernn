@@ -118,12 +118,17 @@ export function AppSidebar({
           className="w-full gap-0 overflow-hidden px-0 has-[>svg]:px-0 motion-reduce:transition-none"
         >
           <a href={invite} aria-label={t("invite")}>
-            <Plus />
-            <span
-              className={`min-w-0 max-w-52 overflow-hidden transition-[max-width] group-data-[collapsible=icon]:max-w-0 ${sidebarMotion}`}
-            >
-              <span className={sidebarLabel}>
-                <span className="pl-1.5">{t("invite")}</span>
+            <span className="flex w-full items-center justify-center overflow-clip">
+              <Plus />
+              <span
+                className={`grid grid-cols-[1fr] transition-[grid-template-columns] group-data-[collapsible=icon]:grid-cols-[0fr] ${sidebarMotion}`}
+              >
+                <span
+                  data-slot="invite-caption"
+                  className="min-w-0 transition-opacity delay-150 duration-[90ms] group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:delay-0 group-data-[collapsible=icon]:duration-[45ms] motion-reduce:transition-none"
+                >
+                  <span className="pl-1.5">{t("invite")}</span>
+                </span>
               </span>
             </span>
           </a>

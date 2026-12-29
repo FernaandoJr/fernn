@@ -178,7 +178,9 @@ test("authenticated visual contract", async ({ page, baseURL }) => {
           await page.reload();
           await ensureLoaded();
           await expect(trigger).toHaveAttribute("aria-expanded", "false");
-          const railGroup = page.locator("[data-slot=sidebar-content] nav button").nth(4);
+          const railGroup = page
+            .getByRole("navigation", { name: en.menu })
+            .getByRole("button", { name: en.roles, exact: true });
           await railGroup.hover();
           await expect(page.getByRole("tooltip")).toBeVisible();
           await save(theme + "-hover");

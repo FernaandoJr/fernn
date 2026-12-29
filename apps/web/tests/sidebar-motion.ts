@@ -21,7 +21,7 @@ export async function auditSidebarMotion(page: Page, name: string, reception: st
       const edge = box("main").x;
       const search = box("[aria-keyshortcuts]");
       const invite = box("[data-slot=sidebar-footer] a");
-      const caption = get("[data-slot=sidebar-footer] a > span > span");
+      const caption = get("[data-slot=invite-caption]");
       const text = caption.firstElementChild!.getBoundingClientRect();
       const shortcut = get("[aria-keyshortcuts] kbd");
       const inviteVisible = Number(getComputedStyle(caption).opacity) > 0.05;
@@ -29,6 +29,7 @@ export async function auditSidebarMotion(page: Page, name: string, reception: st
       const plus = box("[data-slot=sidebar-footer] svg");
       return {
         edge,
+        plus: plus.x,
         guide: box(controls + ' a[href$="/guides"] svg').y,
         logo: box(controls + " img").width,
         overlap: Math.max(
@@ -37,7 +38,7 @@ export async function auditSidebarMotion(page: Page, name: string, reception: st
           invite.right - edge,
           shortcutVisible ? shortcut.getBoundingClientRect().right - search.right : 0,
           inviteVisible ? text.right - invite.right : 0,
-          inviteVisible ? text.right - caption.parentElement!.getBoundingClientRect().right : 0,
+          inviteVisible ? text.right - box("[data-slot=sidebar-footer] a > span").right : 0,
           invite.left - plus.x,
           plus.right - invite.right,
         ),
@@ -89,7 +90,7 @@ export async function auditSidebarMotion(page: Page, name: string, reception: st
       expect(frame.logo).toBe(24);
       expect(frame.overlap, name + " frame " + i).toBeLessThanOrEqual(1);
       const prev = frames[Math.max(0, i - 1)]!;
-      for (const key of ["edge", "guide"] as const) {
+      for (const key of ["edge", "guide", "plus"] as const) {
         const step = direction * (frame[key] - prev[key]);
         expect(step).toBeGreaterThanOrEqual(-0.5);
         expect(step).toBeLessThan(60);

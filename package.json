@@ -22,7 +22,7 @@
     "lint": "turbo run lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm run format:check && pnpm run knip && turbo run lint typecheck i18n:check catalog:check db:check test:coverage && pnpm run build && pnpm audit --audit-level high",
+    "check": "pnpm run format:check && pnpm run knip && pnpm run test:ci && turbo run lint typecheck i18n:check catalog:check db:check test:coverage && pnpm run build && pnpm run verify:build && pnpm audit --audit-level high",
     "emojis:sync": "pnpm --filter @fernn/bot run emojis:sync",
     "commands:list": "pnpm --filter @fernn/bot run commands:list",
     "commands:diff": "pnpm --filter @fernn/bot run commands:diff",
@@ -44,7 +44,9 @@
     "bot:dev": "pnpm --filter @fernn/bot run dev",
     "bot:build": "turbo run build --filter=@fernn/bot",
     "catalog:check": "turbo run catalog:check",
-    "knip": "knip --treat-config-hints-as-errors"
+    "knip": "knip --treat-config-hints-as-errors",
+    "verify:build": "pnpm --filter @fernn/bot run verify:build",
+    "test:ci": "node --test tools/ci/impact.test.mjs"
   },
   "devDependencies": {
     "@types/node": "catalog:",

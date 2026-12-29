@@ -26,7 +26,8 @@
     "db:migrate": "node src/cli/migrate.ts",
     "db:language": "node --env-file-if-exists=.env src/cli/language.ts",
     "web:catalog": "node scripts/catalog.ts",
-    "catalog:check": "node scripts/catalog.ts --check"
+    "catalog:check": "node scripts/catalog.ts --check",
+    "verify:build": "node dist/cli/verify-build.js"
   },
   "dependencies": {
     "@fernn/contract": "workspace:*",

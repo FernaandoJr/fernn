@@ -3,7 +3,7 @@
   "workspaces": {
     ".": {},
     "apps/bot": {
-      "entry": ["tests/i18n.types.ts"]
+      "entry": ["tests/i18n.types.ts", "src/cli/verify-build.ts"]
     },
     "apps/web": {
       "entry": ["components/ui/*.{ts,tsx}", "scripts/start.mjs", "tests/fixtures/discord.ts"]

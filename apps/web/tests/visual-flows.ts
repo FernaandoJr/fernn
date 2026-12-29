@@ -61,13 +61,18 @@ export async function auditFlows(page: Page, db: Pool, id: string) {
         const dialog = page.getByRole("dialog", { name: labels.findAll });
         await expect(dialog.getByRole("combobox")).toBeFocused();
         await expect(dialog).toBeInViewport({ ratio: 1 });
+        await expect(dialog).toHaveCSS("animation-name", "none");
+        await expect(dialog).toHaveCSS("opacity", "1");
         const paletteAudit = await new AxeBuilder({ page })
           .include("[role=dialog]")
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
           .analyze();
-        expect(paletteAudit.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual(
-          [],
-        );
+        expect(
+          paletteAudit.violations.map((v) => [
+            v.id,
+            v.nodes.map((n) => [n.target, n.failureSummary]),
+          ]),
+        ).toEqual([]);
         await page.keyboard.press("Escape");
         await expect(dialog).toBeHidden();
         const observed = [];

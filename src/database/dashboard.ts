@@ -1,3 +1,6 @@
+import { resolveUpload } from "../media/bridge.ts";
+import { canAccess } from "./access.ts";
+export { canAccess } from "./access.ts";
 import { checkedTarget } from "../interactions/permissions.ts";
 import { notify } from "../commands/records.ts";
 import { DiscordAPIError, SnowflakeUtil } from "discord.js";
@@ -39,13 +42,6 @@ type DB = PgDatabase<PgQueryResultHKT>;
 const denied = { ok: false, error: "denied" } as const;
 const invalid = { ok: false, error: "invalid" } as const;
 const conflict = { ok: false, error: "conflict" } as const;
-export function canAccess(actor: GuildMember, kind: Action["kind"]) {
-  return (
-    !actor.user.bot &&
-    !actor.pending &&
-    (["read", "language", "card"].includes(kind) || actor.permissions.has(P.Administrator))
-  );
-}
 function options(guild: Guild, actor: GuildMember) {
   const me = guild.members.me;
   const channels = [],
@@ -195,29 +191,6 @@ async function adminData(
     },
   };
 }
-export async function normalizeImage(image: string, card = false) {
-  const bytes = Buffer.from(image, "base64");
-  if (
-    bytes.length > 1048576 ||
-    !/^89504e47|^ffd8ff|^52494646|^47494638/.test(bytes.subarray(0, 4).toString("hex"))
-  )
-    return;
-  const { default: sharp } = await import("sharp");
-  try {
-    const source = sharp(bytes, { limitInputPixels: 16000000, failOn: "warning", pages: 1 });
-    const meta = await source.metadata();
-    if (!["png", "jpeg", "webp", "gif"].includes(meta.format)) return;
-    const result = await source
-      .autoOrient()
-      .resize(1200, card ? 480 : 800, { fit: card ? "cover" : "inside" })
-      .timeout({ seconds: 5 })
-      .webp({ quality: 86 })
-      .toBuffer();
-    if (result.length <= 1048576) return result;
-  } catch {
-    return;
-  }
-}
 async function change(
   db: DB,
   services: Services,
@@ -291,19 +264,11 @@ async function change(
   }
   if (request.kind === "card") {
     if (!services.cards) return invalid;
-    const card = await services.cards.read(id, uid);
-    const background =
-      request.image === undefined
-        ? (card?.background ?? null)
-        : request.image === null
-          ? null
-          : await normalizeImage(request.image, true);
-    if (background === undefined) return invalid;
-    return (await services.cards.save(id, uid, request.revision, {
-      theme: request.theme,
-      accent: request.accent,
-      background,
-    }))
+    const asset = request.image
+      ? await resolveUpload(services.media, request.image, id, uid, "card", request.revision)
+      : request.image;
+    if (typeof asset === "string" || (request.image && !asset)) return invalid;
+    return (await services.cards.commit(id, uid, request.revision, request, asset))
       ? undefined
       : conflict;
   }
@@ -325,14 +290,16 @@ async function change(
       }
       if (!has(opt.channels, channel) || (request.kind === "farewell" && !request.reasons.length))
         return invalid;
-      const bytes = image ? await normalizeImage(image) : undefined;
-      if (image && !bytes) return invalid;
-      if (bytes) banner = { kind, bytes };
+      const asset = image
+        ? await resolveUpload(services.media, image, id, uid, kind, revision)
+        : undefined;
+      if (image && !asset) return invalid;
+      if (asset) banner = { kind, asset };
       const spec = {
         channel,
         text,
-        image: bytes
-          ? "attachment://banner.webp"
+        image: asset
+          ? "attachment://banner." + asset.mime.slice(6).replace("jpeg", "jpg")
           : image === null
             ? ""
             : (draft[kind]?.image ?? ""),
@@ -484,11 +451,12 @@ export async function dashboard(
     xp.get(guildId, actorId),
     xp.history(guildId, actorId),
     xp.leaderboard(guildId, 0),
-    cards.read(guildId, actorId),
+    cards.metadata(guildId, actorId),
   ]);
   const total = member?.total ?? 0,
     level = levelOf(total);
   const data: Snapshot = {
+    media: { card: !!card?.backgroundAssetId },
     server: { id: guild.id, name: guild.name, members: guild.memberCount },
     player: {
       id: actor.id,
@@ -516,7 +484,13 @@ export async function dashboard(
       name: guild.members.cache.get(userId)?.displayName ?? userId,
     })),
   };
-  if (actor.permissions.has(P.Administrator))
+  if (actor.permissions.has(P.Administrator)) {
+    data.media = {
+      ...data.media,
+      welcome: !!config.automation.welcome?.image.startsWith("attachment://"),
+      farewell: !!config.automation.farewell?.image.startsWith("attachment://"),
+    };
     data.admin = await adminData(db, guild, actor, config);
+  }
   return { ok: true, data };
 }

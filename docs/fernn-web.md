@@ -43,6 +43,8 @@ Para conferir a integração publicada, entre no [painel](https://fernn.squarewe
 
 ## Segurança e operação
 
+Para anexos, consulte [configuração do Blob e migração](fernn-media.md). O painel usa tokens temporários e envia o arquivo diretamente ao Blob. Somente o bot precisa da chave da Square Cloud.
+
 O servidor resolve a conta Discord pela sessão. A ponte envia somente a identificação da conta, o servidor e a ação validada. O bot busca o membro novamente e exige Administrador para ações de configuração. Membros comuns podem alterar o próprio perfil. O bot remove as solicitações temporárias antigas e mantém um sinal de atividade. Quando uma revisão fica desatualizada, recarregue a configuração antes de editar. Se uma operação perder a resposta, confira o resultado no Discord antes de repetir.
 
 O CI prepara `fernn-web.zip` no Linux. Publique o pacote verificado com a CLI da Square Cloud e defina as variáveis com `squarecloud app env set --app ID --from-file ARQUIVO` usando um arquivo protegido fora do Git. O serviço escuta na porta 80. O endpoint `/api/health` retorna 503 se a consulta falhar ou o último sinal do bot tiver mais de um minuto. O endpoint não informa nomes, IDs ou credenciais. Para reverter, restaure o pacote anterior. Desabilitar FERNN_WEB e reiniciar o bot interrompe a ponte e preserva os comandos do Discord.

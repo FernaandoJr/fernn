@@ -30,6 +30,9 @@ export async function rankAvatar(url: string) {
 export async function rankBackground(upload: BannerUpload) {
   const bytes = await downloadBanner(upload);
   if (!bytes) return;
+  return prepareBackground(bytes);
+}
+export async function prepareBackground(bytes: Buffer) {
   const { default: sharp } = await import("sharp");
   const source = sharp(bytes, { limitInputPixels: 24000000, failOn: "warning", pages: 1 });
   const meta = await source.metadata();
@@ -42,5 +45,5 @@ export async function rankBackground(upload: BannerUpload) {
     .timeout({ seconds: 6 })
     .webp({ quality: 88 })
     .toBuffer();
-  if (image.length <= 1024 * 1024) return image;
+  if (image.length >= 512 && image.length <= 1024 * 1024) return image;
 }

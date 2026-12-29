@@ -129,6 +129,7 @@ it("restringe o avatar ao CDN, tipo e tamanho esperados", async () => {
 function setup(enabled = true) {
   const f = fixture({ levels: { ...levelDefaults(), enabled } });
   const cards = {
+    metadata: vi.fn<ReturnType<typeof rankStore>["metadata"]>(),
     read: vi.fn<ReturnType<typeof rankStore>["read"]>(),
     save: vi.fn<ReturnType<typeof rankStore>["save"]>().mockResolvedValue(true),
   };
@@ -177,6 +178,24 @@ it("entrega no canal uma única imagem com descrição acessível para o perfil 
   expect(sent.files[0]!.description).toContain("470 XP");
   expect(sent.files[0]!.name).toBe("fernn-rank.png");
   expect(Buffer.isBuffer(sent.files[0]!.attachment)).toBe(true);
+});
+it("preserva o rank público e bloqueia a edição quando o fundo fica indisponível", async () => {
+  const f = setup();
+  f.cards.read.mockRejectedValue(Error("offline"));
+  f.cards.metadata.mockResolvedValue({
+    guildId,
+    userId: other,
+    revision: 3,
+    theme: "gold",
+    accent: null,
+    backgroundAssetId: "asset",
+  });
+  const reply = await f.open("rank");
+  expect(f.cards.metadata).toHaveBeenCalledWith(guildId, other);
+  expect(reply.mock.calls[0]![0]).toMatchObject({ files: [{ name: "fernn-rank.png" }] });
+  const editor = await f.open();
+  expect(editor.mock.calls[0]![0]).toEqual(expect.any(String));
+  expect(f.cards.save).not.toHaveBeenCalled();
 });
 it("usa a resposta nativa quando o envio do PNG falha", async () => {
   const f = setup();

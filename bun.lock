@@ -6,11 +6,14 @@
       "name": "fernn",
       "dependencies": {
         "@fernn/contract": "workspace:*",
+        "@squarecloud/blob": "4.4.0",
         "discord.js": "14.29.0",
         "drizzle-orm": "0.45.4",
         "i18next": "27.2.17",
+        "jose": "6.3.1",
         "pg": "8.23.1",
         "sharp": "0.35.6",
+        "zod": "4.6.7",
       },
       "devDependencies": {
         "@electric-sql/pglite": "0.6.4",
@@ -42,6 +45,7 @@
         "date-fns": "4.4.0",
         "embla-carousel-react": "8.6.0",
         "input-otp": "1.5.0",
+        "jose": "6.3.1",
         "lucide-react": "1.96.0",
         "motion": "15.0.3",
         "next": "16.5.3",
@@ -637,6 +641,8 @@
     "@shikijs/types": ["@shikijs/types@4.8.2", "", { "dependencies": { "@shikijs/vscode-textmate": "^10.1.0", "@types/hast": "^3.0.5" } }, "sha512-j1C8J7ZlbQSzjye9hN28dYqO5NZw4D3ri8MQ8GdAThSqpk7Ib1QEKaV6s9LB3RZJfwFGeH4CGnaIWX8pBG90yA=="],
 
     "@shikijs/vscode-textmate": ["@shikijs/vscode-textmate@10.1.0", "", {}, "sha512-cVBuhDQjBZaNMTwBquYfPydrUP+E3hE6oYGasx8h6ZrODIM7/r+gxLDXdd66oszbrggZHEntdE6j+5gYIVyMWQ=="],
+
+    "@squarecloud/blob": ["@squarecloud/blob@4.4.0", "", { "peerDependencies": { "@aws-sdk/client-s3": "^3.0.0" }, "optionalPeers": ["@aws-sdk/client-s3"] }, "sha512-/8meHQ0U69JoY/UAmoDACpN4oqH6wn4F0HdZfpQ6ZOhYRSMjku84YBcg4MHLoKa+GQco6RkG9eAyMpEmEGlQiQ=="],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 

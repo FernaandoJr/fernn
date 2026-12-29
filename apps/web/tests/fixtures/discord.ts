@@ -14,6 +14,8 @@ const token = randomBytes(32).toString("hex");
 const network = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : String(input));
+  if (url.href === "https://files.squarecloud.dev/ci-preview")
+    return new Response(new Uint8Array(1024));
   if (url.origin !== "https://discord.com") return network(input, init);
   const request = new Request(input, init);
   const path = decodeURIComponent(url.pathname);

@@ -10,7 +10,9 @@ import { FieldSet, FieldLegend, FieldDescription, FieldGroup } from "./ui/field"
 import { Card, CardDescription } from "./ui/card";
 import { Alert, AlertDescription } from "./ui/alert";
 import { Label } from "./ui/label";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { previewUrl, uploadImage } from "../lib/media";
+import { Spinner } from "./ui/spinner";
 import { useTranslations } from "next-intl";
 import {
   action,
@@ -50,6 +52,30 @@ export function Editor({
     report("");
   };
   const kind = initial.kind;
+  const [file, chooseFile] = useState<File>();
+  const [localUrl, showLocal] = useState<string>();
+  const input = useRef<HTMLInputElement>(null);
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
+  useEffect(() => {
+    if (!file) {
+      showLocal(undefined);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    showLocal(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  const purpose = kind === "card" || kind === "welcome" || kind === "farewell" ? kind : undefined;
+  const picture =
+    localUrl ??
+    (purpose && data.media?.[purpose] && form.image !== null && !demo
+      ? previewUrl(data.server.id, purpose, Number(form.revision))
+      : undefined);
+  function clearFile() {
+    chooseFile(undefined);
+    if (input.current) input.current.value = "";
+  }
   function value(key: string) {
     const v = form[key];
     return typeof v === "string" || typeof v === "number" ? String(v) : "";
@@ -127,28 +153,27 @@ export function Editor({
   const upload = (
     <>
       <Label className="flex min-w-0 flex-col items-stretch gap-2 text-muted-foreground">
-        {t("image")}
+        {t(kind === "card" ? "cardImage" : "image")}
         <Input
+          ref={input}
           type="file"
           className="h-11 cursor-pointer text-foreground file:mr-3 file:text-primary"
           accept="image/png,image/jpeg,image/webp,image/gif"
           onChange={(e) => {
             const file = e.target.files?.[0];
             if (!file) return;
-            if (file.size > 1048576) {
-              e.target.value = "";
-              report("invalid");
+            if (
+              file.size < 512 ||
+              file.size > 5242880 ||
+              !/\.(jpe?g|png|webp|gif)$/i.test(file.name) ||
+              !/^image\/(jpeg|png|gif|webp)$/.test(file.type)
+            ) {
+              clearFile();
+              report("invalidImage");
               return;
             }
-            const reader = new FileReader();
-            wait(true);
-            reader.onload = () =>
-              edit(
-                "image",
-                typeof reader.result === "string" ? reader.result.split(",")[1] : undefined,
-              );
-            reader.onloadend = () => wait(false);
-            reader.readAsDataURL(file);
+            chooseFile(file);
+            edit("image", undefined);
           }}
         />
       </Label>
@@ -156,7 +181,10 @@ export function Editor({
         variant="ghost"
         type="button"
         className="self-start text-primary"
-        onClick={() => edit("image", null)}
+        onClick={() => {
+          clearFile();
+          edit("image", null);
+        }}
       >
         {t("remove")}
       </Button>
@@ -178,7 +206,7 @@ export function Editor({
             card={{
               theme: themes.find((theme) => theme === form.theme) ?? "auto",
               accent: value("accent") || null,
-              image: value("image"),
+              image: picture,
             }}
           />
           {select(
@@ -228,11 +256,11 @@ export function Editor({
                   .replaceAll("{server}", data.server.name)
                   .replaceAll("{memberCount}", String(data.server.members))}
               </p>
-              {value("image") && (
+              {picture && (
                 <img
                   className="max-h-75 rounded-xl object-contain"
                   alt={t("preview")}
-                  src={"data:image/webp;base64," + value("image")}
+                  src={picture}
                 />
               )}
             </Card>
@@ -356,16 +384,45 @@ export function Editor({
       return;
     }
     wait(true);
-    const next = await save(parsed.data);
-    wait(false);
-    if (next.ok) {
-      const latest =
-        kind === "card" || kind === "language"
-          ? next.data.personal[kind]
-          : next.data.admin?.settings[kind];
-      if (latest) set(latest);
+    const controller = new AbortController();
+    pending.current = controller;
+    try {
+      const body = parsed.data;
+      if (
+        file &&
+        !demo &&
+        (body.kind === "welcome" || body.kind === "farewell" || body.kind === "card")
+      ) {
+        if (body.kind !== "card" && !body.channel) {
+          report("invalid");
+          return;
+        }
+        body.image = await uploadImage(
+          data.server.id,
+          body.kind,
+          body.revision,
+          file,
+          AbortSignal.any([controller.signal, AbortSignal.timeout(60000)]),
+        );
+      }
+      if (controller.signal.aborted) return;
+      const next = await save(body);
+      if (next.ok) {
+        const latest =
+          kind === "card" || kind === "language"
+            ? next.data.personal[kind]
+            : next.data.admin?.settings[kind];
+        if (latest) set(latest);
+        if (!demo) clearFile();
+      }
+      report(next.ok ? (demo ? "demoSaved" : "saved") : next.error);
+    } catch (error) {
+      const key = error instanceof Error ? error.message : "";
+      report(["limited", "invalid", "conflict", "denied"].includes(key) ? key : "unavailable");
+    } finally {
+      pending.current = null;
+      wait(false);
     }
-    report(next.ok ? (demo ? "demoSaved" : "saved") : next.error);
   }
   return (
     <Card className="min-w-0 wrap-anywhere p-4 board:p-6">
@@ -379,6 +436,7 @@ export function Editor({
           {content()}
           <div className="flex flex-wrap items-center gap-3">
             <Button size="lg" disabled={busy} type="submit">
+              {busy && <Spinner />}
               {t(kind === "reaction" ? "newReaction" : "save")}
             </Button>
             {notice && (

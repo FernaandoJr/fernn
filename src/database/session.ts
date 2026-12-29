@@ -1,3 +1,5 @@
+import { mediaStore, type MediaStore } from "../media/store.ts";
+import { squareStore } from "../media/blob.ts";
 import { listenDashboard } from "./bridge.ts";
 import { rankStore } from "./rank.ts";
 import { xpStore } from "./xp.ts";
@@ -91,6 +93,7 @@ export function synchronizeClient(
 }
 
 export type Services = {
+  media?: MediaStore;
   messageContent?: boolean;
   cards?: ReturnType<typeof rankStore>;
   xp?: ReturnType<typeof xpStore>;
@@ -117,9 +120,20 @@ export function attachDatabase(
   services.audit = audit;
   const strikes = strikeStore(connection.db);
   services.strikes = strikes;
-  services.icons = iconStore(connection.db);
+  if (options.database === "fernn_dev" && process.env.SQUARE_BLOB_KEY)
+    services.media = mediaStore(connection.db, squareStore(process.env.SQUARE_BLOB_KEY), log);
+  const media = services.media;
+  services.icons = iconStore(connection.db, media);
   const stopRotations = startRotations(client, services.icons, log);
+  let collecting: Promise<void> | undefined;
   const clean = () => {
+    if (media && !collecting)
+      collecting = media
+        .collect()
+        .catch((e: unknown) => log("media.cleanup_failed", failure(e)))
+        .finally(() => {
+          collecting = undefined;
+        });
     void strikes.purge().catch((e: unknown) => log("strikes.cleanup_failed", failure(e)));
     void audit.purge().catch((e: unknown) => log("audit.cleanup_failed", failure(e)));
   };
@@ -127,10 +141,10 @@ export function attachDatabase(
   client.once(Events.ClientReady, clean);
   services.store = store;
   services.rooms = roomStore(connection.db);
-  services.automation = automationStore(connection.db);
+  services.automation = automationStore(connection.db, media);
   services.moderation = moderationStore(connection.db);
   services.raids = raidStore(connection.db);
-  services.cards = rankStore(connection.db);
+  services.cards = rankStore(connection.db, media);
   services.xp = xpStore(connection.db);
   const stopDashboard = listenDashboard(client, connection.db, options, services, log);
   const stopExperience = startExperience(client, services, log);
@@ -141,6 +155,8 @@ export function attachDatabase(
     client.off(Events.ClientReady, clean);
     await stopDashboard();
     await Promise.all([stopRotations(), stopRecovery(), stopExperience()]);
+    await collecting;
+    delete services.media;
     delete services.cards;
     delete services.xp;
     delete services.strikes;

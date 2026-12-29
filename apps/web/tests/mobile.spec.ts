@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import pt from "../messages/pt-BR/common.json" with { type: "json" };
 test("mobile layout and demo are isolated", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const mutations: string[] = [];
@@ -15,6 +16,21 @@ test("mobile layout and demo are isolated", async ({ page }) => {
     );
   }
   await page.getByRole("button", { name: "Boas-vindas" }).click();
+  const image = page.getByLabel(pt.image);
+  await image.setInputFiles({
+    name: "invalid.png",
+    mimeType: "image/png",
+    buffer: Buffer.alloc(511),
+  });
+  await expect(page.getByText(pt.invalidImage)).toBeVisible();
+  await image.setInputFiles("public/vale.webp");
+  const preview = page.getByRole("img", { name: pt.preview });
+  await expect(preview).toHaveAttribute("src", /^blob:/);
+  await expect
+    .poll(() => preview.evaluate((el: HTMLImageElement) => el.naturalWidth))
+    .toBeGreaterThan(0);
+  await page.getByRole("button", { name: pt.remove }).click();
+  await expect(preview).toHaveCount(0);
   await page.locator("textarea").fill("Olá, {user}!");
   await expect(page.getByTestId("greeting-preview")).toContainText("Olá, @Luna!");
   await page.getByRole("button", { name: "Salvar alterações" }).click();

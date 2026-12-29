@@ -1,13 +1,20 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
-import type { Action, Reply } from "@fernn/contract";
+import type { Action, Reply, MediaEnvelope, MediaReply } from "@fernn/contract";
+export function dispatch(pool: Pool, actor: string, guild: string, action: Action): Promise<Reply>;
+export function dispatch(
+  pool: Pool,
+  actor: string,
+  guild: string,
+  action: MediaEnvelope,
+): Promise<MediaReply>;
 export async function dispatch(
   pool: Pool,
   actor: string,
   guild: string,
-  action: Action,
-): Promise<Reply> {
+  action: Action | MediaEnvelope,
+): Promise<Reply | MediaReply> {
   const id = randomUUID();
   const inserted = await pool.query(
     `WITH added AS (
@@ -20,7 +27,7 @@ export async function dispatch(
   const end = Date.now() + 14500;
   do {
     await delay(300);
-    const { rows } = await pool.query<{ response: Reply | null }>(
+    const { rows } = await pool.query<{ response: Reply | MediaReply | null }>(
       "SELECT response FROM bridge.requests WHERE actor=$1 AND id=$2",
       [actor, id],
     );

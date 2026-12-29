@@ -1,3 +1,4 @@
+import { pin, requireMedia, type MediaStore } from "../media/store.ts";
 import { and, eq, isNull, lte, or, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { iconRotations as rotations, iconFiles as files } from "./schema.ts";
@@ -37,17 +38,17 @@ export function emptyRotation(guildId: string): Rotation {
 type FileChange = { id: string; bytes: Buffer | null };
 const unlocked = or(isNull(rotations.lockedUntil), lte(rotations.lockedUntil, sql`now()`));
 
-export function iconStore(db: PgDatabase<PgQueryResultHKT>) {
+export function iconStore(db: PgDatabase<PgQueryResultHKT>, media?: MediaStore) {
   async function read(guildId: string) {
     const [row] = await db.select().from(rotations).where(eq(rotations.guildId, guildId));
     return row ?? emptyRotation(guildId);
   }
   async function file(guildId: string, id: string) {
     const [row] = await db
-      .select({ bytes: files.bytes })
+      .select({ id: files.assetId })
       .from(files)
       .where(and(eq(files.guildId, guildId), eq(files.id, id)));
-    return row?.bytes;
+    return row ? requireMedia(media).read(guildId, "guild", row.id) : undefined;
   }
   // Gravar metadados e arquivo juntos. A revisão impede dois painéis ou processos de aplicar a mesma troca.
   async function write(
@@ -65,7 +66,11 @@ export function iconStore(db: PgDatabase<PgQueryResultHKT>) {
       dueAt,
       lockedUntil: step === "claim" ? new Date(Date.now() + 300000) : null,
     };
+    const asset = change?.bytes
+      ? await requireMedia(media).put(guildId, "guild", change.bytes)
+      : undefined;
     return db.transaction(async (tx) => {
+      if (asset) await pin(tx, asset);
       const [saved] =
         revision === 0
           ? await tx.insert(rotations).values(row).onConflictDoNothing().returning()
@@ -82,8 +87,7 @@ export function iconStore(db: PgDatabase<PgQueryResultHKT>) {
               .returning();
       if (!saved) return;
       if (change) {
-        if (change.bytes)
-          await tx.insert(files).values({ guildId, id: change.id, bytes: change.bytes });
+        if (asset) await tx.insert(files).values({ guildId, id: change.id, assetId: asset.id });
         else await tx.delete(files).where(and(eq(files.guildId, guildId), eq(files.id, change.id)));
       }
       return saved;

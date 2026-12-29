@@ -25,7 +25,7 @@ export function Player({
     nf = new Intl.NumberFormat(useLocale());
   const [shade, accent] = palette[card.theme];
   const picture = card.image
-    ? 'url("data:image/webp;base64,' + card.image + '")'
+    ? 'url("' + card.image + '")'
     : card.theme === "minimal"
       ? "none"
       : 'url("/vale.webp")';

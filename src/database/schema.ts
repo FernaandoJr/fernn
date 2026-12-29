@@ -7,7 +7,7 @@ import {
   bigint,
   boolean,
   index,
-  customType,
+  uuid,
   integer,
   jsonb,
   uniqueIndex,
@@ -38,18 +38,63 @@ export const guilds = pgTable(
   (t) => [check("guild_id_valid", sql`${t.id} ~ '^[1-9][0-9]{16,19}$'`)],
 );
 
-const binary = customType<{ data: Buffer; driverData: Uint8Array }>({
-  dataType: () => "bytea",
-  fromDriver: (value) => Buffer.from(value),
-});
+// Keep the row after a guild is deleted so the collector can reclaim its object.
+export const mediaAssets = pgTable(
+  "media_assets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    guildId: text("guild_id").notNull(),
+    scope: text("scope").notNull(),
+    objectId: text("object_id").unique().notNull(),
+    sha256: text("sha256").notNull(),
+    mime: text("mime").notNull(),
+    size: integer("size_bytes").notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    frames: integer("frames").notNull(),
+    state: text("state").$type<"ready" | "deleting">().notNull().default("ready"),
+    createdAt: instant("created_at").defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("media_content").on(t.guildId, t.scope, t.sha256),
+    check(
+      "media_size",
+      sql`${t.size} BETWEEN 512 AND 5242880 AND (${t.scope} NOT LIKE 'rank:%' OR ${t.size}<=1048576)`,
+    ),
+    check("media_state", sql`${t.state} IN ('ready','deleting')`),
+  ],
+);
+export const mediaUploads = pgTable(
+  "media_uploads",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    guildId: text("guild_id")
+      .notNull()
+      .references(() => guilds.id, { onDelete: "cascade" }),
+    actor: text("actor").notNull(),
+    purpose: text("purpose").$type<"welcome" | "farewell" | "card">().notNull(),
+    revision: integer("revision").notNull(),
+    status: text("status")
+      .$type<"issued" | "processing" | "ready" | "invalid" | "unavailable">()
+      .notNull()
+      .default("issued"),
+    assetId: uuid("asset_id").references(() => mediaAssets.id),
+    createdAt: instant("created_at").defaultNow().notNull(),
+    expiresAt: instant("expires_at").notNull(),
+  },
+  (t) => [
+    index("media_upload_expiry").on(t.expiresAt),
+    index("media_upload_owner").on(t.actor, t.createdAt),
+  ],
+);
 export const guildSettings = pgTable("guild_settings", {
   guildId: text("guild_id")
     .primaryKey()
     .references(() => guilds.id, { onDelete: "cascade" }),
   language: language("language"),
   logChannelId: text("log_channel_id"),
-  welcomeBanner: binary("welcome_banner"),
-  farewellBanner: binary("farewell_banner"),
+  welcomeAssetId: uuid("welcome_asset_id").references(() => mediaAssets.id),
+  farewellAssetId: uuid("farewell_asset_id").references(() => mediaAssets.id),
   automation: jsonb("automation").$type<Automation>().notNull().default({}),
   revision: integer("automation_revision").notNull().default(0),
   updatedAt: instant("updated_at").defaultNow().notNull(),
@@ -182,12 +227,11 @@ export const iconFiles = pgTable(
       .notNull()
       .references(() => iconRotations.guildId, { onDelete: "cascade" }),
     id: text("id").notNull(),
-    bytes: binary("bytes").notNull(),
+    assetId: uuid("asset_id")
+      .notNull()
+      .references(() => mediaAssets.id),
   },
-  (t) => [
-    primaryKey({ columns: [t.guildId, t.id] }),
-    check("icon_size", sql`octet_length(${t.bytes}) between 1 and 5242880`),
-  ],
+  (t) => [primaryKey({ columns: [t.guildId, t.id] })],
 );
 
 export const raidIncidents = pgTable(
@@ -283,11 +327,10 @@ export const rankCards = pgTable(
     revision: integer("revision").notNull(),
     theme: text("theme").$type<Theme>().notNull(),
     accent: text("accent"),
-    background: binary("background"),
+    backgroundAssetId: uuid("background_asset_id").references(() => mediaAssets.id),
   },
   (t) => [
     primaryKey({ columns: [t.guildId, t.userId] }),
-    check("rank_background_size", sql`octet_length(${t.background}) between 1 and 1048576`),
     check("rank_accent_valid", sql`${t.accent} ~ '^#[A-Fa-f0-9]{6}$'`),
   ],
 );

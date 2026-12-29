@@ -3,6 +3,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
+    // Integration suites each boot an isolated Postgres WASM engine.
+    maxWorkers: 4,
     include: ["tests/**/*.test.ts"],
     restoreMocks: true,
     clearMocks: true,

@@ -1,12 +1,28 @@
 import { z } from "zod";
 export const snowflake = z.string().regex(/^[1-9]\d{16,19}$/);
 const revision = z.int().nonnegative();
-const image = z
-  .string()
-  .max(1400000)
-  .regex(/^[A-Za-z0-9+/]+={0,2}$/)
-  .nullable()
-  .optional();
+// Omitted keeps the current file, null removes it, UUID consumes a verified upload.
+const image = z.uuid().nullable().optional();
+export const mediaPurpose = z.enum(["card", "welcome", "farewell"]);
+export type MediaPurpose = z.infer<typeof mediaPurpose>;
+export const mediaRequest = z.discriminatedUnion("operation", [
+  z.strictObject({ operation: z.literal("upload"), purpose: mediaPurpose, revision }),
+  z.strictObject({ operation: z.literal("preview"), purpose: mediaPurpose, revision }),
+  z.strictObject({ operation: z.literal("status"), purpose: mediaPurpose, revision, id: z.uuid() }),
+]);
+export type MediaRequest = z.infer<typeof mediaRequest>;
+export const mediaEnvelope = z.strictObject({
+  kind: z.literal("media"),
+  request: mediaRequest,
+  recipient: z
+    .string()
+    .max(200)
+    .regex(/^[A-Za-z0-9_-]+$/),
+});
+export type MediaEnvelope = z.infer<typeof mediaEnvelope>;
+export type MediaReply =
+  | { ok: true; sealed: string }
+  | { ok: false; error: "denied" | "invalid" | "conflict" | "unavailable" | "limited" };
 const channel = snowflake.nullable();
 const range = (min: number, max: number) => z.int().min(min).max(max);
 export const formats = [
@@ -150,6 +166,7 @@ export type ActivityEntry = {
   createdAt: string;
 };
 export type Snapshot = {
+  media?: Partial<Record<MediaPurpose, boolean>>;
   server: Option & { members: number };
   player: Option & { total: number; level: number; place: number; base: number; next: number };
   history: History[];

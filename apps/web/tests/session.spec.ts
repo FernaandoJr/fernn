@@ -30,6 +30,14 @@ test("session boundary and Discord scopes", async ({ request }) => {
       ).status(),
     ).toBe(400);
   }
+  const media = "/api/media/123456789012345678";
+  const data = { operation: "upload", purpose: "card", revision: 1 };
+  for (const body of [data, { ...data, objectId: "arbitrary" }]) {
+    expect((await request.post(media, { headers: { origin }, data: body })).status()).toBe(
+      "objectId" in body ? 400 : 403,
+    );
+  }
+  expect((await request.get(media + "?purpose=card&revision=1")).status()).toBe(403);
   const login = await request.post("/api/auth/sign-in/social", {
     headers: { origin },
     data: { provider: "discord", callbackURL: "/pt-BR/dashboard" },

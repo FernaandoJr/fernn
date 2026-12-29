@@ -1,3 +1,5 @@
+import { fakeMedia, fixtureImage } from "../media-fixture.ts";
+import { mediaAssets } from "../../src/database/schema.ts";
 import { rankStore } from "../../src/database/rank.ts";
 import { defaultStyle } from "../../src/ui/rank-art.ts";
 import { xpStore } from "../../src/database/xp.ts";
@@ -43,7 +45,8 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
   const store = repository(db);
   expect(language.enumValues.toSorted()).toEqual(languages.toSorted());
   await store.synchronize([a, a, b]);
-  const automation = automationStore(db);
+  const { media } = fakeMedia(db);
+  const automation = automationStore(db, media);
   const snapshot = await automation.read(a);
   expect(snapshot).toEqual({ revision: 0, automation: {}, logChannelId: null });
   expect(await automation.read(a)).toBe(snapshot);
@@ -54,13 +57,13 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
   expect((await automationStore(db).read(a))?.revision).toBe(1);
   expect((await automation.read(b))?.automation).toEqual({});
   expect(await automation.save(a, 1, {})).toBe(true);
-  const bytes = Buffer.from([0, 42, 92, 255, 128]);
+  const bytes = await fixtureImage("red");
   const uploaded = { ...setup.welcome, image: "attachment://banner.png" };
   expect(await automation.save(a, 2, { welcome: uploaded }, { kind: "welcome", bytes })).toBe(true);
-  expect(await automationStore(db).banner(a, "welcome", 3)).toEqual(bytes);
+  expect(await automationStore(db, media).banner(a, "welcome", 3)).toEqual(bytes);
   expect(await automation.banner(b, "welcome", 0)).toBeNull();
   expect(await automation.banner(a, "welcome", 2)).toBeUndefined();
-  const second = Buffer.from([23, 11]);
+  const second = await fixtureImage("blue");
   expect(
     await automation.save(
       a,
@@ -187,7 +190,8 @@ it("vincula as preferências ao servidor e restringe os IDs do Discord", () => {
     true,
   );
   const keys = getTableConfig(guildSettings).foreignKeys;
-  expect(keys).toHaveLength(1);
+  expect(keys).toHaveLength(3);
+  expect(keys.slice(1).map((k) => k.reference().foreignTable)).toEqual([mediaAssets, mediaAssets]);
   expect(keys[0]?.reference().foreignTable).toBe(guilds);
   expect(keys[0]?.onDelete).toBe("cascade");
 });
@@ -344,13 +348,14 @@ async function verifyAudit(db: PgDatabase<PgQueryResultHKT>) {
 }
 
 async function verifyIcons(db: PgDatabase<PgQueryResultHKT>) {
-  const store = iconStore(db);
+  const { media } = fakeMedia(db);
+  const store = iconStore(db, media);
   const initial = await store.read(a);
   expect(initial.state.items).toEqual([]);
   const icon = { id: "a", name: "A", format: "png" as const };
   const state = { ...initial.state, items: [icon] };
   const past = new Date(Date.now() - 60000);
-  const bytes = Buffer.from([0, 255, 92, 1]);
+  const bytes = await fixtureImage("green");
   const saved = await store.write(initial, state, past, { id: icon.id, bytes });
   expect(saved).toBeDefined();
   expect(await store.write(initial, state, null)).toBeUndefined();
@@ -604,16 +609,17 @@ async function verifyLevels(db: PgDatabase<PgQueryResultHKT>) {
 }
 
 async function verifyCards(db: PgDatabase<PgQueryResultHKT>) {
-  const store = rankStore(db);
+  const { media } = fakeMedia(db);
+  const store = rankStore(db, media);
   const original = {
     theme: "moon" as const,
     accent: "#98CAFA",
-    background: Buffer.from([1, 2, 3]),
+    background: await fixtureImage("orange"),
   };
   expect(await store.read(a, user)).toBeUndefined();
   expect(await store.save(a, user, 0, original)).toBe(true);
   expect(await store.save(a, user, 0, defaultStyle)).toBe(false);
-  expect(await rankStore(db).read(a, user)).toEqual({
+  expect(await rankStore(db, media).read(a, user)).toEqual({
     guildId: a,
     userId: user,
     revision: 1,
@@ -630,11 +636,13 @@ async function verifyCards(db: PgDatabase<PgQueryResultHKT>) {
     ...defaultStyle,
   });
   await expect(
-    db.transaction(async (tx) => rankStore(tx).save(a, user, 2, { ...original, accent: "bad" })),
+    db.transaction(async (tx) =>
+      rankStore(tx, media).save(a, user, 2, { ...original, accent: "bad" }),
+    ),
   ).rejects.toThrow();
   await expect(
     db.transaction(async (tx) =>
-      rankStore(tx).save(a, user, 2, { ...original, background: Buffer.alloc(0) }),
+      rankStore(tx, media).save(a, user, 2, { ...original, background: Buffer.alloc(0) }),
     ),
   ).rejects.toThrow();
 }

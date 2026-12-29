@@ -4,6 +4,7 @@ import { type Client } from "discord.js";
 import type { connect } from "./client.ts";
 import type { Services } from "./session.ts";
 import { failure, type Log } from "../log.ts";
+import { mediaBridge } from "../media/bridge.ts";
 import { dashboard } from "./dashboard.ts";
 type Job = { id: string; actor: string; guild: string; action: unknown };
 export function listenDashboard(
@@ -14,6 +15,7 @@ export function listenDashboard(
   log: Log,
 ) {
   if (options.database !== "fernn_dev" || process.env.FERNN_WEB !== "true") return async () => {};
+  const media = mediaBridge(client, services);
   const stopActivity = trackActivity(client, db, log);
   let socket: PgClient | undefined,
     stopped = false,
@@ -57,12 +59,17 @@ export function listenDashboard(
       );
       const job = rows[0];
       if (!job) break;
-      const reply = await dashboard(client, db, services, job.actor, job.guild, job.action).catch(
-        (error: unknown) => {
-          log("dashboard.request_error", failure(error));
-          return { ok: false, error: "unavailable" };
-        },
-      );
+      const request =
+        job.action &&
+        typeof job.action === "object" &&
+        "kind" in job.action &&
+        job.action.kind === "media"
+          ? media.handle(job.actor, job.guild, job.action)
+          : dashboard(client, db, services, job.actor, job.guild, job.action);
+      const reply = await request.catch((error: unknown) => {
+        log("dashboard.request_error", failure(error));
+        return { ok: false, error: "unavailable" };
+      });
       await pg.query("UPDATE bridge.requests SET response=$1 WHERE id=$2", [reply, job.id]);
     } while (!stopped);
   }
@@ -88,6 +95,7 @@ export function listenDashboard(
     stopped = true;
     clearInterval(timer);
     await running;
+    await media.drain();
     await socket?.end();
     await stopActivity();
   };

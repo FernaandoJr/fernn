@@ -391,7 +391,11 @@ function dashboard(
       if (pending && greetings && !disable) {
         const bytes = await downloadBanner(pending).catch(() => undefined);
         if (!bytes) return warning(i18n.t("bannerUnavailable", { lng }));
-        ok = await save(guild.id, snapshot.revision, next, { kind: key, bytes });
+        try {
+          ok = await save(guild.id, snapshot.revision, next, { kind: key, bytes });
+        } catch {
+          return warning(i18n.t("bannerUnavailable", { lng }));
+        }
       } else ok = await save(guild.id, snapshot.revision, next);
       return ok
         ? { tone: "success", body: i18n.t("settingsSaved", { lng }) }

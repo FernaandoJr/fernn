@@ -14,7 +14,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ gui
   if (
     !snowflake.safeParse(guild).success ||
     request.headers.get("content-type") !== "application/json" ||
-    Number(request.headers.get("content-length") ?? Infinity) > 1500000
+    Number(request.headers.get("content-length") ?? Infinity) > 65536
   )
     return respond({ ok: false, error: "invalid" });
   try {

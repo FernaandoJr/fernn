@@ -1,5 +1,6 @@
 "use client";
 import auditLabels from "../lib/audit-labels.json";
+import { previewUrl } from "../lib/media";
 import { Player } from "./player";
 import { Button } from "./ui/button";
 import { Choice } from "./choice";
@@ -261,7 +262,16 @@ function Board({ id }: { id: string }) {
         )}
         {(section === "overview" || section === "profile") && (
           <>
-            <Player player={player} card={data.personal.card} />
+            <Player
+              player={player}
+              card={{
+                ...data.personal.card,
+                image:
+                  data.media?.card && !demo
+                    ? previewUrl(id, "card", data.personal.card.revision)
+                    : null,
+              }}
+            />
             <Chart values={data.history} />
           </>
         )}

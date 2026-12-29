@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { Pool } from "pg";
+import { CompactEncrypt, importSPKI } from "jose";
+import { createHash, randomUUID } from "node:crypto";
+import { mediaEnvelope } from "@fernn/contract";
 import { sample } from "../lib/demo";
 import pt from "../messages/pt-BR/common.json" with { type: "json" };
 
@@ -33,6 +36,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     });
     const respond = async (admin: boolean) => {
       const data = sample();
+      data.server.id = installed;
       if (!admin) delete data.admin;
       await expect
         .poll(async () => {
@@ -52,6 +56,88 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await expect(page.getByRole("option")).toHaveText(["Installed", "Invite only"]);
     await page.keyboard.press("Escape");
     await respond(true);
+    const mediaId = randomUUID();
+    const answerMedia = async (operation: string, result: object) => {
+      await expect
+        .poll(
+          async () =>
+            (await pool.query("SELECT id FROM bridge.requests WHERE response IS NULL")).rowCount,
+        )
+        .toBe(1);
+      const { rows } = await pool.query<{ id: string; action: unknown }>(
+        "SELECT id,action FROM bridge.requests WHERE response IS NULL",
+      );
+      const job = rows[0]!;
+      const { request, recipient } = mediaEnvelope.parse(job.action);
+      expect(request).toMatchObject({
+        operation,
+        purpose: "welcome",
+        revision: operation === "preview" ? 2 : 1,
+      });
+      if (request.operation === "status") expect(request.id).toBe(mediaId);
+      const spki =
+        "-----BEGIN PUBLIC KEY-----\n" +
+        Buffer.from(recipient, "base64url").toString("base64") +
+        "\n-----END PUBLIC KEY-----";
+      const sealed = await new CompactEncrypt(Buffer.from(JSON.stringify(result)))
+        .setProtectedHeader({ alg: "ECDH-ES", enc: "A256GCM" })
+        .encrypt(await importSPKI(spki, "ECDH-ES"));
+      await pool.query("UPDATE bridge.requests SET response=$1 WHERE id=$2", [
+        { ok: true, sealed },
+        job.id,
+      ]);
+    };
+    let sent = 0;
+    await page.route("https://blob.squarecloud.app/**", async (route) => {
+      if (route.request().method() === "POST") {
+        sent++;
+        expect(route.request().headers().authorization).toBe("one-use");
+        expect(route.request().headers()["content-type"]).toContain("multipart/form-data");
+      }
+      await route.fulfill({
+        status: 200,
+        headers: {
+          "access-control-allow-origin": origin,
+          "access-control-allow-methods": "POST",
+          "access-control-allow-headers": "Authorization",
+        },
+        json: { status: "success" },
+      });
+    });
+    await page.getByRole("button", { name: pt.welcome, exact: true }).click();
+    await page.getByLabel(pt.image).setInputFiles("public/vale.webp");
+    await expect(page.getByRole("img", { name: pt.preview })).toHaveAttribute("src", /^blob:/);
+    await page.getByRole("button", { name: pt.save }).click();
+    await answerMedia("upload", { id: mediaId, token: "one-use" });
+    await answerMedia("status", { ready: true });
+    expect(sent).toBe(1);
+    const data = sample();
+    data.server.id = installed;
+    data.media = { welcome: true };
+    const action = { ...data.admin!.settings.welcome, image: mediaId };
+    data.admin!.settings.welcome.revision = 2;
+    await expect
+      .poll(
+        async () =>
+          (
+            await pool.query<{ action: unknown }>(
+              "UPDATE bridge.requests SET response=$1 WHERE response IS NULL RETURNING action",
+              [{ ok: true, data }],
+            )
+          ).rows,
+      )
+      .toEqual([{ action }]);
+    const preview = page.waitForResponse(
+      (r) => r.url().includes("/api/media/") && r.request().method() === "GET",
+    );
+    await answerMedia("preview", {
+      url: "https://files.squarecloud.dev/ci-preview",
+      mime: "image/webp",
+      size: 1024,
+      sha256: createHash("sha256").update(Buffer.alloc(1024)).digest("hex"),
+    });
+    expect((await preview).status()).toBe(200);
+    await expect(page.getByRole("status")).toContainText(pt.saved);
     const stats = page.getByRole("button", { name: pt.statistics, exact: true });
     await stats.click();
     await page.getByRole("button", { name: pt.refresh }).click();

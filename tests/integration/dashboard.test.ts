@@ -8,7 +8,8 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { Collection, type Client } from "discord.js";
 import sharp from "sharp";
 import { action } from "@fernn/contract";
-import { dashboard, normalizeImage } from "../../src/database/dashboard.ts";
+import { webImage } from "../../src/media/images.ts";
+import { dashboard } from "../../src/database/dashboard.ts";
 import { automationStore } from "../../src/database/automation.ts";
 import { rankStore } from "../../src/database/rank.ts";
 import { repository } from "../../src/database/repository.ts";
@@ -36,13 +37,13 @@ it("rejects input outside the shared contract", () => {
   }
 });
 it("limits images before decoding and emits webp", async () => {
-  expect(await normalizeImage("bm90LWEtcGljdHVyZQ==")).toBeUndefined();
-  expect(await normalizeImage(Buffer.alloc(1048577).toString("base64"))).toBeUndefined();
-  expect(await normalizeImage("iVBORw0KGgo=")).toBeUndefined();
-  const png = await sharp({ create: { width: 4, height: 4, channels: 3, background: "#8844ee" } })
-    .png()
+  await expect(webImage(Buffer.from("bm90LWEtcGljdHVyZQ==", "base64"), true)).rejects.toThrow();
+  await expect(webImage(Buffer.alloc(5242881), true)).rejects.toThrow();
+  await expect(webImage(Buffer.from("iVBORw0KGgo=", "base64"), true)).rejects.toThrow();
+  const png = await sharp({ create: { width: 96, height: 96, channels: 3, background: "#8844ee" } })
+    .png({ compressionLevel: 0 })
     .toBuffer();
-  const result = await normalizeImage(png.toString("base64"), true);
+  const result = await webImage(png, true);
   expect(await sharp(result).metadata()).toMatchObject({
     format: "webp",
     width: 1200,

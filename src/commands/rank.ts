@@ -48,7 +48,11 @@ export async function showRank(input: Input, services: Services, log: Log) {
   if (input.appPermissions?.has(P.AttachFiles) !== false) {
     try {
       const [style, photo] = await Promise.all([
-        services.cards?.read(id, user.id),
+        Promise.resolve(services.cards?.read(id, user.id)).catch(async (error: unknown) => {
+          log("rank.background_failed", failure(error));
+          const card = await services.cards?.metadata(id, user.id);
+          return card && { ...card, background: null };
+        }),
         rankAvatar(avatar(user)).catch(() => null),
       ]);
       const buffer = await image(rank, style ?? defaultStyle, photo);
@@ -103,10 +107,17 @@ export async function customize(
     store = services.cards;
   const [settings, saved, actual, photo] = await Promise.all([
     services.automation?.read(id),
-    store?.read(id, user.id),
+    Promise.resolve(store?.read(id, user.id)).catch((error: unknown) => {
+      log("rank.preview_failed", failure(error));
+      return null;
+    }),
     getRank(input, user, services),
     rankAvatar(avatar(user)).catch(() => null),
   ]);
+  if (saved === null) {
+    await input.editReply(i18n.t("rankPreviewError", { lng }));
+    return;
+  }
   const enabled = !!settings?.automation.levels?.enabled;
   const title = i18n.t("rankEditor", { lng });
   const labels = {
@@ -220,7 +231,13 @@ export async function customize(
           !(await services.automation?.read(id, true))?.automation.levels?.enabled
         )
           return { tone: "warning", body: i18n.t("settingsConflict", { lng }) };
-        const ok = await store.save(id, user.id, saved?.revision ?? 0, style);
+        const ok = await store
+          .save(id, user.id, saved?.revision ?? 0, style)
+          .catch((error: unknown) => {
+            log("rank.save_failed", failure(error));
+            return null;
+          });
+        if (ok === null) return { tone: "warning", body: i18n.t("bannerUnavailable", { lng }) };
         return ok
           ? { tone: "success", body: i18n.t("rankSaved", { lng }) }
           : { tone: "warning", body: i18n.t("settingsConflict", { lng }) };

@@ -131,7 +131,7 @@ export function Notifications({
           >
             <Bell />
             {mail.unread > 0 && (
-              <span className="absolute top-px end-px size-1.5 rounded-full bg-red-600 dark:bg-red-400" />
+              <span className="absolute top-0.5 end-0.5 size-1.5 rounded-full bg-red-600 dark:bg-red-400" />
             )}
           </Button>
         </PopoverTrigger>

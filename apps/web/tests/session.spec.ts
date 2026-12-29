@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
-test("session boundary and Discord scopes", async ({ request }) => {
-  const origin = "http://localhost:3000";
+test("session boundary and Discord scopes", async ({ request, baseURL }) => {
+  if (!baseURL) throw Error("Missing Playwright baseURL");
+  const origin = new URL(baseURL).origin;
   const api = "/api/dashboard/123456789012345678";
   expect((await request.post(api, { headers: { origin }, data: { kind: "read" } })).status()).toBe(
     403,
@@ -32,6 +33,9 @@ test("session boundary and Discord scopes", async ({ request }) => {
   }
   const media = "/api/media/123456789012345678";
   const data = { operation: "upload", purpose: "card", revision: 1 };
+  expect(
+    (await request.post(media, { headers: { origin: "https://invalid.example" }, data })).status(),
+  ).toBe(403);
   for (const body of [data, { ...data, objectId: "arbitrary" }]) {
     expect((await request.post(media, { headers: { origin }, data: body })).status()).toBe(
       "objectId" in body ? 400 : 403,

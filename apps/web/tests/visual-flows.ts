@@ -63,6 +63,10 @@ export async function auditFlows(page: Page, db: Pool, id: string) {
         await expect(dialog).toBeInViewport({ ratio: 1 });
         await expect(dialog).toHaveCSS("animation-name", "none");
         await expect(dialog).toHaveCSS("opacity", "1");
+        const overlay = page.locator('[data-slot="dialog-overlay"]');
+        await expect(overlay).toHaveCSS("backdrop-filter", "blur(3px)");
+        await expect(overlay).toHaveCSS("animation-name", "none");
+        await expect(dialog).toHaveCSS("filter", "none");
         const paletteAudit = await new AxeBuilder({ page })
           .include("[role=dialog]")
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

@@ -4,7 +4,7 @@ import type { Snapshot, Settings } from "@fernn/contract";
 import { Card } from "./ui/card";
 import { Progress } from "./ui/progress";
 import type { CSSProperties } from "react";
-const palette = {
+export const cardPalette = {
   auto: ["#241039", "#c4a0ff"],
   moon: ["#281760", "#d4afff"],
   lagoon: ["#064d52", "#7ff7cd"],
@@ -23,7 +23,7 @@ export function Player({
 }) {
   const t = useTranslations(),
     nf = new Intl.NumberFormat(useLocale());
-  const [shade, accent] = palette[card.theme];
+  const [shade, accent] = cardPalette[card.theme];
   const picture = card.image
     ? 'url("' + card.image + '")'
     : card.theme === "minimal"

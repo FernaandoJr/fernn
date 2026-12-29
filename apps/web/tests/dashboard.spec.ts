@@ -312,7 +312,29 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       await openSection(pt.card);
       await page.getByRole("combobox", { name: "Tema" }).click();
       await page.getByRole("option", { name: "Lagoa" }).click();
-      await page.getByLabel("Cor de destaque").fill("#ff1122");
+      const accent = page.getByLabel(pt.accent, { exact: true });
+      await expect(accent).toHaveValue("#7FF7CD");
+      await accent.fill("tomato");
+      await accent.press("Escape");
+      await expect(accent).toHaveValue("#7FF7CD");
+      await page.getByRole("button", { name: pt.pickerOpenPicker }).click();
+      const picker = page.getByRole("dialog", { name: pt.pickerPanelLabel });
+      await expect(picker).toBeInViewport({ ratio: 1 });
+      const area = picker.getByRole("slider", { name: pt.pickerArea, exact: true });
+      await area.click({ position: { x: 80, y: 60 } });
+      const selected = await accent.inputValue();
+      const hue = picker.getByRole("slider", { name: pt.pickerHue });
+      const before = await hue.getAttribute("aria-valuenow");
+      await hue.press("Shift+ArrowLeft");
+      await expect(hue).not.toHaveAttribute("aria-valuenow", before!);
+      await expect(accent).not.toHaveValue(selected);
+      await page.keyboard.press("Escape");
+      await expect(picker).toBeHidden();
+      await page.getByRole("button", { name: pt.auto, exact: true }).click();
+      await expect(accent).toHaveValue("#7FF7CD");
+      await accent.fill("rgb(255, 17, 34)");
+      await accent.press("Enter");
+      await expect(accent).toHaveValue("#FF1122");
       await expect(page.locator('[data-slot="progress-indicator"]')).toHaveCSS(
         "background-color",
         "rgb(255, 17, 34)",

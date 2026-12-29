@@ -455,6 +455,12 @@ Aplicar as migrações antes de atualizar o bot e só então publicar o site. Um
 - [x] Reproduzir o salto com dois grupos abertos. Alinhar largura, espaçamento e altura em 240 ms e manter a marca com 24 px.
 - [x] Conferir as posições intermediárias, o foco, a inversão e o modo de movimento reduzido. Ver [auditoria do movimento](fernn-dashboard-auditoria.md#transição-da-barra-lateral).
 
+### Cor do cartão de ranking
+
+- [x] Integrar o campo do `@reui/c-color-picker-3` com Radix, shadcn, React Hook Form e as traduções do painel. Carregar o seletor apenas no cartão.
+- [x] Preservar a cor do tema no modo automático. Confirmar a digitação com Enter ou ao sair do campo. Esc cancela a edição do texto.
+- [x] Converter as cores em `#rrggbb` sem transparência. A opção Automático restaura `null`. As alterações ficam no rascunho até o usuário salvar.
+
 ### Busca do painel
 
 - [x] Instalar e executar `@reui/c-command-4` em ambiente temporário. Adaptar o modal a páginas, servidores, ações e comandos da Fernn.

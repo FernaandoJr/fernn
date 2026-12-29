@@ -1,12 +1,16 @@
 "use client";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, useReducedMotion } from "motion/react";
 import { z } from "zod";
 import { snowflake, type Action, type Reply } from "@fernn/contract";
-import { NativeSelect } from "./ui/native-select";
+import { Choice } from "./choice";
+import { Card } from "./ui/card";
+import { FieldError, FieldLabel } from "./ui/field";
+import { Alert, AlertDescription } from "./ui/alert";
+
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Button } from "./ui/button";
@@ -31,6 +35,7 @@ export function Moderation({
   const [busy, wait] = useState(false);
   const {
     register,
+    control,
     watch,
     handleSubmit,
     reset,
@@ -53,14 +58,14 @@ export function Moderation({
     wait(false);
   }
   return (
-    <div className="editor box">
+    <Card className="min-w-0 wrap-anywhere p-4 board:p-6">
       {review ? (
         <motion.div
-          className="formBody"
+          className="flex min-w-0 flex-col gap-5"
           initial={reduce ? false : { opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <h3>{t(review.operation)}</h3>
+          <h3 className="text-2xl font-semibold tracking-tight">{t(review.operation)}</h3>
           <p>
             {t("target")} · {review.target}
           </p>
@@ -70,7 +75,7 @@ export function Moderation({
               {t("minutes")} · {review.minutes}
             </p>
           )}
-          <div className="row">
+          <div className="flex flex-wrap justify-between gap-3">
             <Button variant="secondary" disabled={busy} onClick={() => setReview(null)}>
               {t("cancel")}
             </Button>
@@ -86,45 +91,62 @@ export function Moderation({
         </motion.div>
       ) : (
         <form
-          className="formBody"
+          className="flex min-w-0 flex-col gap-5"
           onSubmit={(event) => {
             void submit(event);
           }}
         >
-          <label>
+          <FieldLabel className="w-full flex-col items-stretch text-muted-foreground">
             {t("target")}
-            <Input {...register("target")} inputMode="numeric" required />
-          </label>
-          <label>
-            {t("operation")}
-            <NativeSelect {...register("operation")}>
-              {["warn", "timeout", "untimeout"].map((op) => (
-                <option key={op} value={op}>
-                  {t(op)}
-                </option>
-              ))}
-            </NativeSelect>
-          </label>
+            <Input
+              className="h-11 text-foreground"
+              {...register("target")}
+              inputMode="numeric"
+              required
+            />
+          </FieldLabel>
+          <Controller
+            name="operation"
+            control={control}
+            render={({ field }) => (
+              <Choice
+                label={t("operation")}
+                options={["warn", "timeout", "untimeout"].map((id) => ({ id, name: t(id) }))}
+                value={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
           {watch("operation") === "timeout" && (
-            <label>
+            <FieldLabel className="w-full flex-col items-stretch text-muted-foreground">
               {t("minutes")}
               <Input
+                className="h-11 text-foreground"
                 type="number"
                 min={1}
                 max={40320}
                 {...register("minutes", { valueAsNumber: true })}
               />
-            </label>
+            </FieldLabel>
           )}
-          <label>
+          <FieldLabel className="w-full flex-col items-stretch text-muted-foreground">
             {t("reason")}
-            <Textarea {...register("reason")} maxLength={300} required />
-          </label>
-          {Object.keys(errors).length > 0 && <p role="alert">{t("invalid")}</p>}
+            <Textarea
+              className="text-foreground"
+              {...register("reason")}
+              maxLength={300}
+              required
+            />
+          </FieldLabel>
+          {Object.keys(errors).length > 0 && <FieldError>{t("invalid")}</FieldError>}
           <Button type="submit">{t("review")}</Button>
         </form>
       )}
-      <span role="status">{notice && t(notice)}</span>
-    </div>
+      {notice && (
+        <Alert role="status">
+          <AlertDescription>{t(notice)}</AlertDescription>
+        </Alert>
+      )}
+    </Card>
   );
 }

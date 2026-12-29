@@ -5,7 +5,10 @@ import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Checkbox } from "./ui/checkbox";
 import { Switch } from "./ui/switch";
-import { NativeSelect } from "./ui/native-select";
+import { Choice } from "./choice";
+import { FieldSet, FieldLegend, FieldDescription, FieldGroup } from "./ui/field";
+import { Card, CardDescription } from "./ui/card";
+import { Alert, AlertDescription } from "./ui/alert";
 import { Label } from "./ui/label";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -53,10 +56,11 @@ export function Editor({
   }
   function field(key: string, label = key, type = "text") {
     return (
-      <Label key={key}>
+      <Label className="flex min-w-0 flex-col items-stretch gap-2 text-muted-foreground" key={key}>
         {t(label)}
         <Input
           type={type}
+          className={type === "color" ? "h-11 max-w-36 cursor-pointer p-1" : "h-11 text-foreground"}
           value={value(key) || (type === "color" ? "#c19bff" : "")}
           onChange={(e) => edit(key, type === "number" ? e.target.valueAsNumber : e.target.value)}
         />
@@ -65,22 +69,18 @@ export function Editor({
   }
   function select(key: string, list: Option[], optional = false, label = key) {
     return (
-      <Label>
-        {t(label)}
-        <NativeSelect value={value(key)} onChange={(e) => edit(key, e.target.value || null)}>
-          {optional && <option value={String()}>{t(key === "locale" ? "auto" : "off")}</option>}
-          {list.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.name}
-            </option>
-          ))}
-        </NativeSelect>
-      </Label>
+      <Choice
+        label={t(label)}
+        value={value(key)}
+        options={list}
+        emptyLabel={optional ? t(key === "locale" ? "auto" : "off") : undefined}
+        onChange={(id) => edit(key, id || null)}
+      />
     );
   }
   function check(key: string) {
     return (
-      <Label className="check">
+      <Label className="mt-2 mr-5 inline-flex w-fit items-center gap-2 leading-normal">
         <Switch checked={!!form[key]} onCheckedChange={(checked) => edit(key, checked)} />
         {t(key)}
       </Label>
@@ -89,11 +89,16 @@ export function Editor({
   function multiple(key: string, list: Option[]) {
     const selected = form[key] as string[];
     return (
-      <fieldset>
-        <legend>{t(key)}</legend>
-        {!list.length && <small>{t("empty")}</small>}
+      <FieldSet className="block">
+        <FieldLegend variant="label" className="text-muted-foreground">
+          {t(key)}
+        </FieldLegend>
+        {!list.length && <FieldDescription>{t("empty")}</FieldDescription>}
         {list.map((o) => (
-          <Label className="check" key={o.id}>
+          <Label
+            className="mt-2 mr-5 inline-flex w-fit items-center gap-2 leading-normal"
+            key={o.id}
+          >
             <Checkbox
               checked={selected.includes(o.id)}
               onCheckedChange={(checked) =>
@@ -103,23 +108,29 @@ export function Editor({
             {o.name}
           </Label>
         ))}
-      </fieldset>
+      </FieldSet>
     );
   }
   function area(key: string) {
     return (
-      <Label>
+      <Label className="flex min-w-0 flex-col items-stretch gap-2 text-muted-foreground">
         {t(key)}
-        <Textarea rows={4} value={value(key)} onChange={(e) => edit(key, e.target.value)} />
+        <Textarea
+          className="text-foreground"
+          rows={4}
+          value={value(key)}
+          onChange={(e) => edit(key, e.target.value)}
+        />
       </Label>
     );
   }
   const upload = (
     <>
-      <Label>
+      <Label className="flex min-w-0 flex-col items-stretch gap-2 text-muted-foreground">
         {t("image")}
         <Input
           type="file"
+          className="h-11 cursor-pointer text-foreground file:mr-3 file:text-primary"
           accept="image/png,image/jpeg,image/webp,image/gif"
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -141,7 +152,12 @@ export function Editor({
           }}
         />
       </Label>
-      <Button variant="ghost" type="button" className="link" onClick={() => edit("image", null)}>
+      <Button
+        variant="ghost"
+        type="button"
+        className="self-start text-primary"
+        onClick={() => edit("image", null)}
+      >
         {t("remove")}
       </Button>
     </>
@@ -173,7 +189,7 @@ export function Editor({
           <Button
             variant="ghost"
             type="button"
-            className="link"
+            className="self-start text-primary"
             onClick={() => edit("accent", null)}
           >
             {t("auto")}
@@ -190,7 +206,7 @@ export function Editor({
           <>
             {select("channel", channels, true)}
             {area("text")}
-            <div className="tokens">
+            <div className="flex flex-wrap gap-1.5 [&_button]:bg-muted [&_button]:text-primary">
               {["{user}", "{server}", "{memberCount}"].map((token) => (
                 <Button
                   variant="ghost"
@@ -204,8 +220,8 @@ export function Editor({
             </div>
             {kind === "farewell" && multiple("reasons", options(["leave", "kick", "ban"], t))}
             {upload}
-            <div className="box">
-              <small>{t("preview")}</small>
+            <Card data-testid="greeting-preview" className="gap-2 bg-muted p-5">
+              <CardDescription>{t("preview")}</CardDescription>
               <p>
                 {value("text")
                   .replaceAll("{user}", "@" + data.player.name)
@@ -213,9 +229,13 @@ export function Editor({
                   .replaceAll("{memberCount}", String(data.server.members))}
               </p>
               {value("image") && (
-                <img alt={t("preview")} src={"data:image/webp;base64," + value("image")} />
+                <img
+                  className="max-h-75 rounded-xl object-contain"
+                  alt={t("preview")}
+                  src={"data:image/webp;base64," + value("image")}
+                />
               )}
-            </div>
+            </Card>
           </>
         );
       case "levels":
@@ -228,11 +248,11 @@ export function Editor({
               options(formats, (id) => id.replace("{level}", "2")),
             )}
             {select("announce", channels, true)}
-            <div className="fields">
+            <FieldGroup className="grid gap-4 board:grid-cols-2">
               {["message", "voice", "max", "daily", "cooldown"].map((key) =>
                 field(key, key === "voice" ? "voiceXp" : key, "number"),
               )}
-            </div>
+            </FieldGroup>
           </>
         );
       case "voice":
@@ -249,37 +269,36 @@ export function Editor({
         return (
           <>
             {admin.reactions.map((r) => (
-              <a
+              <Button
+                asChild
+                variant="link"
+                className="h-auto justify-start whitespace-normal wrap-anywhere"
                 key={r.message}
-                href={
-                  "https://discord.com/channels/" +
-                  data.server.id +
-                  "/" +
-                  r.channel +
-                  "/" +
-                  r.message
-                }
               >
-                {r.pairs.map((p) => p.emoji).join(" ")} · {r.message}
-              </a>
+                <a
+                  href={
+                    "https://discord.com/channels/" +
+                    data.server.id +
+                    "/" +
+                    r.channel +
+                    "/" +
+                    r.message
+                  }
+                >
+                  {r.pairs.map((p) => p.emoji).join(" ")} · {r.message}
+                </a>
+              </Button>
             ))}
-            <Label>
-              {t("reactionMode")}
-              <NativeSelect
-                value={post}
-                onChange={(e) => {
-                  source(e.target.value);
-                  edit("message", null);
-                  edit("title", "");
-                }}
-              >
-                {["newPost", "existing"].map((key) => (
-                  <option key={key} value={key}>
-                    {t(key)}
-                  </option>
-                ))}
-              </NativeSelect>
-            </Label>
+            <Choice
+              label={t("reactionMode")}
+              value={post}
+              options={options(["newPost", "existing"], t)}
+              onChange={(mode) => {
+                source(mode);
+                edit("message", null);
+                edit("title", "");
+              }}
+            />
             {select("channel", channels, true)}
             {post === "existing" ? field("message", "messageId") : field("title")}
             {field("emoji")}
@@ -289,13 +308,13 @@ export function Editor({
       case "protection":
         return (
           <>
-            <p>{t("protectionHint")}</p>
+            <FieldDescription>{t("protectionHint")}</FieldDescription>
             {select("mode", options(["off", "simulate", "delete"], t))}
             {multiple(
               "filters",
               options(rules, (k) => t(k === "invite" ? "invites" : k)),
             )}
-            <p>{t("listHint")}</p>
+            <FieldDescription>{t("listHint")}</FieldDescription>
             {area("domains")}
             {area("words")}
           </>
@@ -303,11 +322,11 @@ export function Editor({
       case "raid":
         return (
           <>
-            <p>{t("raidHint")}</p>
+            <FieldDescription>{t("raidHint")}</FieldDescription>
             {select("mode", options(["off", "simulate", "active"], t))}
-            <div className="fields">
+            <FieldGroup className="grid gap-4 board:grid-cols-2">
               {["joins", "seconds", "ageHours", "minutes"].map((k) => field(k, k, "number"))}
-            </div>
+            </FieldGroup>
             {multiple("channels", channels)}
           </>
         );
@@ -315,7 +334,7 @@ export function Editor({
       case "logs":
         return (
           <>
-            <p>{t("privateHint")}</p>
+            <FieldDescription>{t("privateHint")}</FieldDescription>
             {select("channel", privateChannels, true)}
             {kind === "events" && multiple("groups", options(groups, t))}
           </>
@@ -349,22 +368,27 @@ export function Editor({
     report(next.ok ? (demo ? "demoSaved" : "saved") : next.error);
   }
   return (
-    <form
-      className="box editor"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void submit();
-      }}
-    >
-      <fieldset disabled={busy} className="formBody">
-        {content()}
-        <div className="row">
-          <Button className="btn primary" type="submit">
-            {t(kind === "reaction" ? "newReaction" : "save")}
-          </Button>
-          <span role="status">{notice && t(notice)}</span>
-        </div>
-      </fieldset>
-    </form>
+    <Card className="min-w-0 wrap-anywhere p-4 board:p-6">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <FieldSet disabled={busy} className="min-w-0 gap-5">
+          {content()}
+          <div className="flex flex-wrap items-center gap-3">
+            <Button size="lg" disabled={busy} type="submit">
+              {t(kind === "reaction" ? "newReaction" : "save")}
+            </Button>
+            {notice && (
+              <Alert role="status" className="w-fit">
+                <AlertDescription>{t(notice)}</AlertDescription>
+              </Alert>
+            )}
+          </div>
+        </FieldSet>
+      </form>
+    </Card>
   );
 }

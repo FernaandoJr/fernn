@@ -1,3 +1,4 @@
+import { ArticleLayout } from "@/components/article";
 import { notFound } from "next/navigation";
 import { Catalog } from "../../../components/catalog";
 import commands from "../../../lib/commands.json";
@@ -16,14 +17,15 @@ export default async function Article({
   const key = pages.find((p) => p === article);
   if (!key) notFound();
   return (
-    <main className="wrap article">
-      <h1>{t(key)}</h1>
+    <ArticleLayout title={t(key)}>
       {key === "commands" ? (
         <Catalog commands={commands} />
       ) : key === "guides" ? (
         (["start", "xp", "welcome", "moderation", "voice", "roles"] as const).map((id) => (
           <section key={id} id={id}>
-            <h2>{t(id)}</h2>
+            <h2 className="mt-10 mb-4 text-3xl font-semibold tracking-tight text-primary">
+              {t(id)}
+            </h2>
             <p>
               {t(
                 (
@@ -43,6 +45,6 @@ export default async function Article({
       ) : (
         <p>{t(key === "changes" ? "release" : "privacyText")}</p>
       )}
-    </main>
+    </ArticleLayout>
   );
 }

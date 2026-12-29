@@ -1,4 +1,11 @@
 "use client";
+import { Alert, AlertDescription } from "./ui/alert";
+import {
+  NavigationMenu,
+  NavigationMenuList,
+  NavigationMenuLink,
+  NavigationMenuItem,
+} from "./ui/navigation-menu";
 import { Button } from "./ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "./ui/sheet";
 import {
@@ -59,7 +66,7 @@ export function Login({ logout = false }: { logout?: boolean }) {
     <>
       <Button
         variant="secondary"
-        className="btn login"
+        className="rounded-xl border border-white/15 nav:h-10 nav:px-4"
         disabled={state === "busy"}
         onClick={() => {
           void enter();
@@ -69,9 +76,9 @@ export function Login({ logout = false }: { logout?: boolean }) {
         <ArrowUpRight size={17} />
       </Button>
       {state === "error" && (
-        <p role="alert" className="notice">
-          {t("network")}
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>{t("network")}</AlertDescription>
+        </Alert>
       )}
     </>
   );
@@ -86,23 +93,40 @@ export function Navigation() {
     </Link>
   ));
   return (
-    <header>
-      <div className="wrap bar">
-        <Link className="brand" href={"/" + locale}>
-          <span />
+    <header className="relative z-10 border-b border-white/5 bg-background">
+      <div className="mx-auto flex h-16 w-11/12 max-w-295 items-center justify-between nav:h-20">
+        <Link
+          className="flex items-center gap-1.5 text-2xl font-bold tracking-tight nav:gap-2.5 nav:text-3xl"
+          href={"/" + locale}
+        >
+          <span className="size-8 bg-[url('/fox.svg')] bg-contain bg-center bg-no-repeat nav:size-9" />
           {t("branding")}
         </Link>
-        <nav>{links}</nav>
-        <div className="actions">
+        <NavigationMenu className="hidden nav:flex" viewport={false}>
+          <NavigationMenuList className="gap-1 lg:gap-5">
+            {links.map((link) => (
+              <NavigationMenuItem key={link.key}>
+                <NavigationMenuLink asChild className="font-medium lg:text-[0.9375rem]">
+                  {link}
+                </NavigationMenuLink>
+              </NavigationMenuItem>
+            ))}
+          </NavigationMenuList>
+        </NavigationMenu>
+        <div className="flex items-center gap-1 sm:gap-3 lg:gap-6">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="language" aria-label={t("language")}>
+              <Button
+                variant="ghost"
+                className="max-sm:gap-1 max-sm:px-1 max-sm:text-xs"
+                aria-label={locale.slice(0, 2).toUpperCase() + " · " + t("language")}
+              >
                 <Globe2 size={18} />
                 {locale.slice(0, 2).toUpperCase()}
-                <ChevronDown size={14} />
+                <ChevronDown className="max-sm:hidden" size={14} />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent className="min-w-40 p-1.5" align="end">
               <DropdownMenuRadioGroup
                 value={locale}
                 onValueChange={(key) =>
@@ -112,14 +136,18 @@ export function Navigation() {
                 }
               >
                 {Object.entries(languages).map(([key, name]) => (
-                  <DropdownMenuRadioItem key={key} value={key}>
+                  <DropdownMenuRadioItem className="py-2" key={key} value={key}>
                     {name}
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button className="btn login" variant="secondary" asChild>
+          <Button
+            className="rounded-xl border border-white/15 nav:h-10 nav:px-4"
+            variant="secondary"
+            asChild
+          >
             {path.endsWith("/dashboard") ? (
               <Link href={"/" + locale + "/demo"}>{t("demo")}</Link>
             ) : (
@@ -131,11 +159,15 @@ export function Navigation() {
           </Button>
           <Sheet>
             <SheetTrigger asChild>
-              <Button className="mobile" variant="ghost" size="icon" aria-label={t("menu")}>
+              <Button className="nav:hidden" variant="ghost" size="icon" aria-label={t("menu")}>
                 <Menu />
               </Button>
             </SheetTrigger>
-            <SheetContent closeLabel={t("close")} aria-describedby={undefined}>
+            <SheetContent
+              className="border-border p-7 [&_a]:py-2 [&_a]:text-muted-foreground [&_a:hover]:text-primary"
+              closeLabel={t("close")}
+              aria-describedby={undefined}
+            >
               <SheetTitle>{t("menu")}</SheetTitle>
               {links.map((link) => (
                 <SheetClose key={link.key} asChild>

@@ -2,7 +2,12 @@
 import auditLabels from "../lib/audit-labels.json";
 import { Player } from "./player";
 import { Button } from "./ui/button";
-import { NativeSelect } from "./ui/native-select";
+import { Choice } from "./choice";
+import { Empty } from "./ui/empty";
+import { Item, ItemGroup } from "./ui/item";
+import { Skeleton } from "./ui/skeleton";
+import { Spinner } from "./ui/spinner";
+import { Alert, AlertDescription } from "./ui/alert";
 import { Card } from "./ui/card";
 
 import { Badge } from "./ui/badge";
@@ -37,14 +42,14 @@ import { Login } from "./navigation";
 import { invite } from "../lib/invite";
 import { Moderation } from "./moderation";
 import { Editor } from "./editor";
-import "./dashboard.css";
+
 const Chart = dynamic(() => import("./chart"), {
   ssr: false,
   loading: () => (
-    <div className="box chart" aria-busy="true">
-      <h3 aria-hidden="true">&nbsp;</h3>
-      <div style={{ height: 235 }} />
-    </div>
+    <Card className="min-w-0 gap-2 p-4 board:p-6" aria-busy="true">
+      <Skeleton className="h-8 w-40" />
+      <Skeleton className="h-[235px]" />
+    </Card>
   ),
 });
 const personal = {
@@ -90,35 +95,27 @@ export function Dashboard({ guilds }: { guilds?: Server[] }) {
   const server = guilds?.find((g) => g.id === id);
   return (
     <QueryClientProvider client={client}>
-      <main className="wrap dashboard">
-        <div className="row heading">
+      <main className="mx-auto min-h-svh w-11/12 max-w-295 pt-4 pb-20 board:pt-8">
+        <Card className="mb-6 flex-row items-center justify-between gap-3 border-0 p-3 text-muted-foreground board:px-5 board:py-4">
           {guilds ? (
             <>
-              <NativeSelect
-                aria-label={t("server")}
-                value={id}
-                onChange={(e) => choose(e.target.value)}
-              >
-                {guilds.map((g) => (
-                  <option value={g.id} key={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </NativeSelect>
+              {guilds.length > 0 && (
+                <Choice compact label={t("server")} value={id} onChange={choose} options={guilds} />
+              )}
               <Login logout />
             </>
           ) : (
             <p>
-              <b>{t("demo")}</b>　{t("demoText")}
+              <Badge variant="secondary">{t("demo")}</Badge>　{t("demoText")}
             </p>
           )}
-        </div>
+        </Card>
         {!id ? (
-          <p>{t("noServer")}</p>
+          <Empty>{t("noServer")}</Empty>
         ) : server && !server.installed ? (
-          <a href={invite + "&guild_id=" + id} className="btn primary">
-            {t("invite")}
-          </a>
+          <Button asChild size="lg">
+            <a href={invite + "&guild_id=" + id}>{t("invite")}</a>
+          </Button>
         ) : (
           <Board key={id} id={id} />
         )}
@@ -152,7 +149,8 @@ function Board({ id }: { id: string }) {
   const refresh = (
     <Button
       variant="ghost"
-      className="refresh"
+      size="icon"
+      className="shrink-0 rounded-full bg-white/5"
       aria-label={t("refresh")}
       disabled={isFetching}
       onClick={() => {
@@ -164,17 +162,22 @@ function Board({ id }: { id: string }) {
   );
   if (!result?.ok)
     return (
-      <p role="status">
-        {result ? t(result.error) : t("loading")} {refresh}
-      </p>
+      <Alert role="status">
+        <AlertDescription className="flex items-center gap-3">
+          {!result && <Spinner />}
+          {result ? t(result.error) : t("loading")} {refresh}
+        </AlertDescription>
+      </Alert>
     );
   const data = result.data,
     { player, admin } = data;
   if (!admin && section in management)
     return (
-      <p role="alert">
-        {t("denied")} <Button onClick={() => show("overview")}>{t("overview")}</Button>
-      </p>
+      <Alert variant="destructive">
+        <AlertDescription>
+          {t("denied")} <Button onClick={() => show("overview")}>{t("overview")}</Button>
+        </AlertDescription>
+      </Alert>
     );
   const menus = admin ? { ...personal, ...management } : personal;
   async function save(request: Action) {
@@ -193,26 +196,33 @@ function Board({ id }: { id: string }) {
   const table =
     section === "audit" ? admin?.audit : section === "moderation" ? admin?.cases : undefined;
   const rank = (
-    <div className="box">
-      <h3>{t("ranking")}</h3>
-      {!data.ranking.length && <p>{t("empty")}</p>}
-      {data.ranking.map((row) => (
-        <div className="line" key={row.id}>
-          <Badge variant="secondary">#{row.place}</Badge>
-          <b>{row.name}</b>
-          <span>
-            {nf.format(row.total)} {t("unit")}
-          </span>
-        </div>
-      ))}
-    </div>
+    <Card className="min-w-0 gap-3 p-4 wrap-anywhere board:p-6">
+      <h3 className="text-2xl font-semibold tracking-tight">{t("ranking")}</h3>
+      {!data.ranking.length && <Empty>{t("empty")}</Empty>}
+      <ItemGroup className="divide-y divide-border">
+        {data.ranking.map((row) => (
+          <Item
+            role="listitem"
+            className="gap-3 rounded-none px-0 py-3 text-sm board:text-base"
+            key={row.id}
+          >
+            <Badge variant="secondary">#{row.place}</Badge>
+            <b>{row.name}</b>
+            <span className="ml-auto text-primary">
+              {nf.format(row.total)} {t("unit")}
+            </span>
+          </Item>
+        ))}
+      </ItemGroup>
+    </Card>
   );
   return (
-    <div className="board">
-      <aside>
+    <div className="grid grid-cols-1 gap-5 board:grid-cols-[14.75rem_minmax(0,1fr)] board:gap-9">
+      <aside className="flex gap-1 overflow-x-auto pb-2 board:flex-col">
         {Object.entries(menus).map(([name, Icon]) => (
           <Button
             variant="ghost"
+            className="h-auto justify-start gap-3 rounded-xl px-3 py-2.5 text-left text-[0.9375rem] font-normal text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground"
             key={name}
             aria-pressed={section === name}
             onClick={() => show(name as Section)}
@@ -222,24 +232,29 @@ function Board({ id }: { id: string }) {
           </Button>
         ))}
       </aside>
-      <section className="work">
-        <div className="row">
+      <section
+        data-testid="dashboard-section"
+        className="flex min-w-0 flex-col gap-5 [&_small]:text-muted-foreground board:[&_small]:text-[0.9375rem]"
+      >
+        <div className="flex items-center justify-between gap-3 wrap-anywhere">
           <div>
             <small>{data.server.name}</small>
-            <h1>{t(section)}</h1>
+            <h1 className="text-3xl font-semibold tracking-tight board:text-[2.375rem] board:leading-tight">
+              {t(section)}
+            </h1>
           </div>
           {refresh}
         </div>
         {section === "overview" && (
-          <div className="metrics">
+          <div className="grid grid-cols-3 gap-2 board:gap-4">
             {[
               [t("members"), nf.format(data.server.members)],
               [t("level"), player.level],
               [t("position"), player.place ? "#" + player.place : "—"],
             ].map(([name, value]) => (
-              <Card className="box" key={name}>
+              <Card className="min-w-0 gap-2 p-3 wrap-anywhere board:p-6" key={name}>
                 <small>{name}</small>
-                <h3>{value}</h3>
+                <h3 className="text-xl font-semibold tracking-tight board:text-3xl">{value}</h3>
               </Card>
             ))}
           </div>
@@ -252,12 +267,14 @@ function Board({ id }: { id: string }) {
         )}
         {section === "statistics" && admin && (
           <>
-            <p>{t("period")}</p>
-            <div className="metrics stats">
+            <p className="text-muted-foreground">{t("period")}</p>
+            <div className="grid grid-cols-2 gap-2 board:gap-4 lg:grid-cols-4">
               {(["messages", "voiceEntries", "joins", "leaves"] as const).map((key) => (
-                <Card className="box" key={key}>
+                <Card className="min-w-0 gap-2 p-3 wrap-anywhere board:p-6" key={key}>
                   <small>{t(key)}</small>
-                  <h3>{nf.format(admin.activity.reduce((n, d) => n + d[key], 0))}</h3>
+                  <h3 className="text-xl font-semibold tracking-tight board:text-3xl">
+                    {nf.format(admin.activity.reduce((n, d) => n + d[key], 0))}
+                  </h3>
                 </Card>
               ))}
             </div>
@@ -268,25 +285,33 @@ function Board({ id }: { id: string }) {
         {(section === "ranking" || section === "overview") && rank}
         {section === "moderation" && admin && <Moderation save={save} demo={demo} />}
         {table && (
-          <div className="box">
-            {!table.length && t("empty")}
-            {table.map((row, i) => (
-              <div className="line" key={i}>
-                <b>{labels[row.action] ?? row.action}</b>
-                {row.actorId && (
-                  <small>
-                    {t("actor")} · {row.actorId}
-                  </small>
-                )}
-                {row.targetId && (
-                  <small>
-                    {t("subject")} · {row.targetId}
-                  </small>
-                )}
-                <span>{new Date(row.createdAt).toLocaleString(locale)}</span>
-              </div>
-            ))}
-          </div>
+          <Card className="min-w-0 gap-3 p-4 wrap-anywhere board:p-6">
+            {!table.length && <Empty>{t("empty")}</Empty>}
+            <ItemGroup className="divide-y divide-border">
+              {table.map((row, i) => (
+                <Item
+                  role="listitem"
+                  className="gap-3 rounded-none px-0 py-3 text-sm board:text-base"
+                  key={i}
+                >
+                  <b>{labels[row.action] ?? row.action}</b>
+                  {row.actorId && (
+                    <small>
+                      {t("actor")} · {row.actorId}
+                    </small>
+                  )}
+                  {row.targetId && (
+                    <small>
+                      {t("subject")} · {row.targetId}
+                    </small>
+                  )}
+                  <span className="ml-auto text-primary">
+                    {new Date(row.createdAt).toLocaleString(locale)}
+                  </span>
+                </Item>
+              ))}
+            </ItemGroup>
+          </Card>
         )}
         {current && (
           <Editor key={section + version} initial={current} data={data} save={save} demo={demo} />

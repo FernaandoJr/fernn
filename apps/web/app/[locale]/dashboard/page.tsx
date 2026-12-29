@@ -1,3 +1,5 @@
+import { ArticleLayout } from "@/components/article";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { identity, listGuilds } from "../../../lib/session";
 import { language, translate, type Params } from "../../../lib/locales";
 import { Login } from "../../../components/navigation";
@@ -13,10 +15,15 @@ export default async function Page({
   const error = user === undefined || !!(await searchParams).error || (!!user && !servers);
   if (user && servers) return <Dashboard guilds={servers} />;
   return (
-    <main className="wrap article">
-      <h1>{t("panel")}</h1>
-      <p>{error ? t("network") : t("signIn")}</p>
+    <ArticleLayout title={t("panel")}>
+      {error ? (
+        <Alert variant="destructive" className="mb-4">
+          <AlertDescription>{t("network")}</AlertDescription>
+        </Alert>
+      ) : (
+        <p className="mb-4">{t("signIn")}</p>
+      )}
       <Login logout={!!user} />
-    </main>
+    </ArticleLayout>
   );
 }

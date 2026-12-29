@@ -1,5 +1,7 @@
 "use client";
-import { ResponsiveContainer, AreaChart, Area, CartesianGrid, XAxis, Tooltip } from "recharts";
+import { AreaChart, Area, CartesianGrid, XAxis } from "recharts";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "./ui/chart";
+import { Card, CardDescription } from "./ui/card";
 import type { DailyActivity, History } from "@fernn/contract";
 import { useTranslations, useLocale } from "next-intl";
 export default function Chart({
@@ -28,10 +30,10 @@ export default function Chart({
     };
   });
   return (
-    <div className="box chart">
-      <h3>{stats ? t(stats) : t("days")}</h3>
-      {!values.length && <p>{t("untracked")}</p>}
-      <ResponsiveContainer width="100%" height={235} minWidth={0}>
+    <Card className="min-w-0 gap-2 p-4 board:p-6">
+      <h3 className="text-2xl font-semibold tracking-tight">{stats ? t(stats) : t("days")}</h3>
+      {!values.length && <CardDescription>{t("untracked")}</CardDescription>}
+      <ChartContainer className="aspect-auto h-[235px] w-full min-w-0" config={{}}>
         <AreaChart data={series} margin={{ top: 18, right: 18, left: 18, bottom: 0 }}>
           <CartesianGrid vertical={false} stroke="#ffffff12" />
           <XAxis
@@ -42,9 +44,7 @@ export default function Chart({
             axisLine={false}
             fontSize={12}
           />
-          <Tooltip
-            contentStyle={{ background: "#151023", border: "1px solid #59506b", borderRadius: 12 }}
-          />
+          <ChartTooltip content={<ChartTooltipContent />} />
           {stats ? (
             <>
               {(stats === "traffic" ? ["messages", "voiceEntries"] : ["joins", "leaves"]).map(
@@ -78,7 +78,7 @@ export default function Chart({
             </>
           )}
         </AreaChart>
-      </ResponsiveContainer>
-    </div>
+      </ChartContainer>
+    </Card>
   );
 }

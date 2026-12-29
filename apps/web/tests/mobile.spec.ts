@@ -7,7 +7,7 @@ test("mobile layout and demo are isolated", async ({ page }) => {
   });
   await page.goto("/pt-BR");
   await page.getByRole("link", { name: "Conhecer o painel" }).click();
-  await expect(page.locator(".work")).toBeVisible();
+  await expect(page.getByTestId("dashboard-section")).toBeVisible();
   for (const button of await page.locator("aside button").all()) {
     await button.click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -16,11 +16,12 @@ test("mobile layout and demo are isolated", async ({ page }) => {
   }
   await page.getByRole("button", { name: "Boas-vindas" }).click();
   await page.locator("textarea").fill("Olá, {user}!");
-  await expect(page.locator(".editor .box")).toContainText("Olá, @Luna!");
+  await expect(page.getByTestId("greeting-preview")).toContainText("Olá, @Luna!");
   await page.getByRole("button", { name: "Salvar alterações" }).click();
   await expect(page.getByRole("status")).toHaveText("Simulado nesta página");
   await page.getByRole("button", { name: "Cargos por reação" }).click();
-  await page.getByLabel("Origem da mensagem").selectOption("existing");
+  await page.getByRole("combobox", { name: "Origem da mensagem" }).click();
+  await page.getByRole("option", { name: "Mensagem existente" }).click();
   await expect(page.getByLabel("ID da mensagem existente")).toBeVisible();
   await expect(page.getByLabel("Título da nova mensagem")).toHaveCount(0);
   expect(mutations).toEqual([]);
@@ -39,7 +40,15 @@ test("shadcn keyboard navigation and moderation review", async ({ page }) => {
   await expect(page).toHaveURL(/en-US$/);
   await page.goto("/pt-BR/demo");
   await page.getByRole("button", { name: "Moderação", exact: true }).click();
-  await page.getByLabel("ID do membro").fill("123456789012345678");
+  const reason = page.getByLabel("Motivo");
+  const target = page.getByLabel("ID do membro");
+  const controlWidth = await page
+    .getByRole("combobox", { name: "Ação" })
+    .evaluate((el) => el.getBoundingClientRect().width);
+  for (const input of [reason, target]) {
+    expect(await input.evaluate((el) => el.getBoundingClientRect().width)).toBe(controlWidth);
+  }
+  await target.fill("123456789012345678");
   await page.getByLabel("Motivo").fill("Test");
   await page.getByRole("button", { name: "Revisar ação" }).click();
   await page.getByRole("button", { name: "Cancelar" }).click();
@@ -52,7 +61,8 @@ test("shadcn keyboard navigation and moderation review", async ({ page }) => {
 test("profile preview persists the selected theme within the demo", async ({ page }) => {
   await page.goto("/pt-BR/demo");
   await page.getByRole("button", { name: "Cartão de rank" }).click();
-  await page.getByLabel("Tema").selectOption("lagoon");
+  await page.getByRole("combobox", { name: "Tema" }).click();
+  await page.getByRole("option", { name: "Lagoa" }).click();
   await page.getByLabel("Cor de destaque").fill("#ff1122");
   await expect(page.locator('[data-slot="progress-indicator"]')).toHaveCSS(
     "background-color",
@@ -84,7 +94,7 @@ test("reserve space for the dashboard chart on mobile", async ({ page }) => {
     }).observe({ type: "layout-shift", buffered: true });
   });
   await page.goto("/pt-BR/demo", { waitUntil: "networkidle" });
-  await expect(page.locator(".chart svg").first()).toBeVisible();
+  await expect(page.locator('[data-slot="chart"] svg').first()).toBeVisible();
   const cls = await page.evaluate(() =>
     (window as Window & typeof globalThis & { shifts: number[] }).shifts.reduce((a, b) => a + b, 0),
   );

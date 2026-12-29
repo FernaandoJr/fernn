@@ -7,7 +7,7 @@ O bot permanece na raiz do workspace Bun. O app Next.js está em `apps/web` e im
 | Etapa            | Evidências                                                                                                          | O que ainda depende do ambiente                                                            |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | 1. Estrutura     | Bun workspaces, contratos e builds separados no [CI](https://github.com/FernaandoJr/fernn/actions/runs/52432796676) | O bot segue na raiz e só inicia a ponte por opção                                          |
-| 2. Interface     | 12 componentes shadcn/ui, Tailwind, Outfit local, Lucide, navegação por teclado e teste em 375 px                   | A verificação automática de acessibilidade não substitui testes com leitores de tela       |
+| 2. Interface     | 65 componentes shadcn/ui instalados, Tailwind, Outfit local, Lucide, navegação por teclado e teste em 375 px        | A verificação automática de acessibilidade não substitui testes com leitores de tela       |
 | 3. Site público  | [Início](https://fernn.squareweb.app/pt-BR), guias, novidades, status e privacidade em três idiomas                 | O convite abre o Discord. O teste não instala o bot em outro servidor                      |
 | 4. Identidade    | Better Auth, escopos identify e guilds, retorno HTTPS cadastrado e sessão real confirmada no ambiente de testes     | O endereço local só precisa ser cadastrado para testar o login em localhost                |
 | 5. Servidores    | A lista vem do Discord e o bot busca o membro de novo em cada operação                                              | O servidor aparece para membros da comunidade ou para quem pode instalar a Fernn           |
@@ -20,11 +20,13 @@ O bot permanece na raiz do workspace Bun. O app Next.js está em `apps/web` e im
 | 12. Qualidade    | Vitest, PostgreSQL, PGlite, Playwright, axe, auditoria de dependências, lint e tipos                                | O orçamento mede bytes transferidos na sessão do teste                                     |
 | 13. Operação     | Site na Square Cloud com [saúde](https://fernn.squareweb.app/api/health) e reinício automático                      | A comunicação com o Discord depende do bot local                                           |
 
+O [inventário de interface](shadcn-auditoria.md) lista os pontos anteriores à migração por arquivo e linha. As telas usam os componentes de `apps/web/components/ui` e classes utilitárias do Tailwind. O arquivo `app/style.css` concentra imports e configuração do tema. O site carrega a fonte local com Next Font.
+
 A interface usa TanStack Query para o estado remoto e Zod no cliente, servidor e bot. O formulário de moderação usa React Hook Form e uma etapa de revisão com Motion. A animação respeita a preferência por movimento reduzido.
 
-## Versão publicada para testes
+## Histórico de validação
 
-O [CI da versão d48db52](https://github.com/FernaandoJr/fernn/actions/runs/52432796676) executou 714 testes do bot com PostgreSQL e 11 testes da web. A versão publicada, `b2d8a3f`, tem o mesmo código de execução. Oito testes de navegação, acessibilidade e interface também passaram via HTTPS após a implantação.
+O [CI da versão d48db52](https://github.com/FernaandoJr/fernn/actions/runs/52432796676) executou 714 testes do bot com PostgreSQL e 11 testes da web. Naquele teste o site publicado usava `b2d8a3f`, com o mesmo código de execução. Oito testes de navegação, acessibilidade e interface também passaram via HTTPS após a implantação.
 
 O teste do [painel autenticado](../apps/web/tests/dashboard.spec.ts) usa o pacote Linux, um PostgreSQL descartável e respostas simuladas do Discord e do bot. Ele cobre o retorno do OAuth, a associação da conta, a seleção de servidores, a perda de privilégios administrativos com a tela aberta e o encerramento da sessão. O provedor simulado é carregado apenas no CI e fica fora do pacote distribuído.
 

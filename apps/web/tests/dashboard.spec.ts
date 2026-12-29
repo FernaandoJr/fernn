@@ -47,7 +47,10 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await page.goto("/pt-BR/dashboard");
     await page.locator("main").getByRole("button", { name: pt.login }).click();
     const selector = page.getByRole("combobox", { name: pt.server });
-    await expect(selector.locator("option")).toHaveText(["Installed", "Invite only"]);
+    await expect(selector).toHaveText("Installed");
+    await selector.click();
+    await expect(page.getByRole("option")).toHaveText(["Installed", "Invite only"]);
+    await page.keyboard.press("Escape");
     await respond(true);
     const stats = page.getByRole("button", { name: pt.statistics, exact: true });
     await stats.click();
@@ -56,7 +59,8 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await expect(page.getByRole("alert").filter({ hasText: pt.denied })).toBeVisible();
     await page.getByRole("button", { name: pt.overview }).click();
     await expect(stats).toHaveCount(0);
-    await selector.selectOption({ label: "Invite only" });
+    await selector.click();
+    await page.getByRole("option", { name: "Invite only" }).click();
     await expect(page.locator("main a")).toHaveAttribute("href", /guild_id=323456789012345678/);
     await page.getByRole("button", { name: pt.logout }).click();
     await expect(page).toHaveURL(origin + "/pt-BR");

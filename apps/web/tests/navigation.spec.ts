@@ -11,14 +11,14 @@ for (const [locale, label] of [
     const response = await page.goto("/" + locale);
     expect(response?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(label);
-    await page.locator(".tabs button").nth(2).click();
-    await expect(page.locator(".tabs button").nth(2)).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("tab").nth(2).click();
+    await expect(page.getByRole("tab").nth(2)).toHaveAttribute("aria-selected", "true");
     await page.locator("nav a").nth(1).click();
-    await expect(page.locator(".search")).toContainText("33");
+    await expect(page.locator('[data-slot="input-group"]')).toContainText("33");
     await page.getByRole("textbox").fill("/ping");
-    await expect(page.locator(".catalog b")).toHaveCount(1);
+    await expect(page.getByRole("listitem").locator("b")).toHaveCount(1);
     await page.getByRole("textbox").fill("xyzzy");
-    await expect(page.locator(".catalog b")).toHaveCount(0);
+    await expect(page.getByRole("listitem").locator("b")).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 }
@@ -27,7 +27,7 @@ test("accessibility and page weight", async ({ page }) => {
     await page.goto(route);
     await page.waitForLoadState("networkidle");
     const result = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();
     expect
       .soft(result.violations.map((v) => [v.id, v.nodes.slice(0, 2).map((n) => n.target)]))

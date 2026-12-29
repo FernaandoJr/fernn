@@ -1,5 +1,9 @@
 "use client";
-import { Input } from "./ui/input";
+import { InputGroup, InputGroupInput, InputGroupAddon } from "./ui/input-group";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
+import { Empty } from "./ui/empty";
+import { Item, ItemGroup } from "./ui/item";
+import { ChevronDown } from "lucide-react";
 import { Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -26,32 +30,50 @@ export function Catalog({ commands }: { commands: Command[] }) {
     const name = path + cmd.name[locale],
       label = (
         <>
-          <b>{name}</b> {cmd.description[locale]}
+          <b className="mr-2 font-semibold text-primary">{name}</b> {cmd.description[locale]}
         </>
       );
     return cmd.children.length ? (
-      <details key={name}>
-        <summary>{label}</summary>
-        {cmd.children.map((child) => item(child, name + " "))}
-      </details>
+      <Collapsible role="listitem" key={name}>
+        <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 py-4 text-left hover:text-foreground">
+          <span>{label}</span>
+          <ChevronDown className="size-4 shrink-0 group-data-[state=open]:rotate-180" />
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <ItemGroup className="pl-5">
+            {cmd.children.map((child) => item(child, name + " "))}
+          </ItemGroup>
+        </CollapsibleContent>
+      </Collapsible>
     ) : (
-      <p key={name}>{label}</p>
+      <Item role="listitem" key={name} className="block px-0 text-base text-muted-foreground">
+        {label}
+      </Item>
     );
   }
   return (
     <>
-      <label className="search">
-        <Search size={18} />
-        <Input
-          className="border-0 shadow-none"
+      <InputGroup className="mb-6 h-14 rounded-xl px-2">
+        <InputGroupAddon>
+          <Search size={18} />
+        </InputGroupAddon>
+        <InputGroupInput
           aria-label={t("search")}
           placeholder={t("search")}
           value={q}
           onChange={(e) => set(e.target.value)}
         />
-        {list.length}
-      </label>
-      <div className="catalog">{list.length ? list.map((cmd) => item(cmd, "/")) : t("empty")}</div>
+        <InputGroupAddon align="inline-end" aria-live="polite">
+          {list.length}
+        </InputGroupAddon>
+      </InputGroup>
+      {list.length ? (
+        <ItemGroup className="divide-y divide-border">
+          {list.map((cmd) => item(cmd, "/"))}
+        </ItemGroup>
+      ) : (
+        <Empty>{t("empty")}</Empty>
+      )}
     </>
   );
 }

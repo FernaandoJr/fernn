@@ -1,3 +1,4 @@
+import { rankStore } from "./rank.ts";
 import { xpStore } from "./xp.ts";
 import { startExperience } from "../discord/experience.ts";
 import { strikeStore } from "./strikes.ts";
@@ -90,6 +91,7 @@ export function synchronizeClient(
 
 export type Services = {
   messageContent?: boolean;
+  cards?: ReturnType<typeof rankStore>;
   xp?: ReturnType<typeof xpStore>;
   strikes?: ReturnType<typeof strikeStore>;
   raids?: RaidStore;
@@ -126,6 +128,7 @@ export function attachDatabase(
   services.automation = automationStore(connection.db);
   services.moderation = moderationStore(connection.db);
   services.raids = raidStore(connection.db);
+  services.cards = rankStore(connection.db);
   services.xp = xpStore(connection.db);
   const stopExperience = startExperience(client, services, log);
   const stopRecovery = recoverEmergencies(client, services, log);
@@ -134,6 +137,7 @@ export function attachDatabase(
     clearInterval(timer);
     client.off(Events.ClientReady, clean);
     await Promise.all([stopRotations(), stopRecovery(), stopExperience()]);
+    delete services.cards;
     delete services.xp;
     delete services.strikes;
     delete services.raids;

@@ -71,6 +71,7 @@ describe("registro e resposta", () => {
     expect([...commands.handlers.keys()]).toEqual([
       "ping",
       "rank",
+      "customize",
       "language",
       "avatar",
       "banner",

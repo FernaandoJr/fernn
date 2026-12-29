@@ -1,6 +1,6 @@
 # Fernn
 
-Bot de Discord em TypeScript para Node.js 24. Os 30 comandos globais estão disponíveis nos servidores e respondem em privado. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
+Bot de Discord em TypeScript para Node.js 24. Os 31 comandos globais estão disponíveis nos servidores e respondem em privado. O `/ping` responde com a latência do Gateway em milissegundos. A primeira medição do Gateway pode demorar alguns segundos.
 
 ## Idiomas
 
@@ -38,6 +38,7 @@ Para adicionar um idioma, crie `src/i18n/locales/<idioma>/common.json` a partir 
 | `/bot`           | `/botinfo`     | Consulte versões, número de servidores e latência.                             |
 | `/atividade`     | `/uptime`      | Veja o tempo da sessão atual em horas, minutos e segundos.                     |
 | `/rank`          | `/rank`        | Consulte o nível, a posição e o XP de um membro.                               |
+| `/personalizar`  | `/customize`   | Personalize o cartão de nível e simule a evolução do visual.                   |
 | `/ping`          | `/ping`        | Consulte a latência.                                                           |
 
 Nos comandos de perfil, omitir o usuário mostra seu próprio perfil. Na ajuda, os nomes seguem o idioma do seletor do Discord e as descrições seguem sua preferência de resposta.
@@ -74,6 +75,20 @@ A Fernn cria cargos compartilhados sob demanda, sem permissões. Por padrão, us
 **Como testar uma troca** — Reabra o painel, selecione o membro em **Ajustar XP de um membro**, defina 100 XP, revise e confirme. Aguarde o cargo e repita com 250 XP. Isso altera o saldo real do membro. Use o valor anterior para restaurá-lo ou confirme o mesmo valor para ressincronizar. Se houver canal de moderação configurado, consulte os ajustes em **/auditoria**.
 
 A fila processa até 15 membros por rodada de 15 segundos. A Fernn atribui o novo cargo antes de retirar o anterior e registra as concessões por ID. Um cargo externo com o mesmo nome impede a criação. Cargos alterados manualmente, acima da Fernn, com permissões específicas ou usados por outras automações exigem revisão. Uma falha na troca preserva o XP e agenda outra tentativa após cinco minutos. Para excluir cargos vazios, use **Revisar cargos vazios**, confira a lista de até dez e confirme. A Fernn consulta novamente a ocupação antes de excluir.
+
+### Cartão de nível
+
+**/rank** responde em privado com um cartão de 1200 × 480 pixels. A barra mostra o avanço dentro do nível atual. O XP total fica ao lado da posição. A descrição da imagem inclui os mesmos dados. Se a Fernn não conseguir anexar a imagem, ela mostra o progresso em texto.
+
+Abra **/personalizar** e use **Simular nível** para experimentar os níveis 1, 10, 25, 50, 75 e 100, mesmo com o XP desativado. A simulação usa XP e posição fictícios e preserva o saldo e os cargos.
+
+- **Automático** começa em Luar violeta. Nos níveis 10, 25, 50, 75 e 100, o cartão muda para Lagoa boreal, Alpes azuis, Cerejeira, Pôr do sol e Hora dourada, respectivamente. Também dá para fixar uma das seis paisagens ou escolher Minimalista.
+- Em **Cor e fundo**, informe uma cor como `#A487FF` e, se quiser, anexe um PNG, JPG, WebP ou GIF de até 5 MB. O bot recorta a imagem pelo centro, usa o primeiro quadro e salva o fundo em WebP sem metadados. **Remover fundo** recupera a paisagem. **Restaurar padrão** também redefine a cor e o tema.
+- Com o XP ativo, use **Confirmar** para salvar o visual neste servidor. Outros membros podem vê-lo ao consultar seu **/rank**. Cada pessoa só pode editar o próprio cartão.
+
+![Exemplos de cartões com níveis e saldos fictícios](assets/rank/themes.png)
+
+O cartão usa a fonte [Outfit](assets/fonts/OFL.txt).
 
 ### AutoMod
 

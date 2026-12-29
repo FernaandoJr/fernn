@@ -1,7 +1,6 @@
 import {
   ActionRowBuilder,
   ButtonStyle,
-  MessageFlags,
   PermissionFlagsBits as P,
   UserSelectMenuBuilder,
   type ChatInputCommandInteraction,
@@ -17,59 +16,11 @@ import {
   levelDefaults,
   levelOf,
   roleLimit,
-  threshold,
   type LevelConfig,
 } from "../discord/levels.ts";
 import { i18n, interactionLanguage, serverLanguage } from "../i18n/index.ts";
-import { button, buttons, profileCard, selection, type Row } from "../ui/components.ts";
+import { button, buttons, selection, type Row } from "../ui/components.ts";
 import type { Panel } from "../ui/panels.ts";
-import { safe } from "./details.ts";
-
-export async function showRank(input: ChatInputCommandInteraction, services: Services) {
-  const lng = interactionLanguage(input);
-  await input.deferReply({ flags: MessageFlags.Ephemeral });
-  const user = input.options.getUser("user") ?? input.user;
-  const guildId = input.guildId!;
-  const config = (await services.automation?.read(guildId))?.automation.levels;
-  const store = services.xp;
-  if (!store || !config?.enabled || user.bot) {
-    await input.editReply(
-      user.bot ? i18n.t("targetUnavailable", { lng }) : i18n.t("levelOff", { lng }),
-    );
-    return;
-  }
-  const total = (await store.get(guildId, user.id))?.total ?? 0;
-  const level = levelOf(total);
-  const required = threshold(level + 1) - threshold(level);
-  const gained = total - threshold(level);
-  const cells = Math.floor((14 * gained) / required);
-  const rank = total ? "#" + (await store.rank(guildId, total)).toLocaleString(lng) : "—";
-  const bar = "▰".repeat(cells) + "▱".repeat(14 - cells);
-  const next = i18n.t("levelNext", { lng, amount: required - gained, level: level + 1 });
-  const title = safe(user.displayName);
-  const result = profileCard({
-    title,
-    avatar: user.displayAvatarURL({ size: 256 }),
-    image: "",
-    body:
-      title +
-      "  ·  " +
-      rank +
-      "\n**" +
-      i18n.t("levelNumber", { lng, level }) +
-      "**   ·   " +
-      total.toLocaleString(lng) +
-      " XP\n" +
-      bar +
-      "  " +
-      Math.floor((100 * gained) / required) +
-      "%",
-    details: next,
-  });
-  result.components[0]!.accent_color =
-    appearance(config, Math.min(level, config.max)).color || 0x9481ed;
-  await input.editReply(result);
-}
 
 const ranges = {
   message: [0, 100],

@@ -1,3 +1,5 @@
+import { rankStore } from "../../src/database/rank.ts";
+import { defaultStyle } from "../../src/ui/rank-art.ts";
 import { xpStore } from "../../src/database/xp.ts";
 import { levelDefaults } from "../../src/discord/levels.ts";
 import { strikeStore } from "../../src/database/strikes.ts";
@@ -123,6 +125,7 @@ async function verify(db: PgDatabase<PgQueryResultHKT>) {
   await verifyRaids(db);
   await verifyStrikes(db);
   await verifyLevels(db);
+  await verifyCards(db);
   const [original] = await db.select().from(guilds).where(eq(guilds.id, a));
   expect(original?.leftAt).toBeNull();
   expect(await db.select().from(guildSettings)).toHaveLength(2);
@@ -576,4 +579,40 @@ async function verifyLevels(db: PgDatabase<PgQueryResultHKT>) {
   expect(await xp.due([a])).toEqual([]);
   expect(await xp.credit(a, user, rev + 1, chat)).toBeUndefined();
   expect((await xp.get(a, user))?.total).toBe(250);
+}
+
+async function verifyCards(db: PgDatabase<PgQueryResultHKT>) {
+  const store = rankStore(db);
+  const original = {
+    theme: "moon" as const,
+    accent: "#98CAFA",
+    background: Buffer.from([1, 2, 3]),
+  };
+  expect(await store.read(a, user)).toBeUndefined();
+  expect(await store.save(a, user, 0, original)).toBe(true);
+  expect(await store.save(a, user, 0, defaultStyle)).toBe(false);
+  expect(await rankStore(db).read(a, user)).toEqual({
+    guildId: a,
+    userId: user,
+    revision: 1,
+    ...original,
+  });
+  expect(await store.read(b, user)).toBeUndefined();
+  expect(await store.read(a, b)).toBeUndefined();
+  expect(await store.save(a, user, 1, defaultStyle)).toBe(true);
+  expect(await store.save(a, user, 1, original)).toBe(false);
+  expect(await store.read(a, user)).toEqual({
+    guildId: a,
+    userId: user,
+    revision: 2,
+    ...defaultStyle,
+  });
+  await expect(
+    db.transaction(async (tx) => rankStore(tx).save(a, user, 2, { ...original, accent: "bad" })),
+  ).rejects.toThrow();
+  await expect(
+    db.transaction(async (tx) =>
+      rankStore(tx).save(a, user, 2, { ...original, background: Buffer.alloc(0) }),
+    ),
+  ).rejects.toThrow();
 }

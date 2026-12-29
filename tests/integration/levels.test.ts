@@ -470,6 +470,7 @@ it.each([true, false])(
     const f = setup(enabled);
     const req = request({
       commandName: "rank",
+      appPermissions: none,
       guildId,
       guild: f.guild,
       options: { getUser: () => null, getSubcommandGroup: () => null, getSubcommand: () => null },

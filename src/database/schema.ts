@@ -1,3 +1,4 @@
+import type { Theme } from "../ui/rank-art.ts";
 import type { RaidLock } from "./raids.ts";
 import type { IconState } from "./icons.ts";
 import { Locale } from "discord.js";
@@ -255,4 +256,23 @@ export const xpRoles = pgTable(
     color: integer("color").notNull(),
   },
   (t) => [primaryKey({ columns: [t.guildId, t.level] })],
+);
+
+export const rankCards = pgTable(
+  "rank_cards",
+  {
+    guildId: text("guild_id")
+      .notNull()
+      .references(() => guilds.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull(),
+    revision: integer("revision").notNull(),
+    theme: text("theme").$type<Theme>().notNull(),
+    accent: text("accent"),
+    background: binary("background"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.guildId, t.userId] }),
+    check("rank_background_size", sql`octet_length(${t.background}) between 1 and 1048576`),
+    check("rank_accent_valid", sql`${t.accent} ~ '^#[A-Fa-f0-9]{6}$'`),
+  ],
 );

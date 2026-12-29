@@ -1,0 +1,69 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "globalDependencies": [
+    ".node-version",
+    ".oxlintrc.json",
+    ".prettierrc.json",
+    "pnpm-workspace.yaml"
+  ],
+  "tasks": {
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
+    "lint": {
+      "dependsOn": ["^transit"]
+    },
+    "typecheck": {
+      "dependsOn": ["^transit"]
+    },
+    "@fernn/web#typecheck": {
+      "dependsOn": ["^transit"],
+      "outputs": [".next/types/**", "next-env.d.ts"]
+    },
+    "catalog:check": {
+      "dependsOn": ["^transit"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/web/lib/commands.json",
+        "$TURBO_ROOT$/apps/web/lib/audit-labels.json"
+      ]
+    },
+    "i18n:check": {
+      "dependsOn": ["^transit"]
+    },
+    "db:check": {
+      "cache": false
+    },
+    "test:unit": {
+      "dependsOn": ["^transit"]
+    },
+    "test:coverage": {
+      "cache": false,
+      "passThroughEnv": ["TEST_DATABASE_URL", "GITHUB_ACTIONS"]
+    },
+    "test:integration": {
+      "cache": false,
+      "passThroughEnv": ["TEST_DATABASE_URL", "GITHUB_ACTIONS"]
+    },
+    "test:e2e": {
+      "cache": false,
+      "passThroughEnv": ["TEST_WEB_URL", "WEB_DATABASE_URL", "CI", "BETTER_AUTH_URL"]
+    },
+    "build": {
+      "dependsOn": ["^transit"],
+      "outputs": ["dist/**"]
+    },
+    "@fernn/web#build": {
+      "cache": false,
+      "dependsOn": ["@fernn/bot#catalog:check", "^transit"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "start": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

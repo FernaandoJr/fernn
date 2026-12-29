@@ -67,7 +67,7 @@ jobs:
           retention-days: 7
       - name: Compilar e validar entrada do Node
         run: |
-          pnpm run build
+          pnpm run bot:build
           node --check apps/bot/dist/index.js
           node --check apps/bot/dist/cli/commands.js
       - name: Verificar vulnerabilidades altas e críticas
@@ -75,8 +75,7 @@ jobs:
 
       - name: Conferir catálogo do site e contratos
         run: |
-          pnpm run web:catalog
-          git diff --exit-code -- apps/web/lib/commands.json apps/web/lib/audit-labels.json
+          pnpm run catalog:check
           pnpm run web:check
       - name: Testar consultas, formulários e estado do site
         run: pnpm run web:coverage

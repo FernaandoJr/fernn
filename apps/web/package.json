@@ -6,10 +6,12 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "check": "next typegen && tsc --noEmit && oxlint --type-aware --deny-warnings app components hooks lib features stores tests scripts playwright.config.ts vitest.config.ts",
+    "check": "pnpm run typecheck && pnpm run lint",
     "test:unit": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lint": "oxlint --type-aware --deny-warnings app components hooks lib features stores tests scripts playwright.config.ts vitest.config.ts",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",

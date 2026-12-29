@@ -31,7 +31,10 @@ export function SiteHeader({ guilds, id, choose, title, loading, refresh }: Prop
           orientation="vertical"
           className="mx-2 hidden lg:block data-[orientation=vertical]:h-4"
         />
-        <h1 className="min-w-0 truncate text-base font-medium max-lg:order-last max-lg:w-full max-lg:py-1">
+        <h1
+          tabIndex={-1}
+          className="min-w-0 truncate text-base font-medium max-lg:order-last max-lg:w-full max-lg:py-1"
+        >
           {title}
         </h1>
         <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1 lg:gap-2">

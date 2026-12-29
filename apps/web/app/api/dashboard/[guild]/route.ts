@@ -6,7 +6,10 @@ const codes = { invalid: 400, denied: 403, limited: 429, unavailable: 503, confl
 function respond(value: Reply) {
   return Response.json(value, {
     status: value.ok ? 200 : codes[value.error],
-    headers: { "Cache-Control": "no-store" },
+    headers: {
+      "Cache-Control": "no-store",
+      ...(!value.ok && value.error === "limited" ? { "Retry-After": "60" } : {}),
+    },
   });
 }
 export async function POST(request: Request, { params }: { params: Promise<{ guild: string }> }) {

@@ -40,6 +40,7 @@ export function useDashboardNavigation(guilds: Server[]) {
     if (!valid || !id) return;
     const canonical = dashboardPath(locale, id, section);
     if (path !== canonical) window.history.replaceState(null, "", canonical);
+    document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true });
     document.title = t(section) + " · " + t("branding");
   }, [valid, id, section, path, locale, t]);
   function navigate(id: string, section: Section) {

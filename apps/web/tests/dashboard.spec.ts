@@ -17,7 +17,7 @@ test("Discord callback, server filtering, permission loss and logout in the pack
   baseURL,
 }) => {
   test.skip(process.env.CI !== "true" || !!process.env.TEST_WEB_URL, "Isolated CI only");
-  test.setTimeout(60000);
+  test.setTimeout(90000);
   expect(baseURL).toBe(origin);
   if (process.env.WEB_DATABASE_URL !== local) throw Error("Expected disposable PostgreSQL");
   const pool = new Pool({ connectionString: local });
@@ -341,8 +341,24 @@ test("Discord callback, server filtering, permission loss and logout in the pack
       ]);
     };
     let sent = 0;
+    let redirected = 0;
+    await page.route("https://redirect.invalid/**", async (route) => {
+      redirected++;
+      await route.abort();
+    });
+    let redirect = true;
     await page.route("https://blob.squarecloud.app/**", async (route) => {
       if (route.request().method() === "POST") {
+        if (redirect) {
+          await route.fulfill({
+            status: 307,
+            headers: {
+              "access-control-allow-origin": origin,
+              location: "https://redirect.invalid/object",
+            },
+          });
+          return;
+        }
         sent++;
         expect(route.request().headers().authorization).toBe("one-use");
         expect(route.request().headers().cookie).toBeUndefined();
@@ -363,6 +379,14 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await page.getByLabel(pt.image).setInputFiles("public/vale.webp");
     await expect(page.getByRole("img", { name: pt.preview })).toHaveAttribute("src", /^blob:/);
     await page.getByRole("button", { name: pt.save }).click();
+    await test.step("Reject a 307 without forwarding file or token", async () => {
+      await answerMedia("upload", { id: randomUUID(), token: "redirect-only" });
+      await expect(page.getByRole("status")).toContainText(pt.unavailable);
+      expect(redirected).toBe(0);
+      expect(sent).toBe(0);
+      redirect = false;
+      await page.getByRole("button", { name: pt.save }).click();
+    });
     await answerMedia("upload", { id: mediaId, token: "one-use" });
     await answerMedia("status", { ready: true });
     expect(sent).toBe(1);
@@ -411,9 +435,52 @@ test("Discord callback, server filtering, permission loss and logout in the pack
     await expect(page.getByRole("table", { name: pt.ranking })).toBeVisible();
     await measure("return");
     expect(requests.filter((kind) => kind === "read")).toHaveLength(2);
+    const tab = await page.context().newPage();
+    const url = "/pt-BR/dashboard/" + installed + "/welcome";
+    await test.step("A second tab keeps its changes until the new version is reviewed", async () => {
+      await pool.query("UPDATE bridge.heartbeat SET seen=now()");
+      await tab.goto(url);
+      await respond(true);
+      await expect(tab.getByRole("heading", { level: 1 })).toHaveText(pt.welcome);
+      await tab.reload();
+      await respond(true);
+      await tab.locator("textarea").fill("Texto local");
+      await page.getByRole("button", { name: pt.refresh }).click();
+      await respond(true);
+      await page.getByRole("button", { name: pt.welcome, exact: true }).click();
+      const latest = dashboardData();
+      const initial = latest.admin!.settings.welcome;
+      const draft = { ...initial, text: "Texto remoto" };
+      await page.locator("textarea").fill(draft.text);
+      await page.getByRole("button", { name: pt.save }).click();
+      latest.admin!.settings.welcome = { ...draft, revision: 2 };
+      await replyTo(draft, latest);
+      await expect(page.getByRole("status")).toHaveText(pt.saved);
+      await tab.getByRole("button", { name: pt.refresh }).click();
+      await replyTo({ kind: "read" }, latest);
+      await expect(tab.locator("textarea")).toHaveValue("Texto local");
+      await tab.getByRole("button", { name: pt.reviewChanges }).click();
+      const dialog = tab.getByRole("alertdialog");
+      await expect(dialog).toContainText(draft.text);
+      await expect(dialog).toContainText("Texto local");
+      await dialog.getByRole("button", { name: pt.reapplyDraft }).click();
+      await tab.getByRole("button", { name: pt.save }).click();
+      const reviewed = { ...draft, text: "Texto local", revision: 2 };
+      latest.admin!.settings.welcome = { ...reviewed, revision: 3 };
+      await replyTo(reviewed, latest);
+      await expect(tab.getByRole("status")).toHaveText(pt.saved);
+      const jobs = await pool.query<{ count: number }>(
+        "SELECT count(*)::int AS count FROM bridge.requests",
+      );
+      console.log("dashboard.twoTabs", jobs.rows[0]!.count);
+      expect(jobs.rows[0]!.count).toBeLessThan(24);
+    });
     await page.getByRole("button", { name: pt.accountMenu }).click();
     await page.getByRole("menuitem", { name: pt.logout }).click();
     await expect(page).toHaveURL(origin + "/pt-BR");
+    await expect(tab.getByRole("button", { name: pt.discordLogin })).toBeVisible();
+    await expect(tab.locator("textarea")).toHaveCount(0);
+    await tab.close();
     const after = await page.request.post("/api/dashboard/" + installed, {
       headers: { origin },
       data: { kind: "read" },

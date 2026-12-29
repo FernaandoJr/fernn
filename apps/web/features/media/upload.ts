@@ -2,6 +2,7 @@ import { z } from "zod";
 import { QueryObserver, type QueryClient } from "@tanstack/react-query";
 import type { MediaPurpose } from "@fernn/contract";
 import type { Scope } from "@/features/dashboard/api";
+import { measure } from "@/lib/http/metrics";
 import { postJSON } from "@/lib/http/client";
 import { sendToBlob } from "@/lib/http/blob";
 import { ApiError } from "@/lib/http/errors";
@@ -39,10 +40,12 @@ export async function waitForUpload(
         ? false
         : Math.min(query.state.dataUpdateCount * 650, 3000) || 650,
     queryFn: async ({ signal: inner }) => {
-      const response = await postJSON(
-        `media/${guildId}`,
-        { operation: "status", id, purpose, revision },
-        AbortSignal.any([inner, signal]),
+      const response = await measure("status", () =>
+        postJSON(
+          `media/${guildId}`,
+          { operation: "status", id, purpose, revision },
+          AbortSignal.any([inner, signal]),
+        ),
       );
       return status.parse(response).ready;
     },
@@ -90,7 +93,9 @@ export async function uploadImage(
   const { guildId, purpose, revision } = input;
   phase("authorizingImage");
   const { id, token } = authorization.parse(
-    await postJSON(`media/${guildId}`, { operation: "upload", purpose, revision }, signal),
+    await measure("upload", () =>
+      postJSON(`media/${guildId}`, { operation: "upload", purpose, revision }, signal),
+    ),
   );
   phase("sendingImage");
   await sendToBlob(file, token, signal);

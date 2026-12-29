@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 import { snowflake } from "@fernn/contract";
+import { currentGuilds } from "./http/discord.server";
 import { backend } from "./auth";
 export async function identity() {
   const { auth, pool } = backend();
@@ -36,13 +37,7 @@ export async function listGuilds(user: NonNullable<Awaited<ReturnType<typeof ide
     headers: user.headers,
     body: { accountId: user.account },
   });
-  const response = await fetch("https://discord.com/api/v10/users/@me/guilds?limit=200", {
-    headers: { Authorization: "Bearer " + accessToken },
-    cache: "no-store",
-    signal: AbortSignal.timeout(6500),
-  });
-  if (!response.ok) throw Error("discord.guilds");
-  const guilds = servers.parse(await response.json());
+  const guilds = servers.parse(await currentGuilds(accessToken));
   const heartbeat = await pool.query<{ guilds: string[] }>(
     "SELECT guilds FROM bridge.heartbeat WHERE seen>now()-interval '60 seconds'",
   );

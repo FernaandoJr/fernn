@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import { useEffect } from "react";
 import { z } from "zod";
+import { measure } from "@/lib/http/metrics";
 import { postJSON } from "@/lib/http/client";
 import { ApiError } from "@/lib/http/errors";
 const logoutEvent = "fernn:logout";
@@ -42,15 +43,17 @@ export function useAuthAction(logout: boolean) {
       if (logout) {
         protect();
         await client.cancelQueries();
-        await postJSON("auth/sign-out", {});
+        await measure("logout", () => postJSON("auth/sign-out", {}));
         return "/" + locale;
       }
       const callbackURL = "/" + locale + "/dashboard";
-      const response = await postJSON("auth/sign-in/social", {
-        provider: "discord",
-        callbackURL,
-        errorCallbackURL: callbackURL + "?error=login",
-      });
+      const response = await measure("login", () =>
+        postJSON("auth/sign-in/social", {
+          provider: "discord",
+          callbackURL,
+          errorCallbackURL: callbackURL + "?error=login",
+        }),
+      );
       const result = z.object({ url: z.url() }).safeParse(response);
       if (!result.success || new URL(result.data.url).origin !== "https://discord.com")
         throw new ApiError("denied");

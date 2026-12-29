@@ -6,6 +6,12 @@
 
 **Estado.** Concluído em desenvolvimento com [a40c008](https://github.com/FernaandoJr/fernn/actions/runs/52462696865). 144 de 144 tarefas verificadas. Consulte o [diário técnico](fernn-web-execucao.md) para conferir as evidências. O plano cobre o site público, a dashboard, o contrato e as mudanças necessárias na ponte e no bot. O único banco remoto do projeto é `fernn_dev`. Ensaios automatizados usam bancos descartáveis e provedores simulados.
 
+## Revisão visual do painel · PR #14
+
+[Plano de design e verificação](fernn-dashboard-design.md) · [Antes e depois](design-14/README.md) · [Auditoria automatizada](fernn-dashboard-auditoria.md)
+
+O redesign preserva a divisão entre URL, TanStack Query, formulários e preferências locais. O calendário passa a controlar os gráficos e a exportação. A visão geral preserva o resumo e adia a montagem da tabela até Ranking. As verificações e a CI da entrega ficam no [PR #14](https://github.com/FernaandoJr/fernn/pull/14).
+
 ## Como executar
 
 1. Começar com as medições da etapa 01. Registrar a referência de desempenho antes de alterar dependências.

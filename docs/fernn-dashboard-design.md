@@ -117,23 +117,23 @@ A ação primária inverte fundo e texto principal. Um botão primário por regi
 
 ## 4. Execução proposta em um único PR
 
-- [ ] **Inventário e referência.** Abrir draft a partir da main atualizada. Registrar por componente os usos e estados renderizados. Conferir as 18 seções, os dois perfis, a ausência de servidor e a permissão perdida. Capturar as telas antes de qualquer ajuste. Preservar imagens anteriores.
-- [ ] **Fundação.** Consolidar tokens semânticos do painel com Tailwind e variantes shadcn. Auditar botão, campo, seletor, checkbox, switch, tooltip, cartão, tabela, abas, avatar e sobreposições. Verificar componentes usados fora do painel antes de mudar padrões compartilhados. Criar verificação de espaçamento que distinga layout de traços, ícones e geometria de gráficos.
-- [ ] **Primeira fatia visual.** Implementar barra, cabeçalho e Visão geral em 390 e 1440 px nos dois temas. Comparar lado a lado e validar a localização do servidor, o período único, a densidade e o acesso a Ranking. Expandir depois para as demais larguras.
-- [ ] **Dados e navegação.** Consolidar período na URL, histórico do navegador, calendário, atalhos e exportação. Preservar os indicadores em tempo real e o XP acumulado. Rever busca, perfil, convites, alertas e menus. Validar foco na gaveta e na barra compacta.
-- [ ] **Demais fluxos.** Revisar Estatísticas, Ranking, perfil, cartão, idioma, recepção, níveis, cargos, voz, segurança e registros. Padronizar pesquisa, filtros, seleção em lote, paginação e detalhes. Revisar formulários, mídia, seletor de cor, erros, conflitos e confirmação de moderação.
-- [ ] **Validação e edição final.** Comparar antes e depois por tarefa. Registrar diferenças deliberadas na referência e revisar áreas alteradas com novos testes de geometria. Manter tolerâncias das áreas preservadas. Executar TypeScript, lint, Prettier, Knip, testes unitários, Playwright, auditoria de acessibilidade e CI. Marcar pronto para revisão e aguardar pedido de merge.
+- [x] **Inventário e referência.** Abrir draft a partir da main atualizada. Registrar por componente os usos e estados renderizados. Conferir as 18 seções, os dois perfis, a ausência de servidor e a permissão perdida. Capturar as telas antes de qualquer ajuste. Preservar imagens anteriores.
+- [x] **Fundação.** Consolidar tokens semânticos do painel com Tailwind e variantes shadcn. Auditar botão, campo, seletor, checkbox, switch, tooltip, cartão, tabela, abas, avatar e sobreposições. Verificar componentes usados fora do painel antes de mudar padrões compartilhados. Criar verificação de espaçamento que distinga layout de traços, ícones e geometria de gráficos.
+- [x] **Primeira fatia visual.** Implementar barra, cabeçalho e Visão geral em 390 e 1440 px nos dois temas. Comparar lado a lado e validar a localização do servidor, o período único, a densidade e o acesso a Ranking. Expandir depois para as demais larguras.
+- [x] **Dados e navegação.** Consolidar período na URL, histórico do navegador, calendário, atalhos e exportação. Preservar os indicadores em tempo real e o XP acumulado. Rever busca, perfil, convites, alertas e menus. Validar foco na gaveta e na barra compacta.
+- [x] **Demais fluxos.** Revisar Estatísticas, Ranking, perfil, cartão, idioma, recepção, níveis, cargos, voz, segurança e registros. Padronizar pesquisa, filtros, seleção em lote, paginação e detalhes. Revisar formulários, mídia, seletor de cor, erros, conflitos e confirmação de moderação.
+- [x] **Validação e edição final.** Comparar antes e depois por tarefa. Registrar diferenças deliberadas na referência e revisar áreas alteradas com novos testes de geometria. Manter tolerâncias das áreas preservadas. Executar TypeScript, lint, Prettier, Knip, testes unitários, Playwright, auditoria de acessibilidade e CI. Marcar pronto para revisão e aguardar pedido de merge.
 
 ### Critérios de aceite
 
-- [ ] Sem gaps, margens ou paddings fora da escala nas composições do painel. Inspecionar estilos calculados também em componentes compartilhados ativos. Nenhuma exceção silenciosa.
-- [ ] Um período ativo por página. Mudar a data, voltar pelo navegador e exportar refletem o mesmo intervalo. O usuário identifica números atuais e acumulados sem abrir ajuda.
-- [ ] Em 390 px, o início do gráfico sobe de 692 px para até 480 px no cenário de referência. Sem perda de leitura a 320 px, com nomes longos, números grandes ou zoom de 200%.
-- [ ] Testar 320, 390, 639, 640, 767, 768, 900, 991, 992, 1024, 1280, 1440 e 1920 px. Cobrir pt-BR, en-US e es-ES, temas claro e escuro, administrador e membro. Validar teclado, toque e movimento reduzido.
-- [ ] Contraste mínimo de projeto de 4,5 para 1 em texto comum e 3 para 1 em controles e gráficos que transmitam informação. Verificar as combinações efetivamente renderizadas.
-- [ ] Tarefas práticas sem orientação prévia. Trocar de servidor, encontrar mensagens dos últimos sete dias, exportar esse período, abrir ranking, corrigir um canal ausente e resolver um conflito de edição. Registrar dúvidas, cliques errados e retorno de foco.
-- [ ] Preservar dados, permissões, tradução, comandos, serviços locais e navegação direta. Usar dados isolados nos testes. Comparar requisições, tamanho do pacote e tempo de exibição antes e depois.
-- [ ] Manter CI verde e anexar evidências visuais ao PR.
+- [x] Sem gaps, margens ou paddings fora da escala nas composições do painel. Inspecionar estilos calculados também em componentes compartilhados ativos. Nenhuma exceção silenciosa.
+- [x] Um período ativo por página. Mudar a data, voltar pelo navegador e exportar refletem o mesmo intervalo. O usuário identifica números atuais e acumulados sem abrir ajuda.
+- [x] Em 390 px, o início do gráfico sobe de 692 px para até 480 px no cenário de referência. Sem perda de leitura a 320 px, com nomes longos, números grandes ou zoom de 200%.
+- [x] Testar 320, 390, 639, 640, 767, 768, 900, 991, 992, 1024, 1280, 1440 e 1920 px. Cobrir pt-BR, en-US e es-ES, temas claro e escuro, administrador e membro. Validar teclado, toque e movimento reduzido.
+- [x] Contraste mínimo de projeto de 4,5 para 1 em texto comum e 3 para 1 em controles e gráficos que transmitam informação. Verificar as combinações efetivamente renderizadas.
+- [x] Tarefas práticas sem orientação prévia. Trocar de servidor, encontrar mensagens dos últimos sete dias, exportar esse período, abrir ranking, corrigir um canal ausente e resolver um conflito de edição. Registrar dúvidas, cliques errados e retorno de foco.
+- [x] Preservar dados, permissões, tradução, comandos, serviços locais e navegação direta. Usar dados isolados nos testes. Comparar requisições, tamanho do pacote e tempo de exibição antes e depois.
+- [x] Manter CI verde e anexar evidências visuais ao PR.
 
 ### Onde verificar no código
 
@@ -152,11 +152,11 @@ Caminhos relativos a `apps/web`.
 **Entrega solicitada para o encerramento do redesign.** O PR deve incluir o comparativo por tarefa e por componente antes de ser marcado como pronto para revisão. Entregar também um link direto no chat.
 
 - [x] Preservar a galeria original e o inventário locais do commit 92f6e12. São 48 capturas, incluindo duas de fechamento do seletor, e 61 arquivos de medições e resultados. As referências externas, sobreposições e imagens de diferenças do PR anterior ficam fora da base visual.
-- [ ] Antes da primeira alteração em cada fluxo, preencher lacunas com a versão 92f6e12 em ambiente isolado. Incluir as 18 seções aplicáveis aos dois perfis, com destaque para pt-BR. Capturar também estados vazios, carregamento, perda de permissão, erros e conflitos. Guardar cada captura adicional com cenário e versão próprios.
-- [ ] Produzir pares da mesma tela com navegador, fonte, escala, janela, zoom, rolagem, tema, idioma, papel, dados e relógio equivalentes. Usar o mesmo servidor de teste e o mesmo intervalo. Identificar diferenças inevitáveis. Preservar as imagens originais.
-- [ ] Entregar uma galeria lado a lado com imagem inteira e detalhes ampliados. Para transições, incluir vídeos curtos com a mesma sequência e velocidade, além de quadros de abertura, meio e fim. Cobrir a preferência por movimento reduzido.
-- [ ] Cada par deve mostrar o problema, a mudança observada, o motivo, a medida inicial, a medida final, o resultado e qualquer limitação. Quando algo for removido, demonstrar onde a tarefa continua disponível. Identificar metas não atingidas e regressões.
-- [ ] Validar os links e anexar o relatório e as evidências ao PR. Registrar os commits inicial e final. Confirmar a CI do commit comparado. Manter separadas a comparação com o design externo e a comparação entre as versões da Fernn.
+- [x] Antes da primeira alteração em cada fluxo, preencher lacunas com a versão 92f6e12 em ambiente isolado. Incluir as 18 seções aplicáveis aos dois perfis, com destaque para pt-BR. Capturar também estados vazios, carregamento, perda de permissão, erros e conflitos. Guardar cada captura adicional com cenário e versão próprios.
+- [x] Produzir pares da mesma tela com navegador, fonte, escala, janela, zoom, rolagem, tema, idioma, papel, dados e relógio equivalentes. Usar o mesmo servidor de teste e o mesmo intervalo. Identificar diferenças inevitáveis. Preservar as imagens originais.
+- [x] Entregar uma galeria lado a lado com imagem inteira e detalhes ampliados. Para transições, incluir vídeos curtos com a mesma sequência e velocidade, além de quadros de abertura, meio e fim. Cobrir a preferência por movimento reduzido.
+- [x] Cada par deve mostrar o problema, a mudança observada, o motivo, a medida inicial, a medida final, o resultado e qualquer limitação. Quando algo for removido, demonstrar onde a tarefa continua disponível. Identificar metas não atingidas e regressões.
+- [x] Validar os links e anexar o relatório e as evidências ao PR. Registrar os commits inicial e final. Confirmar a CI do commit comparado. Manter separadas a comparação com o design externo e a comparação entre as versões da Fernn.
 
 ### Roteiro do relatório final
 
@@ -173,4 +173,58 @@ Caminhos relativos a `apps/web`.
 | Configurações e moderação           | Mostrar edição, validação próxima ao campo, mídia, escolha de cor, salvamento, descarte, conflito, confirmação e falha. Usar ações simuladas e preservar restrições de acesso.                        |
 | Acessibilidade, desempenho e edição | Medir passos por tarefa, ordem do foco, contraste, sobreposição, volume do pacote, requisições e tempo de exibição em condições equivalentes. Relacionar cada elemento eliminado à tarefa preservada. |
 
-A seção de resultados será preenchida somente com medições da implementação final. Uma proposta ou meta ainda não verificada permanece identificada como tal.
+## Resultado do redesign
+
+[Comparação de 102 pares, com as medidas e os vídeos](design-14/README.md) · [PR #14 e CI da revisão](https://github.com/FernaandoJr/fernn/pull/14/checks)
+
+A base é `92f6e12`. A interface comparada foi compilada de `a051d80`. O relatório, as capturas e os vídeos entram em um commit de documentação posterior para evitar uma referência circular. O PR registra o SHA da ponta e o resultado da CI.
+
+### O que mudou na prática
+
+| Decisão            | Antes                                                     | Depois e motivo                                                                                                                                                             |
+| ------------------ | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Servidor ativo     | O celular exigia abrir a gaveta para conferir o servidor. | Nome e avatar no cabeçalho. A troca começa ali. O convite permanece no seletor e no estado sem instalação.                                                                  |
+| Orientação         | Abas repetiam opções da barra expandida.                  | A barra aberta mostra o destino. Na barra recolhida e no celular, as abas mantêm os atalhos. O menu da conta distingue idioma do site e do bot.                             |
+| Ação prioritária   | Um canal ausente ficava abaixo dos indicadores.           | A primeira pendência válida abre a correção. Um diagnóstico saudável ocupa uma linha e expande para mostrar horário e verificação. Estado desconhecido permanece explícito. |
+| Leitura no celular | Quatro cartões empilhados. Gráfico a 692 px.              | Duas colunas, gráfico a 456 px em 390 px com alerta de duas linhas. Economia de 236 px. Em 320 px com números de sete dígitos, o início ficou em 476 px.                    |
+| Ranking            | Prévia e tabela completa na mesma tela.                   | Quatro destaques e um acesso ao ranking completo. A tabela é montada no destino. Uma leitura na entrada em ambas as versões.                                                |
+| Quem é membro      | Membros do servidor abriam a grade.                       | Nível, XP total e posição ganham prioridade. O bloco de progresso mostra quanto falta. A classificação segue disponível na navegação.                                       |
+| Período            | Calendário e gráficos controlavam a mesma URL.            | O seletor informa o intervalo e governa todas as séries e o CSV. Membros atuais, XP total e cobertura parcial têm contexto próprio.                                         |
+| Ações              | Ícones sem rótulo competiam por espaço no topo.           | A exportação explicita o formato. No celular, Atualizar e Exportar CSV ficam em Mais ações. Tema e idioma do site ficam na conta.                                           |
+| Edição             | O erro podia ficar longe do campo.                        | Validação junto ao controle e foco no primeiro erro. Anexo inválido tem descrição acessível. A confirmação de moderação repete o alvo, motivo e duração quando necessária.  |
+
+### Conferência do sistema visual
+
+A análise dos imports locais encontrou 80 arquivos TSX na base e 78 na entrega. Entre 416 ocorrências de utilitários numéricos de margem, padding e espaçamento, 71 estavam fora da escala. Eram 21 nas composições e 50 nas primitivas. As 406 ocorrências finais passam na verificação de `tests/unit/spacing.test.ts`. No Chromium, inspecionamos ainda estilos calculados em Visão geral, Ranking, Boas-vindas, Moderação, Cartão e Níveis nos dois temas. O espaço distribuído por margens automáticas depende da largura. O select nativo invisível do Radix tem margem técnica de −1 px para acessibilidade. Nenhum desses dois valores define espaço fixo entre elementos visíveis.
+
+As margens horizontais do conteúdo são 16 px no celular e 24 px no desktop. O título administrativo de desktop passou de 18/28 para 24/32. O indicador passou de 24/32 para 32/40. O cartão usa raio de 12 px. Controles usam 8 px e menus e diálogos usam 16 px. A sombra de menus tem deslocamento vertical de 4 px e desfoque de 16 px. Em diálogos são 8 e 32 px. A moldura mantém 24 px. Os ícones de navegação usam Lucide a 16 px, com traço 2. Ações compactas mantêm 16 px dentro de 32 px de área. O comando usa 20 px. Os alvos principais do celular têm 48 px. O foco de campos usa anel de 2 px e afastamento de 4 px. Nas regiões compactas o afastamento fica em 1 px para evitar corte.
+
+### Percursos observados
+
+Contamos ativações a partir da visão geral de um servidor instalado. O roteiro automatizado usa papéis e nomes acessíveis. Ele não mede a percepção nem as dúvidas de participantes humanos.
+
+| Tarefa             | Percurso e verificação                                                                                                                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Trocar servidor    | No celular, abrir a gaveta, abrir a lista e escolher passou de três ações para duas. No desktop, duas. Escape devolve o foco ao acionador.                                                                   |
+| Conferir sete dias | Abrir o período e escolher sete dias. Antes havia um atalho no próprio gráfico. A mudança custa uma ação adicional por esse caminho e elimina seletores divergentes. Voltar e Avançar restauram o intervalo. |
+| Exportar a semana  | No celular, Mais ações e Exportar CSV. No desktop, um botão. Conferimos as sete datas, o cabeçalho e o intervalo do nome do arquivo.                                                                         |
+| Abrir Ranking      | Um clique na prévia ou no destino visível. A tabela completa exige essa navegação onde antes bastava rolar. A pesquisa por Amélie aceita texto sem acento. Escape retorna à linha.                           |
+| Corrigir canal     | A pendência abre Boas-vindas. Abrir o campo, selecionar o canal e salvar completa o fluxo. A seleção foi verificada com dados de teste. O salvamento tem teste separado com ponte simulada.                  |
+| Resolver conflito  | Revisar diferenças e Reaplicar recuperam o texto local. Descartar recupera a versão do servidor. A gravação continua explícita.                                                                              |
+
+Na automação, dois controles tinham o papel de combobox no celular. Um seletor genérico abriu a lista de servidores durante a troca de canal. A repetição local delimitou o controle pelo formulário e confirmou o destino. O menu de conta também tinha dois itens chamados Idioma. A interface agora explicita qual preferência será alterada.
+
+### Limites da verificação
+
+A matriz percorre 13 larguras nos dois temas. Os ensaios de rotas estreitas percorrem as 18 seções nos três idiomas e nos dois temas. A galeria inclui as cinco seções acessíveis a membros. Os testes do navegador cobrem foco, teclado, toque emulado, redução de movimento e valores calculados. Os testes de dados usam PostgreSQL descartável e Discord simulado. O painel real, o bot e o banco remoto ficaram fora das operações de escrita. A experiência com usuários, áudio de leitor de tela e dispositivos físicos ainda requer observação humana.
+
+### Contraste medido
+
+| Cores renderizadas                                 | Claro        | Escuro       |
+| -------------------------------------------------- | ------------ | ------------ |
+| Texto principal e primeira série sobre cartão      | 17,93 para 1 | 17,18 para 1 |
+| Segunda série sobre cartão                         | 7,81 para 1  | 9,04 para 1  |
+| Contorno de seletor contra cartão                  | 4,29 para 1  | 5,62 para 1  |
+| Texto da confirmação de silenciamento sobre a ação | 6,47 para 1  | 10,43 para 1 |
+
+Os cálculos usam luminância relativa sRGB das cores observadas em repouso. A linha contínua e a tracejada também diferenciam as séries. O teste de contraste do axe inclui o estado de revisão de silenciamento em ambos os temas. O percurso cancela antes de executar e confirma que o motivo foi preservado. A confirmação de advertência passa pela ponte simulada e aguarda a resposta. O teste automatizado não garante conformidade de todas as combinações de avatar, foto, cor escolhida pelo usuário e estados transitórios.

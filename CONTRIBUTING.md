@@ -90,13 +90,13 @@ gh pr view $pr --json isDraft,baseRefName,headRefOid,mergeable,statusCheckRollup
 
 Confira se `headRefOid` coincide com `git rev-parse HEAD` e se `Validar Fernn` passou para essa revisão. Se a CI ainda não começou, aguarde o registro das verificações. Resolva falhas e conflitos antes de prosseguir. Atualize a descrição com o link da execução, o que foi testado e qualquer limitação. Confira as caixas de implementação e aceite.
 
-Com a entrega validada, execute `gh pr ready $pr`. Compartilhe o link e aguarde o pedido explícito de merge para esse PR. Ao receber o pedido, confira novamente o SHA, a base, os comentários e a CI. Depois do merge, acompanhe a execução da `main` e confirme que o conteúdo integrado corresponde ao revisado.
+Com a entrega validada, execute `gh pr ready $pr`. Compartilhe o link e aguarde o pedido explícito de merge para esse PR. Ao receber o pedido, confira novamente o SHA, a base, os comentários e a CI. Depois do merge, acompanhe o workflow [Publicar Fernn Web](.github/workflows/deploy-web.yml) na `main` e confirme que o conteúdo integrado corresponde ao revisado.
 
 ## 5. Limpe somente o que foi integrado
 
 O GitHub está configurado para excluir a branch de origem após o merge. A limpeza local fica com quem conduz a entrega. Enquanto o PR estiver em draft ou aguardando revisão, mantenha a branch e a worktree.
 
-1. Confira o PR pelo número, o estado `MERGED`, a base `main` e o SHA integrado. Atualize as referências e verifique a CI da principal. Se houver outro PR aberto usando a branch, preserve-a.
+1. Confira o PR pelo número, o estado `MERGED`, a base `main` e o SHA integrado. Atualize as referências e confirme que o deploy terminou e que o site responde. Se houver outro PR aberto usando a branch, preserve-a.
 2. Compare a ponta local e a remota com o último commit do PR. Verifique que o histórico foi integrado à `origin/main`. Se houver commits extras ou a integração por squash ou rebase impedir essa confirmação, preserve o trabalho até reconciliar a diferença.
 3. Consulte `git worktree list` e examine a pasta correta com `git status --ignored --short`. Confira também arquivos ignorados, como configurações locais e evidências. Mova o que precisa manter, valide as cópias e libere os processos que dependem da pasta. Se houver um serviço em uso, valide a substituição antes da remoção.
 4. Execute a limpeza a partir da pasta principal, fora da worktree a remover. Se a branch tiver sido criada na pasta principal, volte à `main` com a árvore limpa e pule a remoção de worktree. Nunca remova a pasta principal, use força ou limpe várias branches por padrão.

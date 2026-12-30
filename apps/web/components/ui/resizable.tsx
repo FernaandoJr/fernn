@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { GripVerticalIcon } from "lucide-react";
+import { GripVerticalLineDuotone } from "@icons-d2/react/icons/grip-vertical-line-duotone";
 import * as ResizablePrimitive from "react-resizable-panels";
 
 function ResizablePanelGroup({ className, ...props }: ResizablePrimitive.GroupProps) {
@@ -36,7 +36,7 @@ function ResizableHandle({
     >
       {withHandle && (
         <div className="z-10 flex h-4 w-3 items-center justify-center rounded-xs border bg-border">
-          <GripVerticalIcon className="size-2.5" />
+          <GripVerticalLineDuotone className="size-2.5" />
         </div>
       )}
     </ResizablePrimitive.Separator>

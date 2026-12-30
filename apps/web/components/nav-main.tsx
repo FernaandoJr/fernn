@@ -1,15 +1,13 @@
 "use client";
-import {
-  ChevronRight,
-  ChartPie,
-  UserRound,
-  Hand,
-  Trophy,
-  Tags,
-  Mic,
-  ShieldCheck,
-  History,
-} from "lucide-react";
+import { AltArrowRightLineDuotone } from "@icons-d2/react/icons/alt-arrow-right-line-duotone";
+import { CupLineDuotone } from "@icons-d2/react/icons/cup-line-duotone";
+import { HandHeartLineDuotone } from "@icons-d2/react/icons/hand-heart-line-duotone";
+import { HistoryLineDuotone } from "@icons-d2/react/icons/history-line-duotone";
+import { MicrophoneLineDuotone } from "@icons-d2/react/icons/microphone-line-duotone";
+import { PieChartLineDuotone } from "@icons-d2/react/icons/pie-chart-line-duotone";
+import { ShieldCheckLineDuotone } from "@icons-d2/react/icons/shield-check-line-duotone";
+import { TagLineDuotone } from "@icons-d2/react/icons/tag-line-duotone";
+import { UserRoundedLineDuotone } from "@icons-d2/react/icons/user-rounded-line-duotone";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useStore } from "zustand";
@@ -36,14 +34,14 @@ import {
 import { Button } from "./ui/button";
 
 const icons = {
-  panel: ChartPie,
-  openAccount: UserRound,
-  reception: Hand,
-  levels: Trophy,
-  roles: Tags,
-  voice: Mic,
-  safety: ShieldCheck,
-  records: History,
+  panel: PieChartLineDuotone,
+  openAccount: UserRoundedLineDuotone,
+  reception: HandHeartLineDuotone,
+  levels: CupLineDuotone,
+  roles: TagLineDuotone,
+  voice: MicrophoneLineDuotone,
+  safety: ShieldCheckLineDuotone,
+  records: HistoryLineDuotone,
 };
 type Group = (typeof groups)[number]["title"];
 function Marker({ guild, items }: { guild: string; items: Section[] }) {
@@ -139,7 +137,7 @@ export function NavMain({
           >
             <span className="truncate">{label}</span>
             {!single && (
-              <ChevronRight className="ml-auto size-4 shrink-0 transition-transform duration-200 group-data-[state=open]/branch:rotate-90 motion-reduce:transition-none" />
+              <AltArrowRightLineDuotone className="ml-auto size-4 shrink-0 transition-transform duration-200 group-data-[state=open]/branch:rotate-90 motion-reduce:transition-none" />
             )}
           </span>
         </div>

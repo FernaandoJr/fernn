@@ -1,5 +1,5 @@
 "use client";
-import { LogOut } from "lucide-react";
+import { LogoutLineDuotone } from "@icons-d2/react/icons/logout-line-duotone";
 import { useTranslations } from "next-intl";
 import { useDiscordLogin, useLogout } from "@/features/auth/use-auth";
 import { Discord } from "./discord";
@@ -38,7 +38,7 @@ function AuthButton({
             enter();
           }}
         >
-          <LogOut />
+          <LogoutLineDuotone />
           {t("logout")}
         </DropdownMenuItem>
       ) : (
@@ -50,7 +50,7 @@ function AuthButton({
             enter();
           }}
         >
-          {logout ? <LogOut /> : <Discord />}
+          {logout ? <LogoutLineDuotone /> : <Discord />}
           {logout ? t("logout") : t("discordLogin")}
         </Button>
       )}

@@ -1,6 +1,8 @@
 "use client";
 import dynamic from "next/dynamic";
-import { CalendarDays, Check, FolderUp } from "lucide-react";
+import { CalendarDateLineDuotone } from "@icons-d2/react/icons/calendar-date-line-duotone";
+import { CheckLineDuotone } from "@icons-d2/react/icons/check-line-duotone";
+import { FolderUpLineDuotone } from "@icons-d2/react/icons/folder-up-line-duotone";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
@@ -107,7 +109,7 @@ export function PeriodPicker({
             title={dates}
             className="max-lg:size-8 max-lg:p-0"
           >
-            <CalendarDays />
+            <CalendarDateLineDuotone />
             <span className="max-lg:hidden">{dates}</span>
           </Button>
         </PopoverTrigger>
@@ -129,7 +131,7 @@ export function PeriodPicker({
                   onClick={() => apply(value)}
                 >
                   {t(key)}
-                  {p.key === value && <Check className="ml-auto" />}
+                  {p.key === value && <CheckLineDuotone className="ml-auto" />}
                 </Button>
               ))}
               <Button
@@ -152,7 +154,7 @@ export function PeriodPicker({
         disabled={!filtered.length || !!task}
         onClick={() => void exportDays()}
       >
-        <FolderUp />
+        <FolderUpLineDuotone />
         <span className="max-lg:hidden">{t("downloadCsv")}</span>
       </Button>
     </>

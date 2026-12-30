@@ -102,7 +102,7 @@ export async function auditFlows(page: Page, db: Pool, id: string) {
     }
   }
   writeFileSync("test-results/audit/direct.json", JSON.stringify(results, null, 2));
-  const bell = header.locator("button:has(.lucide-bell)");
+  const bell = header.getByRole("button", { name: en.noticeCenter });
   await bell.click();
   await expect(page.getByText(en.noticeUnread.replace("{count}", "1"))).toBeVisible();
   await page.getByText(en.noticeAll).click();
@@ -159,13 +159,13 @@ async function auditWorkspace(page: Page, db: Pool, id: string) {
   await db.query("UPDATE bridge.heartbeat SET seen=now()");
   await expect(header.getByRole("combobox")).toHaveCount(0);
   await expect(selector).toHaveAccessibleName(en.server + " · Installed");
-  await expect(selector.locator(".lucide-chevrons-up-down")).toBeVisible();
+  await expect(selector.locator("svg[data-icon='chevrons-up-down-line-duotone']")).toBeVisible();
   await expect(header.locator("button")).toHaveCount(5);
   for (const [i, icon] of [
-    ".lucide-panel-left-close",
-    ".lucide-bell",
-    ".lucide-sun",
-    "svg",
+    "svg[data-icon='panel-left-close-line-duotone']",
+    "svg[data-icon='bell-line-duotone']",
+    "svg[data-icon='sun-line-duotone']",
+    "svg[data-icon='global-line-duotone']",
     "[data-slot=avatar]",
   ].entries()) {
     await expect(header.locator("button").nth(i).locator(icon).first()).toBeVisible();

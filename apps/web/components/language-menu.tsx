@@ -1,5 +1,6 @@
 "use client";
-import { Globe2, ChevronDown } from "lucide-react";
+import { AltArrowDownLineDuotone } from "@icons-d2/react/icons/alt-arrow-down-line-duotone";
+import { GlobalLineDuotone } from "@icons-d2/react/icons/global-line-duotone";
 import { Button } from "./ui/button";
 import { languages } from "../lib/locales";
 import {
@@ -24,11 +25,11 @@ export function LanguageMenu({ compact = false }: { compact?: boolean } = {}) {
           className={compact ? "size-7 p-0" : "max-sm:gap-1 max-sm:px-1 max-sm:text-xs"}
           aria-label={locale.slice(0, 2).toUpperCase() + " · " + t("language")}
         >
-          <Globe2 size={18} />
+          <GlobalLineDuotone size={16} />
           {!compact && (
             <>
               {locale.slice(0, 2).toUpperCase()}
-              <ChevronDown className="max-sm:hidden" size={14} />
+              <AltArrowDownLineDuotone className="max-sm:hidden" size={16} />
             </>
           )}
         </Button>

@@ -1,11 +1,11 @@
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { Loader2Icon } from "lucide-react";
+import { LoaderLineDuotone } from "@icons-d2/react/icons/loader-line-duotone";
 
 function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
   const t = useTranslations();
   return (
-    <Loader2Icon
+    <LoaderLineDuotone
       role="status"
       aria-label={t("loading")}
       className={cn("size-4 motion-safe:animate-spin", className)}

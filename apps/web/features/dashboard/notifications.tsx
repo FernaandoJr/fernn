@@ -1,5 +1,7 @@
 "use client";
-import { Bell, Check, ArrowUpRight } from "lucide-react";
+import { ArrowRightUpLineDuotone } from "@icons-d2/react/icons/arrow-right-up-line-duotone";
+import { BellLineDuotone } from "@icons-d2/react/icons/bell-line-duotone";
+import { CheckLineDuotone } from "@icons-d2/react/icons/check-line-duotone";
 import { useState, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
@@ -98,7 +100,7 @@ export function Notifications({
                     {n.resolved ? " · " + t("noticeSolved") : ""}
                   </span>
                 </span>
-                <ArrowUpRight className="ml-auto" />
+                <ArrowRightUpLineDuotone className="ml-auto" />
               </Button>
               {!n.read && (
                 <Button
@@ -108,7 +110,7 @@ export function Notifications({
                   disabled={pending}
                   onClick={() => void mark(n.id)}
                 >
-                  <Check />
+                  <CheckLineDuotone />
                 </Button>
               )}
             </li>
@@ -129,7 +131,7 @@ export function Notifications({
             aria-label={t("noticeCenter") + " · " + t("noticeUnread", { count: mail.unread })}
             className="relative size-7 rounded-md border-[1px] border-transparent bg-clip-padding data-[state=open]:bg-muted"
           >
-            <Bell />
+            <BellLineDuotone />
             {mail.unread > 0 && (
               <span className="absolute top-0.5 end-0.5 size-1.5 rounded-full bg-red-600 dark:bg-red-400" />
             )}

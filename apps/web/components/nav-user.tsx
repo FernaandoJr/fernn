@@ -1,14 +1,12 @@
 "use client";
-import {
-  BookOpen,
-  ChevronRight,
-  CircleQuestionMark,
-  LayoutGrid,
-  Moon,
-  UserRound,
-  Languages,
-  IdCard,
-} from "lucide-react";
+import { AltArrowRightLineDuotone } from "@icons-d2/react/icons/alt-arrow-right-line-duotone";
+import { BookLineDuotone } from "@icons-d2/react/icons/book-line-duotone";
+import { Grid2x2LineDuotone } from "@icons-d2/react/icons/grid-2x2-line-duotone";
+import { MoonLineDuotone } from "@icons-d2/react/icons/moon-line-duotone";
+import { QuestionCircleLineDuotone } from "@icons-d2/react/icons/question-circle-line-duotone";
+import { TranslationLineDuotone } from "@icons-d2/react/icons/translation-line-duotone";
+import { UserIdLineDuotone } from "@icons-d2/react/icons/user-id-line-duotone";
+import { UserRoundedLineDuotone } from "@icons-d2/react/icons/user-rounded-line-duotone";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Login } from "./login";
@@ -39,7 +37,9 @@ function Picture({ user, large = false }: { user: Account; large?: boolean }) {
       className={cn(avatarSquircle, large ? "size-9" : "ring-1 ring-inset ring-border")}
     >
       <AvatarImage src={user.avatar ?? undefined} alt="" />
-      <AvatarFallback>{user.name.trim().slice(0, 2).toUpperCase() || <UserRound />}</AvatarFallback>
+      <AvatarFallback>
+        {user.name.trim().slice(0, 2).toUpperCase() || <UserRoundedLineDuotone />}
+      </AvatarFallback>
     </Avatar>
   );
 }
@@ -57,7 +57,7 @@ export function NavUser({
     locale = useLocale(),
     { night, toggle } = usePanelTheme();
   const options = (["profile", "card", "language"] as const).map((key, i) => {
-    const Icon = [UserRound, IdCard, Languages][i]!;
+    const Icon = [UserRoundedLineDuotone, UserIdLineDuotone, TranslationLineDuotone][i]!;
     return (
       <DropdownMenuItem key={key} onSelect={() => onSelect(key)}>
         <Icon />
@@ -101,7 +101,7 @@ export function NavUser({
             ) : (
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger className="gap-2 py-1">
-                  <UserRound className="size-4 text-muted-foreground" />
+                  <UserRoundedLineDuotone className="size-4 text-muted-foreground" />
                   {t("openAccount")}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className="w-60 border-border">
@@ -110,7 +110,7 @@ export function NavUser({
               </DropdownMenuSub>
             )}
             <DropdownMenuItem onSelect={() => onSelect("overview")}>
-              <LayoutGrid />
+              <Grid2x2LineDuotone />
               {t("overview")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -118,19 +118,19 @@ export function NavUser({
         )}
         <DropdownMenuItem asChild>
           <Link href={"/" + locale}>
-            <ChevronRight />
+            <AltArrowRightLineDuotone />
             {t("backSite")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href={"/" + locale + "/commands"}>
-            <CircleQuestionMark />
+            <QuestionCircleLineDuotone />
             {t("commands")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href={"/" + locale + "/guides"}>
-            <BookOpen />
+            <BookLineDuotone />
             {t("guides")}
           </Link>
         </DropdownMenuItem>
@@ -143,7 +143,7 @@ export function NavUser({
           aria-checked={night}
           aria-label={t("nightMode")}
         >
-          <Moon />
+          <MoonLineDuotone />
           {t("nightMode")}
           <Switch
             checked={night}

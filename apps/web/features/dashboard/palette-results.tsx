@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { IconComponent } from "@icons-d2/react/create-icon";
 import { CommandItem, CommandShortcut } from "@/components/ui/command";
 
 // Only mounted options can run, including after filtering or permission changes.
@@ -32,7 +32,7 @@ export function Result({
   run,
 }: {
   id: string;
-  icon: LucideIcon;
+  icon: IconComponent;
   title: string;
   aliases?: string[];
   shortcut?: number | undefined;

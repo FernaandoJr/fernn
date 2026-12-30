@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import * as React from "react";
-import { type LucideIcon as Icon } from "lucide-react";
+import type { IconComponent } from "@icons-d2/react/create-icon";
 
 import {
   SidebarGroup,
@@ -20,7 +20,7 @@ export function NavSecondary({
   items: {
     title: string;
     url: string;
-    icon: Icon;
+    icon: IconComponent;
   }[];
 } & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
   return (

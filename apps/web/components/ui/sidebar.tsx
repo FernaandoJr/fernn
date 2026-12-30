@@ -4,7 +4,8 @@ import { useTranslations } from "next-intl";
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeftCloseLineDuotone } from "@icons-d2/react/icons/panel-left-close-line-duotone";
+import { PanelLeftOpenLineDuotone } from "@icons-d2/react/icons/panel-left-open-line-duotone";
 import { Slot } from "radix-ui";
 
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -333,7 +334,7 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
       }}
       {...props}
     >
-      {open && !isMobile ? <PanelLeftClose /> : <PanelLeftOpen />}
+      {open && !isMobile ? <PanelLeftCloseLineDuotone /> : <PanelLeftOpenLineDuotone />}
       <span className="sr-only">{props["aria-label"] ?? t("toggleSidebar")}</span>
     </Button>
   );

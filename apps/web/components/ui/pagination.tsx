@@ -1,7 +1,9 @@
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
+import { AltArrowLeftLineDuotone } from "@icons-d2/react/icons/alt-arrow-left-line-duotone";
+import { AltArrowRightLineDuotone } from "@icons-d2/react/icons/alt-arrow-right-line-duotone";
+import { MenuDotsLineDuotone } from "@icons-d2/react/icons/menu-dots-line-duotone";
 
 import { buttonVariants, type Button } from "@/components/ui/button";
 
@@ -64,7 +66,7 @@ function PaginationPrevious({ className, ...props }: React.ComponentProps<typeof
       className={cn("gap-1 px-2.5 sm:pl-2.5", className)}
       {...props}
     >
-      <ChevronLeftIcon />
+      <AltArrowLeftLineDuotone />
       <span className="hidden sm:block">{t("previousPage")}</span>
     </PaginationLink>
   );
@@ -80,7 +82,7 @@ function PaginationNext({ className, ...props }: React.ComponentProps<typeof Pag
       {...props}
     >
       <span className="hidden sm:block">{t("nextPage")}</span>
-      <ChevronRightIcon />
+      <AltArrowRightLineDuotone />
     </PaginationLink>
   );
 }
@@ -94,7 +96,7 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span"
       className={cn("flex size-9 items-center justify-center", className)}
       {...props}
     >
-      <MoreHorizontalIcon className="size-4" />
+      <MenuDotsLineDuotone className="size-4" />
       <span className="sr-only">{t("morePages")}</span>
     </span>
   );

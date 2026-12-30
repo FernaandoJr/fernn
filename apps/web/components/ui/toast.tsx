@@ -6,14 +6,12 @@ import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { cn } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button";
-import {
-  XIcon,
-  CircleCheckIcon,
-  InfoIcon,
-  TriangleAlertIcon,
-  OctagonXIcon,
-  Loader2Icon,
-} from "lucide-react";
+import { CheckCircleLineDuotone } from "@icons-d2/react/icons/check-circle-line-duotone";
+import { CloseCircleLineDuotone } from "@icons-d2/react/icons/close-circle-line-duotone";
+import { CloseLineDuotone } from "@icons-d2/react/icons/close-line-duotone";
+import { DangerTriangleLineDuotone } from "@icons-d2/react/icons/danger-triangle-line-duotone";
+import { InfoCircleLineDuotone } from "@icons-d2/react/icons/info-circle-line-duotone";
+import { LoaderLineDuotone } from "@icons-d2/react/icons/loader-line-duotone";
 
 const toast = ToastPrimitive.createToastManager();
 
@@ -131,7 +129,7 @@ function ToastClose({
       )}
       {...props}
     >
-      {children ?? <XIcon aria-hidden="true" />}
+      {children ?? <CloseLineDuotone aria-hidden="true" />}
     </ToastPrimitive.Close>
   );
 }
@@ -140,23 +138,23 @@ function ToastIcon({ type }: { type: string | undefined }) {
   let icon: React.ReactNode = null;
 
   if (type === "success") {
-    icon = <CircleCheckIcon aria-hidden="true" />;
+    icon = <CheckCircleLineDuotone aria-hidden="true" />;
   }
 
   if (type === "info") {
-    icon = <InfoIcon aria-hidden="true" />;
+    icon = <InfoCircleLineDuotone aria-hidden="true" />;
   }
 
   if (type === "warning") {
-    icon = <TriangleAlertIcon aria-hidden="true" />;
+    icon = <DangerTriangleLineDuotone aria-hidden="true" />;
   }
 
   if (type === "error") {
-    icon = <OctagonXIcon className="text-destructive" aria-hidden="true" />;
+    icon = <CloseCircleLineDuotone className="text-destructive" aria-hidden="true" />;
   }
 
   if (type === "loading") {
-    icon = <Loader2Icon className="animate-spin" aria-hidden="true" />;
+    icon = <LoaderLineDuotone className="animate-spin" aria-hidden="true" />;
   }
 
   if (!icon) {

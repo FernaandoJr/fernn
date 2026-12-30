@@ -1,33 +1,31 @@
 "use client";
 import { Fragment } from "react";
-import {
-  BookOpen,
-  Eraser,
-  Server as ServerIcon,
-  Terminal,
-  Image,
-  RefreshCw,
-  ListChecks,
-  LayoutDashboard,
-  Trophy,
-  ChartColumn,
-  UserRound,
-  IdCard,
-  Languages,
-  Hand,
-  LogOut,
-  ChartNoAxesColumnIncreasing,
-  Tags,
-  SmilePlus,
-  Mic,
-  ShieldCheck,
-  ShieldAlert,
-  Siren,
-  ScrollText,
-  CalendarDays,
-  History,
-  type LucideIcon,
-} from "lucide-react";
+import type { IconComponent } from "@icons-d2/react/create-icon";
+import { BookLineDuotone } from "@icons-d2/react/icons/book-line-duotone";
+import { CalendarDateLineDuotone } from "@icons-d2/react/icons/calendar-date-line-duotone";
+import { ChartLineDuotone } from "@icons-d2/react/icons/chart-line-duotone";
+import { CupLineDuotone } from "@icons-d2/react/icons/cup-line-duotone";
+import { EraserLineDuotone } from "@icons-d2/react/icons/eraser-line-duotone";
+import { FileTerminalLineDuotone } from "@icons-d2/react/icons/file-terminal-line-duotone";
+import { FileTextLineDuotone } from "@icons-d2/react/icons/file-text-line-duotone";
+import { GalleryLineDuotone } from "@icons-d2/react/icons/gallery-line-duotone";
+import { GraphUpLineDuotone } from "@icons-d2/react/icons/graph-up-line-duotone";
+import { HandHeartLineDuotone } from "@icons-d2/react/icons/hand-heart-line-duotone";
+import { HistoryLineDuotone } from "@icons-d2/react/icons/history-line-duotone";
+import { ListCheckLineDuotone } from "@icons-d2/react/icons/list-check-line-duotone";
+import { LogoutLineDuotone } from "@icons-d2/react/icons/logout-line-duotone";
+import { MicrophoneLineDuotone } from "@icons-d2/react/icons/microphone-line-duotone";
+import { RefreshLineDuotone } from "@icons-d2/react/icons/refresh-line-duotone";
+import { ServerLineDuotone } from "@icons-d2/react/icons/server-line-duotone";
+import { ShieldCheckLineDuotone } from "@icons-d2/react/icons/shield-check-line-duotone";
+import { ShieldWarningLineDuotone } from "@icons-d2/react/icons/shield-warning-line-duotone";
+import { SirenLineDuotone } from "@icons-d2/react/icons/siren-line-duotone";
+import { SmileCircleLineDuotone } from "@icons-d2/react/icons/smile-circle-line-duotone";
+import { TagLineDuotone } from "@icons-d2/react/icons/tag-line-duotone";
+import { TranslationLineDuotone } from "@icons-d2/react/icons/translation-line-duotone";
+import { UserIdLineDuotone } from "@icons-d2/react/icons/user-id-line-duotone";
+import { UserRoundedLineDuotone } from "@icons-d2/react/icons/user-rounded-line-duotone";
+import { WidgetLineDuotone } from "@icons-d2/react/icons/widget-line-duotone";
 import { Result, runShortcut } from "./palette-results";
 import { paletteScore } from "./palette-search";
 import { useLocale, useTranslations } from "next-intl";
@@ -43,25 +41,25 @@ import commands from "@/lib/commands.json";
 import type { Locale } from "@/lib/locales";
 import type { Server } from "@/components/server-picker";
 import { visibleGroups, type Section } from "./sections";
-const sectionIcons: Record<Section, LucideIcon> = {
-  overview: LayoutDashboard,
-  ranking: Trophy,
-  statistics: ChartColumn,
-  profile: UserRound,
-  card: IdCard,
-  language: Languages,
-  welcome: Hand,
-  farewell: LogOut,
-  levels: ChartNoAxesColumnIncreasing,
-  roles: Tags,
-  reaction: SmilePlus,
-  voice: Mic,
-  moderation: ShieldCheck,
-  protection: ShieldAlert,
-  raid: Siren,
-  logs: ScrollText,
-  events: CalendarDays,
-  audit: History,
+const sectionIcons: Record<Section, IconComponent> = {
+  overview: WidgetLineDuotone,
+  ranking: CupLineDuotone,
+  statistics: ChartLineDuotone,
+  profile: UserRoundedLineDuotone,
+  card: UserIdLineDuotone,
+  language: TranslationLineDuotone,
+  welcome: HandHeartLineDuotone,
+  farewell: LogoutLineDuotone,
+  levels: GraphUpLineDuotone,
+  roles: TagLineDuotone,
+  reaction: SmileCircleLineDuotone,
+  voice: MicrophoneLineDuotone,
+  moderation: ShieldCheckLineDuotone,
+  protection: ShieldWarningLineDuotone,
+  raid: SirenLineDuotone,
+  logs: FileTextLineDuotone,
+  events: CalendarDateLineDuotone,
+  audit: HistoryLineDuotone,
 };
 type Props = {
   clearRecent: () => void;
@@ -178,7 +176,7 @@ export default function Palette({
           {admin && available && showGuide && (
             <Result
               id="setup"
-              icon={ListChecks}
+              icon={ListCheckLineDuotone}
               title={t("setupGuide")}
               aliases={["setup", t("overview")]}
               shortcut={5}
@@ -188,7 +186,7 @@ export default function Palette({
           {pages.includes("welcome") && (
             <Result
               id="image"
-              icon={Image}
+              icon={GalleryLineDuotone}
               title={t("welcome") + " · " + t("preview")}
               aliases={["welcome image", t("reception")]}
               shortcut={6}
@@ -198,7 +196,7 @@ export default function Palette({
           {refresh && (
             <Result
               id="refresh"
-              icon={RefreshCw}
+              icon={RefreshLineDuotone}
               title={t("refresh")}
               aliases={["refresh", t("panel")]}
               shortcut={7}
@@ -207,14 +205,19 @@ export default function Palette({
           )}
           <Result
             id="guides"
-            icon={BookOpen}
+            icon={BookLineDuotone}
             title={t("guides")}
             aliases={["guides welcome", t("welcome")]}
             shortcut={8}
             run={() => link("guides")}
           />
           {last.length > 0 && (
-            <Result id="clear" icon={Eraser} title={t("clearRecentPages")} run={clearRecent} />
+            <Result
+              id="clear"
+              icon={EraserLineDuotone}
+              title={t("clearRecentPages")}
+              run={clearRecent}
+            />
           )}
         </CommandGroup>
         {rest.map((group) => (
@@ -232,7 +235,7 @@ export default function Palette({
                   key={g.id}
                   id={"guild:" + g.id}
                   title={g.name}
-                  icon={ServerIcon}
+                  icon={ServerLineDuotone}
                   aliases={["guild", g.id, g.installed ? t("servers") : t("invite")]}
                   run={() => finish(() => choose(g.id))}
                 />
@@ -248,7 +251,7 @@ export default function Palette({
               id={"command:" + c.name["en-US"]}
               title={"/" + c.name[locale]}
               aliases={["command", ...Object.values(c.name), c.description[locale]]}
-              icon={Terminal}
+              icon={FileTerminalLineDuotone}
               run={() => link("commands#" + encodeURIComponent(c.name[locale]))}
             />
           ))}

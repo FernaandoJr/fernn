@@ -10,16 +10,14 @@ import {
   columnVisibilityFeature,
   rowPaginationFeature,
 } from "@tanstack/react-table";
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  ChevronLeft,
-  ChevronRight,
-  Columns3,
-  Ellipsis,
-  FileDown,
-} from "lucide-react";
+import { AltArrowLeftLineDuotone } from "@icons-d2/react/icons/alt-arrow-left-line-duotone";
+import { AltArrowRightLineDuotone } from "@icons-d2/react/icons/alt-arrow-right-line-duotone";
+import { ArrowDownLineDuotone } from "@icons-d2/react/icons/arrow-down-line-duotone";
+import { ArrowUpLineDuotone } from "@icons-d2/react/icons/arrow-up-line-duotone";
+import { Columns3LineDuotone } from "@icons-d2/react/icons/columns-3-line-duotone";
+import { FileDownloadLineDuotone } from "@icons-d2/react/icons/file-download-line-duotone";
+import { MenuDotsLineDuotone } from "@icons-d2/react/icons/menu-dots-line-duotone";
+import { SortVerticalLineDuotone } from "@icons-d2/react/icons/sort-vertical-line-duotone";
 import { toast } from "sonner";
 import { useTablePreferences } from "@/stores/preferences";
 import { downloadCsv } from "@/features/dashboard/csv";
@@ -201,7 +199,7 @@ export function RecordTable({ title, headers, items, filter, authorize }: Props)
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className="md:ml-auto">
-              <Columns3 />
+              <Columns3LineDuotone />
               {t("showColumns")}
             </Button>
           </DropdownMenuTrigger>
@@ -226,7 +224,7 @@ export function RecordTable({ title, headers, items, filter, authorize }: Props)
           disabled={busy || !output.length}
           onClick={() => void csv(output)}
         >
-          <FileDown />
+          <FileDownloadLineDuotone />
           {t(selected.length ? "exportSelected" : "downloadCsv")} ({output.length})
         </Button>
       </div>
@@ -252,7 +250,12 @@ export function RecordTable({ title, headers, items, filter, authorize }: Props)
                 {g.headers.map((h) => {
                   const i = Number(h.column.id),
                     dir = sort?.column === i ? (sort.desc ? "descending" : "ascending") : "none",
-                    Icon = dir === "none" ? ArrowUpDown : dir === "ascending" ? ArrowUp : ArrowDown;
+                    Icon =
+                      dir === "none"
+                        ? SortVerticalLineDuotone
+                        : dir === "ascending"
+                          ? ArrowUpLineDuotone
+                          : ArrowDownLineDuotone;
                   return (
                     <TableHead key={h.id} aria-sort={dir}>
                       <Button
@@ -324,7 +327,7 @@ export function RecordTable({ title, headers, items, filter, authorize }: Props)
                             focus.current = e.currentTarget;
                           }}
                         >
-                          <Ellipsis />
+                          <MenuDotsLineDuotone />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
@@ -368,7 +371,7 @@ export function RecordTable({ title, headers, items, filter, authorize }: Props)
               disabled={!table.getCanPreviousPage()}
               onClick={() => table.previousPage()}
             >
-              <ChevronLeft />
+              <AltArrowLeftLineDuotone />
             </Button>
             <span>
               {pagination.pageIndex + 1} / {table.getPageCount()}
@@ -380,7 +383,7 @@ export function RecordTable({ title, headers, items, filter, authorize }: Props)
               disabled={!table.getCanNextPage()}
               onClick={() => table.nextPage()}
             >
-              <ChevronRight />
+              <AltArrowRightLineDuotone />
             </Button>
           </>
         )}

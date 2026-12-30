@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { CircleIcon } from "lucide-react";
+import { CheckLineDuotone } from "@icons-d2/react/icons/check-line-duotone";
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 
 function RadioGroup({
@@ -35,7 +35,7 @@ function RadioGroupItem({
         data-slot="radio-group-indicator"
         className="relative flex items-center justify-center"
       >
-        <CircleIcon className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 fill-primary" />
+        <CheckLineDuotone className="absolute top-1/2 left-1/2 size-3 -translate-x-1/2 -translate-y-1/2 text-primary" />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
   );

@@ -19,22 +19,28 @@ export default async function Page({ params }: Params) {
   return (
     <ArticleLayout title={t("status")}>
       <ItemGroup className="gap-3">
-        {services.map(([k, Icon]) => (
-          <Item
-            key={k}
-            role="listitem"
-            variant="outline"
-            className="flex-nowrap justify-between gap-2 border-border bg-card text-base text-foreground"
-          >
-            <span className="flex items-center gap-2">
-              <Icon size={20} className="shrink-0" />
-              {t(k)}
-            </span>
-            <Badge variant={k === "site" || state[k] ? "secondary" : "destructive"}>
-              {t(k === "site" || state[k] ? "online" : "offline")}
-            </Badge>
-          </Item>
-        ))}
+        {services.map(([k, Icon]) => {
+          const online = k === "site" || state[k];
+          return (
+            <Item
+              key={k}
+              role="listitem"
+              variant="outline"
+              className="flex-nowrap justify-between gap-2 border-border bg-card text-base text-foreground"
+            >
+              <span className="flex items-center gap-2">
+                <Icon size={20} className="shrink-0" />
+                {t(k)}
+              </span>
+              <Badge
+                variant={online ? "secondary" : "destructive"}
+                className={online ? undefined : "bg-destructive/50 dark:bg-destructive/50"}
+              >
+                {t(online ? "online" : "offline")}
+              </Badge>
+            </Item>
+          );
+        })}
       </ItemGroup>
     </ArticleLayout>
   );

@@ -93,6 +93,14 @@ export function audit(browser: string) {
     if (boxes.search && boxes.item) {
       boxes.search = { ...boxes.search, x: boxes.item.x, width: boxes.item.width };
     }
+    // The reference uses a 12px end inset. Fernn aligns the 32px avatar to the 8px top inset.
+    const shift = 12 - 8;
+    const anchors = ["avatar", "bell", "theme"];
+    if (name.endsWith("-profile") || name.endsWith("-alerts")) anchors.push("menu");
+    for (const key of anchors) {
+      const box = boxes[key];
+      if (box) boxes[key] = { ...box, x: box.x + shift };
+    }
     const deltas: Record<string, number> = {},
       pixels: Record<string, number> = {};
     function measure(
@@ -143,8 +151,16 @@ export function audit(browser: string) {
     measure("tabs", ["x", "y", "height"]);
     for (const k of ["avatar", "bell", "theme"]) {
       measure(k, actual.width === 320 ? ["y", "width", "height"] : dimensions);
-      const box = current[k]!;
-      if (box.x + box.width > actual.width) errors.push(name + " cropped " + k);
+      const box = current[k];
+      if (box && box.x + box.width > actual.width) errors.push(name + " cropped " + k);
+    }
+    if (current.header && current.avatar) {
+      const { header, avatar } = current;
+      const top = avatar.y - header.y;
+      const right = header.x + header.width - avatar.x - avatar.width;
+      // The bottom border leaves 47px for vertical centering.
+      if (right !== 8 || Math.abs(top - right) > 0.5)
+        errors.push(name + " avatar insets " + top + " / " + right);
     }
     if (boxes.sidebar) measure("sidebar");
     if (boxes.brand) {
@@ -172,9 +188,10 @@ export function audit(browser: string) {
       if (actual.width > 320) {
         for (const k of ["theme", "bell"]) {
           const icon = boxes[k]!;
-          region(k, icon.x, icon.y, icon.width, icon.height);
+          region(k, icon.x - shift, icon.y, icon.width, icon.height, icon.x);
         }
-        region("divider", boxes.avatar!.x - 24, h.y + 4, 22, 40);
+        const divider = boxes.avatar!.x - 24;
+        region("divider", divider - shift, h.y + 4, 22, 40, divider);
       }
       if (!boxes.menu) {
         const c = boxes.card!;

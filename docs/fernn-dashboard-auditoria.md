@@ -37,6 +37,10 @@ A comparação com a referência cobre os estados inicial e final. Em uma verifi
 
 A borda do painel percorre de 256 a 72 px. Os ícones acompanham a mudança de altura dos grupos. A suíte verifica direção, deslocamento por amostra, tamanho do ícone do servidor, limites da busca e do convite, bloqueio de hover, foco, preservação dos grupos e inversão aos 100 ms. Com redução de movimento, a barra deve trocar de estado sem transição de largura. O teste também confere o retorno ao modo normal de interação.
 
+## Alinhamento da conta
+
+O cabeçalho tem 48 px de altura, com 1 px de borda inferior. O avatar de 32 px fica a 7,5 px do topo e 8 px da direita. O navegador arredonda o início do avatar para 8 px na captura em escala 1. A auditoria confere os recuos também em 320 px. O grupo de ações e os menus da conta e de avisos acompanham o deslocamento de 4 px em relação à referência externa. Os recortes do sino, tema e divisor usam as novas coordenadas e preservam a tolerância original.
+
 ## Seletor de servidor
 
 O seletor ocupa a primeira linha da barra lateral. A conta conserva o link de volta ao site. A captura integral do Shadcn UI Kit continua mostrando o seletor na posição original para comparação. A chave histórica `brand` identifica a área superior da barra. Em `light-stores` e `dark-stores`, o menu de 256 px abre alinhado ao início do botão, 4 px abaixo da linha de 40 px. Na janela de 1440 px isso corresponde a x=16 e y=60.

@@ -20,7 +20,7 @@ export function SiteHeader({ user, available, onSelect, notices }: Props) {
     { isMobile, open, openMobile } = useSidebar(),
     { night, toggle } = usePanelTheme();
   return (
-    <header className="sticky top-0 z-30 flex h-(--header-height) shrink-0 items-center gap-1.5 border-b border-border bg-background/80 px-3 backdrop-blur-md md:rounded-t-[inherit] md:[corner-shape:inherit]">
+    <header className="sticky top-0 z-30 flex h-(--header-height) shrink-0 items-center gap-1.5 border-b border-border bg-background/80 pr-2 pl-3 backdrop-blur-md md:rounded-t-[inherit] md:[corner-shape:inherit]">
       <SidebarTrigger
         aria-label={t("toggleSidebar")}
         aria-expanded={isMobile ? openMobile : open}

@@ -37,6 +37,12 @@ A comparação com a referência cobre os estados inicial e final. Em uma verifi
 
 A borda do painel percorre de 256 a 72 px. Os ícones acompanham a mudança de altura dos grupos. A suíte verifica direção, deslocamento por amostra, tamanho do ícone do servidor, limites da busca e do convite, bloqueio de hover, foco, preservação dos grupos e inversão aos 100 ms. Com redução de movimento, a barra deve trocar de estado sem transição de largura. O teste também confere o retorno ao modo normal de interação.
 
+## Ícones Solar Line Duotone
+
+A comparação da página inteira, a sobreposição e o mapa de diferenças usam as imagens originais do Shadcn UI Kit. Para comparar controles, o teste aplica os desenhos da Fernn na posição esperada de cada ícone. Só muda o quadrado de 16 × 16 px de cada desenho. A geometria, as bordas, o fundo e as tolerâncias continuam sob as mesmas verificações.
+
+A referência fixa `apps/web/tests/reference/solar-line-duotone.png` reúne recortes da [execução de captura](https://github.com/FernaandoJr/fernn/actions/runs/52652115492) no Chromium da CI. A primeira linha é clara e a segunda é escura. As colunas, da esquerda para a direita, correspondem ao botão da barra expandida (1440 px), recolhida (390 px), com foco do ponteiro (320 px), tema, sino, sino aberto e busca. Ao mudar os desenhos, confira os controles nas duas paletas antes de atualizar os recortes. Os testes de interação também verificam o nome acessível e o ícone dos controles.
+
 ## Seletor de servidor
 
 O seletor ocupa a primeira linha da barra lateral. A conta conserva o link de volta ao site. A captura integral do Shadcn UI Kit continua mostrando o seletor na posição original para comparação. A chave histórica `brand` identifica a área superior da barra. Em `light-stores` e `dark-stores`, o menu de 256 px abre alinhado ao início do botão, 4 px abaixo da linha de 40 px. Na janela de 1440 px isso corresponde a x=16 e y=60.

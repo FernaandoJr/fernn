@@ -39,7 +39,10 @@ import {
 } from "@/components/ui/input-group";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
-import { ChevronDownIcon, PipetteIcon, CheckIcon, CopyIcon } from "lucide-react";
+import { AltArrowDownLineDuotone } from "@icons-d2/react/icons/alt-arrow-down-line-duotone";
+import { CheckLineDuotone } from "@icons-d2/react/icons/check-line-duotone";
+import { CopyLineDuotone } from "@icons-d2/react/icons/copy-line-duotone";
+import { PipetteLineDuotone } from "@icons-d2/react/icons/pipette-line-duotone";
 
 /* -------------------------------------------------------------------------- */
 /*                                    Types                                   */
@@ -1356,7 +1359,7 @@ export function ColorPickerSwatch({
 /*                                  Triggers                                  */
 /* -------------------------------------------------------------------------- */
 
-const CHEVRON_ICON = <ChevronDownIcon aria-hidden="true" />;
+const CHEVRON_ICON = <AltArrowDownLineDuotone aria-hidden="true" />;
 
 export type ColorPickerValueProps = Omit<ComponentProps<"span">, "children"> & {
   placeholder?: ReactNode;
@@ -2146,7 +2149,7 @@ export function ColorPickerEyeDropper({
       }}
       {...props}
     >
-      {children === undefined ? <PipetteIcon aria-hidden="true" /> : children}
+      {children === undefined ? <PipetteLineDuotone aria-hidden="true" /> : children}
     </Button>
   );
 }
@@ -2190,9 +2193,9 @@ export function ColorPickerCopy({
     >
       {children === undefined ? (
         copied ? (
-          <CheckIcon aria-hidden="true" />
+          <CheckLineDuotone aria-hidden="true" />
         ) : (
-          <CopyIcon aria-hidden="true" />
+          <CopyLineDuotone aria-hidden="true" />
         )
       ) : (
         children
@@ -2749,7 +2752,7 @@ export function ColorPickerSwatchItem({
       }}
       {...props}
     >
-      {selected && <CheckIcon aria-hidden="true" />}
+      {selected && <CheckLineDuotone aria-hidden="true" />}
     </div>
   );
 }

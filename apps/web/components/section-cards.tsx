@@ -1,13 +1,11 @@
-import {
-  Users,
-  Trophy,
-  Sparkles,
-  Star,
-  MessageSquare,
-  Mic,
-  UserPlus,
-  UserMinus,
-} from "lucide-react";
+import { ChatSquareLineDuotone } from "@icons-d2/react/icons/chat-square-line-duotone";
+import { CupLineDuotone } from "@icons-d2/react/icons/cup-line-duotone";
+import { MicrophoneLineDuotone } from "@icons-d2/react/icons/microphone-line-duotone";
+import { StarLineDuotone } from "@icons-d2/react/icons/star-line-duotone";
+import { StarsLineDuotone } from "@icons-d2/react/icons/stars-line-duotone";
+import { UserMinusLineDuotone } from "@icons-d2/react/icons/user-minus-line-duotone";
+import { UserPlusLineDuotone } from "@icons-d2/react/icons/user-plus-line-duotone";
+import { UsersGroupRoundedLineDuotone } from "@icons-d2/react/icons/users-group-rounded-line-duotone";
 import { useLocale, useTranslations } from "next-intl";
 import type { Snapshot, DailyActivity } from "@fernn/contract";
 import { Card } from "./ui/card";
@@ -29,7 +27,7 @@ export function SectionCards({
     p = usePeriod();
   const members = {
     title: t("members"),
-    icon: Users,
+    icon: UsersGroupRoundedLineDuotone,
     value: nf.format(server.members),
     detail: t("asOfNow") + " · " + server.name,
   };
@@ -44,7 +42,12 @@ export function SectionCards({
           comparable = complete && prev.length === current.length;
         return {
           title: t(key),
-          icon: [MessageSquare, Mic, UserPlus, UserMinus][i]!,
+          icon: [
+            ChatSquareLineDuotone,
+            MicrophoneLineDuotone,
+            UserPlusLineDuotone,
+            UserMinusLineDuotone,
+          ][i]!,
           value: current.length ? nf.format(a) : "—",
           detail: comparable
             ? t("compareDates", { dates: label(previous(p), locale) })
@@ -59,26 +62,26 @@ export function SectionCards({
         members,
         {
           title: t("totalXp"),
-          icon: Sparkles,
+          icon: StarsLineDuotone,
           value: nf.format(player.total),
           detail: player.name,
         },
         {
           title: t("level"),
-          icon: Star,
+          icon: StarLineDuotone,
           value: nf.format(player.level),
           detail: nf.format(player.total) + " / " + nf.format(player.next) + " " + t("unit"),
         },
         {
           title: t("position"),
-          icon: Trophy,
+          icon: CupLineDuotone,
           value: player.place ? "#" + nf.format(player.place) : "—",
           detail: t("ranking"),
         },
       ];
   const cards: {
     title: string;
-    icon: typeof Users;
+    icon: typeof UsersGroupRoundedLineDuotone;
     value: string;
     detail: string;
     difference?: string | null;

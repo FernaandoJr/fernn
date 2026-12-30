@@ -3,8 +3,9 @@ import { InputGroup, InputGroupInput, InputGroupAddon } from "./ui/input-group";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
 import { Empty } from "./ui/empty";
 import { Item, ItemGroup } from "./ui/item";
-import { ChevronDown } from "lucide-react";
-import { Search } from "lucide-react";
+import { AltArrowDownLineDuotone } from "@icons-d2/react/icons/alt-arrow-down-line-duotone";
+import { MagnifierLineDuotone } from "@icons-d2/react/icons/magnifier-line-duotone";
+
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import type { Locale } from "../lib/locales";
@@ -43,7 +44,7 @@ export function Catalog({ commands }: { commands: Command[] }) {
       <Collapsible role="listitem" key={name}>
         <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 py-4 text-left hover:text-foreground">
           <span>{label}</span>
-          <ChevronDown className="size-4 shrink-0 group-data-[state=open]:rotate-180" />
+          <AltArrowDownLineDuotone className="size-4 shrink-0 group-data-[state=open]:rotate-180" />
         </CollapsibleTrigger>
         <CollapsibleContent>
           <ItemGroup className="pl-5">
@@ -61,7 +62,7 @@ export function Catalog({ commands }: { commands: Command[] }) {
     <>
       <InputGroup className="mb-6 h-14 rounded-xl px-2">
         <InputGroupAddon>
-          <Search size={18} />
+          <MagnifierLineDuotone size={18} />
         </InputGroupAddon>
         <InputGroupInput
           aria-label={t("search")}

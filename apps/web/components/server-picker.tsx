@@ -1,5 +1,8 @@
 "use client";
-import { Check, ChevronsUpDown, Plus, ServerIcon } from "lucide-react";
+import { AddLineDuotone } from "@icons-d2/react/icons/add-line-duotone";
+import { CheckLineDuotone } from "@icons-d2/react/icons/check-line-duotone";
+import { ChevronsUpDownLineDuotone } from "@icons-d2/react/icons/chevrons-up-down-line-duotone";
+import { ServerLineDuotone } from "@icons-d2/react/icons/server-line-duotone";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { invite } from "@/lib/invite";
@@ -53,10 +56,10 @@ export function ServerPicker({
           title={current?.name}
           className="h-10 gap-2 rounded-[12px] py-1 pl-1 text-base [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-[20px] data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:p-0!"
         >
-          {current ? <Picture server={current} /> : <ServerIcon className="size-8!" />}
+          {current ? <Picture server={current} /> : <ServerLineDuotone className="size-8!" />}
           <span className={`flex min-w-0 flex-1 items-center gap-2 ${sidebarLabel}`}>
             <span className="truncate font-semibold">{current?.name ?? t("server")}</span>
-            <ChevronsUpDown
+            <ChevronsUpDownLineDuotone
               aria-hidden
               className="ml-auto size-4.5 shrink-0 text-muted-foreground"
             />
@@ -109,7 +112,7 @@ export function ServerPicker({
                             {t(g.installed ? "connectedServer" : "addServer")}
                           </span>
                         </span>
-                        {g.id === id && <Check />}
+                        {g.id === id && <CheckLineDuotone />}
                       </CommandItem>
                     ))}
                   </CommandGroup>
@@ -120,7 +123,7 @@ export function ServerPicker({
           <CommandSeparator alwaysRender />
           <Button asChild variant="ghost" className="m-1 justify-start font-normal">
             <a href={invite}>
-              <Plus />
+              <AddLineDuotone />
               {t("addServer")}
             </a>
           </Button>

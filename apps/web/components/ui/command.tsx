@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
 import { cn } from "@/lib/utils";
-import { SearchIcon } from "lucide-react";
+import { MagnifierLineDuotone } from "@icons-d2/react/icons/magnifier-line-duotone";
 
 import {
   Dialog,
@@ -72,7 +72,7 @@ function CommandInput({
       data-slot="command-input-wrapper"
       className="flex h-9 items-center gap-2 border-b border-border px-3"
     >
-      <SearchIcon className="size-4 shrink-0 opacity-50" />
+      <MagnifierLineDuotone className="size-4 shrink-0 opacity-50" />
       <CommandPrimitive.Input
         data-slot="command-input"
         className={cn(

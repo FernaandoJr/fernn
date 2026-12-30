@@ -52,8 +52,26 @@ function images(name: string, source: Buffer, expected: PNG, actual: PNG) {
     writeFileSync(folder + name + "-" + tag + ".png", PNG.sync.write(picture, { deflateLevel: 2 }));
   return delta / (width * height);
 }
+// Only the 16px glyphs differ by design. Keep the original control bounds and backgrounds.
+function applySolarIcons(page: PNG, icons: PNG, boxes: Boxes, name: string) {
+  const row = name.startsWith("light") ? 0 : 16;
+  function place(box: Box | undefined, column: number, inset: number) {
+    if (!box) return;
+    const x = Math.round(box.x) + inset;
+    const y = Math.round(box.y + (box.height - 16) / 2);
+    icons.bitblt(page, column * 16, row, 16, 16, x, y);
+  }
+  place(boxes.toggle, page.width === 320 ? 2 : boxes.sidebar?.width === 256 ? 0 : 1, 8);
+  if (page.width > 320) {
+    place(boxes.theme, 3, 6);
+    place(boxes.bell, name.endsWith("-alerts") ? 5 : 4, 6);
+  }
+  place(boxes.search, 6, 8);
+}
+
 export function audit(browser: string) {
   const base = JSON.parse(readFileSync(reference + "baseline.json", "utf8")) as Baseline;
+  const icons = read(readFileSync(reference + "solar-line-duotone.png"));
   const errors: string[] = [];
   const results = [];
   if (base.version !== browser) errors.push("Chromium " + browser + " vs " + base.version);
@@ -68,6 +86,8 @@ export function audit(browser: string) {
       actual = read(readFileSync(folder + name + ".png"));
     if (expected.width !== actual.width || expected.height !== actual.height)
       throw Error(name + " viewport");
+    const full = images(name, source, expected, actual);
+    applySolarIcons(expected, icons, ref.boxes, name);
     const { boxes: current } = JSON.parse(readFileSync(folder + name + ".json", "utf8")) as {
       boxes: Boxes;
     };
@@ -222,7 +242,6 @@ export function audit(browser: string) {
       );
     }
     if (boxes.sidebar && !modal) region("sidebarEdge", 0, 0, 8, expected.height);
-    const full = images(name, source, expected, actual);
     results.push({
       name,
       theme,
@@ -274,6 +293,7 @@ export function audit(browser: string) {
       "Em light-commands e dark-commands, a geometria do modal usa @reui/c-command-4. A sobreposição da página inteira mantém a imagem original do Shadcn UI Kit.",
       "",
       "A busca usa a largura dos itens do menu. Os recortes do ícone e das duas extremidades acompanham o alinhamento.",
+      "Os recortes da barra, tema, sino e busca usam as referências Solar Line Duotone de 16 px. A comparação da página inteira conserva a imagem externa original.",
       "",
       "Em light-stores e dark-stores, o seletor cobre a busca. A geometria e a imagem integral usam a lista aberta. A borda lateral e a busca usam as capturas stores-closed após Esc.",
       "",

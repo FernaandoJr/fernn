@@ -1,7 +1,7 @@
 "use client";
 import { useId } from "react";
 import { useTranslations } from "next-intl";
-import { RotateCcw } from "lucide-react";
+import { RestartLineDuotone } from "@icons-d2/react/icons/restart-line-duotone";
 import { Button } from "@/components/ui/button";
 import {
   ColorPicker,
@@ -35,7 +35,7 @@ export default function AccentField({
           aria-pressed={value === null}
           onClick={() => onChange(null)}
         >
-          <RotateCcw aria-hidden />
+          <RestartLineDuotone aria-hidden />
           {t("auto")}
         </Button>
       </div>

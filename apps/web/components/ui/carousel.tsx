@@ -4,7 +4,8 @@ import { useTranslations } from "next-intl";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeftLineDuotone } from "@icons-d2/react/icons/arrow-left-line-duotone";
+import { ArrowRightLineDuotone } from "@icons-d2/react/icons/arrow-right-line-duotone";
 
 import { Button } from "@/components/ui/button";
 
@@ -186,7 +187,7 @@ function CarouselPrevious({
       onClick={scrollPrev}
       {...props}
     >
-      <ArrowLeft />
+      <ArrowLeftLineDuotone />
       <span className="sr-only">{t("previousSlide")}</span>
     </Button>
   );
@@ -217,7 +218,7 @@ function CarouselNext({
       onClick={scrollNext}
       {...props}
     >
-      <ArrowRight />
+      <ArrowRightLineDuotone />
       <span className="sr-only">{t("nextSlide")}</span>
     </Button>
   );

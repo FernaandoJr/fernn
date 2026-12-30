@@ -1,6 +1,9 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
-import { BookOpen, Terminal, Plus, Search } from "lucide-react";
+import { AddLineDuotone } from "@icons-d2/react/icons/add-line-duotone";
+import { BookLineDuotone } from "@icons-d2/react/icons/book-line-duotone";
+import { FileTerminalLineDuotone } from "@icons-d2/react/icons/file-terminal-line-duotone";
+import { MagnifierLineDuotone } from "@icons-d2/react/icons/magnifier-line-duotone";
 import { ServerPicker, type Server } from "./server-picker";
 import { NavMain } from "./nav-main";
 import { NavSecondary } from "./nav-secondary";
@@ -48,8 +51,16 @@ export function AppSidebar({
   const rail = !isMobile && state === "collapsed";
   const visible = available ? visibleGroups(admin) : [];
   const links = [
-    { title: t("commands"), icon: Terminal, url: "/" + locale + "/commands" },
-    { title: t("guides"), icon: BookOpen, url: "/" + locale + "/guides" },
+    {
+      title: t("commands"),
+      icon: <FileTerminalLineDuotone className="text-teal-700/85 dark:text-teal-300" />,
+      url: "/" + locale + "/commands",
+    },
+    {
+      title: t("guides"),
+      icon: <BookLineDuotone className="text-indigo-700/85 dark:text-indigo-300" />,
+      url: "/" + locale + "/guides",
+    },
   ];
   return (
     <Sidebar variant="inset" mobileTitle={t("menu")} closeLabel={t("close")} collapsible="icon">
@@ -70,7 +81,7 @@ export function AppSidebar({
           variant="outline"
           className={`h-8 min-w-0 justify-start overflow-hidden rounded-lg border-border bg-background font-normal text-muted-foreground shadow-none transition-[margin,background-color,border-color] has-[>svg]:px-[7px] max-md:text-base group-data-[collapsible=icon]:mr-0.5 group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:hover:bg-accent dark:group-data-[collapsible=icon]:bg-transparent dark:group-data-[collapsible=icon]:hover:bg-accent ${sidebarMotion}`}
         >
-          <Search className="text-foreground opacity-50 transition-opacity group-data-[collapsible=icon]:opacity-100 motion-reduce:transition-none" />
+          <MagnifierLineDuotone className="text-foreground opacity-50 transition-opacity group-data-[collapsible=icon]:opacity-100 motion-reduce:transition-none" />
           <span
             aria-hidden={rail}
             className={`flex min-w-0 flex-1 items-center justify-between overflow-hidden ${sidebarLabel}`}
@@ -117,7 +128,7 @@ export function AppSidebar({
         >
           <a href={invite} aria-label={t("invite")}>
             <span className="flex w-full items-center justify-center overflow-clip">
-              <Plus />
+              <AddLineDuotone />
               <span
                 className={`grid grid-cols-[1fr] transition-[grid-template-columns] group-data-[collapsible=icon]:grid-cols-[0fr] ${sidebarMotion}`}
               >

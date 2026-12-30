@@ -11,7 +11,8 @@ import { Button } from "./ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "./ui/sheet";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { Menu, ArrowUpRight } from "lucide-react";
+import { ArrowRightUpLineDuotone } from "@icons-d2/react/icons/arrow-right-up-line-duotone";
+import { HamburgerMenuLineDuotone } from "@icons-d2/react/icons/hamburger-menu-line-duotone";
 export function Navigation() {
   const t = useTranslations(),
     locale = useLocale();
@@ -50,13 +51,13 @@ export function Navigation() {
           >
             <Link href={"/" + locale + "/dashboard"}>
               {t("login")}
-              <ArrowUpRight size={17} />
+              <ArrowRightUpLineDuotone size={16} />
             </Link>
           </Button>
           <Sheet>
             <SheetTrigger asChild>
               <Button className="nav:hidden" variant="ghost" size="icon" aria-label={t("menu")}>
-                <Menu />
+                <HamburgerMenuLineDuotone />
               </Button>
             </SheetTrigger>
             <SheetContent

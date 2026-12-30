@@ -1,6 +1,7 @@
 "use client";
 import { useTranslations } from "next-intl";
-import { createLucideIcon, Sun } from "lucide-react";
+import { MoonLineDuotone } from "@icons-d2/react/icons/moon-line-duotone";
+import { SunLineDuotone } from "@icons-d2/react/icons/sun-line-duotone";
 import { SidebarTrigger, useSidebar } from "./ui/sidebar";
 import { Separator } from "./ui/separator";
 import { Button } from "./ui/button";
@@ -8,10 +9,6 @@ import { LanguageMenu } from "./language-menu";
 import { NavUser, type Account } from "./nav-user";
 import { usePanelTheme } from "@/features/dashboard/theme";
 import type { Section } from "@/features/dashboard/sections";
-// Sharp crescent, matching the original 24-unit icon grid.
-const Moon = createLucideIcon("moon", [
-  ["path", { d: "M12 3 A6 6 0 0 0 21 12 A9 9 0 1 1 12 3 Z", key: "arc" }],
-]);
 type Props = {
   user: Account;
   available: boolean;
@@ -39,7 +36,7 @@ export function SiteHeader({ user, available, onSelect, notices }: Props) {
           onClick={toggle}
           className="size-7"
         >
-          {night ? <Sun /> : <Moon />}
+          {night ? <SunLineDuotone /> : <MoonLineDuotone />}
         </Button>
         <LanguageMenu compact />
         <Separator orientation="vertical" className="mx-2 data-[orientation=vertical]:h-4" />

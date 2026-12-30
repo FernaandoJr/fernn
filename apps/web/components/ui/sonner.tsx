@@ -1,12 +1,10 @@
 "use client";
 
-import {
-  CircleCheckIcon,
-  InfoIcon,
-  Loader2Icon,
-  OctagonXIcon,
-  TriangleAlertIcon,
-} from "lucide-react";
+import { CheckCircleLineDuotone } from "@icons-d2/react/icons/check-circle-line-duotone";
+import { CloseCircleLineDuotone } from "@icons-d2/react/icons/close-circle-line-duotone";
+import { DangerTriangleLineDuotone } from "@icons-d2/react/icons/danger-triangle-line-duotone";
+import { InfoCircleLineDuotone } from "@icons-d2/react/icons/info-circle-line-duotone";
+import { LoaderLineDuotone } from "@icons-d2/react/icons/loader-line-duotone";
 import { useTheme } from "next-themes";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
@@ -18,11 +16,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
       icons={{
-        success: <CircleCheckIcon className="size-4" />,
-        info: <InfoIcon className="size-4" />,
-        warning: <TriangleAlertIcon className="size-4" />,
-        error: <OctagonXIcon className="size-4" />,
-        loading: <Loader2Icon className="size-4 animate-spin" />,
+        success: <CheckCircleLineDuotone className="size-4" />,
+        info: <InfoCircleLineDuotone className="size-4" />,
+        warning: <DangerTriangleLineDuotone className="size-4" />,
+        error: <CloseCircleLineDuotone className="size-4" />,
+        loading: <LoaderLineDuotone className="size-4 animate-spin" />,
       }}
       style={
         {

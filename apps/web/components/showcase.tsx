@@ -6,13 +6,19 @@ import { useTranslations, useLocale } from "next-intl";
 import { Card } from "./ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import Link from "next/link";
-import { ArrowUpRight, AudioLines, ShieldCheck, Hand, Tags, Sparkles, Volume2 } from "lucide-react";
+import { ArrowRightUpLineDuotone } from "@icons-d2/react/icons/arrow-right-up-line-duotone";
+import { HandHeartLineDuotone } from "@icons-d2/react/icons/hand-heart-line-duotone";
+import { ShieldCheckLineDuotone } from "@icons-d2/react/icons/shield-check-line-duotone";
+import { SoundwaveLineDuotone } from "@icons-d2/react/icons/soundwave-line-duotone";
+import { StarsLineDuotone } from "@icons-d2/react/icons/stars-line-duotone";
+import { TagLineDuotone } from "@icons-d2/react/icons/tag-line-duotone";
+import { VolumeLoudLineDuotone } from "@icons-d2/react/icons/volume-loud-line-duotone";
 const tabs = {
-  xp: Sparkles,
-  welcome: Hand,
-  moderation: ShieldCheck,
-  roles: Tags,
-  voice: AudioLines,
+  xp: StarsLineDuotone,
+  welcome: HandHeartLineDuotone,
+  moderation: ShieldCheckLineDuotone,
+  roles: TagLineDuotone,
+  voice: SoundwaveLineDuotone,
 };
 export function Showcase() {
   const t = useTranslations(),
@@ -36,7 +42,7 @@ export function Showcase() {
                 value={key}
                 className="h-10 flex-none cursor-pointer gap-2 rounded-full border-border px-3 nav:h-12 nav:px-5 nav:text-base dark:data-[state=active]:border-violet-400/50 dark:data-[state=active]:bg-accent dark:data-[state=active]:text-primary"
               >
-                <Icon size={19} />
+                <Icon size={20} />
                 {t(key)}
               </TabsTrigger>
             );
@@ -53,7 +59,7 @@ export function Showcase() {
               <p className="my-4 text-lg text-muted-foreground">{t(active + "Text")}</p>
               <Button variant="link" className="px-0! text-base" asChild>
                 <Link href={"/" + locale + "/guides#" + active}>
-                  {t("guides")} <ArrowUpRight size={16} />
+                  {t("guides")} <ArrowRightUpLineDuotone size={16} />
                 </Link>
               </Button>
             </div>
@@ -87,7 +93,7 @@ export function Showcase() {
                   </>
                 ) : active === "voice" ? (
                   <div className="flex items-center justify-between gap-2 [&_span]:text-primary">
-                    <Volume2 />
+                    <VolumeLoudLineDuotone />
                     {t("room")}
                     <span>
                       {3} / {5}

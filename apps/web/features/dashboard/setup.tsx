@@ -2,7 +2,11 @@
 import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { useTranslations, useLocale } from "next-intl";
-import { Circle, CheckCircle2, ArrowUpRight, EyeOff, Activity } from "lucide-react";
+import { ArrowRightUpLineDuotone } from "@icons-d2/react/icons/arrow-right-up-line-duotone";
+import { CheckCircleLineDuotone } from "@icons-d2/react/icons/check-circle-line-duotone";
+import { EyeClosedLineDuotone } from "@icons-d2/react/icons/eye-closed-line-duotone";
+import { PulseLineDuotone } from "@icons-d2/react/icons/pulse-line-duotone";
+import { RecordLineDuotone } from "@icons-d2/react/icons/record-line-duotone";
 import type { Diagnostics, Snapshot } from "@fernn/contract";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -75,7 +79,7 @@ export function Setup({
               aria-label={t("hideGuide")}
               onClick={() => store.getState().showGuide(guild, false)}
             >
-              <EyeOff />
+              <EyeClosedLineDuotone />
             </Button>
           </div>
           <div className="flex items-center gap-3 text-xs tabular-nums">
@@ -86,7 +90,7 @@ export function Setup({
           </div>
           <div className="flex flex-col">
             {steps.map(([key, target, ok], i) => {
-              const Icon = ok ? CheckCircle2 : Circle;
+              const Icon = ok ? CheckCircleLineDuotone : RecordLineDuotone;
               return (
                 <Button
                   key={key}
@@ -104,7 +108,7 @@ export function Setup({
                   <span className="ml-auto text-xs text-muted-foreground">
                     {ok ? "✓" : i === 1 ? t("checkAuto") : i > 1 ? t("setupOptional") : ""}
                   </span>
-                  <ArrowUpRight />
+                  <ArrowRightUpLineDuotone />
                 </Button>
               );
             })}
@@ -114,7 +118,7 @@ export function Setup({
       <Card className={"min-w-0 gap-3 p-4 shadow-none" + (hidden ? " lg:col-span-2" : "")}>
         <h2 className="text-sm font-semibold">{t("checkHealth")}</h2>
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <Activity className="size-4" />
+          <PulseLineDuotone className="size-4" />
           {t(states[state])}
           {known && info?.ping !== undefined && (
             <span className="text-xs text-muted-foreground">Discord Gateway · {info.ping} ms</span>
@@ -137,7 +141,7 @@ export function Setup({
               <span>
                 {t(section)} · {t(code)}
               </span>
-              <ArrowUpRight />
+              <ArrowRightUpLineDuotone />
             </Button>
           ))}
         <Button

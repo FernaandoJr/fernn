@@ -17,7 +17,7 @@ import { AppSidebar } from "./app-sidebar";
 import { canShow } from "@/features/dashboard/sections";
 import type { Account } from "./nav-user";
 import dynamic from "next/dynamic";
-import { RefreshCw } from "lucide-react";
+import { RefreshLineDuotone } from "@icons-d2/react/icons/refresh-line-duotone";
 import { usePalette } from "@/features/dashboard/use-palette";
 const Palette = dynamic(() => import("@/features/dashboard/palette"));
 import { SiteHeader } from "./site-header";
@@ -210,7 +210,7 @@ function Board({
                     disabled={loading || busy}
                     onClick={refresh}
                   >
-                    <RefreshCw
+                    <RefreshLineDuotone
                       className={loading || busy ? "motion-safe:animate-spin" : undefined}
                     />
                   </Button>

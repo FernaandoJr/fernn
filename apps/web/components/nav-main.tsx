@@ -1,15 +1,13 @@
 "use client";
-import {
-  ChevronRight,
-  ChartPie,
-  UserRound,
-  Hand,
-  Trophy,
-  Tags,
-  Mic,
-  ShieldCheck,
-  History,
-} from "lucide-react";
+import { AltArrowRightLineDuotone } from "@icons-d2/react/icons/alt-arrow-right-line-duotone";
+import { CupLineDuotone } from "@icons-d2/react/icons/cup-line-duotone";
+import { HandHeartLineDuotone } from "@icons-d2/react/icons/hand-heart-line-duotone";
+import { HistoryLineDuotone } from "@icons-d2/react/icons/history-line-duotone";
+import { MicrophoneLineDuotone } from "@icons-d2/react/icons/microphone-line-duotone";
+import { PieChartLineDuotone } from "@icons-d2/react/icons/pie-chart-line-duotone";
+import { ShieldCheckLineDuotone } from "@icons-d2/react/icons/shield-check-line-duotone";
+import { TagLineDuotone } from "@icons-d2/react/icons/tag-line-duotone";
+import { UserRoundedLineDuotone } from "@icons-d2/react/icons/user-rounded-line-duotone";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useStore } from "zustand";
@@ -36,14 +34,14 @@ import {
 import { Button } from "./ui/button";
 
 const icons = {
-  panel: ChartPie,
-  openAccount: UserRound,
-  reception: Hand,
-  levels: Trophy,
-  roles: Tags,
-  voice: Mic,
-  safety: ShieldCheck,
-  records: History,
+  panel: <PieChartLineDuotone className="text-violet-700/85 dark:text-violet-300" />,
+  openAccount: <UserRoundedLineDuotone className="text-blue-700/85 dark:text-blue-300" />,
+  reception: <HandHeartLineDuotone className="text-rose-700/85 dark:text-rose-300" />,
+  levels: <CupLineDuotone className="text-amber-700/85 dark:text-amber-300" />,
+  roles: <TagLineDuotone className="text-fuchsia-700/85 dark:text-fuchsia-300" />,
+  voice: <MicrophoneLineDuotone className="text-cyan-700/85 dark:text-cyan-300" />,
+  safety: <ShieldCheckLineDuotone className="text-emerald-700/85 dark:text-emerald-300" />,
+  records: <HistoryLineDuotone className="text-orange-700/85 dark:text-orange-300" />,
 };
 type Group = (typeof groups)[number]["title"];
 function Marker({ guild, items }: { guild: string; items: Section[] }) {
@@ -71,7 +69,6 @@ export function NavMain({
   onSelect: (key: Section) => void;
 }) {
   const t = useTranslations(),
-    Icon = icons[title],
     { state, isMobile, setOpenMobile } = useSidebar();
   const rail = !isMobile && state === "collapsed";
   const active = items.includes(section);
@@ -94,7 +91,7 @@ export function NavMain({
       aria-current={single && active ? "page" : undefined}
       onClick={single ? () => go(single) : undefined}
     >
-      <Icon />
+      {icons[title]}
       {(rail || !open || single) && <Marker guild={guildId} items={items} />}
     </SidebarMenuButton>
   );
@@ -139,7 +136,7 @@ export function NavMain({
           >
             <span className="truncate">{label}</span>
             {!single && (
-              <ChevronRight className="ml-auto size-4 shrink-0 transition-transform duration-200 group-data-[state=open]/branch:rotate-90 motion-reduce:transition-none" />
+              <AltArrowRightLineDuotone className="ml-auto size-4 shrink-0 transition-transform duration-200 group-data-[state=open]/branch:rotate-90 motion-reduce:transition-none" />
             )}
           </span>
         </div>

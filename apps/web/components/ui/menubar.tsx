@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react";
+import { AltArrowRightLineDuotone } from "@icons-d2/react/icons/alt-arrow-right-line-duotone";
+import { CheckLineDuotone } from "@icons-d2/react/icons/check-line-duotone";
 import { Menubar as MenubarPrimitive } from "radix-ui";
 
 function Menubar({ className, ...props }: React.ComponentProps<typeof MenubarPrimitive.Root>) {
@@ -115,7 +116,7 @@ function MenubarCheckboxItem({
     >
       <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
         <MenubarPrimitive.ItemIndicator>
-          <CheckIcon className="size-4" />
+          <CheckLineDuotone className="size-4" />
         </MenubarPrimitive.ItemIndicator>
       </span>
       {children}
@@ -139,7 +140,7 @@ function MenubarRadioItem({
     >
       <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
         <MenubarPrimitive.ItemIndicator>
-          <CircleIcon className="size-2 fill-current" />
+          <CheckLineDuotone className="size-4" />
         </MenubarPrimitive.ItemIndicator>
       </span>
       {children}
@@ -210,7 +211,7 @@ function MenubarSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto h-4 w-4" />
+      <AltArrowRightLineDuotone className="ml-auto h-4 w-4" />
     </MenubarPrimitive.SubTrigger>
   );
 }

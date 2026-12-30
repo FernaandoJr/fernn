@@ -1,0 +1,42 @@
+name: Publicar Fernn Web
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: squarecloud-web
+  queue: max
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: squarecloud-web
+      url: https://fernn.squareweb.app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install
+      - name: Compilar e empacotar o site
+        run: |
+          pnpm exec turbo run build --filter=@fernn/web --only
+          bash apps/web/scripts/package.sh
+      - name: Atualizar e reiniciar o site na Square Cloud
+        shell: bash
+        env:
+          APP_ID: ${{ vars.SQUARECLOUD_APP_ID }}
+          API_KEY: ${{ secrets.SQUARECLOUD_API_KEY }}
+        run: |
+          api="https://api.squarecloud.app/v2/apps/${APP_ID:?}"
+          curl -fsS -H "Authorization: ${API_KEY:?}" \
+            -F "file=@apps/web/fernn-web.zip" "$api/commit" |
+            jq -e '.status == "success"' >/dev/null
+          curl -fsS -H "Authorization: $API_KEY" \
+            -X POST "$api/restart" |
+            jq -e '.status == "success"' >/dev/null

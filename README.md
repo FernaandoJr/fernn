@@ -378,7 +378,9 @@ Use Ctrl+C para encerrar. O processo local permanece online enquanto o computado
 | `lint`, `typecheck`             | Oxlint com tipos e TypeScript estrito                                 |
 | `format`, `format:check`        | Formatar e conferir com Prettier                                      |
 
-O GitHub Actions seleciona tarefas nos PRs e em pushes na `main`. A cobertura mínima do bot é de 90% para linhas, funções e instruções e 85% para ramificações. A medição exclui os arquivos de entrada, cuja validação de ambiente é testada em subprocessos. A integração usa um cliente do discord.js sem login e um servidor HTTP local com dados fictícios, incluindo uma resposta 429.
+A [CI](.github/workflows/ci.yml) seleciona as verificações de cada PR e também pode ser executada manualmente. A cada push na `main`, [Publicar Fernn Web](.github/workflows/deploy-web.yml) compila apenas `@fernn/web` com o Turbo, envia o pacote para a Square Cloud e reinicia o site existente.
+
+A cobertura mínima do bot é de 90% para linhas, funções e instruções e 85% para ramificações. A medição exclui os arquivos de entrada, cuja validação de ambiente é testada em subprocessos. A integração usa um cliente do discord.js sem login e um servidor HTTP local com dados fictícios, incluindo uma resposta 429.
 
 A suíte local aplica as migrações em PostgreSQL em memória com PGlite. O CI executa os mesmos testes em um serviço PostgreSQL 18 temporário e verifica se o esquema está em dia com as migrações. Para repetir a segunda execução localmente, forneça `TEST_DATABASE_URL` apontando para um banco descartável vazio em `127.0.0.1`, com banco e usuário `fernn_test`. Os testes não usam os perfis da Square Cloud.
 

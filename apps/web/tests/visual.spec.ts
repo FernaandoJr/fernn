@@ -136,6 +136,11 @@ test("authenticated visual contract", async ({ page, baseURL }) => {
       writeFileSync(folder + name + ".json", JSON.stringify({ boxes }));
       await page.screenshot({ path: folder + name + ".png", animations: "disabled" });
     }
+    const navigationColors = () =>
+      page
+        .locator('[data-slot="sidebar-content"] :is(button, a) > svg[data-icon]')
+        .evaluateAll((icons) => icons.map((icon) => getComputedStyle(icon).color));
+    let palette: string[] = [];
     for (const theme of ["light", "dark"]) {
       await db.query("UPDATE bridge.heartbeat SET seen=now()");
       if (theme === "dark")
@@ -151,6 +156,11 @@ test("authenticated visual contract", async ({ page, baseURL }) => {
         if (width >= 768)
           await expect(trigger).toHaveAttribute("aria-expanded", String(width >= 992));
         if (width === 1440) {
+          const colors = await navigationColors();
+          expect(colors).toHaveLength(10);
+          expect(new Set(colors).size).toBe(colors.length);
+          if (theme === "dark") expect(colors).not.toEqual(palette);
+          palette = colors;
           await save(theme + "-repeat1");
           await save(theme + "-repeat2");
           for (const [name, selector] of Object.entries({
@@ -200,6 +210,7 @@ test("authenticated visual contract", async ({ page, baseURL }) => {
           await page.keyboard.press("Control+b");
           await expect(trigger).toHaveAttribute("aria-expanded", "false");
           await save(theme + "-rail");
+          expect(await navigationColors()).toEqual(palette);
           const compact = page.locator("[data-slot=sidebar-header] [role=combobox]");
           await expect(compact).toHaveCSS("width", "32px");
           await compact.click();
@@ -227,6 +238,7 @@ test("authenticated visual contract", async ({ page, baseURL }) => {
         if (width === 390) {
           await page.locator("header button").first().click();
           await save(theme + "-drawer");
+          expect(await navigationColors()).toEqual(palette);
           await page.keyboard.press("Escape");
           await expect(trigger).toBeFocused();
         }

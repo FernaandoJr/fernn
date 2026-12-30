@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import * as React from "react";
-import type { IconComponent } from "@icons-d2/react/create-icon";
 
 import {
   SidebarGroup,
@@ -20,7 +19,7 @@ export function NavSecondary({
   items: {
     title: string;
     url: string;
-    icon: IconComponent;
+    icon: React.ReactElement;
   }[];
 } & React.ComponentPropsWithoutRef<typeof SidebarGroup>) {
   return (
@@ -31,7 +30,7 @@ export function NavSecondary({
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton asChild tooltip={item.title} aria-label={item.title}>
                 <Link href={item.url}>
-                  <item.icon />
+                  {item.icon}
                   <span className={sidebarLabel}>{item.title}</span>
                 </Link>
               </SidebarMenuButton>

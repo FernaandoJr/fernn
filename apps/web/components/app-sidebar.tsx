@@ -51,8 +51,16 @@ export function AppSidebar({
   const rail = !isMobile && state === "collapsed";
   const visible = available ? visibleGroups(admin) : [];
   const links = [
-    { title: t("commands"), icon: FileTerminalLineDuotone, url: "/" + locale + "/commands" },
-    { title: t("guides"), icon: BookLineDuotone, url: "/" + locale + "/guides" },
+    {
+      title: t("commands"),
+      icon: <FileTerminalLineDuotone className="text-teal-700/85 dark:text-teal-300" />,
+      url: "/" + locale + "/commands",
+    },
+    {
+      title: t("guides"),
+      icon: <BookLineDuotone className="text-indigo-700/85 dark:text-indigo-300" />,
+      url: "/" + locale + "/guides",
+    },
   ];
   return (
     <Sidebar variant="inset" mobileTitle={t("menu")} closeLabel={t("close")} collapsible="icon">

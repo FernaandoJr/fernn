@@ -34,14 +34,14 @@ import {
 import { Button } from "./ui/button";
 
 const icons = {
-  panel: PieChartLineDuotone,
-  openAccount: UserRoundedLineDuotone,
-  reception: HandHeartLineDuotone,
-  levels: CupLineDuotone,
-  roles: TagLineDuotone,
-  voice: MicrophoneLineDuotone,
-  safety: ShieldCheckLineDuotone,
-  records: HistoryLineDuotone,
+  panel: <PieChartLineDuotone className="text-violet-700/85 dark:text-violet-300" />,
+  openAccount: <UserRoundedLineDuotone className="text-blue-700/85 dark:text-blue-300" />,
+  reception: <HandHeartLineDuotone className="text-rose-700/85 dark:text-rose-300" />,
+  levels: <CupLineDuotone className="text-amber-700/85 dark:text-amber-300" />,
+  roles: <TagLineDuotone className="text-fuchsia-700/85 dark:text-fuchsia-300" />,
+  voice: <MicrophoneLineDuotone className="text-cyan-700/85 dark:text-cyan-300" />,
+  safety: <ShieldCheckLineDuotone className="text-emerald-700/85 dark:text-emerald-300" />,
+  records: <HistoryLineDuotone className="text-orange-700/85 dark:text-orange-300" />,
 };
 type Group = (typeof groups)[number]["title"];
 function Marker({ guild, items }: { guild: string; items: Section[] }) {
@@ -69,7 +69,6 @@ export function NavMain({
   onSelect: (key: Section) => void;
 }) {
   const t = useTranslations(),
-    Icon = icons[title],
     { state, isMobile, setOpenMobile } = useSidebar();
   const rail = !isMobile && state === "collapsed";
   const active = items.includes(section);
@@ -92,7 +91,7 @@ export function NavMain({
       aria-current={single && active ? "page" : undefined}
       onClick={single ? () => go(single) : undefined}
     >
-      <Icon />
+      {icons[title]}
       {(rail || !open || single) && <Marker guild={guildId} items={items} />}
     </SidebarMenuButton>
   );

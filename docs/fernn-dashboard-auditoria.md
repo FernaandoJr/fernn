@@ -23,6 +23,12 @@ Para reproduzir a matriz, use o ambiente isolado da etapa de Playwright em `.git
 
 Para revisar uma mudança intencional, compare lado a lado, abra a sobreposição e confira o mapa. Verifique separadamente as alterações em rótulos e dados. Uma atualização da referência exige nova captura identificada, três medições e revisão da alteração no PR. O teste não regrava a referência.
 
+## Ícones Solar Line Duotone
+
+A comparação da página inteira, a sobreposição e o mapa de diferenças usam as imagens originais do Shadcn UI Kit. Para comparar controles, o teste aplica os desenhos da Fernn na posição esperada de cada ícone. Só muda o quadrado de 16 × 16 px de cada desenho. A geometria, as bordas, o fundo e as tolerâncias continuam sob as mesmas verificações.
+
+A referência fixa `apps/web/tests/reference/solar-line-duotone.png` reúne recortes da [execução de captura](https://github.com/FernaandoJr/fernn/actions/runs/52652115492) no Chromium da CI. A primeira linha é clara e a segunda é escura. As colunas, da esquerda para a direita, correspondem ao botão da barra expandida (1440 px), recolhida (390 px), com o ponteiro sobre o botão (320 px), tema, sino, sino aberto e busca. Ao mudar os desenhos, confira os controles nas duas paletas antes de atualizar os recortes. Os testes de interação também verificam o nome acessível e o ícone dos controles.
+
 ## Como interpretar as medições
 
 Na [primeira execução completa do Linux](https://github.com/FernaandoJr/fernn/actions/runs/52580108128), o desvio máximo em 2.168 medidas foi 1 px. O recorte com mais divergências entre os 386 avaliados atingiu 0,2552%. A diferença da página inteira em 1440 px ficou entre 5,28% e 5,95%, incluindo os elementos específicos da Fernn.
@@ -36,12 +42,6 @@ O artefato inclui as larguras de entrada em `direct.json`, visitas a cada seçã
 A comparação com a referência cobre os estados inicial e final. Em uma verificação separada, `apps/web/tests/sidebar-motion.ts` abre Painel e Recepção e controla o tempo das transições CSS do Chromium. A coleta registra a posição inicial e 16 amostras de cada sentido em passos de 1/60 s. Os seis arquivos `motion-*.json` cobrem três idiomas e dois temas. As medidas são de geometria em tempos determinados, sem estimar os quadros por segundo do dispositivo.
 
 A borda do painel percorre de 256 a 72 px. Os ícones acompanham a mudança de altura dos grupos. A suíte verifica direção, deslocamento por amostra, tamanho do ícone do servidor, limites da busca e do convite, bloqueio de hover, foco, preservação dos grupos e inversão aos 100 ms. Com redução de movimento, a barra deve trocar de estado sem transição de largura. O teste também confere o retorno ao modo normal de interação.
-
-## Ícones Solar Line Duotone
-
-A comparação da página inteira, a sobreposição e o mapa de diferenças usam as imagens originais do Shadcn UI Kit. Para comparar controles, o teste aplica os desenhos da Fernn na posição esperada de cada ícone. Só muda o quadrado de 16 × 16 px de cada desenho. A geometria, as bordas, o fundo e as tolerâncias continuam sob as mesmas verificações.
-
-A referência fixa `apps/web/tests/reference/solar-line-duotone.png` reúne recortes da [execução de captura](https://github.com/FernaandoJr/fernn/actions/runs/52652115492) no Chromium da CI. A primeira linha é clara e a segunda é escura. As colunas, da esquerda para a direita, correspondem ao botão da barra expandida (1440 px), recolhida (390 px), com foco do ponteiro (320 px), tema, sino, sino aberto e busca. Ao mudar os desenhos, confira os controles nas duas paletas antes de atualizar os recortes. Os testes de interação também verificam o nome acessível e o ícone dos controles.
 
 ## Seletor de servidor
 

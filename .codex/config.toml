@@ -1,0 +1,3 @@
+[mcp_servers.icons-d2]
+command = "npx"
+args = ["-y", "@icons-d2/mcp"]

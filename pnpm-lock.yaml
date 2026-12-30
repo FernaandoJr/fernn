@@ -357,6 +357,9 @@ importers:
       '@hookform/resolvers':
         specifier: 7.0.37
         version: 7.0.37(@standard-schema/spec@1.1.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
+      '@icons-d2/react':
+        specifier: 0.1.0
+        version: 0.1.0(react@19.3.1)
       '@shadcn/react':
         specifier: 0.3.1
         version: 0.3.1(@types/react@19.3.4)(react@19.3.1)
@@ -1212,6 +1215,11 @@ packages:
         optional: true
       zod:
         optional: true
+
+  '@icons-d2/react@0.1.0':
+    resolution: {integrity: sha512-kR+AYP2gAK2LVNdOwLavkdw2pm+qZHxSC2ZlNpQZ/l+J5yEGXiGrJajGMGf8cZtFEQkrl5he5VAFxW1ko4HYSQ==}
+    peerDependencies:
+      react: '>=18'
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -5522,6 +5530,10 @@ snapshots:
     optionalDependencies:
       '@standard-schema/spec': 1.1.0
       zod: 4.6.7
+
+  '@icons-d2/react@0.1.0(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
 
   '@img/colour@1.1.0': {}
 

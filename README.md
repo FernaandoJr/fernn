@@ -383,3 +383,9 @@ O GitHub Actions seleciona tarefas nos PRs e em pushes na `main`. A cobertura m�
 A suíte local aplica as migrações em PostgreSQL em memória com PGlite. O CI executa os mesmos testes em um serviço PostgreSQL 18 temporário e verifica se o esquema está em dia com as migrações. Para repetir a segunda execução localmente, forneça `TEST_DATABASE_URL` apontando para um banco descartável vazio em `127.0.0.1`, com banco e usuário `fernn_test`. Os testes não usam os perfis da Square Cloud.
 
 O Dependabot tem configuração semanal para pnpm e GitHub Actions. O GitHub lê essa configuração da branch padrão.
+
+## Ícones do site
+
+Para novos ícones, use Solar Line Duotone de `@icons-d2/react`. Importe cada componente pelo caminho `@icons-d2/react/icons/<nome>-line-duotone`. Mantenha o mesmo tamanho por grupo, o traço padrão de 1,5 e a cor herdada do texto. Na página de status, os ícones de 20 px acompanham rótulos visíveis e dispensam título.
+
+Solar icons by 480 Design (https://www.figma.com/community/file/1166831539721848736), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modified by icons-d2.

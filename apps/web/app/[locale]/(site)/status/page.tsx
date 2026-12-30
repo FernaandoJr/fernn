@@ -1,23 +1,35 @@
+import { BotLineDuotone } from "@icons-d2/react/icons/bot-line-duotone";
+import { DatabaseLineDuotone } from "@icons-d2/react/icons/database-line-duotone";
+import { GlobalLineDuotone } from "@icons-d2/react/icons/global-line-duotone";
 import { ArticleLayout } from "@/components/article";
 import { Item, ItemGroup } from "@/components/ui/item";
 import { Badge } from "@/components/ui/badge";
 import { health } from "@/lib/health";
 import { language, translate, type Params } from "@/lib/locales";
 export const dynamic = "force-dynamic";
+const services = [
+  ["site", GlobalLineDuotone],
+  ["database", DatabaseLineDuotone],
+  ["bot", BotLineDuotone],
+] as const;
+
 export default async function Page({ params }: Params) {
   const state = await health(),
     t = translate(language((await params).locale));
   return (
     <ArticleLayout title={t("status")}>
       <ItemGroup className="gap-3">
-        {(["site", "database", "bot"] as const).map((k) => (
+        {services.map(([k, Icon]) => (
           <Item
             key={k}
             role="listitem"
             variant="outline"
-            className="justify-between border-border bg-card text-base text-foreground"
+            className="flex-nowrap justify-between gap-2 border-border bg-card text-base text-foreground"
           >
-            {t(k)}{" "}
+            <span className="flex items-center gap-2">
+              <Icon size={20} className="shrink-0" />
+              {t(k)}
+            </span>
             <Badge variant={k === "site" || state[k] ? "secondary" : "destructive"}>
               {t(k === "site" || state[k] ? "online" : "offline")}
             </Badge>
